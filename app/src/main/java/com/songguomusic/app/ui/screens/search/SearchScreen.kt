@@ -301,9 +301,7 @@ class SearchViewModel @Inject constructor(
         SearchPluginOptions(installed, searchable)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SearchPluginOptions())
     private val searchAvailability = combine(builtInSources, pluginsForSearch, configuredNavidromeId) { sources, options, navidromeId ->
-        val sourceOptions = sources
-            .filterNot { it == MusicSource.NAVIDROME } +
-            listOfNotNull(MusicSource.NAVIDROME.takeIf { navidromeId != null })
+        val sourceOptions = if (MusicSource.NAVIDROME in sources) sources else sources + MusicSource.NAVIDROME
         SearchAvailability(visibleSearchSourceOptions(sources, options.searchable.isNotEmpty()), options)
             .copy(sources = visibleSearchSourceOptions(sourceOptions, options.searchable.isNotEmpty()))
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SearchAvailability())
