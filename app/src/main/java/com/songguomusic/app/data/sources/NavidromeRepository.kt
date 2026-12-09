@@ -106,7 +106,7 @@ class NavidromeRepository @Inject internal constructor(
             path = null, dateAddedSec = 0, track = value.text("track").toIntOrNull() ?: 0,
             source = MusicSource.NAVIDROME, remoteId = id, dataSourceId = source.id,
             remoteArtworkUrl = cover(value.optional("coverArt")),
-            platformData = mapOf("dataSourceName" to source.name, "dataSourceAccount" to
+            platformData = navidromeAudioFields(value) + mapOf("dataSourceName" to source.name, "dataSourceAccount" to
                 MessageDigest.getInstance("SHA-256").digest(credentials.username.toByteArray(Charsets.UTF_8))
                     .joinToString("") { "%02x".format(it.toInt() and 0xff) }))
     }
@@ -120,3 +120,11 @@ private fun JsonObject.obj(key: String): JsonObject = get(key) as? JsonObject
 private fun JsonObject.objects(key: String): List<JsonObject> = (get(key) as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
 private fun navidromeLocalId(sourceId: String, id: String): Long =
     java.nio.ByteBuffer.wrap(MessageDigest.getInstance("SHA-256").digest("$sourceId:$id".toByteArray(Charsets.UTF_8))).getLong() and Long.MAX_VALUE
+
+/** Preserve only fields actually returned by Subsonic; absent sampleRate stays absent. */
+internal fun navidromeAudioFields(value: JsonObject): Map<String, String> = buildMap {
+    for ((wire, local) in listOf("bitRate" to "audioBitRateKbps", "sampleRate" to "audioSampleRate",
+        "size" to "audioSizeBytes", "suffix" to "audioFormat")) {
+        value.optional(wire)?.takeIf(String::isNotBlank)?.let { put(local, it) }
+    }
+}

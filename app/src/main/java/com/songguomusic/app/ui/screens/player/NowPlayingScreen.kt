@@ -1317,6 +1317,13 @@ internal fun SongInformationRow(
                             SongVipBadge(song = song)
                         }
                     }
+                    song?.let { com.songguomusic.app.data.model.audioFileInfo(it.platformData) }?.let { info ->
+                        Text(info, style = MaterialTheme.typography.bodySmall,
+                            fontSize = if (compact) 10.sp else 12.sp,
+                            color = Color.White.copy(alpha = .62f), maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 4.dp).testTag("player_audio_file_info"))
+                    }
                 }
                 if (showInlineActions) {
                     val commentVisual = if (song?.supportsSongComments() == true) {

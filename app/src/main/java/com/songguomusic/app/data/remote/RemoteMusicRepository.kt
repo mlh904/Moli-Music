@@ -476,6 +476,11 @@ class RemoteMusicRepository @Inject constructor(
             }
             val playable = inspectedSong.copy(
                 remoteStreamUrl = httpsUrl(url),
+                platformData = inspectedSong.platformData + buildMap {
+                    if (data.br > 0) put("audioBitRateKbps", (data.br / 1000.0).toString())
+                    if (data.size > 0) put("audioSizeBytes", data.size.toString())
+                    data.type?.takeIf(String::isNotBlank)?.let { put("audioFormat", it) }
+                },
                 durationMs = data.time.takeIf { it > 0 } ?: song.durationMs,
                 isTrial = trial,
             ).withPlaybackQuality(
