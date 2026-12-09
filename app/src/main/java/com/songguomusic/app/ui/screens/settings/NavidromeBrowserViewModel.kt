@@ -15,6 +15,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal sealed interface NavidromePage {
+    data object Playlists : NavidromePage
+    data object Favorites : NavidromePage
+    data class Playlist(val id: String, val title: String) : NavidromePage
     data object Home : NavidromePage
     data class Recommendation(val kind: NavidromeRecommendation) : NavidromePage
     data object Artists : NavidromePage
@@ -26,6 +29,10 @@ internal sealed interface NavidromePage {
 internal data class NavidromeBrowserState(
     val sourceId: String? = null,
     val sourceName: String = "",
+    val addTarget: Song? = null,
+    val addChoices: List<NavidromePlaylist> = emptyList(),
+    val adding: Boolean = false,
+    val playlists: List<NavidromePlaylist> = emptyList(),
     val folders: List<NavidromeFolder> = emptyList(),
     val folderId: String? = null,
     val page: NavidromePage = NavidromePage.Artists,
@@ -71,6 +78,7 @@ internal class NavidromeBrowserViewModel @Inject constructor(
         return true
     }
     fun show(page: NavidromePage, remember: Boolean = true) {
+        dismissAdd()
         if (remember) history.add(state.value.page) else history.clear()
         mutableState.update { it.copy(page = page) }
         load()
@@ -116,6 +124,13 @@ internal class NavidromeBrowserViewModel @Inject constructor(
                 var songs = emptyList<Song>()
                 var hasMore = false
                 when (page) {
+                    NavidromePage.Playlists -> {
+                        val playlists = repository.playlists(id)
+                        if (ticket != generation) return@launch
+                        mutableState.update { it.copy(playlists = playlists) }
+                    }
+                    NavidromePage.Favorites -> songs = repository.starred(id)
+                    is NavidromePage.Playlist -> songs = repository.playlist(id, page.id)
                     NavidromePage.Home -> {
                         for (kind in NavidromeRecommendation.entries) {
                             try {
@@ -159,6 +174,53 @@ internal class NavidromeBrowserViewModel @Inject constructor(
                 if (e is CancellationException) throw e
                 if (ticket == generation) mutableState.update { it.copy(loading = false,
                     error = (e as? SourceConnectionException)?.reason ?: "音乐库读取失败，请检查连接与音乐源配置") }
+            }
+        }
+    }
+    fun dismissAdd() { mutableState.update { it.copy(addTarget = null, addChoices = emptyList()) } }
+    fun choosePlaylist(song: Song) {
+        mutableState.update { it.copy(addTarget = song, addChoices = emptyList()) }
+        val ticket = generation
+        viewModelScope.launch {
+            try {
+                val choices = repository.playlists(checkNotNull(song.dataSourceId))
+                if (ticket == generation && state.value.addTarget?.stableKey == song.stableKey)
+                    mutableState.update { it.copy(addChoices = choices) }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (ticket == generation) mutableState.update { it.copy(error = "歌单读取失败，请检查连接与权限") }
+            }
+        }
+    }
+    fun add(playlist: NavidromePlaylist) {
+        val song = state.value.addTarget ?: return
+        if (state.value.adding) return
+        val ticket = generation
+        mutableState.update { it.copy(adding = true) }
+        viewModelScope.launch {
+            try {
+                repository.addToPlaylist(checkNotNull(song.dataSourceId), playlist.id, song)
+                if (ticket == generation) {
+                    dismissAdd()
+                    com.songguomusic.app.ui.components.AppNoticeCenter.post("已加入《${playlist.name}》")
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (ticket == generation) mutableState.update { it.copy(error = "加入歌单失败，请检查歌单写入权限") }
+            } finally {
+                mutableState.update { it.copy(adding = false) }
+            }
+        }
+    }
+    val likedKeys = repository.likedKeys
+    fun toggleFavorite(song: Song) {
+        viewModelScope.launch {
+            try {
+                repository.setLiked(song, song.stableKey !in repository.likedKeys.value)
+                if (state.value.page == NavidromePage.Favorites) load()
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                mutableState.update { it.copy(error = (e as? SourceConnectionException)?.reason ?: "收藏操作未完成，请检查账号权限") }
             }
         }
     }

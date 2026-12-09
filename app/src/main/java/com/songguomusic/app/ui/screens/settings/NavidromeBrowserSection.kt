@@ -6,6 +6,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -49,12 +50,13 @@ internal fun NavidromeBrowserSection(
     embedded: Boolean = false,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val likedKeys by viewModel.likedKeys.collectAsStateWithLifecycle()
     val page = state.page
     val keyboard = LocalSoftwareKeyboardController.current
     val submitSearch = { keyboard?.hide(); viewModel.search() }
     val listState = rememberLazyListState()
     LaunchedEffect(state.sourceId, state.folderId, page) { listState.scrollToItem(0) }
-    Column(Modifier.fillMaxWidth().settingsDetailSurface(RoundedCornerShape(22.dp)).padding(18.dp)
+    Column(Modifier.fillMaxWidth().then(if (embedded) Modifier.fillMaxHeight() else Modifier).settingsDetailSurface(RoundedCornerShape(22.dp)).padding(18.dp)
         .testTag("navidrome_browser"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(state.sourceName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -62,6 +64,14 @@ internal fun NavidromeBrowserSection(
                 modifier = Modifier.weight(1f), containerColor = containerColor, borderColor = borderColor,
                 contentColor = MaterialTheme.colorScheme.onSurface)
             UpdateActionButton("专辑", { viewModel.show(NavidromePage.Albums, remember = false) }, enabled = interactive,
+                modifier = Modifier.weight(1f), containerColor = containerColor, borderColor = borderColor,
+                contentColor = MaterialTheme.colorScheme.onSurface)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            UpdateActionButton("歌单", { viewModel.show(NavidromePage.Playlists) }, enabled = interactive,
+                modifier = Modifier.weight(1f), containerColor = containerColor, borderColor = borderColor,
+                contentColor = MaterialTheme.colorScheme.onSurface)
+            UpdateActionButton("收藏", { viewModel.show(NavidromePage.Favorites) }, enabled = interactive,
                 modifier = Modifier.weight(1f), containerColor = containerColor, borderColor = borderColor,
                 contentColor = MaterialTheme.colorScheme.onSurface)
         }
@@ -82,6 +92,9 @@ internal fun NavidromeBrowserSection(
                 containerColor = containerColor, borderColor = borderColor, contentColor = MaterialTheme.colorScheme.onSurface)
         }
         Text(when (page) {
+            NavidromePage.Playlists -> "歌单"
+            NavidromePage.Favorites -> "收藏"
+            is NavidromePage.Playlist -> page.title
             NavidromePage.Home -> "Navidrome 推荐"
             is NavidromePage.Recommendation -> "${page.kind.title} · Navidrome"
             NavidromePage.Artists -> "艺人"
@@ -95,8 +108,27 @@ internal fun NavidromeBrowserSection(
             UpdateActionButton("重试", viewModel::retry, enabled = interactive && !state.loading,
                 containerColor = containerColor, borderColor = borderColor, contentColor = MaterialTheme.colorScheme.onSurface)
         }
+        state.addTarget?.let { song ->
+            Text("加入歌单：${song.title}", style = MaterialTheme.typography.bodyMedium)
+            UpdateActionButton("取消", viewModel::dismissAdd, enabled = !state.adding,
+                containerColor = containerColor, borderColor = borderColor, contentColor = MaterialTheme.colorScheme.onSurface)
+        }
         // Fixed scroll viewport avoids unbounded nested lazy measurement in settings' scrolling detail.
         LazyColumn(Modifier.fillMaxWidth().then(if (embedded) Modifier.weight(1f) else Modifier.height(420.dp)).testTag("navidrome_library_list"), state = listState) {
+            if (state.addTarget != null) {
+                items(state.addChoices, key = { "add-playlist:${it.id}" }) { playlist ->
+                    NavidromeEntryRow("加入《${playlist.name}》", "服务器将检查写入权限", null, interactive && !state.adding) {
+                        viewModel.add(playlist)
+                    }
+                }
+            }
+            if (page == NavidromePage.Playlists) {
+                items(state.playlists, key = { "playlist:${it.id}" }) { playlist ->
+                    NavidromeEntryRow(playlist.name, "${playlist.count} 首", null, interactive) {
+                        viewModel.show(NavidromePage.Playlist(playlist.id, playlist.name))
+                    }
+                }
+            }
             if (page == NavidromePage.Home) {
                 items(NavidromeRecommendation.entries, key = { "recommendation:${it.name}" }) { kind ->
                     val songs = state.recommendations[kind].orEmpty()
@@ -135,16 +167,17 @@ internal fun NavidromeBrowserSection(
                 }
             }
             itemsIndexed(state.songs, key = { _, song -> "song:${song.stableKey}" }) { index, song ->
-                // Reuse the app's song row; unsupported server mutations stay hidden in this stage.
+                // Reuse song actions; server mutations go through the source-scoped adapter.
                 Row {
                     AsyncImage(song.remoteArtworkUrl, null, Modifier.padding(vertical = 8.dp).size(44.dp)
                         .clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
-                    SongRow(song, index + 1, isFavorite = false, showFavorite = false, showMenu = false,
-                        selectionMode = !interactive, onPlay = { viewModel.play(index) }, onToggleFavorite = {}, onAddToPlaylist = {})
+                    SongRow(song, index + 1, isFavorite = song.stableKey in likedKeys, showFavorite = true, showMenu = true,
+                        selectionMode = !interactive, onPlay = { viewModel.play(index) }, onToggleFavorite = { viewModel.toggleFavorite(song) }, onAddToPlaylist = { viewModel.choosePlaylist(song) })
                 }
             }
             if (state.loading) item("loading") { Text("正在加载…", style = MaterialTheme.typography.bodyMedium) }
-            if (page != NavidromePage.Home && !state.loading && state.error == null && state.artists.isEmpty() && state.albums.isEmpty() && state.songs.isEmpty()) {
+            if (page != NavidromePage.Home && !state.loading && state.error == null && state.artists.isEmpty() && state.albums.isEmpty() && state.songs.isEmpty() &&
+                (page != NavidromePage.Playlists || state.playlists.isEmpty())) {
                 item("empty") { Text("暂无内容", style = MaterialTheme.typography.bodyMedium) }
             }
             if (state.hasMore) item("more") {

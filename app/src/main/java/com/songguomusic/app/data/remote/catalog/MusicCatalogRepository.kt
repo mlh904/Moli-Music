@@ -25,7 +25,8 @@ class MusicCatalogRepository internal constructor(
         qq: QqCatalogProvider,
         kugou: KugouCatalogProvider,
         diskCache: CatalogMetadataDiskCache,
-    ) : this(listOf(netease, qq, kugou), diskCache.cache)
+        navidrome: NavidromeCatalogProvider,
+    ) : this(listOf(netease, qq, kugou, navidrome), diskCache.cache)
 
     private val providers = providers.associateBy(CatalogProvider::source)
     private val searches = SuspendingLruCache<String, CatalogPage<CatalogArtist>>(24, 180_000)
@@ -214,6 +215,7 @@ class MusicCatalogRepository internal constructor(
 internal fun validCatalogId(source: MusicSource, id: String): Boolean = when (source) {
     MusicSource.NETEASE, MusicSource.KUGOU -> id.isNotEmpty() && id.all(Char::isDigit) &&
         (id.toLongOrNull() ?: 0) > 0
+    MusicSource.NAVIDROME -> runCatching { com.songguomusic.app.data.sources.decodeNavidromeCatalogId(id); true }.getOrDefault(false)
     MusicSource.QQ -> id.length in 1..64 && id.all { it.isLetterOrDigit() && it.code < 128 } &&
         (id.any(Char::isLetter) || (id.toLongOrNull() ?: 0) > 0)
     else -> false

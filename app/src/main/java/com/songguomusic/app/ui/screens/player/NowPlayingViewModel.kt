@@ -102,6 +102,7 @@ class NowPlayingViewModel @Inject constructor(
     private val neteaseAccountRepository: NeteaseAccountRepository,
     private val platformAccountRepository: PlatformAccountRepository,
     private val settingsRepository: SettingsRepository,
+    private val navidrome: com.songguomusic.app.data.sources.NavidromeRepository,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -832,7 +833,12 @@ class NowPlayingViewModel @Inject constructor(
         platformPlaylists.value = emptyList()
         viewModelScope.launch {
             try {
-                val loaded = platformAccountRepository.loadPlaylists(source, pluginId = song.pluginId)
+                val loaded = if (source == MusicSource.NAVIDROME) {
+                    navidrome.playlists(checkNotNull(song.dataSourceId)).map {
+                        PlatformPlaylist(source, it.id, it.name, it.count,
+                            platformData = mapOf("dataSourceId" to checkNotNull(song.dataSourceId)))
+                    }
+                } else platformAccountRepository.loadPlaylists(source, pluginId = song.pluginId)
                 if (request != platformPlaylistRequest ||
                     (source == MusicSource.PLUGIN && platformAccountRepository.pluginSongAccountOwner(song) != requestedOwner)) return@launch
                 platformPlaylists.value = loaded.filter { it.writable && it.source == source &&

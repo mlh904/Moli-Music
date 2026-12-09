@@ -1,19 +1,24 @@
 package com.songguomusic.app.data.sources
 
+import com.songguomusic.app.data.model.CatalogArtist
+import com.songguomusic.app.data.model.CatalogAlbum
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.model.Song
 import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
+internal data class NavidromePlaylist(val id: String, val name: String, val count: Int)
 internal data class NavidromeFolder(val id: String, val name: String)
 internal data class NavidromeArtist(val id: String, val name: String, val coverUrl: String?)
 internal data class NavidromeAlbum(val id: String, val name: String, val artist: String, val coverUrl: String?)
@@ -27,6 +32,22 @@ class NavidromeRepository @Inject internal constructor(
     private val sources: MusicDataSourceRepository,
     private val protocol: NavidromeProtocol,
 ) {
+    val likedKeys = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
+    private val favoriteLock = kotlinx.coroutines.sync.Mutex()
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
+    init {
+        scope.launch {
+            var previous = emptyMap<String, Pair<String, String>>()
+            sources.sources.collect { saved ->
+                val current = saved.associate { it.id to (it.address to it.credentialCiphertext) }
+                val changed = previous.keys.filter { previous[it] != current[it] }.toSet()
+                if (changed.isNotEmpty()) likedKeys.update { keys ->
+                    keys.filterNot { key -> changed.any { key.startsWith("NAVIDROME:$it:") } }.toSet()
+                }
+                previous = current
+            }
+        }
+    }
     private class Session(val source: MusicDataSource, val credentials: MusicSourceCredentials) {
         override fun toString() = "NavidromeSession(redacted)"
     }
@@ -86,11 +107,62 @@ class NavidromeRepository @Inject internal constructor(
             .map { session.song(it) }
     }
 
+    internal suspend fun playlists(sourceId: String): List<NavidromePlaylist> = withContext(Dispatchers.IO) {
+        session(sourceId).get("getPlaylists").obj("playlists").objects("playlist").map {
+            NavidromePlaylist(it.text("id"), it.text("name"), it.text("songCount").toIntOrNull() ?: 0)
+        }
+    }
+    internal suspend fun playlist(sourceId: String, id: String): List<Song> = withContext(Dispatchers.IO) {
+        val session = session(sourceId)
+        session.get("getPlaylist", mapOf("id" to id)).obj("playlist").objects("entry").map { session.song(it) }
+    }
+    internal suspend fun starred(sourceId: String): List<Song> = withContext(Dispatchers.IO) {
+        val session = session(sourceId)
+        val songs = session.get("getStarred2").obj("starred2").objects("song").map { session.song(it) }
+        val prefix = "NAVIDROME:$sourceId:"
+        likedKeys.update { keys -> keys.filterNot { it.startsWith(prefix) }.toSet() + songs.map(Song::stableKey) }
+        songs
+    }
+    suspend fun setLiked(song: Song, liked: Boolean): Boolean = withContext(Dispatchers.IO) {
+        favoriteLock.lock()
+        try {
+            val session = session(checkNotNull(song.dataSourceId))
+            checkSongOwner(session, song)
+            session.get(if (liked) "star" else "unstar", mapOf("id" to checkNotNull(song.remoteId)))
+            likedKeys.update { keys -> if (liked) keys + song.stableKey else keys - song.stableKey }
+            liked
+        } finally { favoriteLock.unlock() }
+    }
+    internal suspend fun addToPlaylist(sourceId: String, playlistId: String, song: Song) = withContext(Dispatchers.IO) {
+        check(song.dataSourceId == sourceId) { "歌曲来源与目标歌单不一致" }
+        val session = session(sourceId)
+        checkSongOwner(session, song)
+        session.get("updatePlaylist", mapOf("playlistId" to playlistId, "songIdToAdd" to checkNotNull(song.remoteId)))
+        Unit
+    }
+    private fun checkSongOwner(session: Session, song: Song) {
+        check(song.platformData["dataSourceAccount"] == accountHash(session.credentials.username)) {
+            "音乐源账号已切换，请重新打开歌曲"
+        }
+    }
+    internal suspend fun verifyCatalogOwner(sourceId: String, owner: String) {
+        val current = session(sourceId)
+        check(accountHash(current.credentials.username) == owner) { "音乐源账号已切换，请重新打开" }
+    }
+
+    internal suspend fun getSong(song: Song): Song = withContext(Dispatchers.IO) {
+        val session = session(checkNotNull(song.dataSourceId))
+        checkSongOwner(session, song)
+        val detail = session.get("getSong", mapOf("id" to checkNotNull(song.remoteId))).obj("song")
+        if (detail.text("id") != song.remoteId) throw SourceConnectionException("服务器返回的歌曲 ID 不匹配")
+        session.song(detail)
+    }
     /** Refresh metadata and auth under the current saved account for each actual queue selection. */
     suspend fun resolvePlayback(song: Song): Song = withContext(Dispatchers.IO) {
         val sourceId = song.dataSourceId ?: throw SourceConnectionException("歌曲缺少音乐源标识")
         val id = song.remoteId ?: throw SourceConnectionException("歌曲缺少服务器 ID")
         val session = session(sourceId)
+        checkSongOwner(session, song)
         val detail = session.get("getSong", mapOf("id" to id)).obj("song")
         if (detail.text("id") != id) throw SourceConnectionException("服务器返回的歌曲 ID 不匹配")
         session.song(detail).copy(remoteStreamUrl =
@@ -100,15 +172,24 @@ class NavidromeRepository @Inject internal constructor(
     private fun Session.album(value: JsonObject) = NavidromeAlbum(value.text("id"), value.text("name"), value.text("artist"), cover(value.optional("coverArt")))
     private fun Session.song(value: JsonObject): Song {
         val id = value.text("id").takeIf(String::isNotBlank) ?: throw SourceConnectionException("歌曲响应缺少 ID")
-        return Song(id = navidromeLocalId(source.id, id), title = value.text("title"), artist = value.text("artist"),
+        val song = Song(id = navidromeLocalId(source.id, id), title = value.text("title"), artist = value.text("artist"),
             album = value.text("album"), albumId = navidromeLocalId(source.id, value.text("albumId")),
             durationMs = ((value.optional("duration")?.toDoubleOrNull() ?: 0.0) * 1000).toLong(),
             path = null, dateAddedSec = 0, track = value.text("track").toIntOrNull() ?: 0,
             source = MusicSource.NAVIDROME, remoteId = id, dataSourceId = source.id,
             remoteArtworkUrl = cover(value.optional("coverArt")),
+            catalogArtists = value.optional("artistId")?.takeIf(String::isNotBlank)?.let {
+                listOf(CatalogArtist(MusicSource.NAVIDROME,
+                    navidromeCatalogId(source.id, accountHash(credentials.username), it), value.text("artist")))
+            }.orEmpty(),
+            catalogAlbum = value.optional("albumId")?.takeIf(String::isNotBlank)?.let {
+                CatalogAlbum(MusicSource.NAVIDROME, navidromeCatalogId(source.id, accountHash(credentials.username), it),
+                    value.text("album"), value.text("artist"), cover(value.optional("coverArt")))
+            },
             platformData = navidromeAudioFields(value) + mapOf("dataSourceName" to source.name, "dataSourceAccount" to
-                MessageDigest.getInstance("SHA-256").digest(credentials.username.toByteArray(Charsets.UTF_8))
-                    .joinToString("") { "%02x".format(it.toInt() and 0xff) }))
+                accountHash(credentials.username)))
+        if (value.optional("starred") != null) likedKeys.update { it + song.stableKey }
+        return song
     }
     private fun folder(id: String?) = id?.let { mapOf("musicFolderId" to it) }.orEmpty()
 }
@@ -127,4 +208,18 @@ internal fun navidromeAudioFields(value: JsonObject): Map<String, String> = buil
         "size" to "audioSizeBytes", "suffix" to "audioFormat")) {
         value.optional(wire)?.takeIf(String::isNotBlank)?.let { put(local, it) }
     }
+}
+
+private fun accountHash(username: String): String = MessageDigest.getInstance("SHA-256")
+    .digest(username.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+
+/** Opaque server + account + remote ID; catalog caches must never mix instances. */
+internal fun navidromeCatalogId(sourceId: String, owner: String, remoteId: String): String =
+    listOf(sourceId, owner, remoteId).joinToString(".") {
+        java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(it.toByteArray(Charsets.UTF_8))
+    }
+internal fun decodeNavidromeCatalogId(id: String): List<String> {
+    val parts = id.split('.').map { String(java.util.Base64.getUrlDecoder().decode(it), Charsets.UTF_8) }
+    require(parts.size == 3 && parts.all(String::isNotBlank)) { "音乐库标识无效" }
+    return parts
 }

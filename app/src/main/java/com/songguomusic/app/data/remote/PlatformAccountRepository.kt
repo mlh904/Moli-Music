@@ -344,6 +344,7 @@ class PlatformAccountRepository @Inject constructor(
     private val dailyHearts: com.songguomusic.app.data.prefs.DailyHeartRepository,
     private val musicPlugins: MusicPluginRepository,
     private val pluginApp: PluginAppRepository,
+    private val navidrome: com.songguomusic.app.data.sources.NavidromeRepository,
 ) {
     private val albumCollectionWriteClient = client.newBuilder()
         .retryOnConnectionFailure(false).followRedirects(false).followSslRedirects(false)
@@ -465,6 +466,11 @@ class PlatformAccountRepository @Inject constructor(
     val playlistMutations = _playlistMutations.asSharedFlow()
 
     init {
+        verificationScope.launch {
+            navidrome.likedKeys.collect { remote ->
+                likedKeys.update { keys -> keys.filterNot { it.startsWith("NAVIDROME:") }.toSet() + remote }
+            }
+        }
         verificationScope.launch {
             musicPlugins.accountChanges.collect { pluginId ->
                 pluginAccountEpochs.update { it + (pluginId to ((it[pluginId] ?: 0L) + 1L)) }
@@ -1019,6 +1025,7 @@ class PlatformAccountRepository @Inject constructor(
     }
 
     fun cachedLiked(song: Song): Boolean? {
+        if (song.source == MusicSource.NAVIDROME) return song.stableKey in navidrome.likedKeys.value
         if (song.source != MusicSource.PLUGIN) return favoriteKnowledge.value[song.source]?.lookup(song.platformKey())
         val pluginId = song.pluginId ?: return null
         if (pluginFavoriteOwners[pluginId] != musicPlugins.accountScope(pluginId)) return null
@@ -1159,6 +1166,7 @@ class PlatformAccountRepository @Inject constructor(
     }
 
     suspend fun toggleLiked(song: Song, currentlyLiked: Boolean, expectedOwner: String? = null): Boolean = withContext(Dispatchers.IO) {
+        if (song.source == MusicSource.NAVIDROME) return@withContext navidrome.setLiked(song, !currentlyLiked)
         if (song.source == MusicSource.PLUGIN) return@withContext togglePluginLiked(song, currentlyLiked, expectedOwner)
         val target = !currentlyLiked
         val key = song.platformKey()
@@ -2237,6 +2245,10 @@ class PlatformAccountRepository @Inject constructor(
     }
 
     suspend fun addToPlaylist(playlist: PlatformPlaylist, song: Song, expectedOwner: String? = null) = withContext(Dispatchers.IO) {
+        if (song.source == MusicSource.NAVIDROME) {
+            check(playlist.source == song.source) { "歌曲来源与目标歌单不一致" }
+            return@withContext navidrome.addToPlaylist(checkNotNull(playlist.platformData["dataSourceId"]), playlist.id, song)
+        }
         if (playlist.source == MusicSource.PLUGIN) {
             mutatePluginPlaylist(playlist, song, expectedOwner, removing = false)
             return@withContext

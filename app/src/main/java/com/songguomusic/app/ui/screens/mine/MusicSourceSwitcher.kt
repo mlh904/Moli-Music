@@ -433,7 +433,7 @@ internal fun MusicSourceSwitcher(
             }
             LazyColumn(
                 state = if (complete) fullScroll else quickScroll,
-                userScrollEnabled = complete,
+                userScrollEnabled = complete || sources.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth().heightIn(max = viewportHeight)
                     .nestedScroll(topPullConnection)
                     .pointerInput(canFold, swipeThreshold) {

@@ -107,3 +107,17 @@ Codex 已实现设置、连通性检测，以及 Navidrome 独立浏览入口与
 - `./gradlew :app:testDebugUnitTest`：25 个测试全部通过，0 失败，其中 `NavidromeProtocolTest` 为 9 个测试。
 
 本次端到端验证只覆盖服务器端 API 与音频流。由于无可用设备，尚未在真机或模拟器上验证 App 内点歌出声。播放链经代码与单元测试验证：点歌 → `PlayerController` 队列 → `RemoteMusicRepository.resolvePlayback` → `getSong` + `stream.view` → `MediaItem` → `ExoPlayer`。
+
+## 第二轮：Navidrome 同级音源接入
+
+上一版已由茉莉在真机确认添加、连通和播放。本轮在此基础上扩展以下入口，保留设置中的管理与浏览入口：
+
+- 右下角音源圆钮 `MusicSourceSwitcher`：已添加源按名称分别列出；无源时进入“设置 → 音乐数据源”。选择保存为 `navidrome:<实例 ID>`，只影响浏览，不停止或重建当前播放队列。
+- 首页、搜索、音乐库：选中 Navidrome 后直接呈现该实例的原生浏览内容，复用既有液态玻璃组件、`RecommendationStrip`、`SongRow` 和 `NavidromeBrowserSection`。艺人、专辑、搜索结果及歌单中的歌曲共用原播放队列，支持上下首；不需要绕到设置才能听歌。
+- 每日推荐：`getAlbumList2(type=newest)` → `getAlbum`，再加入 `getRandomSongs`。私人雷达：`getStarred2` 的收藏歌曲 + `getAlbumList2(type=frequent)` → `getAlbum` + `getRandomSongs`。两者按真实歌曲 ID 去重，最多 30 首；空库保持为空，失败显示原因，不填入虚构歌曲。此映射对应原网易云独立的每日推荐与私人雷达数据集合，不宣称服务器提供了网易云推荐算法。卡片和详情共用当前实例的内存快照。
+- 歌单：`getPlaylists` / `getPlaylist` 读取；歌曲行菜单及播放页歌单选择器使用 `updatePlaylist(songIdToAdd)` 添加歌曲，写入权限由服务器检查。
+- 收藏：`getStarred2` / `star` / `unstar`，与播放页和列表红心同步；账号或源配置变化时清理旧红心缓存。写入和播放校验歌曲所属账号，避免对旧队列使用切换后的账号。
+- 歌手、专辑：`NavidromeCatalogProvider` 接入既有 `MusicCatalogRepository`，播放页歌手链接、专辑菜单走 `getArtist` / `getAlbum`；目录引用按服务器、账号摘要和真实资源 ID 隔离，避免同 ID 跨源混用。
+- 播放页歌手下显示真实 `getSong` 字段：`sampleRate`、`bitRate`、`suffix`、`size`。例如 `44.1kHz·192kbps·MP3·2.96M`；缺哪个省略哪个，全缺不留空行，不编造 SQ 或采样率。网易云现有播放响应的真实 `br/size/type` 同样映射；其他平台仅有标称码率时不拿来充当真实文件参数。
+
+本轮只做静态检查与新增模拟测试代码，按要求没有运行 Gradle、Docker 或联网命令；没有执行新测试，也未编译本轮 APK。因此上一节 25 个测试通过及 APK 结果仅属于上一版，不代表本轮已编译或已完成真机验收。新增测试覆盖实例选择、推荐模拟响应、音频字段缺失与格式、目录实例/账号隔离。

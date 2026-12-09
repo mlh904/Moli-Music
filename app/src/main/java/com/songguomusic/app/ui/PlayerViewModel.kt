@@ -244,6 +244,7 @@ class PlayerViewModel @Inject constructor(
 
 internal fun Song.favoriteSourceName(): String =
     if (source == MusicSource.PLUGIN) platformData["pluginName"] ?: pluginId ?: source.displayName
+    else if (source == MusicSource.NAVIDROME) platformData["dataSourceName"] ?: source.displayName
     else source.displayName
 
 internal fun favoriteResult(sourceName: String, liked: Boolean): String =
