@@ -270,6 +270,9 @@ class SearchViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     private val rememberedSource: StateFlow<MusicSource> = searchHistoryRepository.selectedSource
         .stateIn(viewModelScope, SharingStarted.Eagerly, MusicSource.NETEASE)
+    private val configuredNavidromeId: StateFlow<String?> = navidrome.sourceChanges
+        .map { sources -> sources.firstOrNull { it.protocolId == "navidrome" }?.id }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val builtInSources: StateFlow<List<MusicSource>> = combine(
         settingsRepository.onlyLoggedInSearchSources,
         accountRepository.session.map { it != null },
@@ -297,14 +300,18 @@ class SearchViewModel @Inject constructor(
         }.mapTo(mutableSetOf()) { it.manifest.id }
         SearchPluginOptions(installed, searchable)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SearchPluginOptions())
-    private val searchAvailability = combine(builtInSources, pluginsForSearch) { sources, options ->
+    private val searchAvailability = combine(builtInSources, pluginsForSearch, configuredNavidromeId) { sources, options, navidromeId ->
+        val sourceOptions = sources
+            .filterNot { it == MusicSource.NAVIDROME } +
+            listOfNotNull(MusicSource.NAVIDROME.takeIf { navidromeId != null })
         SearchAvailability(visibleSearchSourceOptions(sources, options.searchable.isNotEmpty()), options)
+            .copy(sources = visibleSearchSourceOptions(sourceOptions, options.searchable.isNotEmpty()))
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SearchAvailability())
     internal val sourceScope = combine(
-        browsingSelection, rememberedSource, searchAvailability, activePluginSource,
-    ) { selection, remembered, availability, plugin ->
+        browsingSelection, rememberedSource, searchAvailability, activePluginSource, configuredNavidromeId,
+    ) { selection, remembered, availability, plugin, navidromeId ->
         resolveSearchSourceScope(selection, remembered, availability.sources,
-            availability.plugins.installed, availability.plugins.searchable, plugin)
+            availability.plugins.installed, availability.plugins.searchable, plugin, navidromeId)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SearchSourceScope(MusicSource.NETEASE))
     val availableSources: StateFlow<List<MusicSource>> = searchAvailability.map { it.sources }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), SearchAvailability().sources)
@@ -1912,6 +1919,7 @@ internal val searchSourceOptions = listOf(
     MusicSource.KUGOU,
     MusicSource.QQ,
     MusicSource.QISHUI,
+    MusicSource.NAVIDROME,
     MusicSource.PLUGIN,
     MusicSource.LOCAL,
 )
@@ -2248,4 +2256,3 @@ private fun SearchSongRow(
         if (showDivider) SearchResultDivider()
     }
 }
-

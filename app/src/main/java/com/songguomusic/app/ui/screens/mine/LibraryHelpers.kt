@@ -48,6 +48,7 @@ import com.songguomusic.app.data.model.LibraryCategory
 import com.songguomusic.app.data.model.LibraryVisit
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.prefs.browsingBuiltinSource
+import com.songguomusic.app.data.prefs.browsingNavidromeId
 import com.songguomusic.app.data.remote.collectionArtwork
 import com.songguomusic.app.ui.components.PageHeaderMetrics
 import com.songguomusic.app.ui.components.SoftLiquidGlyph
@@ -62,7 +63,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 
-private val playlistCatalogSources = listOf(MusicSource.NETEASE, MusicSource.QQ, MusicSource.KUGOU, MusicSource.QISHUI)
+private val playlistCatalogSources = listOf(MusicSource.NETEASE, MusicSource.QQ, MusicSource.KUGOU, MusicSource.QISHUI, MusicSource.NAVIDROME)
 
 internal fun automaticLibraryCatalogs(
     libraryPageActive: Boolean,
@@ -73,7 +74,9 @@ internal fun automaticLibraryCatalogs(
     if (!libraryPageActive || browsing == null) return emptySet()
     val selection = browsing.selection
     if (selection == null) return playlistCatalogSources.toSet()
-    val source = browsingBuiltinSource(selection) ?: return emptySet()
+    val source = browsingBuiltinSource(selection)
+        ?: MusicSource.NAVIDROME.takeIf { browsingNavidromeId(selection) != null }
+        ?: return emptySet()
     return accountPlaylistRefreshTargets(source, playlistCatalogSources).toSet()
 }
 

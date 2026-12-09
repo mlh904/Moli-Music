@@ -101,9 +101,17 @@ internal fun resolveSearchSourceScope(
     installedPlugins: List<InstalledMusicPlugin>,
     searchablePlugins: Set<String>,
     activePlugin: PluginAppSource?,
+    navidromeSourceId: String? = null,
 ): SearchSourceScope {
     com.songguomusic.app.data.prefs.browsingNavidromeId(selection)?.let {
         return SearchSourceScope(MusicSource.NAVIDROME, selection, dataSourceId = it)
+    }
+    if (selection == null && remembered == MusicSource.NAVIDROME) {
+        return SearchSourceScope(
+            source = MusicSource.NAVIDROME,
+            dataSourceId = navidromeSourceId,
+            unavailableMessage = navidromeSourceId?.let { null } ?: "请先添加 Navidrome 音乐源后再搜索",
+        )
     }
     val pluginId = selection?.takeIf { it.startsWith("plugin:") }?.substringAfter(':')
     if (pluginId != null) {
@@ -130,8 +138,12 @@ internal fun resolveSearchSourceScope(
         SearchSourceScope(
             source = builtin,
             browsingSelection = selection,
-            unavailableMessage = if (builtin in availableSources) null
-                else "请先登录${builtin.displayName}后再搜索",
+            dataSourceId = navidromeSourceId.takeIf { builtin == MusicSource.NAVIDROME },
+            unavailableMessage = when {
+                builtin == MusicSource.NAVIDROME && navidromeSourceId == null -> "请先添加 Navidrome 音乐源后再搜索"
+                builtin in availableSources -> null
+                else -> "请先登录${builtin.displayName}后再搜索"
+            },
         )
     }
 }

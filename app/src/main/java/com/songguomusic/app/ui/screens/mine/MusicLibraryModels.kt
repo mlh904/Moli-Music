@@ -83,7 +83,7 @@ internal fun playlistCreationTarget(selectedSource: MusicSource?): MusicSource =
     selectedSource ?: MusicSource.LOCAL
 
 internal fun supportsPlaylistCreation(source: MusicSource): Boolean =
-    source in setOf(MusicSource.LOCAL, MusicSource.NETEASE, MusicSource.KUGOU, MusicSource.QQ)
+    source in setOf(MusicSource.LOCAL, MusicSource.NETEASE, MusicSource.KUGOU, MusicSource.QQ, MusicSource.NAVIDROME)
 
 /** Refresh the selected account, or every connected account while the combined tab is visible. */
 internal fun accountPlaylistRefreshTargets(
@@ -91,7 +91,7 @@ internal fun accountPlaylistRefreshTargets(
     availableSources: List<MusicSource>,
 ): List<MusicSource> {
     val connectedAccounts = availableSources.filter { source ->
-        source in setOf(MusicSource.NETEASE, MusicSource.KUGOU, MusicSource.QQ, MusicSource.QISHUI)
+        source in setOf(MusicSource.NETEASE, MusicSource.KUGOU, MusicSource.QQ, MusicSource.QISHUI, MusicSource.NAVIDROME)
     }
     return selectedSource?.takeIf(connectedAccounts::contains)?.let(::listOf)
         ?: if (selectedSource == null) connectedAccounts else emptyList()
@@ -104,16 +104,19 @@ internal fun accountPlaylistRefreshTargets(
 internal fun availablePlaylistSources(
     neteaseLoggedIn: Boolean,
     loggedPlatformSources: Set<MusicSource>,
+    navidromeLoggedIn: Boolean = false,
 ): List<MusicSource> = listOf(
     MusicSource.NETEASE,
     MusicSource.KUGOU,
     MusicSource.QQ,
     MusicSource.QISHUI,
+    MusicSource.NAVIDROME,
     MusicSource.LOCAL,
 ).filter { source ->
     when (source) {
         MusicSource.NETEASE -> neteaseLoggedIn
         MusicSource.LOCAL -> true
+        MusicSource.NAVIDROME -> navidromeLoggedIn
         else -> source in loggedPlatformSources
     }
 }
@@ -129,6 +132,7 @@ internal fun interleavePlaylistsBySource(items: List<UnifiedPlaylistUiModel>): L
         MusicSource.QQ,
         MusicSource.LOCAL,
         MusicSource.QISHUI,
+        MusicSource.NAVIDROME,
     )
     val groups = sourceOrder.associateWith { source ->
         items.asSequence()
@@ -297,7 +301,7 @@ internal fun buildUnifiedPlaylistModels(
                 )
             }
         }
-        listOf(MusicSource.KUGOU, MusicSource.QQ, MusicSource.QISHUI).forEach { source ->
+        listOf(MusicSource.KUGOU, MusicSource.QQ, MusicSource.QISHUI, MusicSource.NAVIDROME).forEach { source ->
             if (platformSessions[source]?.loggedIn != true) return@forEach
             platformPlaylists[source].orEmpty().forEach { playlist ->
                 add(
@@ -313,7 +317,7 @@ internal fun buildUnifiedPlaylistModels(
                             playlist.creatorName.isNotBlank() -> "收藏自 ${playlist.creatorName}"
                             else -> "我收藏的"
                         },
-                        destination = if (source == MusicSource.QQ || source == MusicSource.KUGOU) {
+                        destination = if (source in setOf(MusicSource.QQ, MusicSource.KUGOU, MusicSource.NAVIDROME)) {
                             PlaylistDestination.Platform(playlist)
                         } else null,
                         owned = playlist.owned,

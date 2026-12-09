@@ -55,6 +55,7 @@ import com.songguomusic.app.data.db.PlaylistEntity
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.model.LibraryCategory
 import com.songguomusic.app.data.prefs.browsingBuiltinSource
+import com.songguomusic.app.data.prefs.browsingNavidromeId
 import com.songguomusic.app.data.prefs.browsingPluginId
 import com.songguomusic.app.data.remote.PlatformPlaylist
 import com.songguomusic.app.ui.components.PageCardMetrics
@@ -125,6 +126,7 @@ fun MineScreen(
     val qqSession by viewModel.qqSession.collectAsStateWithLifecycle()
     val kugouSession by viewModel.kugouSession.collectAsStateWithLifecycle()
     val qishuiSession by viewModel.qishuiSession.collectAsStateWithLifecycle()
+    val navidromeSession by viewModel.navidromeSession.collectAsStateWithLifecycle()
     var activeGlassColor by remember { mutableStateOf(playbackGlassColor) }
     var animatePaletteChanges by remember { mutableStateOf(false) }
     LaunchedEffect(isPageActive, playbackGlassColor) {
@@ -174,11 +176,12 @@ fun MineScreen(
         releaseCoveredRootScroll(listState, isPageActive)
     }
 
-    val platformSessions = remember(qqSession, kugouSession, qishuiSession) {
+    val platformSessions = remember(qqSession, kugouSession, qishuiSession, navidromeSession) {
         mapOf(
             MusicSource.QQ to qqSession,
             MusicSource.KUGOU to kugouSession,
             MusicSource.QISHUI to qishuiSession,
+            MusicSource.NAVIDROME to navidromeSession,
         )
     }
     val accountLoadingSources = remember(cloudLoading, platformPlaylistLoading, catalogRefreshStates) {
@@ -219,7 +222,7 @@ fun MineScreen(
     val unifiedPlaylists = remember(baselinePlaylists, pluginPlaylists, selectedPluginId, playlistOrder) {
         applyPlaylistOrder(if (selectedPluginId != null) pluginPlaylists else baselinePlaylists, playlistOrder)
     }
-    val availableSources = remember(neteaseSession, qqSession, kugouSession, qishuiSession) {
+    val availableSources = remember(neteaseSession, qqSession, kugouSession, qishuiSession, navidromeSession) {
         availablePlaylistSources(
             neteaseLoggedIn = neteaseSession != null,
             loggedPlatformSources = buildSet {
@@ -227,17 +230,21 @@ fun MineScreen(
                 if (qqSession?.loggedIn == true) add(MusicSource.QQ)
                 if (qishuiSession?.loggedIn == true) add(MusicSource.QISHUI)
             },
+            navidromeLoggedIn = navidromeSession?.loggedIn == true,
         )
     }
-    val effectivePlaylistSource = selectedBuiltin ?: MusicSource.PLUGIN.takeIf { selectedPluginId != null }
-    val builtinLoginRequired = selectedBuiltin != null && selectedBuiltin !in availableSources
+    val selectedNavidrome = browsingNavidromeId(browsingSelection)
+    val effectivePlaylistSource = selectedBuiltin
+        ?: MusicSource.NAVIDROME.takeIf { selectedNavidrome != null }
+        ?: MusicSource.PLUGIN.takeIf { selectedPluginId != null }
+    val builtinLoginRequired = effectivePlaylistSource != null && effectivePlaylistSource !in availableSources
     val accountIds = remember(neteaseSession, platformSessions) {
         buildMap {
             put(MusicSource.LOCAL, "local")
             neteaseSession?.let { put(MusicSource.NETEASE, it.profile.userId.toString()) }
-            platformSessions.forEach { (source, session) ->
-                if (session?.loggedIn == true) put(source, session.userId)
-            }
+        platformSessions.forEach { (source, session) ->
+            if (session?.loggedIn == true) put(source, session.userId)
+        }
         }
     }
     val selectedAccounts = remember(accountIds, effectivePlaylistSource) {
@@ -275,7 +282,9 @@ fun MineScreen(
         collectionState.loading
     val libraryContentLoading = !browsingSourceReady || playlistCatalogRefreshing || requestedCollectionLoading ||
         (activePlugin != null && (!pluginStateCurrent || pluginLibraryState.loading))
-    val scopedSourceName = selectedBuiltin?.displayName ?: activePlugin?.name
+    val scopedSourceName = selectedBuiltin?.displayName
+        ?: "Navidrome".takeIf { selectedNavidrome != null }
+        ?: activePlugin?.name
         ?: "插件音源".takeIf { selectedPluginId != null }
     val pluginLoginRequired = activePlugin != null && activePlugin.accountId == null && "signIn" in activePlugin.capabilities
     val refreshesLocal = selectedBuiltin == MusicSource.LOCAL || browsingSelection == null

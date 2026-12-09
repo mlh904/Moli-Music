@@ -80,7 +80,8 @@ class MineViewModel @Inject constructor(
     private enum class AccountWork(val catalog: MusicSource? = null, val profile: MusicSource? = null) {
         NETEASE_SESSION, NETEASE_PLAYLISTS(catalog = MusicSource.NETEASE), NETEASE_LIKES,
         QQ_PLAYLISTS(catalog = MusicSource.QQ), KUGOU_PLAYLISTS(catalog = MusicSource.KUGOU),
-        QISHUI_PLAYLISTS(catalog = MusicSource.QISHUI), QQ_PROFILE(profile = MusicSource.QQ),
+        QISHUI_PLAYLISTS(catalog = MusicSource.QISHUI), NAVIDROME_PLAYLISTS(catalog = MusicSource.NAVIDROME),
+        QQ_PROFILE(profile = MusicSource.QQ),
         KUGOU_PROFILE(profile = MusicSource.KUGOU), QISHUI_PROFILE(profile = MusicSource.QISHUI),
     }
 
@@ -151,6 +152,8 @@ class MineViewModel @Inject constructor(
     val savedKugouStatus: StateFlow<String> = _savedKugouStatus
     private var savedKugouJob: Job? = null
     val qishuiSession: StateFlow<PlatformSession?> = platformAccountRepository.session(MusicSource.QISHUI)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val navidromeSession: StateFlow<PlatformSession?> = platformAccountRepository.session(MusicSource.NAVIDROME)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private var loginPollingJob: Job? = null
     private var platformQrPollingJob: Job? = null
@@ -263,6 +266,7 @@ class MineViewModel @Inject constructor(
             MusicSource.QQ to qqSession,
             MusicSource.KUGOU to kugouSession,
             MusicSource.QISHUI to qishuiSession,
+            MusicSource.NAVIDROME to navidromeSession,
         ).forEach { (source, sessionFlow) ->
             viewModelScope.launch {
                 sessionFlow.map { it?.takeIf(PlatformSession::loggedIn)?.userId }
@@ -270,15 +274,15 @@ class MineViewModel @Inject constructor(
                         platformRefreshJobs[source]?.cancel()
                         platformProfileJobs[source]?.cancel()
                         val work = platformAccountWork(source)
-                        val profile = AccountWork.entries.first { it.profile == source }
+                        val profile = AccountWork.entries.firstOrNull { it.profile == source }
                         visibilityWork.cancel(work)
-                        visibilityWork.cancel(profile)
+                        profile?.let(visibilityWork::cancel)
                         if (accountId == null) {
                             platformPlaylists.value = platformPlaylists.value - source
                         } else {
                             runCatching { platformAccountRepository.restoreCachedPlaylists(source) }
                                 .onFailure { if (it is CancellationException) throw it }
-                            requestAccountWork(profile)
+                            profile?.let(::requestAccountWork)
                             requestAccountWork(work)
                         }
                     }
@@ -404,7 +408,8 @@ class MineViewModel @Inject constructor(
                         .onFailure { if (it is CancellationException) throw it }
                 }
             }
-            AccountWork.QQ_PLAYLISTS, AccountWork.KUGOU_PLAYLISTS, AccountWork.QISHUI_PLAYLISTS ->
+            AccountWork.QQ_PLAYLISTS, AccountWork.KUGOU_PLAYLISTS, AccountWork.QISHUI_PLAYLISTS,
+            AccountWork.NAVIDROME_PLAYLISTS ->
                 refreshPlatformPlaylists(checkNotNull(work.catalog), forceRefresh = false, refreshProfile = false)
             AccountWork.QQ_PROFILE, AccountWork.KUGOU_PROFILE, AccountWork.QISHUI_PROFILE ->
                 refreshPlatformProfile(checkNotNull(work.profile))
@@ -415,6 +420,7 @@ class MineViewModel @Inject constructor(
         MusicSource.QQ -> AccountWork.QQ_PLAYLISTS
         MusicSource.KUGOU -> AccountWork.KUGOU_PLAYLISTS
         MusicSource.QISHUI -> AccountWork.QISHUI_PLAYLISTS
+        MusicSource.NAVIDROME -> AccountWork.NAVIDROME_PLAYLISTS
         else -> error("Unsupported account refresh source")
     }
 
@@ -434,8 +440,12 @@ class MineViewModel @Inject constructor(
                         val updated = platformAccountRepository.createPlaylist(source, name)
                         platformPlaylists.value = platformPlaylists.value + (source to updated)
                     }
-                    MusicSource.QISHUI, MusicSource.SPOTIFY, MusicSource.PLUGIN, MusicSource.NAVIDROME -> {
+                    MusicSource.QISHUI, MusicSource.SPOTIFY, MusicSource.PLUGIN -> {
                         error("${source.displayName}暂不支持在应用内创建歌单")
+                    }
+                    MusicSource.NAVIDROME -> {
+                        val updated = platformAccountRepository.createPlaylist(source, name)
+                        platformPlaylists.value = platformPlaylists.value + (source to updated)
                     }
                 }
             }.onSuccess {
@@ -673,7 +683,7 @@ class MineViewModel @Inject constructor(
     }
 
     private fun refreshPlatformPlaylists(source: MusicSource, forceRefresh: Boolean, refreshProfile: Boolean = true) {
-        if (source !in setOf(MusicSource.QQ, MusicSource.KUGOU, MusicSource.QISHUI)) return
+        if (source !in setOf(MusicSource.QQ, MusicSource.KUGOU, MusicSource.QISHUI, MusicSource.NAVIDROME)) return
         if (!forceRefresh && platformRefreshJobs[source]?.isActive == true) return
         val generation = (platformRefreshGenerations[source] ?: 0L) + 1L
         platformRefreshGenerations[source] = generation
