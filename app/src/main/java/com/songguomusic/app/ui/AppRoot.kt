@@ -624,7 +624,10 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
     val browsingBuiltin = browsingBuiltinSource(browsingSourceSelection)
     val browsingPlugin = rootAccountViewModel?.activePluginSource?.collectAsStateWithLifecycle()?.value
         ?.takeIf { browsingSourceSelection == "plugin:${it.id}" }
+    val navidromeSourceModel: com.songguomusic.app.ui.screens.sources.NavidromeSourceViewModel = hiltViewModel(key = "root-navidrome-source")
+    val navidromeSelection by navidromeSourceModel.selection.collectAsStateWithLifecycle()
     val browsingSourceName = browsingBuiltin?.displayName ?: browsingPlugin?.name
+        ?: navidromeSelection?.takeIf { "navidrome:${it.id}" == browsingSourceSelection }?.source?.name
     val browsingAvatarUrl = when (browsingBuiltin) {
         MusicSource.NETEASE -> rootAccountViewModel?.neteaseSession?.collectAsStateWithLifecycle()?.value?.profile?.avatarUrl
         MusicSource.QQ -> rootAccountViewModel?.qqSession?.collectAsStateWithLifecycle()?.value
@@ -957,6 +960,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
         )?.let { navController.popBackStack(it, inclusive = false) }
     }
 
+    var musicSourcesRequest by remember { mutableStateOf(0) }
     fun showTopLevelPage(page: Int, fromDock: Boolean = false) {
         if (homeSearchActive || librarySearchActive || queueOwnsInputNow()) return
         chromeScrollMotion.reveal()
@@ -2163,6 +2167,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                     }
                                 }
                                 3 -> SettingsScreen(
+                                    musicSourcesRequest = musicSourcesRequest,
                                     updateViewModel = updateViewModel,
                                     playbackGlassColor = miniBarColor,
                                     topLevelPage = true,
@@ -3291,6 +3296,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                     loginRequestKey = sourceLoginRequest,
                                     onLoginRequestConsumed = { sourceLoginRequest = null },
                                     onDismiss = { rootCardState.close() },
+                                    onOpenMusicSources = { musicSourcesRequest++; showTopLevelPage(3) },
                                     onSettingsDuringClose = { false },
                                     onSettingsTransferFinished = { _, _ -> })
                             },
@@ -3305,7 +3311,8 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                         onDismiss = { rootAccountsVisible = false; homeAccountsActive = false; sourceLoginRequest = null },
                         loginRequestKey = sourceLoginRequest,
                         onLoginRequestConsumed = { sourceLoginRequest = null },
-                        onSettingsDuringClose = { false },
+                        onOpenMusicSources = { musicSourcesRequest++; showTopLevelPage(3) },
+                                    onSettingsDuringClose = { false },
                         onSettingsTransferFinished = { _, _ -> },
                         onLegacyPanelChanged = { legacyAccountPanel = it })
                 }

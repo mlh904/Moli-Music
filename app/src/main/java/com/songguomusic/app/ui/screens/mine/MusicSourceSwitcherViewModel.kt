@@ -29,11 +29,17 @@ internal data class MusicSourceSwitcherState(
 /** Source selection is a persisted browsing preference. */
 @HiltViewModel
 internal class MusicSourceSwitcherViewModel @Inject constructor(
+    private val sourcesRepository: com.songguomusic.app.data.sources.MusicDataSourceRepository,
     private val layout: MineLayoutRepository,
     private val pluginsRepository: MusicPluginRepository,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(MusicSourceSwitcherState())
     val state = mutableState.asStateFlow()
+    val sources = sourcesRepository.sources
+    fun selectNavidrome(id: String) {
+        cancelPendingOpen()
+        saveSelection("navidrome:$id")
+    }
     val plugins = pluginsRepository.store.plugins
     private var pendingSelection: String? = null
     private var initializationJob: Job? = null

@@ -42,6 +42,7 @@ import com.songguomusic.app.update.UpdateActionButton
 internal fun NavidromeBrowserSection(
     viewModel: NavidromeBrowserViewModel,
     containerColor: Color, borderColor: Color, interactive: Boolean, onBack: () -> Unit,
+    embedded: Boolean = false,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val page = state.page
@@ -89,7 +90,7 @@ internal fun NavidromeBrowserSection(
                 containerColor = containerColor, borderColor = borderColor, contentColor = MaterialTheme.colorScheme.onSurface)
         }
         // Fixed scroll viewport avoids unbounded nested lazy measurement in settings' scrolling detail.
-        LazyColumn(Modifier.fillMaxWidth().height(420.dp).testTag("navidrome_library_list"), state = listState) {
+        LazyColumn(Modifier.fillMaxWidth().then(if (embedded) Modifier.weight(1f) else Modifier.height(420.dp)).testTag("navidrome_library_list"), state = listState) {
             if (page == NavidromePage.Artists && state.folders.isNotEmpty()) {
                 item("folders-title") { Text("音乐文件夹", style = MaterialTheme.typography.bodySmall) }
                 item("all-folders") {

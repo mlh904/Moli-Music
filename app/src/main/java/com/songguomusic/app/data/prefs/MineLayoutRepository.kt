@@ -82,8 +82,12 @@ internal fun browsingBuiltinSource(selection: String?): MusicSource? =
 internal fun browsingPluginId(selection: String?): String? =
     selection?.takeIf { it.startsWith("plugin:") }?.removePrefix("plugin:")?.takeIf(BrowsingPluginId::matches)
 
+internal fun browsingNavidromeId(selection: String?): String? =
+    selection?.takeIf { it.startsWith("navidrome:") }?.removePrefix("navidrome:")
+        ?.takeIf { it.matches(Regex("[a-zA-Z0-9-]{1,100}")) }
+
 internal fun normalizeSourceSwitcherSelection(value: String?): String? =
-    value?.takeIf { browsingBuiltinSource(it) != null || browsingPluginId(it) != null }
+    value?.takeIf { browsingBuiltinSource(it) != null || browsingPluginId(it) != null || browsingNavidromeId(it) != null }
 
 internal fun sanitizePlaylistOrder(order: List<String>): List<String> =
     order.asSequence()

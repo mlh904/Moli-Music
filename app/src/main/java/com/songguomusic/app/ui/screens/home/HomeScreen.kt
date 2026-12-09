@@ -158,6 +158,12 @@ fun HomeScreen(
     onTrayVisibilityChanged: (Boolean) -> Unit = {},
     browseBottomPadding: (() -> Dp)? = null,
 ) {
+    if (com.songguomusic.app.ui.screens.sources.SelectedNavidromePage(
+        com.songguomusic.app.ui.screens.sources.NavidromeRootTab.HOME,
+        onBack = {})) {
+        LaunchedEffect(Unit) { onContentReady(true); onScrollAtTopChanged(true) }
+        return
+    }
     val pluginSurfaceOwner = remember(viewModel) { Any() }
     LifecycleResumeEffect(viewModel, isPageActive, isBackdropExposed) {
         // A visible sampled underlay is still a real display consumer even after

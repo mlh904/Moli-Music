@@ -245,6 +245,7 @@ class SettingsViewModel @Inject constructor(
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 internal fun SettingsScreen(
     updateViewModel: UpdateViewModel,
+    musicSourcesRequest: Int = 0,
     playbackGlassColor: Color = Color(0xFF33573E),
     viewModel: SettingsViewModel = hiltViewModel(),
     onDismiss: () -> Unit,
@@ -284,6 +285,13 @@ internal fun SettingsScreen(
     val downloadsMuted = SettingsReferenceGlassSecondaryInk
 
     val expansion = rememberSettingsCategoryExpansion()
+    var handledMusicSourcesRequest by remember { mutableStateOf(0) }
+    LaunchedEffect(musicSourcesRequest, pageActive) {
+        if (musicSourcesRequest > handledMusicSourcesRequest && pageActive) {
+            handledMusicSourcesRequest = musicSourcesRequest
+            expansion.open(SettingsCategory.MUSIC_SOURCES)
+        }
+    }
     val category = expansion.category
     val pluginViewModel: PluginManagementViewModel = hiltViewModel(key = "settings-plugin-management")
     val pluginState by pluginViewModel.state.collectAsStateWithLifecycle()

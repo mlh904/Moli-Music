@@ -917,6 +917,11 @@ fun SearchScreen(
     onOpenPlayer: () -> Unit,
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
+    if (com.songguomusic.app.ui.screens.sources.SelectedNavidromePage(
+        com.songguomusic.app.ui.screens.sources.NavidromeRootTab.SEARCH,
+        onBack = onBack)) {
+        return
+    }
     val localResults by viewModel.localResults.collectAsStateWithLifecycle()
     val onlineResults by viewModel.onlineResults.collectAsStateWithLifecycle()
     val artistResults by viewModel.artistResults.collectAsStateWithLifecycle()

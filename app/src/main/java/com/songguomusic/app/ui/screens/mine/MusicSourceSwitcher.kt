@@ -132,11 +132,13 @@ internal fun MusicSourceSwitcher(
     onBackStateChanged: (Boolean) -> Unit = {},
     loginRequestKey: String? = null,
     onLoginRequestConsumed: () -> Unit = {},
+    onOpenMusicSources: () -> Unit = {},
 ) {
     val viewModel: MusicSourceSwitcherViewModel = hiltViewModel(key = "source-switcher")
     val pluginViewModel: PluginManagementViewModel = hiltViewModel(key = "source-switcher-plugin")
     val state by viewModel.state.collectAsStateWithLifecycle()
     val plugins by viewModel.plugins.collectAsStateWithLifecycle()
+    val sources by viewModel.sources.collectAsStateWithLifecycle(initialValue = emptyList())
     val pluginState by pluginViewModel.state.collectAsStateWithLifecycle()
     val pluginRequest = if (pluginState.loginInProgress)
         pluginViewModel.repository.loginRequest.collectAsStateWithLifecycle().value else null
@@ -528,6 +530,23 @@ internal fun MusicSourceSwitcher(
                                 }
                             },
                         )
+                    }
+                }
+                sources.filter { it.protocolId == "navidrome" }.forEach { source ->
+                    item(key = "navidrome:${source.id}", contentType = "source-account") {
+                        SourceRow(title = source.name, subtitle = "Navidrome · Subsonic",
+                            selected = state.selection == "navidrome:${source.id}", enabled = enabled,
+                            testTag = "source_select_navidrome_${source.id}", reserveActionSpace = complete,
+                            logo = { MusicSourceMark("builtin:NAVIDROME", Modifier.size(44.dp)) },
+                            onClick = { viewModel.selectNavidrome(source.id); currentSelectionFinished() })
+                    }
+                }
+                if (sources.none { it.protocolId == "navidrome" }) {
+                    item(key = "navidrome:add", contentType = "source-account") {
+                        SourceRow(title = "Navidrome", subtitle = "添加音乐数据源", selected = false,
+                            enabled = enabled, testTag = "source_add_navidrome", reserveActionSpace = complete,
+                            logo = { MusicSourceMark("builtin:NAVIDROME", Modifier.size(44.dp)) },
+                            onClick = onOpenMusicSources)
                     }
                 }
                 if (complete) {

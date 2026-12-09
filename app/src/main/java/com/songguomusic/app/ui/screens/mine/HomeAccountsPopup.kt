@@ -136,6 +136,7 @@ internal fun HomeAccountsPopup(
     loginRequestKey: String? = null,
     onLoginRequestConsumed: () -> Unit = {},
     onLegacyPanelChanged: ((GlassPanelMotion?) -> Unit)? = null,
+    onOpenMusicSources: () -> Unit = {},
 ) {
     val content = rememberHomeAccountsContent(viewModel, playbackGlassColor)
     val shared = LocalRootCardSlotBridge.current
@@ -149,7 +150,7 @@ internal fun HomeAccountsPopup(
     if (visible) CompositionLocalProvider(LocalPagerTapRecovery provides null) {
         HomeAccountsWindow(viewModel, playbackGlassColor, horizontalPadding, content, onDismiss,
             onSettingsDuringClose, onSettingsTransferFinished, entryHandoff, loginRequestKey, onLoginRequestConsumed,
-            onLegacyPanelChanged)
+            onLegacyPanelChanged, onOpenMusicSources)
     }
 }
 
@@ -167,6 +168,7 @@ private fun HomeAccountsWindow(
     loginRequestKey: String?,
     onLoginRequestConsumed: () -> Unit,
     onLegacyPanelChanged: ((GlassPanelMotion?) -> Unit)?,
+    onOpenMusicSources: () -> Unit,
 ) {
     val shared = LocalRootCardSlotBridge.current
     val accounts = content.accounts
@@ -379,6 +381,7 @@ private fun HomeAccountsWindow(
                                                     if (source == MusicSource.NETEASE) viewModel.logoutNetease()
                                                     else viewModel.logoutPlatform(source)
                                                 },
+                                                onOpenMusicSources = { dismiss(); onOpenMusicSources() },
                                                 onSourceSelected = ::dismiss,
                                                 onCompactDismiss = ::dismiss,
                                                 modifier = Modifier.fillMaxWidth().heightIn(max = 540.dp),
