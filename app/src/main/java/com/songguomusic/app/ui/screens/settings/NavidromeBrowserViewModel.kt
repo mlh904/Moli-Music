@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal sealed interface NavidromePage {
+    data object Home : NavidromePage
+    data class Recommendation(val kind: NavidromeRecommendation) : NavidromePage
     data object Artists : NavidromePage
     data object Albums : NavidromePage
     data class Artist(val id: String, val title: String) : NavidromePage
@@ -30,6 +32,8 @@ internal data class NavidromeBrowserState(
     val artists: List<NavidromeArtist> = emptyList(),
     val albums: List<NavidromeAlbum> = emptyList(),
     val songs: List<Song> = emptyList(),
+    val recommendations: Map<NavidromeRecommendation, List<Song>> = emptyMap(),
+    val recommendationErrors: Map<NavidromeRecommendation, String> = emptyMap(),
     val query: String = "",
     val loading: Boolean = false,
     val error: String? = null,
@@ -48,10 +52,10 @@ internal class NavidromeBrowserViewModel @Inject constructor(
     private var job: Job? = null
     private var generation = 0L
 
-    fun open(id: String, name: String) {
+    fun open(id: String, name: String, page: NavidromePage = NavidromePage.Artists) {
         if (state.value.sourceId == id) return
         close()
-        mutableState.value = NavidromeBrowserState(sourceId = id, sourceName = name)
+        mutableState.value = NavidromeBrowserState(sourceId = id, sourceName = name, page = page)
         load(folders = true)
     }
     fun close() {
@@ -81,7 +85,13 @@ internal class NavidromeBrowserViewModel @Inject constructor(
         val query = state.value.query.trim()
         if (query.isNotEmpty()) show(NavidromePage.Search(query))
     }
-    fun retry() = load(folders = state.value.folders.isEmpty())
+    fun retry() {
+        val page = state.value.page
+        if (page is NavidromePage.Recommendation) mutableState.update {
+            it.copy(recommendations = it.recommendations - page.kind)
+        }
+        load(folders = state.value.folders.isEmpty())
+    }
     fun more() { if (state.value.hasMore && !state.value.loading) load(append = true) }
 
     private fun load(append: Boolean = false, folders: Boolean = false) {
@@ -106,6 +116,27 @@ internal class NavidromeBrowserViewModel @Inject constructor(
                 var songs = emptyList<Song>()
                 var hasMore = false
                 when (page) {
+                    NavidromePage.Home -> {
+                        for (kind in NavidromeRecommendation.entries) {
+                            try {
+                                val tracks = current.recommendations[kind] ?: repository.recommendations(id, kind)
+                                if (ticket != generation) return@launch
+                                mutableState.update { it.copy(recommendations = it.recommendations + (kind to tracks),
+                                    recommendationErrors = it.recommendationErrors - kind) }
+                            } catch (e: Exception) {
+                                if (e is CancellationException) throw e
+                                if (ticket != generation) return@launch
+                                mutableState.update { it.copy(recommendationErrors = it.recommendationErrors +
+                                    (kind to ((e as? SourceConnectionException)?.reason ?: "推荐读取失败，请重试"))) }
+                            }
+                        }
+                    }
+                    is NavidromePage.Recommendation -> {
+                        songs = current.recommendations[page.kind] ?: repository.recommendations(id, page.kind)
+                        if (ticket != generation) return@launch
+                        mutableState.update { it.copy(recommendations = it.recommendations + (page.kind to songs),
+                            recommendationErrors = it.recommendationErrors - page.kind) }
+                    }
                     NavidromePage.Artists -> artists = repository.getArtists(id, current.folderId)
                     NavidromePage.Albums -> {
                         albums = repository.getAlbumList2(id, current.folderId, offset)

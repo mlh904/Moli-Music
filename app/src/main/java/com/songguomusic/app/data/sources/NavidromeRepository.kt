@@ -80,6 +80,12 @@ class NavidromeRepository @Inject internal constructor(
         NavidromeSearch(result.objects("artist").map { session.artist(it) },
             result.objects("album").map { session.album(it) }, result.objects("song").map { session.song(it) })
     }
+    internal suspend fun recommendations(sourceId: String, kind: NavidromeRecommendation): List<Song> = withContext(Dispatchers.IO) {
+        val session = session(sourceId)
+        navidromeRecommendationRecords(kind) { endpoint, params -> session.get(endpoint, params) }
+            .map { session.song(it) }
+    }
+
     /** Refresh metadata and auth under the current saved account for each actual queue selection. */
     suspend fun resolvePlayback(song: Song): Song = withContext(Dispatchers.IO) {
         val sourceId = song.dataSourceId ?: throw SourceConnectionException("歌曲缺少音乐源标识")

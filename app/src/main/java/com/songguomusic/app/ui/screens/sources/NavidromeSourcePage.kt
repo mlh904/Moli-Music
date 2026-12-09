@@ -47,7 +47,9 @@ internal fun SelectedNavidromePage(tab: NavidromeRootTab, onBack: () -> Unit): B
     val browser: NavidromeBrowserViewModel = hiltViewModel(key = "root-navidrome-${tab.name}")
     LaunchedEffect(source.id, source.name, source.credentialCiphertext, source.address) {
         browser.close()
-        browser.open(source.id, source.name)
+        browser.open(source.id, source.name, if (tab == NavidromeRootTab.HOME)
+            com.songguomusic.app.ui.screens.settings.NavidromePage.Home else
+            com.songguomusic.app.ui.screens.settings.NavidromePage.Artists)
     }
     BackHandler { if (!browser.back()) onBack() }
     Column(Modifier.fillMaxSize().padding(top = 48.dp, start = 18.dp, end = 18.dp, bottom = 144.dp)) {

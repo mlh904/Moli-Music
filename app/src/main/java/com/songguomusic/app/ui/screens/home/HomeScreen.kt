@@ -966,7 +966,7 @@ private fun PluginHomeRecommendations(
     }
 }
 
-private data class RecommendationVisual(
+internal data class RecommendationVisual(
     val provider: RecommendationProvider?,
     val start: Color,
     val end: Color,
@@ -990,7 +990,7 @@ private data class RecommendationVisual(
 }
 
 @Composable
-private fun RecommendationStrip(
+internal fun RecommendationStrip(
     visual: RecommendationVisual,
     clickEnabled: Boolean,
     onClick: () -> Unit,

@@ -32,6 +32,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.songguomusic.app.data.model.MusicSource
+import com.songguomusic.app.data.sources.NavidromeRecommendation
+import com.songguomusic.app.ui.screens.home.RecommendationStrip
+import com.songguomusic.app.ui.screens.home.RecommendationVisual
 import com.songguomusic.app.ui.components.SongRow
 import com.songguomusic.app.ui.components.settingsDetailSurface
 import com.songguomusic.app.ui.theme.SongOutlinedTextField as OutlinedTextField
@@ -78,6 +82,8 @@ internal fun NavidromeBrowserSection(
                 containerColor = containerColor, borderColor = borderColor, contentColor = MaterialTheme.colorScheme.onSurface)
         }
         Text(when (page) {
+            NavidromePage.Home -> "Navidrome 推荐"
+            is NavidromePage.Recommendation -> "${page.kind.title} · Navidrome"
             NavidromePage.Artists -> "艺人"
             NavidromePage.Albums -> "专辑"
             is NavidromePage.Artist -> page.title
@@ -91,6 +97,20 @@ internal fun NavidromeBrowserSection(
         }
         // Fixed scroll viewport avoids unbounded nested lazy measurement in settings' scrolling detail.
         LazyColumn(Modifier.fillMaxWidth().then(if (embedded) Modifier.weight(1f) else Modifier.height(420.dp)).testTag("navidrome_library_list"), state = listState) {
+            if (page == NavidromePage.Home) {
+                items(NavidromeRecommendation.entries, key = { "recommendation:${it.name}" }) { kind ->
+                    val songs = state.recommendations[kind].orEmpty()
+                    RecommendationStrip(RecommendationVisual(null,
+                        MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer,
+                        "Navidrome · ${state.sourceName}",
+                        state.recommendationErrors[kind] ?: if (kind !in state.recommendations) "正在加载…" else "${songs.size} 首",
+                        songs = songs, title = "${kind.title} · Navidrome", source = MusicSource.NAVIDROME,
+                        returnKey = "navidrome:${state.sourceId}:${kind.name}"),
+                        clickEnabled = interactive && !state.loading,
+                        onClick = { viewModel.show(NavidromePage.Recommendation(kind)) },
+                        modifier = Modifier.padding(bottom = 12.dp))
+                }
+            }
             if (page == NavidromePage.Artists && state.folders.isNotEmpty()) {
                 item("folders-title") { Text("音乐文件夹", style = MaterialTheme.typography.bodySmall) }
                 item("all-folders") {
@@ -124,7 +144,7 @@ internal fun NavidromeBrowserSection(
                 }
             }
             if (state.loading) item("loading") { Text("正在加载…", style = MaterialTheme.typography.bodyMedium) }
-            if (!state.loading && state.error == null && state.artists.isEmpty() && state.albums.isEmpty() && state.songs.isEmpty()) {
+            if (page != NavidromePage.Home && !state.loading && state.error == null && state.artists.isEmpty() && state.albums.isEmpty() && state.songs.isEmpty()) {
                 item("empty") { Text("暂无内容", style = MaterialTheme.typography.bodyMedium) }
             }
             if (state.hasMore) item("more") {
