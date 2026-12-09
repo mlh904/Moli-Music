@@ -833,12 +833,8 @@ class NowPlayingViewModel @Inject constructor(
         platformPlaylists.value = emptyList()
         viewModelScope.launch {
             try {
-                val loaded = if (source == MusicSource.NAVIDROME) {
-                    navidrome.playlists(checkNotNull(song.dataSourceId)).map {
-                        PlatformPlaylist(source, it.id, it.name, it.count,
-                            platformData = mapOf("dataSourceId" to checkNotNull(song.dataSourceId)))
-                    }
-                } else platformAccountRepository.loadPlaylists(source, pluginId = song.pluginId)
+                val loaded = if (source == MusicSource.NAVIDROME) navidrome.platformPlaylists(checkNotNull(song.dataSourceId))
+                else platformAccountRepository.loadPlaylists(source, pluginId = song.pluginId)
                 if (request != platformPlaylistRequest ||
                     (source == MusicSource.PLUGIN && platformAccountRepository.pluginSongAccountOwner(song) != requestedOwner)) return@launch
                 platformPlaylists.value = loaded.filter { it.writable && it.source == source &&

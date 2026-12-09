@@ -66,6 +66,7 @@ class LyricsRepository @Inject constructor(
     private val neteaseAccounts: NeteaseAccountRepository,
     private val platformAccounts: PlatformAccountRepository,
     private val diskCache: LyricsDiskCache,
+    private val navidrome: com.songguomusic.app.data.sources.NavidromeRepository,
 ) {
 
     companion object {
@@ -353,7 +354,12 @@ class LyricsRepository @Inject constructor(
             musicPlugins.store.plugins.map { OwnerEvent(pluginOwner(song.pluginId.orEmpty(), it)) },
             musicPlugins.accountChanges.filter { it == song.pluginId }.map { OwnerEvent(invalidate = true) },
         )
-        MusicSource.LOCAL, MusicSource.SPOTIFY, MusicSource.NAVIDROME -> flowOf(OwnerEvent(LyricsOwnerScope("LRCLIB:${song.source.name}", null)))
+        MusicSource.NAVIDROME -> navidrome.sourceChanges.map { records ->
+            val source = records.firstOrNull { it.id == song.dataSourceId }
+            OwnerEvent(LyricsOwnerScope(source?.let { "NAVIDROME:${it.id}:${navidrome.owner(it.id)}" }, null,
+                eligible = source != null))
+        }
+        MusicSource.LOCAL, MusicSource.SPOTIFY -> flowOf(OwnerEvent(LyricsOwnerScope("LRCLIB:${song.source.name}", null)))
     }
 
     private suspend fun captureOwner(song: Song): LyricsOwnerScope = when (song.source) {
@@ -361,7 +367,8 @@ class LyricsRepository @Inject constructor(
         MusicSource.QQ, MusicSource.KUGOU, MusicSource.QISHUI -> platformOwner(song.source, platformAccounts.session(song.source).first())
         MusicSource.PLUGIN -> pluginOwner(song.pluginId.orEmpty(), musicPlugins.store.plugins.value)
         // These routes call the independent LRCLIB endpoint without a source account credential.
-        MusicSource.LOCAL, MusicSource.SPOTIFY, MusicSource.NAVIDROME -> LyricsOwnerScope("LRCLIB:${song.source.name}", null)
+        MusicSource.NAVIDROME -> LyricsOwnerScope(song.dataSourceId?.let { "NAVIDROME:$it:${navidrome.owner(it)}" }, null)
+        MusicSource.LOCAL, MusicSource.SPOTIFY -> LyricsOwnerScope("LRCLIB:${song.source.name}", null)
     }
 
     private fun neteaseOwner(session: NeteaseSession?): LyricsOwnerScope {
@@ -392,6 +399,7 @@ class LyricsRepository @Inject constructor(
     }
 
     private suspend fun loadPlatformPayload(song: Song): PlatformLyricsPayload? = when (lyricsRouteFor(song.source)) {
+        LyricsRoute.NAVIDROME -> navidrome.lyrics(song)?.let { PlatformLyricsPayload(it) }
         LyricsRoute.PLUGIN -> null
         LyricsRoute.NETEASE -> loadFromProvider(neteaseLyricsProvider, song)
         LyricsRoute.QQ -> loadFromProvider(qqLyricsProvider, song)
@@ -480,7 +488,7 @@ internal fun PlatformLyricsPayload.restoreLegacyWordTiming(source: MusicSource):
     }
 }
 
-internal enum class LyricsRoute { LOCAL, NETEASE, QQ, KUGOU, QISHUI, LRCLIB, PLUGIN }
+internal enum class LyricsRoute { LOCAL, NETEASE, QQ, KUGOU, QISHUI, LRCLIB, PLUGIN, NAVIDROME }
 
 internal fun lyricsRouteFor(source: MusicSource): LyricsRoute = when (source) {
     MusicSource.LOCAL -> LyricsRoute.LOCAL
@@ -488,7 +496,8 @@ internal fun lyricsRouteFor(source: MusicSource): LyricsRoute = when (source) {
     MusicSource.QQ -> LyricsRoute.QQ
     MusicSource.KUGOU -> LyricsRoute.KUGOU
     MusicSource.QISHUI -> LyricsRoute.QISHUI
-    MusicSource.SPOTIFY, MusicSource.NAVIDROME -> LyricsRoute.LRCLIB
+    MusicSource.SPOTIFY -> LyricsRoute.LRCLIB
+    MusicSource.NAVIDROME -> LyricsRoute.NAVIDROME
     MusicSource.PLUGIN -> LyricsRoute.PLUGIN
 }
 

@@ -143,8 +143,25 @@ class HomeViewModel @Inject constructor(
     private val recommendationLayoutRepository: RecommendationLayoutRepository,
     private val pluginAppRepository: PluginAppRepository,
     mineLayoutRepository: MineLayoutRepository,
+    internal val navidrome: com.songguomusic.app.data.sources.NavidromeRepository,
 ) : ViewModel() {
 
+    internal val navidromeSource = navidrome.activeSource
+    internal val navidromeRecommendations = MutableStateFlow<Map<com.songguomusic.app.data.sources.NavidromeRecommendation, List<Song>>>(emptyMap())
+    internal val navidromeError = MutableStateFlow<String?>(null)
+    init {
+        viewModelScope.launch {
+            navidromeSource.collectLatest { source ->
+                navidromeRecommendations.value = emptyMap()
+                navidromeError.value = null
+                if (source != null) for (kind in com.songguomusic.app.data.sources.NavidromeRecommendation.entries) {
+                    try { navidromeRecommendations.update { it + (kind to navidrome.recommendations(source.id, kind)) } }
+                    catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { navidromeError.value = "Navidrome 推荐加载失败，请进入详情刷新重试" }
+                }
+            }
+        }
+    }
     private val allSongs = MutableStateFlow<List<Song>?>(null)
     private val localHistoryLoadLock = Mutex()
     private var localHistoryLoaded = false

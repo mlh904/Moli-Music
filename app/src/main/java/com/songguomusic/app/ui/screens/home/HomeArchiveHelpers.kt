@@ -94,7 +94,7 @@ internal data class HomeContentReadiness(
     fun readyFor(sourceKey: String?): Boolean {
         val nativeRecommendations = setOf(HomeContentPart.NETEASE, HomeContentPart.QQ, HomeContentPart.KUGOU)
         val requiredRecommendations = when {
-            sourceKey?.startsWith("plugin:") == true || sourceKey == "builtin:QISHUI" || sourceKey == "builtin:LOCAL" -> emptySet()
+            sourceKey?.startsWith("navidrome:") == true || sourceKey?.startsWith("plugin:") == true || sourceKey == "builtin:QISHUI" || sourceKey == "builtin:LOCAL" -> emptySet()
             sourceKey == "builtin:NETEASE" -> setOf(HomeContentPart.NETEASE)
             sourceKey == "builtin:QQ" -> setOf(HomeContentPart.QQ)
             sourceKey == "builtin:KUGOU" -> setOf(HomeContentPart.KUGOU)

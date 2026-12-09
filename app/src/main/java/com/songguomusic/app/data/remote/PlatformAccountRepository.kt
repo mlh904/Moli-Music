@@ -344,6 +344,7 @@ class PlatformAccountRepository @Inject constructor(
     private val dailyHearts: com.songguomusic.app.data.prefs.DailyHeartRepository,
     private val musicPlugins: MusicPluginRepository,
     private val pluginApp: PluginAppRepository,
+    private val mineLayout: com.songguomusic.app.data.prefs.MineLayoutRepository,
     private val navidrome: com.songguomusic.app.data.sources.NavidromeRepository,
 ) {
     private val albumCollectionWriteClient = client.newBuilder()
@@ -396,7 +397,11 @@ class PlatformAccountRepository @Inject constructor(
     private val pluginPlaylistObservers = ConcurrentHashMap<String, AtomicLong>()
 
     /** Cache observation is read-only and scoped to source, playlist and the current account. */
+    private val navidromeSnapshots = MutableStateFlow<Map<String, PlaylistSongsSnapshot<PlatformPlaylist>>>(emptyMap())
     fun observePlaylistSongs(source: MusicSource, playlistId: String): Flow<PlaylistSongsSnapshot<PlatformPlaylist>> {
+        if (source == MusicSource.NAVIDROME) return combine(playlistAccountOwner(source, playlistId), navidromeSnapshots) { owner, snapshots ->
+            snapshots[playlistId]?.takeIf { it.accountId == owner } ?: PlaylistSongsSnapshot(owner, null)
+        }
         val snapshots = combine(playlistAccountOwner(source, playlistId), playlistSongsCache) { accountId, cached ->
             PlaylistSongsSnapshot(accountId, cached["${source.name}:$playlistId"]?.takeIf { it.accountId == accountId }?.value)
         }.distinctUntilChanged()
@@ -662,6 +667,9 @@ class PlatformAccountRepository @Inject constructor(
     }
 
     fun session(source: MusicSource): Flow<PlatformSession?> = when (source) {
+        MusicSource.NAVIDROME -> navidrome.activeSource.map { source -> source?.let {
+            PlatformSession(MusicSource.NAVIDROME, true, true, userId = it.id, nickname = it.name)
+        } }
         MusicSource.PLUGIN -> pluginApp.activeSource.map { it?.toPlatformSession() }
         MusicSource.SPOTIFY -> spotify.status.map {
             PlatformSession(source, it.loggedIn, it.loggedIn, message = if (it.configured) "" else "缺少 Spotify Client ID")
@@ -685,6 +693,10 @@ class PlatformAccountRepository @Inject constructor(
 
     /** A playlist keeps its own plugin account even when another source is selected globally. */
     fun playlistAccountOwner(source: MusicSource, playlistId: String): Flow<String?> {
+        if (source == MusicSource.NAVIDROME) {
+            val server = navidrome.playlistIdentity(playlistId).first
+            return navidrome.sourceChanges.map { records -> records.firstOrNull { it.id == server }?.let { navidrome.owner(server) } }
+        }
         if (source != MusicSource.PLUGIN) return session(source).map { it?.userId }.distinctUntilChanged()
         val pluginId = pluginApp.pluginIdForPlaylist(playlistId)
             ?: return kotlinx.coroutines.flow.flowOf(null)
@@ -760,6 +772,10 @@ class PlatformAccountRepository @Inject constructor(
         playlistId: String,
         forceRefresh: Boolean = false,
     ): PlatformPlaylist {
+        if (source == MusicSource.NAVIDROME) {
+            val server = navidrome.playlistIdentity(playlistId).first
+            return navidrome.platformPlaylists(server).first { it.id == playlistId }
+        }
         if (source != MusicSource.PLUGIN) {
             val owner = metadataOwner(source)
             val metadata = (if (forceRefresh) null else cachedPlaylist(source, playlistId))
@@ -1441,6 +1457,10 @@ class PlatformAccountRepository @Inject constructor(
 
     suspend fun loadCollectionPage(source: MusicSource, artists: Boolean, offset: Int,
         expectedOwner: String? = null): com.songguomusic.app.data.model.AccountCollectionPage {
+        if (source == MusicSource.NAVIDROME) {
+            val server = expectedOwner ?: navidrome.activeId()
+            return navidrome.collectionPage(server, artists, offset)
+        }
         val before = session(source).first()?.takeIf { it.loggedIn } ?: error("请先登录${source.displayName}")
         check(expectedOwner == null || (expectedOwner.isNotBlank() && before.userId == expectedOwner)) {
             "音乐账号已变化，请重新读取"
@@ -1684,6 +1704,7 @@ class PlatformAccountRepository @Inject constructor(
         pluginId: String? = null,
         allowStaleOnFailure: Boolean = !forceRefresh,
     ): List<PlatformPlaylist> = withContext(Dispatchers.IO) {
+        if (source == MusicSource.NAVIDROME) return@withContext navidrome.platformPlaylists(navidrome.activeId())
         if (source == MusicSource.PLUGIN) {
             musicPlugins.initialize()
             val selectedId = pluginId ?: pluginApp.activeSource.value?.id ?: error("请先选择插件音源")
@@ -1783,6 +1804,11 @@ class PlatformAccountRepository @Inject constructor(
     /** Creates a cloud playlist for providers whose account write protocol is verified. */
     suspend fun createPlaylist(source: MusicSource, name: String, onCreated: (PlatformPlaylist) -> Unit = {}): List<PlatformPlaylist> =
         withContext(Dispatchers.IO) {
+            if (source == MusicSource.NAVIDROME) {
+                val server = navidrome.activeId()
+                navidrome.createPlaylist(server, name.trim().also { require(it.isNotEmpty()) })
+                return@withContext navidrome.platformPlaylists(server).also { rows -> rows.lastOrNull { it.name == name.trim() }?.let(onCreated) }
+            }
             val normalizedName = name.trim()
             require(normalizedName.isNotEmpty()) { "歌单名称不能为空" }
             if (source == MusicSource.PLUGIN) {
@@ -1895,6 +1921,11 @@ class PlatformAccountRepository @Inject constructor(
         playlistId: String,
         expectedOwner: String? = null,
     ): List<PlatformPlaylist> = withContext(Dispatchers.IO) {
+        if (source == MusicSource.NAVIDROME) {
+            val server = navidrome.playlistIdentity(playlistId).first
+            navidrome.deletePlaylist(playlistId)
+            return@withContext navidrome.platformPlaylists(server)
+        }
         if (source == MusicSource.PLUGIN) {
             val target = playlistMetadata(source, playlistId, forceRefresh = true)
             val pluginId = target.platformData["pluginId"] ?: error("插件歌单来源无效")
@@ -1982,6 +2013,14 @@ class PlatformAccountRepository @Inject constructor(
         forceRefresh: Boolean = false,
         allowStaleOnFailure: Boolean = !forceRefresh,
     ): Pair<PlatformPlaylist, List<Song>> = withContext(Dispatchers.IO) {
+        if (playlist.source == MusicSource.NAVIDROME) {
+            val (server, remote) = navidrome.playlistIdentity(playlist.id)
+            val songs = if (remote == "__starred__") navidrome.starred(server) else navidrome.playlist(server, remote)
+            val result = playlist.copy(trackCount = songs.size) to songs
+            val owner = navidrome.owner(server)
+            navidromeSnapshots.update { it + (playlist.id to PlaylistSongsSnapshot(owner, result)) }
+            return@withContext result
+        }
         if (playlist.source == MusicSource.PLUGIN) return@withContext loadPluginPlaylistSongs(playlist, forceRefresh)
         val requestedNetworkRevision = songNetworkRevision.get()
         val owner = metadataOwner(playlist.source)
@@ -2212,6 +2251,11 @@ class PlatformAccountRepository @Inject constructor(
     }
 
     suspend fun removeFromPlaylist(playlist: PlatformPlaylist, song: Song, expectedOwner: String? = null) = withContext(Dispatchers.IO) {
+        if (playlist.source == MusicSource.NAVIDROME) {
+            navidrome.removeFromPlaylist(playlist.id, song)
+            _playlistMutations.emit(PlatformPlaylistMutation(playlist.source, playlist.id))
+            return@withContext
+        }
         if (playlist.source == MusicSource.PLUGIN) {
             mutatePluginPlaylist(playlist, song, expectedOwner, removing = true)
             return@withContext
@@ -2247,7 +2291,10 @@ class PlatformAccountRepository @Inject constructor(
     suspend fun addToPlaylist(playlist: PlatformPlaylist, song: Song, expectedOwner: String? = null) = withContext(Dispatchers.IO) {
         if (song.source == MusicSource.NAVIDROME) {
             check(playlist.source == song.source) { "歌曲来源与目标歌单不一致" }
-            return@withContext navidrome.addToPlaylist(checkNotNull(playlist.platformData["dataSourceId"]), playlist.id, song)
+            val (server, remote) = navidrome.playlistIdentity(playlist.id)
+            navidrome.addToPlaylist(server, remote, song)
+            _playlistMutations.emit(PlatformPlaylistMutation(playlist.source, playlist.id))
+            return@withContext
         }
         if (playlist.source == MusicSource.PLUGIN) {
             mutatePluginPlaylist(playlist, song, expectedOwner, removing = false)

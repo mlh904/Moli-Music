@@ -85,12 +85,13 @@ internal data class SearchSourceScope(
     val pluginName: String? = null,
     val plugin: PluginAppSource? = null,
     val unavailableMessage: String? = null,
+    val dataSourceId: String? = null,
 ) {
     val pluginScope: String?
-        get() = plugin?.let { "${it.id}\u0000${it.scope}\u0000${it.contentHash}" }
+        get() = dataSourceId?.let { "navidrome:$it" } ?: plugin?.let { "${it.id}\u0000${it.scope}\u0000${it.contentHash}" }
 
     fun includes(song: Song): Boolean =
-        song.source == source && (pluginId == null || song.pluginId == pluginId)
+        song.source == source && (pluginId == null || song.pluginId == pluginId) && (dataSourceId == null || song.dataSourceId == dataSourceId)
 }
 
 internal fun resolveSearchSourceScope(
@@ -101,6 +102,9 @@ internal fun resolveSearchSourceScope(
     searchablePlugins: Set<String>,
     activePlugin: PluginAppSource?,
 ): SearchSourceScope {
+    com.songguomusic.app.data.prefs.browsingNavidromeId(selection)?.let {
+        return SearchSourceScope(MusicSource.NAVIDROME, selection, dataSourceId = it)
+    }
     val pluginId = selection?.takeIf { it.startsWith("plugin:") }?.substringAfter(':')
     if (pluginId != null) {
         val installed = installedPlugins.firstOrNull { it.manifest.id == pluginId }

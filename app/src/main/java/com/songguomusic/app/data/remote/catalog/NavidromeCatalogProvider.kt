@@ -10,8 +10,18 @@ class NavidromeCatalogProvider @Inject constructor(private val repository: Navid
     private suspend fun identity(id: String): List<String> = decodeNavidromeCatalogId(id).also {
         repository.verifyCatalogOwner(it[0], it[1])
     }
-    override suspend fun searchArtists(query: String, offset: Int, limit: Int): CatalogPage<CatalogArtist> =
-        throw CatalogLoadException("请在当前 Navidrome 源的搜索页搜索")
+    override suspend fun searchArtists(query: String, offset: Int, limit: Int): CatalogPage<CatalogArtist> {
+        val server = repository.activeId()
+        val rows = repository.search3(server, null, query, offset, limit).artists
+        return CatalogPage(rows.map { repository.artistReference(server, it) },
+            (offset + rows.size).takeIf { rows.size == limit })
+    }
+    override suspend fun searchAlbums(query: String, offset: Int, limit: Int): CatalogPage<CatalogAlbum> {
+        val server = repository.activeId()
+        val rows = repository.search3(server, null, query, offset, limit).albums
+        return CatalogPage(rows.map { repository.albumReference(server, it) },
+            (offset + rows.size).takeIf { rows.size == limit })
+    }
     override suspend fun getArtist(artist: CatalogArtist): CatalogArtistDetail {
         val (server, _, remote) = identity(artist.id)
         val detail = repository.getArtist(server, remote)

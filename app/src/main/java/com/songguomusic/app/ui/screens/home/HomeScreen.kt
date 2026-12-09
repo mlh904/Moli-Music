@@ -158,12 +158,6 @@ fun HomeScreen(
     onTrayVisibilityChanged: (Boolean) -> Unit = {},
     browseBottomPadding: (() -> Dp)? = null,
 ) {
-    if (com.songguomusic.app.ui.screens.sources.SelectedNavidromePage(
-        com.songguomusic.app.ui.screens.sources.NavidromeRootTab.HOME,
-        onBack = {})) {
-        LaunchedEffect(Unit) { onContentReady(true); onScrollAtTopChanged(true) }
-        return
-    }
     val pluginSurfaceOwner = remember(viewModel) { Any() }
     LifecycleResumeEffect(viewModel, isPageActive, isBackdropExposed) {
         // A visible sampled underlay is still a real display consumer even after
@@ -189,6 +183,9 @@ fun HomeScreen(
             else -> allRecentPlayback.filter { it.sourceKey == source.key }
         }
     }
+    val navidromeSource by viewModel.navidromeSource.collectAsStateWithLifecycle()
+    val navidromeRecommendations by viewModel.navidromeRecommendations.collectAsStateWithLifecycle()
+    val navidromeError by viewModel.navidromeError.collectAsStateWithLifecycle()
     val neteaseLoggedIn by viewModel.neteaseLoggedIn.collectAsStateWithLifecycle()
     val neteaseDailyCount by viewModel.neteaseDailyCount.collectAsStateWithLifecycle()
     val neteaseDailySongs by viewModel.neteaseDailySongs.collectAsStateWithLifecycle()
@@ -242,8 +239,16 @@ fun HomeScreen(
                 mosaicSnapshots[MusicSource.KUGOU]?.identity.takeIf { kugouLoggedIn }),
         )
     }
-    val recommendations = remember(allRecommendationCards, selectedBuiltin, pluginSelected, neteaseLoggedIn, qqLoggedIn, kugouLoggedIn) {
-        if (pluginSelected) emptyMap() else allRecommendationCards.filterValues { card ->
+    val recommendations = remember(allRecommendationCards, selectedBuiltin, pluginSelected, neteaseLoggedIn, qqLoggedIn, kugouLoggedIn,
+        navidromeSource, navidromeRecommendations, navidromeError) {
+        if (selectedSourceKey?.startsWith("navidrome:") == true) {
+            listOf(RecommendationProvider.NETEASE to com.songguomusic.app.data.sources.NavidromeRecommendation.DAILY,
+                RecommendationProvider.NETEASE_RADAR to com.songguomusic.app.data.sources.NavidromeRecommendation.RADAR).associate { (slot, kind) ->
+                slot to allRecommendationCards.getValue(slot).copy(name = "Navidrome", source = MusicSource.NAVIDROME,
+                    songs = navidromeRecommendations[kind].orEmpty(), mosaicIdentity = null,
+                    status = navidromeError ?: navidromeRecommendations[kind]?.let { "${it.size} 首" } ?: "正在加载…")
+            }
+        } else if (pluginSelected) emptyMap() else allRecommendationCards.filterValues { card ->
             val loggedIn = when (card.musicSource) {
                 MusicSource.NETEASE -> neteaseLoggedIn
                 MusicSource.QQ -> qqLoggedIn

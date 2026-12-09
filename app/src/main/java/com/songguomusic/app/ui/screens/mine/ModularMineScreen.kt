@@ -94,12 +94,6 @@ fun MineScreen(
     onOpenSourceLogin: (String) -> Unit = {},
     skipRetainedPageDraw: (() -> Boolean)? = null,
 ) {
-    if (com.songguomusic.app.ui.screens.sources.SelectedNavidromePage(
-        com.songguomusic.app.ui.screens.sources.NavidromeRootTab.LIBRARY,
-        onBack = {})) {
-        LaunchedEffect(Unit) { onScrollAtTopChanged(true) }
-        return
-    }
     val nativeCategory by collections.category.collectAsStateWithLifecycle()
     val restoredBrowsingSource by viewModel.browsingSourceSelection.collectAsStateWithLifecycle()
     val browsingSelection = restoredBrowsingSource?.selection

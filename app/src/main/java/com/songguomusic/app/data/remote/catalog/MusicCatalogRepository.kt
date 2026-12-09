@@ -46,6 +46,7 @@ class MusicCatalogRepository internal constructor(
         if (text.isBlank()) return CatalogPage(emptyList())
         val size = limit.coerceIn(1, 50)
         val start = offset.coerceAtLeast(0)
+        if (source == MusicSource.NAVIDROME) return provider(source).searchArtists(text, start, size)
         return checkNotNull(searches.getOrLoad("${source.name}:$text:$start:$size") { catalogWork {
             provider(source).searchArtists(text, start, size).let { page ->
                 page.copy(items = enrichArtistPortraits(page.items.filter { it.source == source && it.isValidCatalogReference() }
@@ -70,7 +71,7 @@ class MusicCatalogRepository internal constructor(
         }
         // Kugou's verified album endpoint is authenticated. Do not place an
         // account-bound search response in the anonymous/shared catalog LRU.
-        return if (source == MusicSource.KUGOU) load() else checkNotNull(
+        return if (source in setOf(MusicSource.KUGOU, MusicSource.NAVIDROME)) load() else checkNotNull(
             albumSearches.getOrLoad("${source.name}:$text:$start:$size") { load() },
         )
     }

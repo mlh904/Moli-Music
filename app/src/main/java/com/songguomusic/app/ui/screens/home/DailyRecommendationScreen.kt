@@ -138,15 +138,17 @@ class DailyRecommendationViewModel @Inject constructor(
     private val platformAccountRepository: PlatformAccountRepository,
     private val remoteMusicRepository: RemoteMusicRepository,
     private val playerController: PlayerController,
+    private val navidrome: com.songguomusic.app.data.sources.NavidromeRepository,
 ) : ViewModel() {
     val source: MusicSource = runCatching {
         MusicSource.valueOf(savedStateHandle.get<String>("source").orEmpty())
     }.getOrDefault(MusicSource.NETEASE)
-    val collection: NeteaseRecommendationCollection = if (source == MusicSource.NETEASE) runCatching {
+    val collection: NeteaseRecommendationCollection = if (source in setOf(MusicSource.NETEASE, MusicSource.NAVIDROME)) runCatching {
         NeteaseRecommendationCollection.valueOf(savedStateHandle.get<String>("collection").orEmpty())
     }.getOrDefault(NeteaseRecommendationCollection.DAILY) else NeteaseRecommendationCollection.DAILY
+    private var navidromeSourceId: String? = null
     val supportsBatchActions: Boolean = source == MusicSource.NETEASE ||
-        source == MusicSource.QQ || source == MusicSource.KUGOU
+        source == MusicSource.QQ || source == MusicSource.KUGOU || source == MusicSource.NAVIDROME
     private val initialNeteaseAccountId: String? = if (source == MusicSource.NETEASE) {
         neteaseAccountRepository.peekActiveAccountId()
     } else null
@@ -181,6 +183,10 @@ class DailyRecommendationViewModel @Inject constructor(
 
     init {
         val accountFlow: Flow<String> = when (source) {
+            MusicSource.NAVIDROME -> navidrome.activeSource.map { source ->
+                navidromeSourceId = source?.id
+                source?.let { "${it.id}:${navidrome.owner(it.id)}" }.orEmpty()
+            }
             MusicSource.NETEASE ->
                 neteaseAccountRepository.session
                     .map { it?.profile?.userId?.takeIf { id -> id > 0 }?.toString().orEmpty() }
@@ -239,7 +245,11 @@ class DailyRecommendationViewModel @Inject constructor(
         refreshing.value = forceRefresh
         loadJob = viewModelScope.launch {
             try {
-                val loaded = if (source == MusicSource.NETEASE) when (collection) {
+                val loaded = if (source == MusicSource.NAVIDROME) {
+                    navidrome.recommendations(checkNotNull(navidromeSourceId),
+                        if (collection == NeteaseRecommendationCollection.DAILY) com.songguomusic.app.data.sources.NavidromeRecommendation.DAILY
+                        else com.songguomusic.app.data.sources.NavidromeRecommendation.RADAR, forceRefresh)
+                } else if (source == MusicSource.NETEASE) when (collection) {
                     NeteaseRecommendationCollection.DAILY -> neteaseAccountRepository.loadDailySongs(
                         forceRefresh, allowStaleOnFailure = !forceRefresh,
                     )
@@ -294,7 +304,7 @@ class DailyRecommendationViewModel @Inject constructor(
             } else if (playable.stableKey != selected.stableKey) {
                 notice.value = "歌曲信息已变化，请重试"
             } else {
-                val listName = if (source == MusicSource.NETEASE) collection.title else "每日推荐"
+                val listName = if (source in setOf(MusicSource.NETEASE, MusicSource.NAVIDROME)) collection.title else "每日推荐"
                 playerController.playOnlineQueue(snapshot, index, playable, "${source.displayName}$listName")
                 resolution.message?.let { notice.value = it }
                 if (confirmPlaying && !awaitCdPlayback(playable.stableKey)) return@launchSingle
@@ -489,6 +499,7 @@ class DailyRecommendationViewModel @Inject constructor(
         currentCoroutineContext().ensureActive()
         if (accountId.value != expected || !loggedIn.value) throw BatchAccountChanged()
         val actualOwner = when (source) {
+            MusicSource.NAVIDROME -> navidromeSourceId?.let { "$it:${navidrome.owner(it)}" }
             MusicSource.NETEASE -> neteaseAccountRepository.session.first()?.profile?.userId?.toString()
             MusicSource.QQ, MusicSource.KUGOU -> platformAccountRepository.session(source).first()
                 ?.takeIf { it.loggedIn }?.userId
@@ -657,7 +668,7 @@ fun DailyRecommendationScreen(
     val batchBusy by viewModel.batchBusy.collectAsStateWithLifecycle()
     val accountId by viewModel.accountId.collectAsStateWithLifecycle()
     val batchAvailable = viewModel.supportsBatchActions
-    val coverShelfEnabled = viewModel.source == MusicSource.NETEASE &&
+    val coverShelfEnabled = viewModel.source in setOf(MusicSource.NETEASE, MusicSource.NAVIDROME) &&
         viewModel.collection == NeteaseRecommendationCollection.DAILY
     val shelfPosition = rememberSaveable(accountId) { mutableFloatStateOf(0f) }
     var openedCdSongKey by rememberSaveable(accountId) { mutableStateOf<String?>(null) }

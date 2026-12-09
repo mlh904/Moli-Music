@@ -213,6 +213,7 @@ class SearchViewModel @Inject constructor(
     private val accountRepository: NeteaseAccountRepository,
     private val platformAccountRepository: PlatformAccountRepository,
     private val catalogRepository: MusicCatalogRepository,
+    private val navidrome: com.songguomusic.app.data.sources.NavidromeRepository,
     settingsRepository: SettingsRepository,
     mineLayoutRepository: MineLayoutRepository,
     private val searchHistoryRepository: SearchHistoryRepository,
@@ -526,6 +527,8 @@ class SearchViewModel @Inject constructor(
     }
 
     private suspend fun searchSongs(text: String, offset: Int, scope: SearchSourceScope): List<Song> {
+        if (scope.source == MusicSource.NAVIDROME)
+            return navidrome.search3(checkNotNull(scope.dataSourceId), null, text, offset, SEARCH_PAGE_SIZE).songs
         val plugin = scope.plugin
         if (plugin == null) {
             check(scope.pluginId == null) { "所选音源尚不可用" }
@@ -917,11 +920,6 @@ fun SearchScreen(
     onOpenPlayer: () -> Unit,
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
-    if (com.songguomusic.app.ui.screens.sources.SelectedNavidromePage(
-        com.songguomusic.app.ui.screens.sources.NavidromeRootTab.SEARCH,
-        onBack = onBack)) {
-        return
-    }
     val localResults by viewModel.localResults.collectAsStateWithLifecycle()
     val onlineResults by viewModel.onlineResults.collectAsStateWithLifecycle()
     val artistResults by viewModel.artistResults.collectAsStateWithLifecycle()
@@ -1951,7 +1949,7 @@ fun searchPlaceholder(source: MusicSource, pluginSourceName: String? = null): St
     MusicSource.QISHUI -> "搜索汽水音乐..."
     MusicSource.LOCAL -> "搜索本地歌曲 / 歌手 / 专辑..."
     MusicSource.SPOTIFY -> "搜索 Spotify..."
-    MusicSource.NAVIDROME -> "请在音乐数据源入口搜索 Navidrome"
+    MusicSource.NAVIDROME -> "搜索 Navidrome..."
     MusicSource.PLUGIN -> pluginSourceName?.let { "搜索${it}..." } ?: "搜索已启用的插件音源..."
 }
 
