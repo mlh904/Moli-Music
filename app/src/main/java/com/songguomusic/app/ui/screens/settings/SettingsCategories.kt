@@ -45,8 +45,13 @@ internal enum class SettingsCategory(
     PLAYBACK(
         title = "播放与搜索",
         description = "音质、续播、预加载与搜索源",
-        sectionKeys = setOf("private-playback", "auto-adapt-quality", "resume-after-interruption", "concurrent-playback",
-            "neighbor-prefetch", "background-playback", "logged-in-sources"),
+        sectionKeys = setOf("private-playback", "auto-adapt-quality", "navidrome-wifi-quality", "navidrome-mobile-quality", "resume-after-interruption", "concurrent-playback",
+            "neighbor-prefetch", "playback-transition", "background-playback", "logged-in-sources"),
+    ),
+    CACHE(
+        title = "缓存设置",
+        description = "图片与音频缓存管理",
+        sectionKeys = setOf("cache-settings"),
     ),
     MUSIC_SOURCES(
         title = "音乐数据源",
@@ -119,6 +124,7 @@ internal fun SettingsCategoryMenu(
                     glyph = when (category) {
                         SettingsCategory.APPEARANCE -> SoftLiquidGlyph.APPEARANCE
                         SettingsCategory.PLAYBACK -> SoftLiquidGlyph.PLAYBACK_SEARCH
+                        SettingsCategory.CACHE -> SoftLiquidGlyph.LIBRARY
                         SettingsCategory.MUSIC_SOURCES -> SoftLiquidGlyph.LIBRARY
                         SettingsCategory.PLUGINS -> SoftLiquidGlyph.LIBRARY
                         SettingsCategory.LISTENING -> SoftLiquidGlyph.LISTENING_ARCHIVE

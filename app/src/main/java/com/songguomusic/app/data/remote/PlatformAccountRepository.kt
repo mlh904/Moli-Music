@@ -774,7 +774,9 @@ class PlatformAccountRepository @Inject constructor(
     ): PlatformPlaylist {
         if (source == MusicSource.NAVIDROME) {
             val server = navidrome.playlistIdentity(playlistId).first
-            return navidrome.platformPlaylists(server).first { it.id == playlistId }
+            val remote = navidrome.playlistIdentity(playlistId).second
+            return if (remote == "__radar__") navidrome.syntheticRadarPlaylist(server)
+            else navidrome.platformPlaylists(server).first { it.id == playlistId }
         }
         if (source != MusicSource.PLUGIN) {
             val owner = metadataOwner(source)
@@ -2015,8 +2017,13 @@ class PlatformAccountRepository @Inject constructor(
     ): Pair<PlatformPlaylist, List<Song>> = withContext(Dispatchers.IO) {
         if (playlist.source == MusicSource.NAVIDROME) {
             val (server, remote) = navidrome.playlistIdentity(playlist.id)
-            val songs = if (remote == "__starred__") navidrome.starred(server) else navidrome.playlist(server, remote)
-            val result = playlist.copy(trackCount = songs.size) to songs
+            val songs = when (remote) {
+                "__starred__" -> navidrome.starred(server)
+                "__radar__" -> navidrome.radarPlaylist(server)
+                else -> navidrome.playlist(server, remote)
+            }
+            val result = playlist.copy(trackCount = songs.size,
+                artworkUrl = playlist.artworkUrl.ifBlank { songs.firstOrNull()?.remoteArtworkUrl.orEmpty() }) to songs
             val owner = navidrome.owner(server)
             navidromeSnapshots.update { it + (playlist.id to PlaylistSongsSnapshot(owner, result)) }
             return@withContext result

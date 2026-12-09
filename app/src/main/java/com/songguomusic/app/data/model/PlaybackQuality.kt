@@ -45,6 +45,17 @@ enum class PlaybackQuality {
     }
 }
 
+/** Navidrome's server-side transcode caps. ORIGINAL keeps the source file untouched. */
+enum class NavidromeStreamQuality(val maxBitRateKbps: Int?) {
+    ORIGINAL(null), LOSSLESS(320), HQ(256), HIGH(192), STANDARD(128);
+
+    companion object {
+        fun fromStored(value: String?): NavidromeStreamQuality = entries.firstOrNull {
+            it.name.equals(value, ignoreCase = true)
+        } ?: ORIGINAL
+    }
+}
+
 data class PlaybackQualityOption(
     val quality: PlaybackQuality,
     val title: String,

@@ -85,8 +85,20 @@ private object SongArtworkDiskCache {
     @Synchronized fun get(context: Context): DiskCache = instance ?: DiskCache.Builder()
         .directory(File(context.cacheDir, "coil3_disk_cache").toOkioPath())
         .cleanupCoroutineContext(Dispatchers.IO)
-        .build()
+    .build()
         .also { instance = it }
+
+    @Synchronized fun clear() { kotlinx.coroutines.runBlocking { instance?.clear() } }
+}
+
+data class ArtworkCacheStats(val count: Int, val bytes: Long)
+fun artworkCacheStats(context: Context): ArtworkCacheStats {
+    val files = File(context.cacheDir, "coil3_disk_cache").walkTopDown().filter { it.isFile }.toList()
+    return ArtworkCacheStats(files.size, files.sumOf { it.length() })
+}
+fun clearArtworkCache(context: Context) {
+    SongArtworkDiskCache.clear()
+    File(context.cacheDir, "image_cache").deleteRecursively()
 }
 
 /** Coil 2 rejected failed responses before writing them to disk. */

@@ -106,6 +106,11 @@ import com.songguomusic.app.update.UpdateDialogSourceKey
 import com.songguomusic.app.update.UpdateViewModel
 import com.songguomusic.app.data.listening.ListeningRecordRepository
 import com.songguomusic.app.data.model.MusicSource
+import com.songguomusic.app.data.model.NavidromeStreamQuality
+import com.songguomusic.app.util.artworkCacheStats
+import com.songguomusic.app.util.clearArtworkCache
+import com.songguomusic.app.player.audioCacheStats
+import com.songguomusic.app.player.clearAudioCache
 import com.songguomusic.app.data.plugins.MusicPluginRepository
 import com.songguomusic.app.data.prefs.SettingsRepository
 import com.songguomusic.app.data.prefs.AnimationSpeed
@@ -113,6 +118,7 @@ import com.songguomusic.app.data.prefs.DEFAULT_NEIGHBOR_PREFETCH_COUNT
 import com.songguomusic.app.data.prefs.FontColorPreference
 import com.songguomusic.app.data.prefs.MAX_NEIGHBOR_PREFETCH_COUNT
 import com.songguomusic.app.data.prefs.PlaybackInterruptionSettings
+import com.songguomusic.app.data.prefs.PlaybackTransition
 import com.songguomusic.app.data.remote.PrivatePlaybackAccounts
 import com.songguomusic.app.ui.screens.home.ListeningCardPalette
 import com.songguomusic.app.ui.screens.home.animateListeningCardPalette
@@ -176,6 +182,8 @@ class SettingsViewModel @Inject constructor(
     fun setAllowConcurrentPlayback(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setAllowConcurrentPlayback(enabled) }
     }
+    val playbackTransition = settingsRepository.playbackTransition.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), PlaybackTransition.SEAMLESS)
+    fun setPlaybackTransition(value: PlaybackTransition) { viewModelScope.launch { settingsRepository.setPlaybackTransition(value) } }
 
     val neighborPrefetchCount: StateFlow<Int> = settingsRepository.neighborPrefetchCount
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), DEFAULT_NEIGHBOR_PREFETCH_COUNT)
@@ -190,6 +198,18 @@ class SettingsViewModel @Inject constructor(
     fun setAutoAdaptQualityByNetwork(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setAutoAdaptQualityByNetwork(enabled) }
     }
+    val imageCacheCapacityMb = settingsRepository.imageCacheCapacityMb.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), 1024)
+    val audioCacheCapacityMb = settingsRepository.audioCacheCapacityMb.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), 1024)
+    val imageRequestConcurrency = settingsRepository.imageRequestConcurrency.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), 4)
+    fun setImageCacheCapacityMb(value: Int) { viewModelScope.launch { settingsRepository.setImageCacheCapacityMb(value) } }
+    fun setAudioCacheCapacityMb(value: Int) { viewModelScope.launch { settingsRepository.setAudioCacheCapacityMb(value) } }
+    fun setImageRequestConcurrency(value: Int) { viewModelScope.launch { settingsRepository.setImageRequestConcurrency(value) } }
+    val navidromeWifiQuality = settingsRepository.navidromeWifiQuality
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), NavidromeStreamQuality.ORIGINAL)
+    val navidromeMobileQuality = settingsRepository.navidromeMobileQuality
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), NavidromeStreamQuality.ORIGINAL)
+    fun setNavidromeWifiQuality(value: NavidromeStreamQuality) { viewModelScope.launch { settingsRepository.setNavidromeWifiQuality(value) } }
+    fun setNavidromeMobileQuality(value: NavidromeStreamQuality) { viewModelScope.launch { settingsRepository.setNavidromeMobileQuality(value) } }
 
     val onlyLoggedInSearchSources: StateFlow<Boolean> = settingsRepository.onlyLoggedInSearchSources
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), false)
@@ -470,6 +490,9 @@ internal fun SettingsScreen(
                     enabled = viewModel.privatePlaybackSources.isNotEmpty(),
                 )
             }
+            settingsSection(selectedCategory, "cache-settings", 12.dp) {
+                CacheSettingsContent(viewModel, rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
+            }
             if (selectedCategory == SettingsCategory.PLAYBACK) {
                 val playbackSettings by viewModel.playbackInterruptionSettings.collectAsStateWithLifecycle()
                 settingsSection(selectedCategory, "auto-adapt-quality", 12.dp) {
@@ -482,6 +505,16 @@ internal fun SettingsScreen(
                         palette = palette,
                         onChange = viewModel::setAutoAdaptQualityByNetwork,
                     )
+                }
+                settingsSection(selectedCategory, "navidrome-wifi-quality", 12.dp) {
+                    val quality by viewModel.navidromeWifiQuality.collectAsStateWithLifecycle()
+                    NavidromeQualitySetting("Wi-Fi 音质", quality, viewModel::setNavidromeWifiQuality,
+                        rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
+                }
+                settingsSection(selectedCategory, "navidrome-mobile-quality", 12.dp) {
+                    val quality by viewModel.navidromeMobileQuality.collectAsStateWithLifecycle()
+                    NavidromeQualitySetting("移动网络音质", quality, viewModel::setNavidromeMobileQuality,
+                        rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
                 }
                 settingsSection(selectedCategory, "resume-after-interruption", 12.dp) {
                     PlaybackSettingSwitch(
@@ -508,6 +541,11 @@ internal fun SettingsScreen(
                         onSelect = viewModel::setNeighborPrefetchCount,
                         enabled = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category,
                     )
+                }
+                settingsSection(selectedCategory, "playback-transition", 12.dp) {
+                    val transition by viewModel.playbackTransition.collectAsStateWithLifecycle()
+                    PlaybackTransitionSetting(transition, viewModel::setPlaybackTransition,
+                        rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
                 }
             }
             settingsSection(selectedCategory, "background-playback", 24.dp) {
@@ -796,6 +834,101 @@ private fun NeighborPrefetchSetting(count: Int, onSelect: (Int) -> Unit, enabled
             }
         }
     }
+}
+
+@Composable
+private fun NavidromeQualitySetting(
+    title: String,
+    quality: NavidromeStreamQuality,
+    onSelect: (NavidromeStreamQuality) -> Unit,
+    enabled: Boolean,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val visual = rememberSurfaceVisual(recordOnDemand = true)
+    val sourceKey = remember { "settings-navidrome-quality:${title}" }
+    val labels = mapOf(
+        NavidromeStreamQuality.ORIGINAL to "原品质",
+        NavidromeStreamQuality.LOSSLESS to "SQ 无损品质",
+        NavidromeStreamQuality.HQ to "HQ 高品质",
+        NavidromeStreamQuality.HIGH to "高品质",
+        NavidromeStreamQuality.STANDARD to "标准品质",
+    )
+    Box(Modifier.fillMaxWidth().settingsDetailSurface(RoundedCornerShape(22.dp))) {
+        Row(Modifier.fillMaxWidth().armSurfaceVisualOnTouch(visual).surfaceControlSource(visual, listOf(sourceKey), 22.dp)
+            .clickable(enabled = enabled, role = Role.Button) { expanded = true }
+            .padding(start = 18.dp, end = 10.dp, top = 13.dp, bottom = 13.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(labels.getValue(quality), style = MaterialTheme.typography.bodyMedium)
+            SettingsChoiceChevrons(visual, MaterialTheme.colorScheme.onSurface.copy(alpha = .64f))
+        }
+        LiquidGlassDropdownMenu(expanded = enabled && expanded, onDismissRequest = { expanded = false },
+            modifier = Modifier.width(170.dp), returnTargetKey = sourceKey, ownerInline = true,
+            paneTitle = title, alignToAnchorEnd = true, anchorOpensDown = true) {
+            val requestExit = LocalGlassMenuExit.current
+            Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp).selectableGroup()) {
+                NavidromeStreamQuality.entries.forEach { option ->
+                    Row(Modifier.fillMaxWidth().height(SettingsChoiceHeight).selectable(
+                        selected = option == quality, role = Role.RadioButton, onClick = {
+                            val select = { onSelect(option); expanded = false }
+                            if (requestExit == null) select() else requestExit(select)
+                        }).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(labels.getValue(option), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        if (option == quality) Icon(Icons.Filled.Check, contentDescription = null)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaybackTransitionSetting(value: PlaybackTransition, onSelect: (PlaybackTransition) -> Unit, enabled: Boolean) {
+    val labels = mapOf(PlaybackTransition.FADE to "淡入淡出", PlaybackTransition.SEAMLESS to "无缝切换")
+    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp)) {
+        Text("播放过渡", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+        Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PlaybackTransition.entries.forEach { option ->
+                Row(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable(enabled = enabled) { onSelect(option) }
+                    .padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(labels.getValue(option), Modifier.weight(1f))
+                    if (option == value) Icon(Icons.Filled.Check, contentDescription = null)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CacheSettingsContent(viewModel: SettingsViewModel, enabled: Boolean) {
+    val context = LocalContext.current
+    var stats by remember { mutableStateOf(artworkCacheStats(context)) }
+    var audio by remember { mutableStateOf(audioCacheStats(context)) }
+    val imageCapacity by viewModel.imageCacheCapacityMb.collectAsStateWithLifecycle()
+    val audioCapacity by viewModel.audioCacheCapacityMb.collectAsStateWithLifecycle()
+    val concurrency by viewModel.imageRequestConcurrency.collectAsStateWithLifecycle()
+    val refresh = { stats = artworkCacheStats(context); audio = audioCacheStats(context) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("图片缓存：${stats.count} 张 · ${formatCacheBytes(stats.bytes)}")
+        Text("图片缓存容量：${imageCapacity}MB · 并发请求：$concurrency")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("清除图片缓存", Modifier.clickable(enabled = enabled) { clearArtworkCache(context); refresh() }.padding(8.dp))
+            Text("容量 512/1024/2048/4096MB", Modifier.clickable(enabled = enabled) {
+                viewModel.setImageCacheCapacityMb(if (imageCapacity >= 4096) 512 else imageCapacity * 2)
+            }.padding(8.dp))
+        }
+        Text("音频缓存：${formatCacheBytes(audio.bytes)} · 容量 ${audioCapacity}MB")
+        Text("清除全部音频缓存", Modifier.clickable(enabled = enabled) { clearAudioCache(context); refresh() }.padding(8.dp))
+        Text("图片并发数量：2/4/8/12", Modifier.clickable(enabled = enabled) {
+            viewModel.setImageRequestConcurrency(if (concurrency >= 12) 2 else concurrency * 2)
+        }.padding(8.dp))
+    }
+}
+
+private fun formatCacheBytes(bytes: Long): String = when {
+    bytes >= 1024L * 1024L -> "%.2f MB".format(bytes / 1024.0 / 1024.0)
+    bytes >= 1024L -> "%.1f KB".format(bytes / 1024.0)
+    else -> "$bytes B"
 }
 
 private fun neighborPrefetchLabel(count: Int): String = if (count == 0) "关闭" else "$count 首"

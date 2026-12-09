@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +66,7 @@ internal fun DailyRecommendationHeader(
     source: MusicSource,
     refreshEnabled: Boolean,
     onRefresh: () -> Unit,
+    onBack: (() -> Unit)? = null,
     collection: NeteaseRecommendationCollection = NeteaseRecommendationCollection.DAILY,
     modifier: Modifier = Modifier,
     onReturnToShelf: (() -> Unit)? = null,
@@ -78,6 +80,12 @@ internal fun DailyRecommendationHeader(
         }
         val glassInk = if (LocalGlassDarkInk.current) Color(0xFF24272D) else Color.White
         RecommendationHeaderRow(title, modifier) {
+            if (onBack != null) {
+                RecommendationGlassAction(materialAvailable = material != null, enabled = true, onClick = onBack,
+                    tag = "recommendation_back", surfaceInset = PageHeaderMetrics.ButtonSurfaceInset, elasticTap = true) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", Modifier.size(PageHeaderMetrics.IconSize), tint = glassInk)
+                }
+            }
             if (onReturnToShelf != null) {
                 RecommendationGlassAction(materialAvailable = material != null,
                     enabled = true, onClick = onReturnToShelf, tag = "recommendation_return_to_shelf",
@@ -100,9 +108,14 @@ internal fun DailyRecommendationHeader(
 internal fun DailyShelfHeader(
     refreshEnabled: Boolean,
     onRefresh: () -> Unit,
+    onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     RecommendationHeaderRow(NeteaseRecommendationCollection.DAILY.title, modifier) {
+        if (onBack != null) DailyShelfGlassAction("recommendation_back", onBack,
+            enabled = true, modifier = Modifier.size(PageHeaderMetrics.TouchSize), elasticTap = true) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", Modifier.size(PageHeaderMetrics.IconSize), tint = Color.White)
+        }
         DailyShelfGlassAction("recommendation_refresh", onRefresh,
             enabled = refreshEnabled, modifier = Modifier.size(PageHeaderMetrics.TouchSize), elasticTap = true) {
             Icon(Icons.Filled.Refresh, "刷新", Modifier.size(PageHeaderMetrics.IconSize),

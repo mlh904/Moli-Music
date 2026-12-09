@@ -58,6 +58,7 @@ import com.songguomusic.app.data.prefs.RecentSession
 import com.songguomusic.app.data.prefs.recentQueueSourceKey
 import com.songguomusic.app.data.prefs.recentSourceKey
 import com.songguomusic.app.data.prefs.SettingsRepository
+import com.songguomusic.app.data.prefs.PlaybackTransition
 import com.songguomusic.app.data.prefs.PlaybackInterruptionSettings
 import com.songguomusic.app.data.prefs.MAX_NEIGHBOR_PREFETCH_COUNT
 import com.songguomusic.app.data.repository.LyricsRepository
@@ -214,6 +215,7 @@ class PlayerController @Inject constructor(
     private var startupPreviewKey: String? = null
     private val startupActions = StartupPlaybackActions()
     private var interruptionSettings = PlaybackInterruptionSettings()
+    private var playbackTransition = PlaybackTransition.SEAMLESS
     private var interruptionHandler: PlaybackInterruptionHandler? = null
     private val _interruptionResumePending = MutableStateFlow(false)
     internal val interruptionResumePending = _interruptionResumePending.asStateFlow()
@@ -406,6 +408,12 @@ class PlayerController @Inject constructor(
             settingsRepository.playbackInterruptionSettings.collectLatest {
                 interruptionSettings = it
                 interruptionHandler?.updateSettings(it)
+            }
+        }
+        scope.launch {
+            settingsRepository.playbackTransition.collectLatest { transition ->
+                playbackTransition = transition
+                playerInstance?.setSkipSilenceEnabled(transition == PlaybackTransition.SEAMLESS)
             }
         }
         scope.launch {
@@ -1231,6 +1239,7 @@ class PlayerController @Inject constructor(
             .setSeekForwardIncrementMs(10_000)
             .build()
             .also { p ->
+                p.skipSilenceEnabled = playbackTransition == PlaybackTransition.SEAMLESS
                 // Controller may outlive a released service/player instance. Rebuilt Media3 state
                 // must therefore inherit the remembered logical mode instead of reverting to loop.
                 p.shuffleModeEnabled = _playMode.value == PlayMode.SHUFFLE
@@ -1358,6 +1367,20 @@ class PlayerController @Inject constructor(
 
                     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                         if (playerInstance !== p) return
+                        if (playbackTransition == PlaybackTransition.FADE &&
+                            reason in setOf(Player.MEDIA_ITEM_TRANSITION_REASON_AUTO, Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)) {
+                            val target = p.volume
+                            p.volume = 0f
+                            scope.launch {
+                                val start = android.os.SystemClock.uptimeMillis()
+                                while (playerInstance === p && p.playWhenReady && android.os.SystemClock.uptimeMillis() - start < 420L) {
+                                    val fraction = ((android.os.SystemClock.uptimeMillis() - start) / 420f).coerceIn(0f, 1f)
+                                    p.volume = target * fraction
+                                    delay(24L)
+                                }
+                                if (playerInstance === p) p.volume = target
+                            }
+                        }
                         if (!listeningSemanticPending && reason in setOf(Player.MEDIA_ITEM_TRANSITION_REASON_AUTO, Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)) {
                             listeningIntent(ListeningEndReason.FINISHED, lastListeningState ?: captureListeningState())
                         }
@@ -2479,7 +2502,8 @@ class PlayerController @Inject constructor(
         val cacheKey = neighborAudioKey(playable, authority) ?: return@withContext false
         val uri = playable.contentUri
         val headers = playable.remoteHeaders.takeIf { playable.source == MusicSource.PLUGIN }.orEmpty()
-        val download: suspend () -> Boolean = { cacheNeighborAudio(context, httpClients, uri, headers, cacheKey) }
+        val cacheLimit = settingsRepository.audioCacheCapacityMb.first().toLong() * 1024L * 1024L
+        val download: suspend () -> Boolean = { cacheNeighborAudio(context, httpClients, uri, headers, cacheKey, cacheLimit) }
         val cached = neighborAudioTransfer.withLock {
             if (readNeighborAudioAuthority(playable) != authority || !stillANeighbor() || !neighborAudioHasBufferHeadroom()) {
                 return@withLock false

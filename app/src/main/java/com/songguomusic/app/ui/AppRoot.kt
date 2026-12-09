@@ -12,6 +12,7 @@ import com.songguomusic.app.ui.components.*
 import com.songguomusic.app.ui.components.chrome.*
 import com.songguomusic.app.ui.screens.mine.HomeAccountsPopup
 import com.songguomusic.app.ui.screens.mine.HomeAccountsSourceKey
+import com.songguomusic.app.ui.screens.home.NeteaseRecommendationCollection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.songguomusic.app.ui.motion.rememberQueueReturnTransition
 import com.songguomusic.app.ui.motion.*
@@ -2022,9 +2023,11 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                             when (page) {
                                 0 -> HomeScreen(
                                     onOpenPlayer = { navigateTo(Routes.PLAYER, bodyOwner) },
-                                    onOpenDaily = { source, collection ->
+                                    onOpenDaily = { source, collection, navidromeId ->
                                         val route = if (source == MusicSource.NETEASE) Routes.recommendation(source, collection.name)
-                                            else Routes.daily(source)
+                                            else if (source == MusicSource.NAVIDROME && collection == NeteaseRecommendationCollection.RADAR && !navidromeId.isNullOrBlank())
+                                                Routes.platformPlaylist(source.name, "server:$navidromeId:__radar__")
+                                            else Routes.recommendation(source, collection.name)
                                         openCardPage(route, dailyCardSourceKey(source.name, collection.name), bodyOwner)
                                     },
                                     onOpenListeningHistory = { openCardPage(Routes.LISTENING_HISTORY, ListeningCardSourceKey, bodyOwner) },
@@ -2647,6 +2650,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                         DailyRecommendationScreen(
                             onOpenMine = { if (isCurrentOwner(entry.id)) showTopLevelPage(1) },
                             onOpenPlayer = { navigateTo(Routes.PLAYER, entry.id) },
+                            onBack = { navigateBack(entry.id) },
                             playbackGlassColor = miniBarColor,
                         )
                     }

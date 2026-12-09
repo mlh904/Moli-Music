@@ -13,6 +13,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.songguomusic.app.data.listening.isOnlineListeningSource
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.model.PlaybackQuality
+import com.songguomusic.app.data.model.NavidromeStreamQuality
 import com.songguomusic.app.data.model.defaultPlaybackQuality
 import com.songguomusic.app.data.model.normalizePlaybackQuality
 import com.songguomusic.app.data.remote.PrivatePlaybackAccounts
@@ -49,6 +50,8 @@ data class PlaybackInterruptionSettings(
     val allowConcurrentPlayback: Boolean = false,
 )
 
+enum class PlaybackTransition { FADE, SEAMLESS }
+
 data class BackgroundImageSelection(
     val imageName: String?,
     val sourceName: String?,
@@ -71,6 +74,10 @@ class SettingsRepository internal constructor(
         val ALLOW_CONCURRENT_PLAYBACK = booleanPreferencesKey("allow_concurrent_playback")
         val AUTO_ADAPT_QUALITY_BY_NETWORK = booleanPreferencesKey("auto_adapt_quality_by_network_v1")
         val NEIGHBOR_PREFETCH_COUNT = intPreferencesKey("neighbor_prefetch_count_v1")
+        val IMAGE_CACHE_CAPACITY_MB = intPreferencesKey("image_cache_capacity_mb_v1")
+        val AUDIO_CACHE_CAPACITY_MB = intPreferencesKey("audio_cache_capacity_mb_v1")
+        val IMAGE_REQUEST_CONCURRENCY = intPreferencesKey("image_request_concurrency_v1")
+        val PLAYBACK_TRANSITION = stringPreferencesKey("playback_transition_v1")
         val IMMERSIVE_SHELF_OPEN = booleanPreferencesKey("immersive_shelf_open")
         val SHOW_LYRICS_TRANSLATION = booleanPreferencesKey("show_lyrics_translation")
         val LYRICS_OFFSET_MS = longPreferencesKey("lyrics_offset_ms")
@@ -79,6 +86,8 @@ class SettingsRepository internal constructor(
         val NETEASE_PLAYBACK_QUALITY = stringPreferencesKey("netease_playback_quality")
         val QQ_PLAYBACK_QUALITY = stringPreferencesKey("qq_playback_quality")
         val KUGOU_PLAYBACK_QUALITY = stringPreferencesKey("kugou_playback_quality")
+        val NAVIDROME_WIFI_QUALITY = stringPreferencesKey("navidrome_wifi_quality_v1")
+        val NAVIDROME_MOBILE_QUALITY = stringPreferencesKey("navidrome_mobile_quality_v1")
         val ONLY_LOGGED_IN_SEARCH_SOURCES = booleanPreferencesKey("only_logged_in_search_sources")
         val ARCHIVE_INCLUDE_SHORT_PREVIEWS = booleanPreferencesKey("archive_include_short_previews")
         val SKIP_LISTENING_DAY_REPLAY_PROMPT = booleanPreferencesKey("skip_listening_day_replay_prompt_v1")
@@ -102,6 +111,10 @@ class SettingsRepository internal constructor(
             allowConcurrentPlayback = it[Keys.ALLOW_CONCURRENT_PLAYBACK] ?: false,
         )
     }
+    val playbackTransition: Flow<PlaybackTransition> = store.data.map {
+        runCatching { PlaybackTransition.valueOf(it[Keys.PLAYBACK_TRANSITION].orEmpty()) }.getOrDefault(PlaybackTransition.SEAMLESS)
+    }.distinctUntilChanged()
+    suspend fun setPlaybackTransition(value: PlaybackTransition) { store.edit { it[Keys.PLAYBACK_TRANSITION] = value.name } }
 
     val neighborPrefetchCount: Flow<Int> = store.data.map { preferences ->
         ((preferences.asMap()[Keys.NEIGHBOR_PREFETCH_COUNT] as? Int) ?: DEFAULT_NEIGHBOR_PREFETCH_COUNT)
@@ -147,6 +160,25 @@ class SettingsRepository internal constructor(
 
     suspend fun setNeighborPrefetchCount(value: Int) {
         store.edit { it[Keys.NEIGHBOR_PREFETCH_COUNT] = value.coerceIn(0, MAX_NEIGHBOR_PREFETCH_COUNT) }
+    }
+    val imageCacheCapacityMb: Flow<Int> = store.data.map { (it[Keys.IMAGE_CACHE_CAPACITY_MB] ?: 1024).coerceIn(512, 4096) }
+    val audioCacheCapacityMb: Flow<Int> = store.data.map { (it[Keys.AUDIO_CACHE_CAPACITY_MB] ?: 1024).coerceIn(512, 4096) }
+    val imageRequestConcurrency: Flow<Int> = store.data.map { (it[Keys.IMAGE_REQUEST_CONCURRENCY] ?: 4).coerceIn(2, 12) }
+    suspend fun setImageCacheCapacityMb(value: Int) { store.edit { it[Keys.IMAGE_CACHE_CAPACITY_MB] = value.coerceIn(512, 4096) } }
+    suspend fun setAudioCacheCapacityMb(value: Int) { store.edit { it[Keys.AUDIO_CACHE_CAPACITY_MB] = value.coerceIn(512, 4096) } }
+    suspend fun setImageRequestConcurrency(value: Int) { store.edit { it[Keys.IMAGE_REQUEST_CONCURRENCY] = value.coerceIn(2, 12) } }
+
+    val navidromeWifiQuality: Flow<NavidromeStreamQuality> = store.data.map {
+        NavidromeStreamQuality.fromStored(it[Keys.NAVIDROME_WIFI_QUALITY])
+    }.distinctUntilChanged()
+    val navidromeMobileQuality: Flow<NavidromeStreamQuality> = store.data.map {
+        NavidromeStreamQuality.fromStored(it[Keys.NAVIDROME_MOBILE_QUALITY])
+    }.distinctUntilChanged()
+    suspend fun setNavidromeWifiQuality(value: NavidromeStreamQuality) {
+        store.edit { it[Keys.NAVIDROME_WIFI_QUALITY] = value.name }
+    }
+    suspend fun setNavidromeMobileQuality(value: NavidromeStreamQuality) {
+        store.edit { it[Keys.NAVIDROME_MOBILE_QUALITY] = value.name }
     }
 
     /** An untouched install uses its configured feature; explicit user choices stay intact. */

@@ -647,6 +647,7 @@ class DailyRecommendationViewModel @Inject constructor(
 fun DailyRecommendationScreen(
     onOpenMine: () -> Unit,
     onOpenPlayer: () -> Unit,
+    onBack: () -> Unit = {},
     playbackGlassColor: Color = Color(0xFF33573E),
     viewModel: DailyRecommendationViewModel = hiltViewModel(),
 ) {
@@ -717,6 +718,7 @@ fun DailyRecommendationScreen(
         selection.finish()
     }
     BackHandler(enabled = batchAvailable && selection.active, onBack = leaveSelection)
+    BackHandler(enabled = !selection.active && !showSongList, onBack = onBack)
     BackHandler(enabled = shelfAvailable && showSongList && !selection.active) { showSongList = false }
     LaunchedEffect(showSongList) {
         focusManager.clearFocus()
@@ -746,9 +748,11 @@ fun DailyRecommendationScreen(
                 if (displayShelf) DailyShelfHeader(
                     refreshEnabled = !loading && !batchBusy,
                     onRefresh = viewModel::refresh,
+                    onBack = onBack,
                 ) else DailyRecommendationHeader(
                     source = viewModel.source,
                     collection = viewModel.collection,
+                    onBack = onBack,
                     refreshEnabled = loggedIn && !loading && !batchBusy,
                     onRefresh = viewModel::refresh,
                     onReturnToShelf = if (shelfAvailable && !selection.active) ({ showSongList = false }) else null,

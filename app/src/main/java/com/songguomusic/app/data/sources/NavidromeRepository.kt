@@ -7,6 +7,12 @@ import com.songguomusic.app.data.model.Song
 import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import com.songguomusic.app.data.model.NavidromeStreamQuality
+import com.songguomusic.app.data.prefs.SettingsRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +39,8 @@ class NavidromeRepository @Inject internal constructor(
     private val sources: MusicDataSourceRepository,
     private val protocol: NavidromeProtocol,
     layout: com.songguomusic.app.data.prefs.MineLayoutRepository,
+    private val settingsRepository: SettingsRepository,
+    @ApplicationContext private val context: Context,
 ) {
     internal val activeSource = kotlinx.coroutines.flow.combine(layout.sourceSwitcherSelection, sources.sources) { key, saved ->
         val id = com.songguomusic.app.data.prefs.browsingNavidromeId(key)
@@ -143,6 +151,7 @@ class NavidromeRepository @Inject internal constructor(
         val session = session(sourceId)
         session.get("getPlaylist", mapOf("id" to id)).obj("playlist").objects("entry").map { session.song(it) }
     }
+    internal suspend fun radarPlaylist(sourceId: String): List<Song> = recommendations(sourceId, NavidromeRecommendation.RADAR)
     internal suspend fun starred(sourceId: String): List<Song> = withContext(Dispatchers.IO) {
         val session = session(sourceId)
         val songs = session.get("getStarred2").obj("starred2").objects("song").map { session.song(it) }
@@ -192,8 +201,17 @@ class NavidromeRepository @Inject internal constructor(
         checkSongOwner(session, song)
         val detail = session.get("getSong", mapOf("id" to id)).obj("song")
         if (detail.text("id") != id) throw SourceConnectionException("服务器返回的歌曲 ID 不匹配")
+        val connectivity = context.getSystemService(ConnectivityManager::class.java)
+        val caps = connectivity?.getNetworkCapabilities(connectivity.activeNetwork)
+        val wifi = caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        val quality = if (wifi) settingsRepository.navidromeWifiQuality.first()
+            else settingsRepository.navidromeMobileQuality.first()
+        val params = buildMap {
+            put("id", id)
+            quality.maxBitRateKbps?.let { put("maxBitRate", it.toString()) }
+        }
         session.song(detail).copy(remoteStreamUrl =
-            protocol.authenticatedUrl(session.source.address, session.credentials, "stream", mapOf("id" to id)))
+            protocol.authenticatedUrl(session.source.address, session.credentials, "stream", params))
     }
     private fun Session.artist(value: JsonObject) = NavidromeArtist(value.text("id"), value.text("name"), cover(value.optional("coverArt")))
     private fun Session.album(value: JsonObject) = NavidromeAlbum(value.text("id"), value.text("name"), value.text("artist"), cover(value.optional("coverArt")))
@@ -225,12 +243,20 @@ class NavidromeRepository @Inject internal constructor(
     }
     internal suspend fun platformPlaylists(server: String): List<com.songguomusic.app.data.remote.PlatformPlaylist> {
         val rows = playlists(server).map {
+            val cover = runCatching { playlist(server, it.id).firstOrNull()?.remoteArtworkUrl.orEmpty() }.getOrDefault("")
             com.songguomusic.app.data.remote.PlatformPlaylist(MusicSource.NAVIDROME, playlistKey(server, it.id),
-                it.name, it.count, platformData = mapOf("dataSourceId" to server))
+                it.name, it.count, artworkUrl = cover, platformData = mapOf("dataSourceId" to server))
         }
+        val starredCover = runCatching { starred(server).firstOrNull()?.remoteArtworkUrl.orEmpty() }.getOrDefault("")
         return rows + com.songguomusic.app.data.remote.PlatformPlaylist(MusicSource.NAVIDROME, playlistKey(server, "__starred__"),
-            "我喜欢的音乐", writable = false, owned = false, favorite = true, platformData = mapOf("dataSourceId" to server))
+            "我喜欢的音乐", artworkUrl = starredCover, writable = false, owned = false, favorite = true,
+            platformData = mapOf("dataSourceId" to server))
     }
+    internal fun syntheticRadarPlaylist(server: String) =
+        com.songguomusic.app.data.remote.PlatformPlaylist(
+            MusicSource.NAVIDROME, playlistKey(server, "__radar__"), "私人雷达", 35,
+            writable = false, owned = false, platformData = mapOf("dataSourceId" to server, "synthetic" to "radar"),
+        )
     internal suspend fun createPlaylist(server: String, name: String) {
         session(server).get("createPlaylist", mapOf("name" to name))
     }

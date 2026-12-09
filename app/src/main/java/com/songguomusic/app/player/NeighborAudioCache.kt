@@ -42,17 +42,31 @@ private const val PREFETCH_MIN_USABLE_BYTES = 64L * 1024L
 private object NeighborAudioDiskCache {
     val writer = Mutex()
     private var cache: SimpleCache? = null
+    private var capacityBytes: Long = AUDIO_CACHE_BYTES
 
     @Synchronized
-    fun get(context: Context): SimpleCache? = runCatching {
+    fun get(context: Context, maxBytes: Long? = null): SimpleCache? = runCatching {
+        val target = (maxBytes ?: capacityBytes).coerceIn(512L * 1024 * 1024, 4L * 1024 * 1024 * 1024)
+        if (cache != null && capacityBytes != target) { cache?.release(); cache = null }
+        capacityBytes = target
         val instance = cache ?: SimpleCache(
             File(context.cacheDir, "neighbor-audio-v1"),
-            LeastRecentlyUsedCacheEvictor(AUDIO_CACHE_BYTES),
+            LeastRecentlyUsedCacheEvictor(capacityBytes),
             StandaloneDatabaseProvider(context),
         ).also { cache = it }
         instance.checkInitialization()
         instance
     }.getOrNull()
+
+    @Synchronized fun clear() { cache?.let { runCatching { it.release() } }; cache = null }
+}
+
+data class AudioCacheStats(val bytes: Long)
+internal fun audioCacheStats(context: Context): AudioCacheStats = AudioCacheStats(
+    File(context.cacheDir, "neighbor-audio-v1").walkTopDown().filter { it.isFile }.sumOf { it.length() })
+internal fun clearAudioCache(context: Context) {
+    NeighborAudioDiskCache.clear()
+    File(context.cacheDir, "neighbor-audio-v1").deleteRecursively()
 }
 
 @UnstableApi
@@ -76,11 +90,12 @@ internal suspend fun cacheNeighborAudio(
     uri: Uri,
     headers: Map<String, String>,
     cacheKey: String,
+    maxBytes: Long = AUDIO_CACHE_BYTES,
 ): Boolean {
     if (uri.scheme !in setOf("http", "https") || !cacheKey.startsWith(NEIGHBOR_AUDIO_CACHE_KEY_PREFIX)) return false
     return NeighborAudioDiskCache.writer.withLock {
         withContext(Dispatchers.IO) {
-            val cache = NeighborAudioDiskCache.get(context.applicationContext) ?: return@withContext false
+            val cache = NeighborAudioDiskCache.get(context.applicationContext, maxBytes) ?: return@withContext false
             val alreadyCached = runCatching { cache.hasUsableHead(cacheKey) }.getOrElse {
                 runCatching { cache.removeResource(cacheKey) }
                 return@withContext false

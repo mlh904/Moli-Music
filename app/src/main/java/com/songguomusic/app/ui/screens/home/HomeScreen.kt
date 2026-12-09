@@ -138,7 +138,7 @@ import coil3.request.crossfade
 @Composable
 fun HomeScreen(
     onOpenPlayer: () -> Unit,
-    onOpenDaily: (MusicSource, NeteaseRecommendationCollection) -> Unit,
+    onOpenDaily: (MusicSource, NeteaseRecommendationCollection, String?) -> Unit,
     onOpenListeningHistory: () -> Unit,
     playbackGlassColor: Color = Color(0xFF33573E),
     backgroundArtworkUri: android.net.Uri? = null,
@@ -504,7 +504,7 @@ fun HomeScreen(
                         visual = visual,
                         clickEnabled = onHome && !lifted && !retiring && !editingCards,
                         onArtworkSettled = if (onHome) onArtworkSettled else { _ -> },
-                        onClick = { if (canOpen()) onOpenDaily(visual.musicSource, visual.collection) },
+                        onClick = { if (canOpen()) onOpenDaily(visual.musicSource, visual.collection, navidromeSource?.id) },
                     )
                 }
                 module == HomeModule.PLUGIN_RECOMMENDATIONS -> {
@@ -1298,4 +1298,3 @@ internal fun Modifier.cacheHomeCardRaster(): Modifier =
     if (android.os.Build.VERSION.SDK_INT < 31) this else graphicsLayer {
         compositingStrategy = CompositingStrategy.Offscreen
     }
-
