@@ -289,17 +289,32 @@ internal fun SettingsScreen(
     val pluginState by pluginViewModel.state.collectAsStateWithLifecycle()
     val musicSourcesViewModel: MusicDataSourcesViewModel = hiltViewModel(key = "settings-music-data-sources")
     val musicSourcesState by musicSourcesViewModel.state.collectAsStateWithLifecycle()
-    val musicSourcesOwnBack = category == SettingsCategory.MUSIC_SOURCES && musicSourcesState.draft != null
+    val navidromeBrowser: NavidromeBrowserViewModel = hiltViewModel(key = "settings-navidrome-browser")
+    val browsingSource = musicSourcesState.browsingSource
+    val musicSourcesOwnBack = category == SettingsCategory.MUSIC_SOURCES &&
+        (musicSourcesState.draft != null || browsingSource != null)
     val pluginOwnsBack = (category == SettingsCategory.PLUGINS && pluginState.canGoBack) || musicSourcesOwnBack
     val navigateSettingsBack = {
         when {
-            musicSourcesOwnBack -> musicSourcesViewModel.back()
+            musicSourcesOwnBack -> {
+                if (browsingSource == null || !navidromeBrowser.back()) {
+                    navidromeBrowser.close()
+                    musicSourcesViewModel.back()
+                }
+            }
             pluginOwnsBack -> pluginViewModel.back()
             else -> expansion.close()
         }
     }
     LaunchedEffect(category, pageActive) {
-        if (category != SettingsCategory.MUSIC_SOURCES || !pageActive) musicSourcesViewModel.back()
+        if (category != SettingsCategory.MUSIC_SOURCES || !pageActive) {
+            musicSourcesViewModel.back()
+            navidromeBrowser.close()
+        }
+    }
+    LaunchedEffect(browsingSource?.id) {
+        if (browsingSource != null) navidromeBrowser.open(browsingSource.id, browsingSource.name)
+        else navidromeBrowser.close()
     }
     val appearancePrepared = rememberSettingsCategoryVisited(category == SettingsCategory.APPEARANCE)
     val listeningPrepared = rememberSettingsCategoryVisited(category == SettingsCategory.LISTENING)
@@ -411,6 +426,9 @@ internal fun SettingsScreen(
             CompositionLocalProvider(LocalSettingsDetailStyle provides true) {
             key(selectedCategory) {
         val scroll = rememberScrollState()
+        LaunchedEffect(browsingSource?.id) {
+            if (selectedCategory == SettingsCategory.MUSIC_SOURCES) scroll.scrollTo(0)
+        }
         SettingsScrollAtTop(scroll, topLevelPage && pageActive && selectedCategory != SettingsCategory.PLUGINS,
             onScrollAtTopChanged)
         Box(Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }) {
@@ -571,7 +589,11 @@ internal fun SettingsScreen(
                 backupDownloadsContent()
             }
             settingsSection(selectedCategory, "music-data-sources", 0.dp) {
-                MusicDataSourcesSection(musicSourcesViewModel, updateButtonContainerColor, updateButtonBorderColor,
+                if (browsingSource != null) {
+                    NavidromeBrowserSection(navidromeBrowser, updateButtonContainerColor, updateButtonBorderColor,
+                        interactive = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category,
+                        onBack = navigateSettingsBack)
+                } else MusicDataSourcesSection(musicSourcesViewModel, updateButtonContainerColor, updateButtonBorderColor,
                     interactive = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
             }
             settingsSection(selectedCategory, "app-statement", 0.dp) {

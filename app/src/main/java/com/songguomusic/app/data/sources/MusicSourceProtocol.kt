@@ -59,23 +59,31 @@ internal fun normalizeSubsonicAddress(address: String): String {
     return base.toString().trimEnd('/')
 }
 
-internal fun subsonicPingUrl(address: String, username: String, password: String, salt: String): HttpUrl {
+internal fun subsonicPingUrl(address: String, username: String, password: String, salt: String): HttpUrl =
+    subsonicUrl(address, username, password, salt, "ping")
+
+internal fun subsonicUrl(
+    address: String, username: String, password: String, salt: String, endpoint: String,
+    parameters: Map<String, String> = emptyMap(),
+): HttpUrl {
     require(salt.length >= 6)
     val token = MessageDigest.getInstance("MD5").digest((password + salt).toByteArray(Charsets.UTF_8))
         .joinToString("") { "%02x".format(it.toInt() and 0xff) }
     return normalizeSubsonicAddress(address).toHttpUrlOrNull()!!.newBuilder()
-        .addPathSegment("rest").addPathSegment("ping.view")
+        .addPathSegment("rest").addPathSegment("$endpoint.view")
         .addQueryParameter("u", username).addQueryParameter("t", token).addQueryParameter("s", salt)
         .addQueryParameter("v", "1.16.1").addQueryParameter("c", "MoliMusic").addQueryParameter("f", "json")
-        .build()
+        .apply { parameters.forEach { (key, value) -> addQueryParameter(key, value) } }.build()
 }
 
-internal fun validateSubsonicPing(body: String) {
+internal fun validateSubsonicPing(body: String) { subsonicResponse(body) }
+
+internal fun subsonicResponse(body: String): JsonObject {
     val root = try { Json.parseToJsonElement(body) as? JsonObject } catch (_: Exception) { null }
     val response = root?.get("subsonic-response") as? JsonObject
         ?: throw SourceConnectionException("返回不是 Subsonic 响应，请检查 API 地址")
     when ((response["status"] as? JsonPrimitive)?.contentOrNull) {
-        "ok" -> return
+        "ok" -> return response
         "failed" -> {
             val error = response["error"] as? JsonObject
             val code = (error?.get("code") as? JsonPrimitive)?.contentOrNull?.toIntOrNull()
@@ -103,9 +111,19 @@ internal class NavidromeProtocol @Inject constructor() : MusicSourceProtocol {
     private val random = SecureRandom()
     override fun normalizeAddress(address: String): String = normalizeSubsonicAddress(address)
 
-    override suspend fun checkConnection(address: String, username: String, password: String) {
+    fun authenticatedUrl(address: String, credentials: MusicSourceCredentials, endpoint: String,
+        parameters: Map<String, String> = emptyMap()): String {
         val salt = ByteArray(16).also(random::nextBytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
-        val request = Request.Builder().url(subsonicPingUrl(address, username, password, salt))
+        return subsonicUrl(address, credentials.username, credentials.password, salt, endpoint, parameters).toString()
+    }
+
+    override suspend fun checkConnection(address: String, username: String, password: String) {
+        request(address, MusicSourceCredentials(username, password), "ping")
+    }
+
+    suspend fun request(address: String, credentials: MusicSourceCredentials, endpoint: String,
+        parameters: Map<String, String> = emptyMap()): JsonObject {
+        val request = Request.Builder().url(authenticatedUrl(address, credentials, endpoint, parameters))
             .header("Cache-Control", "no-store").get().build()
         try {
             val response = suspendCancellableCoroutine<Response> { continuation ->
@@ -121,13 +139,15 @@ internal class NavidromeProtocol @Inject constructor() : MusicSourceProtocol {
                 })
             }
             // Own and close the response even if cancellation happens before switching threads.
-            response.use {
+            return response.use {
                 withContext(Dispatchers.IO) {
                     if (!it.isSuccessful) {
                         val auth = if (it.code == 401 || it.code == 403) "，鉴权失败" else ""
                         throw SourceConnectionException("HTTP ${it.code}$auth")
                     }
-                    validateSubsonicPing(it.peekBody(64L * 1024).string())
+                    val body = it.peekBody(16L * 1024 * 1024 + 1)
+                    if (body.contentLength() > 16L * 1024 * 1024) throw SourceConnectionException("服务器响应过大，请缩小音乐库范围")
+                    subsonicResponse(body.string())
                 }
             }
         } catch (e: IOException) {

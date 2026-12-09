@@ -49,7 +49,7 @@ internal fun transparentMusicSourceResource(selection: String?): Int? =
         MusicSource.QISHUI -> R.drawable.qishui_music_mark
         MusicSource.SPOTIFY -> R.drawable.spotify_music_logo
         MusicSource.LOCAL -> R.drawable.local_music_source_mark
-        MusicSource.PLUGIN, null -> null
+        MusicSource.PLUGIN, MusicSource.NAVIDROME, null -> null
     }
 
 @Composable

@@ -1,6 +1,6 @@
-# 音乐数据源：设置与连通性检测
+# 音乐数据源：设置、浏览与播放
 
-Codex 本阶段实现范围：设置 → 音乐数据源 → Navidrome (Subsonic)。暂未接入曲库浏览、搜索、圆钮选择或播放。
+Codex 已实现设置、连通性检测，以及 Navidrome 独立浏览入口与原生播放链接入。入口：设置 → 音乐数据源 → 已添加的 Navidrome 源 → 浏览与播放。
 
 ## 界面与保存行为
 
@@ -26,10 +26,50 @@ Codex 本阶段实现范围：设置 → 音乐数据源 → Navidrome (Subsonic
 - 不使用普通 SharedPreferences 存凭证，不新增密码日志，不内置任何用户服务器或真实账号。
 - 本阶段未加入应用内手动备份清单。系统备份恢复到没有原 Keystore 密钥的设备后，凭证无法解密时会明确提示重新添加。
 
-## 验证记录
+## 设置阶段验证记录
 
 - `git diff --check` 通过；网络 XML 可解析；applicationId、播放器及现有 MusicSource 枚举没有修改。
 - 新增 `NavidromeProtocolTest` 共 9 项，覆盖地址规范化、反向代理路径编码、非法地址、token/参数、响应校验、鉴权错误脱敏、错误码、回环 HTTP GET 及 HTTP 401。测试仅使用虚构凭证与本机回环服务。
 - 尝试执行：`GRADLE_USER_HOME=/data/tmp/moli-music-gradle bash gradlew :app:compileDebugKotlin :app:testDebugUnitTest --no-daemon`。
 - 当前会话禁止建立网络 socket，下载 Gradle 9.7.1 时出现 `java.net.SocketException: Operation not permitted`；因此 Kotlin/Android 编译与上述测试尚未运行，不能标为通过。
 - 未编译 APK，未连接真实用户服务器；设备端 UI、Keystore 落盘及真实 Navidrome 验收仍待可构建环境验证。
+
+## Navidrome 浏览与播放阶段
+
+本阶段复用设置页的玻璃背景、字号、颜色、按钮与 SongRow 列表。现有圆钮以平台登录账号和插件为切换单位，不能直接表示多个独立服务器实例，因此采用上述独立浏览入口；没有将服务器伪装成插件或覆盖已有平台选择。
+
+- 音乐文件夹：`getMusicFolders.view`，可选全部或指定文件夹。
+- 艺人：`getArtists.view`，选择艺人后通过 `getArtist.view` 查看其专辑。
+- 专辑：`getAlbumList2.view`，每页 50 条并可加载更多；`getAlbum.view` 展示专辑歌曲。
+- 搜索：`search3.view` 同时返回艺人、专辑、歌曲，支持分页；有加载、空结果、错误和重试状态。
+- 封面：`getCoverArt.view?id=...`，交给现有 Coil 图片加载；适用歌曲与专辑封面、服务器提供的艺人封面。
+- 播放：点击歌曲将当前已加载歌曲列表交给 `PlayerController.playQueue`；选中队列项经 `RemoteMusicRepository.resolvePlayback` 转入 `NavidromeRepository`，调用 `getSong.view` 并生成 `stream.view?id=...`，再沿现有 MediaItem → ExoPlayer → PlaybackService 播放。
+- 下一首、上一首、后台播放、系统通知及播放错误恢复复用原有控制器。未新建播放器。Navidrome 每次选歌重新取当前凭证解析，不复用旧队列里的直链；恢复会话仍沿用现有剥离流 URL 的存储逻辑。
+- 所有 API、封面和流 URL 共用与 ping 相同的 token 鉴权生成器：`u/t/s/v/c/f`；随机 salt，不使用 `p`，不把密码放入 URL、日志或歌曲元数据。新代码不记录鉴权 URL，也不回显服务器原始错误正文。
+- 新增 `MusicSource.NAVIDROME` 和带默认值的 `Song.dataSourceId`；歌曲 stableKey、数值 ID、队列和聆听身份按服务器实例区分，避免不同服务器同一歌曲 ID 相撞。账号标识仅保留用户名的 SHA-256 摘要，不包含密码。
+- 加载和解析在 IO 上执行；导航取消旧请求并用版本号防止旧响应覆盖新页面。离开浏览页面只取消浏览请求，不停止现有播放器。
+- 收藏/歌单写操作不在本阶段实现，浏览列表隐藏这类操作。其余音源的枚举分支只补充兼容行为。
+
+本阶段仅做静态源码审阅与 `git diff --check`，未运行 Docker、测试或编译，未生成 APK，也未连接真实用户服务器或宣称已完成设备出声实测。
+
+本阶段改动文件：
+
+- `app/src/main/java/com/songguomusic/app/data/model/Models.kt`
+- `app/src/main/java/com/songguomusic/app/data/prefs/PlaybackSessionRepository.kt`
+- `app/src/main/java/com/songguomusic/app/data/remote/RemoteMusicRepository.kt`
+- `app/src/main/java/com/songguomusic/app/data/repository/LyricsRepository.kt`
+- `app/src/main/java/com/songguomusic/app/data/sources/MusicSourceProtocol.kt`
+- `app/src/main/java/com/songguomusic/app/data/sources/NavidromeRepository.kt`
+- `app/src/main/java/com/songguomusic/app/player/PlayerController.kt`
+- `app/src/main/java/com/songguomusic/app/player/history/HistoryReplayEngine.kt`
+- `app/src/main/java/com/songguomusic/app/ui/components/MusicSourceMark.kt`
+- `app/src/main/java/com/songguomusic/app/ui/components/PlatformVisuals.kt`
+- `app/src/main/java/com/songguomusic/app/ui/screens/mine/HomeAccountsPopup.kt`
+- `app/src/main/java/com/songguomusic/app/ui/screens/mine/MineViewModel.kt`
+- `app/src/main/java/com/songguomusic/app/ui/screens/search/SearchScreen.kt`
+- `app/src/main/java/com/songguomusic/app/ui/screens/settings/MusicDataSourcesSection.kt`
+- `app/src/main/java/com/songguomusic/app/ui/screens/settings/MusicDataSourcesViewModel.kt`
+- `app/src/main/java/com/songguomusic/app/ui/screens/settings/NavidromeBrowserSection.kt`
+- `app/src/main/java/com/songguomusic/app/ui/screens/settings/NavidromeBrowserViewModel.kt`
+- `app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsScreen.kt`
+- `docs/MUSIC_DATA_SOURCES.md`

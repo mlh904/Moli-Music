@@ -217,7 +217,9 @@ class HistoryReplayEngine(
         is TrackIdentity.Online -> {
             val pluginId = identity.source.takeIf { it.startsWith("PLUGIN:") }?.removePrefix("PLUGIN:")
                 ?.takeIf { it.matches(Regex("[A-Za-z0-9._-]{1,128}")) }
-            val source = if (pluginId != null) MusicSource.PLUGIN
+            val serverId = identity.source.takeIf { it.startsWith("NAVIDROME:") }?.removePrefix("NAVIDROME:")
+                ?.takeIf { it.matches(Regex("[A-Za-z0-9-]{1,128}")) }
+            val source = if (serverId != null) MusicSource.NAVIDROME else if (pluginId != null) MusicSource.PLUGIN
                 else MusicSource.entries.firstOrNull { it.name == identity.source && it != MusicSource.LOCAL && it != MusicSource.PLUGIN }
             // NETEASE's Song.id is itself the official numeric ID, even in legacy queue items
             // without remoteId. Other sources may use a UI hash as Song.id and cannot recover it.
@@ -229,7 +231,7 @@ class HistoryReplayEngine(
                 id = identity.id.toLongOrNull() ?: identity.id.hashCode().toLong(),
                 title = track.metadata.title, artist = track.metadata.artist, album = track.metadata.album,
                 albumId = 0, durationMs = track.durationMs?.coerceAtLeast(0) ?: 0,
-                path = null, dateAddedSec = 0, track = 0, source = source, remoteId = identity.id, pluginId = pluginId,
+                path = null, dateAddedSec = 0, track = 0, source = source, remoteId = identity.id, pluginId = pluginId, dataSourceId = serverId,
                 remoteArtworkUrl = track.metadata.coverUri?.takeIf { it.startsWith("https://") || it.startsWith("http://") },
             ))
         }
@@ -256,7 +258,7 @@ private fun validReplayId(source: MusicSource, id: String): Boolean = when (sour
     MusicSource.NETEASE -> id.all(Char::isDigit) && (id.toLongOrNull() ?: 0) > 0
     MusicSource.QQ -> id.length in 1..64 && id.all { it.code < 128 && it.isLetterOrDigit() }
     MusicSource.KUGOU -> id.length == 32 && id.all { it in '0'..'9' || it.lowercaseChar() in 'a'..'f' }
-    MusicSource.SPOTIFY, MusicSource.QISHUI, MusicSource.PLUGIN -> id.length in 1..512 && id.isNotBlank()
+    MusicSource.SPOTIFY, MusicSource.QISHUI, MusicSource.PLUGIN, MusicSource.NAVIDROME -> id.length in 1..512 && id.isNotBlank()
     else -> false
 }
 

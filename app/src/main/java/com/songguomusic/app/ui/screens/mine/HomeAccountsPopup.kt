@@ -286,7 +286,7 @@ private fun HomeAccountsWindow(
                 loginPage = HomeAccountLoginPage.KugouChoice
             }
             MusicSource.QISHUI -> startPlatform(PlatformQrLoginType.QISHUI)
-            MusicSource.SPOTIFY, MusicSource.LOCAL, MusicSource.PLUGIN -> Unit
+            MusicSource.SPOTIFY, MusicSource.LOCAL, MusicSource.PLUGIN, MusicSource.NAVIDROME -> Unit
         }
     }
     val shape = RoundedCornerShape(30.dp)

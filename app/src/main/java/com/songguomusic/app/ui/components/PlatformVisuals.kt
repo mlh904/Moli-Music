@@ -57,6 +57,10 @@ fun platformVisualStyle(source: MusicSource): PlatformVisualStyle = when (source
         source, "Spotify", Color(0xFF5F7E65), Color(0xFFE5ECE1), Color(0xFFDDE7DA),
         R.drawable.spotify_music_logo, circularIcon = true,
     )
+    MusicSource.NAVIDROME -> PlatformVisualStyle(
+        source, "Navidrome", Color(0xFF647C78), Color(0xFFE6EEEA), Color(0xFFDCE6E0),
+        R.drawable.local_music_source_logo, circularIcon = true,
+    )
     MusicSource.PLUGIN -> PlatformVisualStyle(
         source, "插件", Color(0xFF647C78), Color(0xFFE6EEEA), Color(0xFFDCE6E0),
         R.drawable.local_music_source_logo, circularIcon = true,

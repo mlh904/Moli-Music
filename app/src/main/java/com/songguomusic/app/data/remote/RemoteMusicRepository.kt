@@ -49,6 +49,7 @@ class RemoteMusicRepository @Inject constructor(
     private val platformAccounts: PlatformAccountRepository,
     private val musicPlugins: MusicPluginRepository,
     private val networkQualityAdvisor: NetworkQualityAdvisor,
+    private val navidrome: com.songguomusic.app.data.sources.NavidromeRepository,
 ) {
 
     data class PlaybackResolution(
@@ -179,6 +180,12 @@ class RemoteMusicRepository @Inject constructor(
         song: Song,
         qualityOverride: PlaybackQuality? = null,
     ): PlaybackResolution {
+        if (song.source == MusicSource.NAVIDROME) {
+            return try { PlaybackResolution(navidrome.resolvePlayback(song)) }
+            catch (e: CancellationException) { throw e }
+            catch (e: com.songguomusic.app.data.sources.SourceConnectionException) { PlaybackResolution(null, e.reason) }
+            catch (_: Exception) { PlaybackResolution(null, "Navidrome 播放地址读取失败，请检查音乐源配置") }
+        }
         if (song.source == MusicSource.PLUGIN) {
             return try {
                 val quality = when (qualityOverride) {

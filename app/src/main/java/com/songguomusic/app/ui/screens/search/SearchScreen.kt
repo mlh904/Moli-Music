@@ -1946,6 +1946,7 @@ fun searchPlaceholder(source: MusicSource, pluginSourceName: String? = null): St
     MusicSource.QISHUI -> "搜索汽水音乐..."
     MusicSource.LOCAL -> "搜索本地歌曲 / 歌手 / 专辑..."
     MusicSource.SPOTIFY -> "搜索 Spotify..."
+    MusicSource.NAVIDROME -> "请在音乐数据源入口搜索 Navidrome"
     MusicSource.PLUGIN -> pluginSourceName?.let { "搜索${it}..." } ?: "搜索已启用的插件音源..."
 }
 

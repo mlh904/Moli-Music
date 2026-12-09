@@ -463,7 +463,7 @@ class PlayerController @Inject constructor(
                 updateListeningAccount(source, account)
             }
         }
-        MusicSource.entries.filter { it != MusicSource.LOCAL && it != MusicSource.NETEASE && it != MusicSource.PLUGIN }.forEach { source ->
+        MusicSource.entries.filter { it != MusicSource.LOCAL && it != MusicSource.NETEASE && it != MusicSource.PLUGIN && it != MusicSource.NAVIDROME }.forEach { source ->
             scope.launch {
                 platformAccounts.session(source).flowOn(Dispatchers.IO).collect { session ->
                     val account = when {
@@ -497,6 +497,7 @@ class PlayerController @Inject constructor(
         val sourceKey = song.recentSourceKey() ?: return null
         val account = when (song.source) {
             MusicSource.LOCAL -> return null
+            MusicSource.NAVIDROME -> song.platformData["dataSourceAccount"]?.let { "account:$it" } ?: return null
             MusicSource.PLUGIN -> musicPlugins.accountScope(song.pluginId.orEmpty())
             else -> when (val scope = listeningAccountScopes[song.source]) {
                 is ListeningAccountScope.Online -> "account:${scope.userId}"
@@ -534,6 +535,10 @@ class PlayerController @Inject constructor(
                 val owner = musicPlugins.accountScope(it.pluginId.orEmpty())
                 if (owner == "guest") ListeningAccountScope.Guest(it.sourceIdentity)
                 else ListeningAccountScope.Online(it.sourceIdentity, owner)
+            }
+            else if (it.source == MusicSource.NAVIDROME) {
+                it.platformData["dataSourceAccount"]?.let { account -> ListeningAccountScope.Online(it.sourceIdentity, account) }
+                    ?: ListeningAccountScope.Unresolved(it.sourceIdentity)
             }
             else listeningAccountScopes[it.source] ?: ListeningAccountScope.Unresolved(it.source.name)
         }
@@ -880,7 +885,7 @@ class PlayerController @Inject constructor(
     }
 
     private fun supportsCancelableQueueResolution(source: MusicSource): Boolean =
-        source == MusicSource.NETEASE || source == MusicSource.QQ || source == MusicSource.KUGOU || source == MusicSource.PLUGIN
+        source == MusicSource.NETEASE || source == MusicSource.QQ || source == MusicSource.KUGOU || source == MusicSource.PLUGIN || source == MusicSource.NAVIDROME
 
     /** Invalidate the old generation before cancelling its obsolete URL reads. */
     private fun advanceLazyOnlineQueueRequest(
@@ -943,9 +948,9 @@ class PlayerController @Inject constructor(
             if (request != lazyOnlineQueueRequest) return@launch
             val cached = liveNeighborAudioResolution(index, target)
             if (request != lazyOnlineQueueRequest || lazyOnlineQueueIndex != index) return@launch
-            val playable = if (cached != null && target.source != MusicSource.PLUGIN) {
+            val playable = if (cached != null && target.source !in setOf(MusicSource.PLUGIN, MusicSource.NAVIDROME)) {
                 cached.song
-            } else if (target.isLocal || (target.remoteStreamUrl != null && target.source != MusicSource.PLUGIN)) {
+            } else if (target.isLocal || (target.remoteStreamUrl != null && target.source !in setOf(MusicSource.PLUGIN, MusicSource.NAVIDROME))) {
                 target
             } else {
                 val resolution = try { remoteMusicRepository.resolvePlayback(target) }
@@ -967,6 +972,7 @@ class PlayerController @Inject constructor(
             if (request != lazyOnlineQueueRequest || lazyOnlineQueueIndex != index) return@launch
             if (queueSongs.getOrNull(index)?.stableKey != target.stableKey) return@launch
             queueSongs[index] = playable
+            if (playable.source == MusicSource.NAVIDROME) queueRecentAccountOwner = recentAccountOwner(playable)
             _queue.value = queueSongs.toList()
             _currentSong.value = playable
             player.setMediaItem(playable.toMediaItem(cacheKey), positionMs)
@@ -993,10 +999,10 @@ class PlayerController @Inject constructor(
                 }
             }
         }
-        if (supportsCancelableQueueResolution(target.source) && (target.remoteStreamUrl == null || target.source == MusicSource.PLUGIN)) {
+        if (supportsCancelableQueueResolution(target.source) && (target.remoteStreamUrl == null || target.source in setOf(MusicSource.PLUGIN, MusicSource.NAVIDROME))) {
             pendingQueueResolution = resolutionJob
             pendingQueueResolutionKey = target.stableKey
-            pendingQueueResolutionSharesFlight = target.source != MusicSource.SPOTIFY && target.source != MusicSource.PLUGIN
+            pendingQueueResolutionSharesFlight = target.source !in setOf(MusicSource.SPOTIFY, MusicSource.PLUGIN, MusicSource.NAVIDROME)
         }
         resolutionJob.start()
     }
@@ -1145,7 +1151,7 @@ class PlayerController @Inject constructor(
                     launch {
                         if (request != lazyOnlineQueueRequest || lazyOnlineQueueIndex == null) return@launch
                         val target = queueSongs.getOrNull(originalIndex) ?: return@launch
-                        if (target.isLocal || target.source == MusicSource.PLUGIN || target.remoteStreamUrl != null) return@launch
+                        if (target.isLocal || target.source in setOf(MusicSource.PLUGIN, MusicSource.NAVIDROME) || target.remoteStreamUrl != null) return@launch
 
                         val playable = if (supportsCancelableQueueResolution(target.source)) {
                             val myJob = coroutineContext[Job] ?: prefetchJob

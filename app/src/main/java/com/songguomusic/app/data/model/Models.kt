@@ -15,6 +15,7 @@ enum class MusicSource {
     SPOTIFY,
     QISHUI,
     PLUGIN,
+    NAVIDROME,
     ;
 
     val displayName: String
@@ -26,6 +27,7 @@ enum class MusicSource {
             SPOTIFY -> "Spotify"
             QISHUI -> "汽水音乐"
             PLUGIN -> "插件"
+            NAVIDROME -> "Navidrome"
         }
 
     companion object {
@@ -40,7 +42,7 @@ val MusicSource.accountWriteTarget: AccountWriteTarget
     get() = when (this) {
         MusicSource.LOCAL -> AccountWriteTarget.LOCAL_DATABASE
         MusicSource.NETEASE -> AccountWriteTarget.NETEASE_ACCOUNT
-        MusicSource.QQ, MusicSource.KUGOU, MusicSource.SPOTIFY, MusicSource.QISHUI, MusicSource.PLUGIN -> AccountWriteTarget.SOURCE_ACCOUNT
+        MusicSource.QQ, MusicSource.KUGOU, MusicSource.SPOTIFY, MusicSource.QISHUI, MusicSource.PLUGIN, MusicSource.NAVIDROME -> AccountWriteTarget.SOURCE_ACCOUNT
     }
 
 /** 一首歌曲；本地歌曲使用 MediaStore，在线歌曲携带短期有效的播放地址。 */
@@ -70,6 +72,8 @@ data class Song(
     val catalogAlbum: CatalogAlbum? = null,
     /** Stable plugin identity is separate from its source-provided track ID. */
     val pluginId: String? = null,
+    /** Stable configured server instance; never a URL or credential. */
+    val dataSourceId: String? = null,
     /** Short-lived transport credentials are resolved again after session restoration. */
     @Transient val remoteHeaders: Map<String, String> = emptyMap(),
 ) {
@@ -94,10 +98,15 @@ data class Song(
         get() = cachedStableKey ?: "$sourceIdentity:${remoteId ?: id}".also { cachedStableKey = it }
 
     val sourceIdentity: String
-        get() = if (source == MusicSource.PLUGIN) "PLUGIN:${pluginId.orEmpty()}" else source.name
+        get() = when (source) {
+            MusicSource.PLUGIN -> "PLUGIN:${pluginId.orEmpty()}"
+            MusicSource.NAVIDROME -> "NAVIDROME:${dataSourceId.orEmpty()}"
+            else -> source.name
+        }
 
     val sourceDisplayName: String
         get() {
+            if (source == MusicSource.NAVIDROME) return platformData["dataSourceName"] ?: "Navidrome"
             if (source != MusicSource.PLUGIN) return source.displayName
             val name = platformData["pluginName"] ?: pluginId ?: source.displayName
             val actualSource = platformData["pluginActualSource"]?.takeIf(String::isNotBlank)

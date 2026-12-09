@@ -434,7 +434,7 @@ class MineViewModel @Inject constructor(
                         val updated = platformAccountRepository.createPlaylist(source, name)
                         platformPlaylists.value = platformPlaylists.value + (source to updated)
                     }
-                    MusicSource.QISHUI, MusicSource.SPOTIFY, MusicSource.PLUGIN -> {
+                    MusicSource.QISHUI, MusicSource.SPOTIFY, MusicSource.PLUGIN, MusicSource.NAVIDROME -> {
                         error("${source.displayName}暂不支持在应用内创建歌单")
                     }
                 }

@@ -353,7 +353,7 @@ class LyricsRepository @Inject constructor(
             musicPlugins.store.plugins.map { OwnerEvent(pluginOwner(song.pluginId.orEmpty(), it)) },
             musicPlugins.accountChanges.filter { it == song.pluginId }.map { OwnerEvent(invalidate = true) },
         )
-        MusicSource.LOCAL, MusicSource.SPOTIFY -> flowOf(OwnerEvent(LyricsOwnerScope("LRCLIB:${song.source.name}", null)))
+        MusicSource.LOCAL, MusicSource.SPOTIFY, MusicSource.NAVIDROME -> flowOf(OwnerEvent(LyricsOwnerScope("LRCLIB:${song.source.name}", null)))
     }
 
     private suspend fun captureOwner(song: Song): LyricsOwnerScope = when (song.source) {
@@ -361,7 +361,7 @@ class LyricsRepository @Inject constructor(
         MusicSource.QQ, MusicSource.KUGOU, MusicSource.QISHUI -> platformOwner(song.source, platformAccounts.session(song.source).first())
         MusicSource.PLUGIN -> pluginOwner(song.pluginId.orEmpty(), musicPlugins.store.plugins.value)
         // These routes call the independent LRCLIB endpoint without a source account credential.
-        MusicSource.LOCAL, MusicSource.SPOTIFY -> LyricsOwnerScope("LRCLIB:${song.source.name}", null)
+        MusicSource.LOCAL, MusicSource.SPOTIFY, MusicSource.NAVIDROME -> LyricsOwnerScope("LRCLIB:${song.source.name}", null)
     }
 
     private fun neteaseOwner(session: NeteaseSession?): LyricsOwnerScope {
@@ -488,7 +488,7 @@ internal fun lyricsRouteFor(source: MusicSource): LyricsRoute = when (source) {
     MusicSource.QQ -> LyricsRoute.QQ
     MusicSource.KUGOU -> LyricsRoute.KUGOU
     MusicSource.QISHUI -> LyricsRoute.QISHUI
-    MusicSource.SPOTIFY -> LyricsRoute.LRCLIB
+    MusicSource.SPOTIFY, MusicSource.NAVIDROME -> LyricsRoute.LRCLIB
     MusicSource.PLUGIN -> LyricsRoute.PLUGIN
 }
 

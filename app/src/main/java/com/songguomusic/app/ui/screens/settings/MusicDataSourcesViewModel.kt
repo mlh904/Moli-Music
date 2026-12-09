@@ -29,6 +29,7 @@ internal data class MusicSourceDraft(
 internal data class MusicDataSourcesState(
     val sources: List<MusicDataSource> = emptyList(),
     val draft: MusicSourceDraft? = null,
+    val browsingSource: MusicDataSource? = null,
     val loading: Boolean = true,
     val busy: Boolean = false,
     val notice: String? = null,
@@ -86,7 +87,11 @@ internal class MusicDataSourcesViewModel @Inject constructor(
         val pending = operation?.takeUnless { it.isCompleted }
         pending?.cancel()
         operation = pending
-        mutableState.update { it.copy(draft = null, busy = pending != null, error = null, deleteId = null) }
+        mutableState.update { it.copy(draft = null, browsingSource = null, busy = pending != null, error = null, deleteId = null) }
+    }
+
+    fun browse(source: MusicDataSource) {
+        if (!state.value.busy) mutableState.update { it.copy(browsingSource = source, error = null, notice = null) }
     }
 
     fun checkAndSave() {

@@ -61,6 +61,12 @@ internal fun MusicDataSourcesSection(
                     Text(source.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                     Text(source.address, style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (source.protocolId == "navidrome") {
+                        UpdateActionButton("浏览与播放", { viewModel.browse(source) }, enabled = enabled,
+                            modifier = Modifier.fillMaxWidth().testTag("navidrome_browse_${source.id}"),
+                            containerColor = buttonContainerColor, borderColor = buttonBorderColor,
+                            contentColor = MaterialTheme.colorScheme.onSurface)
+                    }
                     val deleting = state.deleteId == source.id
                     if (deleting) Text("确认删除此音乐源及其凭证？", style = MaterialTheme.typography.bodyMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

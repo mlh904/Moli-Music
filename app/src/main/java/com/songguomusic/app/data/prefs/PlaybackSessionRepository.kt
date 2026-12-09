@@ -47,7 +47,8 @@ data class RecentSession(
 
 internal fun Song.recentSourceKey(): String? = if (source == MusicSource.PLUGIN) {
     pluginId?.takeIf(String::isNotBlank)?.let { "plugin:$it" }
-} else "builtin:${source.name}"
+} else if (source == MusicSource.NAVIDROME) dataSourceId?.let { "server:$it" }
+else "builtin:${source.name}"
 
 /** Numeric IDs are comparable only within the verified source of the embedded songs. */
 internal fun recentQueueSourceKey(ids: List<Long>, songs: List<Song>): String? {
