@@ -202,12 +202,15 @@ private fun JsonObject.objects(key: String): List<JsonObject> = (get(key) as? Js
 private fun navidromeLocalId(sourceId: String, id: String): Long =
     java.nio.ByteBuffer.wrap(MessageDigest.getInstance("SHA-256").digest("$sourceId:$id".toByteArray(Charsets.UTF_8))).getLong() and Long.MAX_VALUE
 
-/** Preserve only fields actually returned by Subsonic; absent sampleRate stays absent. */
+/** Preserve server-returned fields; sampleRate takes precedence over Navidrome samplingRate (Hz). */
 internal fun navidromeAudioFields(value: JsonObject): Map<String, String> = buildMap {
-    for ((wire, local) in listOf("bitRate" to "audioBitRateKbps", "sampleRate" to "audioSampleRate",
+    for ((wire, local) in listOf("bitRate" to "audioBitRateKbps",
         "size" to "audioSizeBytes", "suffix" to "audioFormat")) {
         value.optional(wire)?.takeIf(String::isNotBlank)?.let { put(local, it) }
     }
+    (value.optional("sampleRate")?.takeIf(String::isNotBlank)
+        ?: value.optional("samplingRate")?.takeIf(String::isNotBlank))
+        ?.let { put("audioSampleRate", it) }
 }
 
 private fun accountHash(username: String): String = MessageDigest.getInstance("SHA-256")
