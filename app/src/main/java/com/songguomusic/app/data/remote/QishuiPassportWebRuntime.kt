@@ -329,7 +329,7 @@ class QishuiPassportWebRuntime @Inject constructor(
             deviceId = value(KEY_DEVICE_ID) { randomDigits(16, 8) },
             installId = value(KEY_INSTALL_ID) { randomDigits(15, 8) },
             verifyPortraitId = value(KEY_VERIFY_PORTRAIT) { "${UUID.randomUUID()}.login" },
-            computerName = value(KEY_COMPUTER_NAME) { "SONG" },
+            computerName = value(KEY_COMPUTER_NAME) { "Moli Music" },
             msToken = msToken,
         )
     }

@@ -81,12 +81,12 @@ class AppUpdateRepository @Inject constructor(
 
     suspend fun download(release: UpdateManifest, onProgress: (Int) -> Unit): File = withContext(Dispatchers.IO) {
         val folder = File(context.filesDir, "updates").apply { mkdirs() }
-        val destination = File(folder, "SONG-${release.versionCode}.apk")
+        val destination = File(folder, "Moli-Music-${release.versionCode}.apk")
         if (destination.exists()) {
             if (runCatching { verifyFile(destination, release) }.isSuccess) return@withContext destination
             destination.delete() // Only this updater's invalid cached payload.
         }
-        val temporary = File(folder, "SONG-${release.versionCode}.apk.part")
+        val temporary = File(folder, "Moli-Music-${release.versionCode}.apk.part")
         val call = client.newCall(request(release.apkUrl)).apply { timeout().timeout(8, TimeUnit.MINUTES) }
         downloadCall = call
         try {
@@ -130,7 +130,7 @@ class AppUpdateRepository @Inject constructor(
 
     suspend fun installIntent(file: File, release: UpdateManifest): Intent = withContext(Dispatchers.IO) {
         // Recheck immediately before handing the file to Android; never install arbitrary paths.
-        require(file.canonicalFile == File(context.filesDir, "updates/SONG-${release.versionCode}.apk").canonicalFile)
+        require(file.canonicalFile == File(context.filesDir, "updates/Moli-Music-${release.versionCode}.apk").canonicalFile)
         verifyFile(file, release)
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", file)
         Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")

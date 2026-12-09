@@ -1,6 +1,6 @@
 # Third-Party Notices & Attributions
 
-松果 SONG (`com.songguomusic.app`) is distributed under the **GNU General Public License v3.0 (GPL-3.0)** (see [`LICENSE`](LICENSE)).
+Moli Music (`com.songguomusic.app`) is distributed under the **GNU General Public License v3.0 (GPL-3.0)** (see [`LICENSE`](LICENSE)).
 All third-party copyrights, trademarks, and licenses remain the property of their respective rights holders.
 
 ---
@@ -22,7 +22,7 @@ The immersive playback stage (`app/src/main/assets/emily/`) adapts and reference
 
 ## 2. MyGo 云音乐 — Plugin Architecture Reference
 
-SONG's plugin management subsystem (`app/src/main/java/com/songguomusic/app/data/plugins/` and `app/src/main/assets/music_plugins_runtime/host.js`) references and implements compatibility with the **MyGo 云音乐** plugin manifest and runtime interface specification, providing an independent Android host implementation.
+Moli Music's plugin management subsystem (`app/src/main/java/com/songguomusic/app/data/plugins/` and `app/src/main/assets/music_plugins_runtime/host.js`) references and implements compatibility with the **MyGo 云音乐** plugin manifest and runtime interface specification, providing an independent Android host implementation.
 
 - **No third-party music source plugins are bundled** in this open-source repository or in the public release APK (`app/src/main/assets/music_plugins/` is intentionally omitted).
 - Users may import compatible community or personal plugins at runtime via **Settings → 插件管理**. Each user-installed plugin remains governed by its own upstream license and terms.

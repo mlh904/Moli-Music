@@ -1,4 +1,6 @@
-# 松果 SONG
+# Moli Music
+
+Moli Music 基于 SongTuT666/Songguo-SONG 二改，保留上游版权、GPL-3.0 协议及第三方归属声明。
 
 Android 原生多音源音乐播放器，基于 Kotlin、Jetpack Compose、Backdrop 实时液态玻璃与 Media3 构建，支持 Android 8.0（API 26）及以上系统。
 
@@ -36,7 +38,7 @@ Android 原生多音源音乐播放器，基于 Kotlin、Jetpack Compose、Backd
 
 ## 下载与安装
 
-前往本仓库 [Releases](../../releases) 页面下载最新正式安装包 `SONG-v1.0.27.apk` 安装即可（最低要求 Android 8.0 / API 26）。
+正式发布后，前往本仓库 [Releases](../../releases) 页面下载 Moli Music 安装包 `Moli-Music-v1.0.27.apk` 安装即可（最低要求 Android 8.0 / API 26）。
 
 - 公开安装包由正式证书签名，不含任何私有账号凭据、不预装第三方插件、不含广告或统计 SDK。
 - 软件内「设置 → 使用声明」与首次安装打开弹窗中均内置完整声明说明。

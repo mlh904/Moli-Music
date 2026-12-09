@@ -834,7 +834,7 @@ internal fun qishuiScanUrl(indexUrl: String, fallbackToken: String): String {
     return "https://bff-pc.qishui.com/light/invoke/scan_login".toHttpUrl().newBuilder()
         .addQueryParameter("token", token)
         .addQueryParameter("os", "Windows")
-        .addQueryParameter("computer_name", "SONG")
+        .addQueryParameter("computer_name", "Moli Music")
         .build()
         .toString()
 }
