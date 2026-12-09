@@ -48,6 +48,11 @@ internal enum class SettingsCategory(
         sectionKeys = setOf("private-playback", "auto-adapt-quality", "resume-after-interruption", "concurrent-playback",
             "neighbor-prefetch", "background-playback", "logged-in-sources"),
     ),
+    MUSIC_SOURCES(
+        title = "音乐数据源",
+        description = "添加、检测与管理音乐服务器",
+        sectionKeys = setOf("music-data-sources"),
+    ),
     PLUGINS(
         title = "插件管理",
         description = "导入插件、启用音源与管理插件账号",
@@ -114,6 +119,7 @@ internal fun SettingsCategoryMenu(
                     glyph = when (category) {
                         SettingsCategory.APPEARANCE -> SoftLiquidGlyph.APPEARANCE
                         SettingsCategory.PLAYBACK -> SoftLiquidGlyph.PLAYBACK_SEARCH
+                        SettingsCategory.MUSIC_SOURCES -> SoftLiquidGlyph.LIBRARY
                         SettingsCategory.PLUGINS -> SoftLiquidGlyph.LIBRARY
                         SettingsCategory.LISTENING -> SoftLiquidGlyph.LISTENING_ARCHIVE
                         SettingsCategory.BACKUP -> SoftLiquidGlyph.BACKUP_RESTORE

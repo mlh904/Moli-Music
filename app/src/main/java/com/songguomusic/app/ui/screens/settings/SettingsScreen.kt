@@ -287,9 +287,19 @@ internal fun SettingsScreen(
     val category = expansion.category
     val pluginViewModel: PluginManagementViewModel = hiltViewModel(key = "settings-plugin-management")
     val pluginState by pluginViewModel.state.collectAsStateWithLifecycle()
-    val pluginOwnsBack = category == SettingsCategory.PLUGINS && pluginState.canGoBack
+    val musicSourcesViewModel: MusicDataSourcesViewModel = hiltViewModel(key = "settings-music-data-sources")
+    val musicSourcesState by musicSourcesViewModel.state.collectAsStateWithLifecycle()
+    val musicSourcesOwnBack = category == SettingsCategory.MUSIC_SOURCES && musicSourcesState.draft != null
+    val pluginOwnsBack = (category == SettingsCategory.PLUGINS && pluginState.canGoBack) || musicSourcesOwnBack
     val navigateSettingsBack = {
-        if (pluginOwnsBack) pluginViewModel.back() else expansion.close()
+        when {
+            musicSourcesOwnBack -> musicSourcesViewModel.back()
+            pluginOwnsBack -> pluginViewModel.back()
+            else -> expansion.close()
+        }
+    }
+    LaunchedEffect(category, pageActive) {
+        if (category != SettingsCategory.MUSIC_SOURCES || !pageActive) musicSourcesViewModel.back()
     }
     val appearancePrepared = rememberSettingsCategoryVisited(category == SettingsCategory.APPEARANCE)
     val listeningPrepared = rememberSettingsCategoryVisited(category == SettingsCategory.LISTENING)
@@ -559,6 +569,10 @@ internal fun SettingsScreen(
             settingsSection(selectedCategory, "backup-downloads", 0.dp) {
                 // Keep the quieter card in the same artwork-derived color family as the primary card.
                 backupDownloadsContent()
+            }
+            settingsSection(selectedCategory, "music-data-sources", 0.dp) {
+                MusicDataSourcesSection(musicSourcesViewModel, updateButtonContainerColor, updateButtonBorderColor,
+                    interactive = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
             }
             settingsSection(selectedCategory, "app-statement", 0.dp) {
                 AppStatementSettingsContent(
