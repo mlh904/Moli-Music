@@ -73,3 +73,37 @@ Codex 已实现设置、连通性检测，以及 Navidrome 独立浏览入口与
 - `app/src/main/java/com/songguomusic/app/ui/screens/settings/NavidromeBrowserViewModel.kt`
 - `app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsScreen.kt`
 - `docs/MUSIC_DATA_SOURCES.md`
+
+## 本地端到端验证（2026-12-09）
+
+以下为 mlh 在本机普通 shell 完成的验证记录，补充前述阶段尚未编译、测试的记录。本次沙箱无网，未重新运行 Gradle、Docker 或联网验证。测试实例已停止并删除；测试地址仅用于本地验证，不进入仓库。本节不记录任何实际服务器地址、用户名、密码或 token。
+
+### 方法
+
+在本机用 Docker 启动 Navidrome 0.65.0 测试实例，放入两首 SoundHelix 示例音频：`SoundHelix-Song-1`、`SoundHelix-Song-2`，专辑为 `[Unknown Album]`，艺人为 `SoundHelix`。使用与 App 完全相同的 Subsonic token 鉴权逐个调用接口：`u`、`t=md5(密码+salt)`、`s=随机 salt`、`v=1.16.1`、`c=MoliMusic`、`f=json`，不记录实际鉴权值。
+
+### 结果
+
+所有下列预期结果均通过（包括无封面和错误密码的失败响应验证）：
+
+| 接口 / 场景 | 验证结果 |
+| --- | --- |
+| `ping` | `status=ok`、`version=1.16.1`、`type=navidrome`、`openSubsonic=true` |
+| `getMusicFolders` | 返回 `Music Library` |
+| `getArtists` | 返回 `SoundHelix` |
+| `getAlbumList2(newest)` | 返回 `[Unknown Album]`，2 首，`duration=798`、`year=2009`、`genre=Electronic` |
+| `search3(SoundHelix)` | 返回同一艺人和专辑 |
+| `getAlbum` / `getSong` | HTTP 200，`status=ok` |
+| `getCoverArt`：最初 MP3 无内嵌封面 | 返回 JSON `failed` |
+| `getCoverArt`：音乐目录加入 `folder.jpg` 并重启重扫 | 图片为 JPEG、600×600、78714 字节；接口返回 HTTP 200、`image/jpeg`、78714 字节 |
+| `stream.view` | HTTP 200、`audio/mpeg`、8945229 字节，内容以 `ID3` 开头 |
+| 错误密码调用 `ping` | `status=failed`，error code 40，`Wrong username or password`；对应 App 应提示“鉴权失败” |
+
+### 编译、单元测试与验证局限
+
+编译与测试已在普通 shell 完成（沙箱无网）：
+
+- `./gradlew :app:assembleDebug`：`BUILD SUCCESSFUL`，耗时 4m18s。Debug APK 位于 `/data/workspace/Moli-Music/app/build/outputs/apk/debug/app-debug.apk`，大小 41M。
+- `./gradlew :app:testDebugUnitTest`：25 个测试全部通过，0 失败，其中 `NavidromeProtocolTest` 为 9 个测试。
+
+本次端到端验证只覆盖服务器端 API 与音频流。由于无可用设备，尚未在真机或模拟器上验证 App 内点歌出声。播放链经代码与单元测试验证：点歌 → `PlayerController` 队列 → `RemoteMusicRepository.resolvePlayback` → `getSong` + `stream.view` → `MediaItem` → `ExoPlayer`。
