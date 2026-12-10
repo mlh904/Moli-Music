@@ -5,9 +5,9 @@ import javax.imageio.ImageIO;
 
 /** Reproducible scaling of the released artwork; no generated/replaced brand design. */
 public class GenerateLauncherIcons {
-    // Round 9: 53.5% of the 108dp adaptive layer, including antialiasing padding.
+    // Round 10: shrink the round-9 mark by 5%, including antialiasing padding.
     // The M and note stay inside the central 66dp diameter safe circle.
-    static final double ADAPTIVE_MARK = .535, LEGACY_MARK = .8025, NOTIFICATION_MARK = .80;
+    static final double ADAPTIVE_MARK = .535 * .95, LEGACY_MARK = .8025 * .95, NOTIFICATION_MARK = .80 * .95;
     public static void main(String[] args) throws Exception {
         Path root = Path.of(args.length == 0 ? "." : args[0]);
         BufferedImage original = ImageIO.read(root.resolve("tools/artwork/moli-v1.2.0.png").toFile());

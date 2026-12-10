@@ -21,7 +21,7 @@ class LauncherPropertiesTest {
                 }
             }
             assertTrue(points.isNotEmpty())
-            assertTrue("$density width",(right-left+1).toDouble()/mark.width in .47.. .55)
+            assertTrue("$density width",(right-left+1).toDouble()/mark.width in .45.. .50)
             repeat(50) {
                 val angle=random.nextDouble(0.0,2*PI)
                 points.forEach { (x,y) ->
@@ -33,6 +33,26 @@ class LauncherPropertiesTest {
             assertEquals(mark.width,background.width)
             for(x in 0 until background.width)for(y in 0 until background.height)
                 assertEquals("opaque background",255,background.getRGB(x,y).ushr(24))
+        }
+    }
+    @Test fun round10ShrinksEveryDensityFromRound9WithoutAnExcessiveMargin() {
+        // Round-9 alpha>=128 silhouette widths, measured from base 3021d5c.
+        val previous = mapOf("ldpi" to 40, "mdpi" to 54, "hdpi" to 81,
+            "xhdpi" to 108, "xxhdpi" to 161, "xxxhdpi" to 214)
+        previous.forEach { (density, oldWidth) ->
+            val mark = ImageIO.read(File(res, "mipmap-$density/ic_launcher_foreground.png"))
+            var left = mark.width
+            var right = -1
+            for (y in 0 until mark.height) for (x in 0 until mark.width) {
+                if (mark.getRGB(x, y).ushr(24) >= 128) {
+                    left = min(left, x)
+                    right = max(right, x)
+                }
+            }
+            val width = right - left + 1
+            assertTrue("$density must be smaller than r9", width < oldWidth)
+            assertTrue("$density approximately 5%, allowing one raster pixel per edge",
+                abs(width - oldWidth * .95) <= 2)
         }
     }
     @Test fun legacyRoundAndNotificationContainTheSameWhiteSilhouetteWithoutClipping() {

@@ -1,0 +1,36 @@
+{
+  "ignored": 0,
+  "failures": [],
+  "testDurationMs": 1392,
+  "exclusionReason": "java.net.SocketException: Operation not permitted on ServerSocket in initial full run",
+  "testsRun": 89,
+  "runner": "Cached Kotlin/Compose compilation + JUnitCore; not a Gradle execution",
+  "excludedEnvironmentCases": [
+    "com.songguomusic.app.data.sources.NavidromeProtocolTest#protocolPerformsRealGetWithFreshSalt",
+    "com.songguomusic.app.data.sources.NavidromeProtocolTest#httpErrorIsReportedEvenIfBodySaysOk"
+  ],
+  "baseline": "3021d5c",
+  "kotlinCompiler": "2.4.10",
+  "jvmTestSourcesCompiled": 26,
+  "androidTestSourcesCompiled": 2,
+  "androidTestsExecuted": false,
+  "deviceFrameData": "未测得",
+  "gradle": "blocked before build: file lock service cannot determine a usable wildcard IP",
+  "initialFullRun": {
+    "testsRun": 91,
+    "failures": 3,
+    "details": [
+      "2 loopback tests denied by sandbox",
+      "1 launcher raster-tolerance assertion corrected to one pixel per edge"
+    ]
+  },
+  "mainSourcesCompiled": 11,
+  "androidTestMethodsCompiled": 6,
+  "finalCompileExit": 0,
+  "localCommit": {
+    "status": "blocked",
+    "hash": null,
+    "HEAD": "3021d5ccf2bd4460d726ead81a23fcc4b190366a",
+    "reason": "read-only .git; escalation auto-review service HTTP 404: unsupported codex-auto-review model; action not executed"
+  }
+}

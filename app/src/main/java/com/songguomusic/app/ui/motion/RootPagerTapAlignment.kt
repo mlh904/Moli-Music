@@ -101,7 +101,8 @@ internal suspend fun moveRootPagerToTab(
     motion: SongMotionScheme,
 ) {
     if (targetPage !in 0 until pager.pageCount) return
-    if (!motion.spatialMotionEnabled) {
+    if (!motion.spatialMotionEnabled || com.songguomusic.app.diagnostics.RenderAblation.omits(
+            com.songguomusic.app.diagnostics.RenderAblation.Factor.PAGER)) {
         pager.scrollToPage(targetPage)
         return
     }

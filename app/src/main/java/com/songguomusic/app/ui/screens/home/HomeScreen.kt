@@ -1184,6 +1184,8 @@ internal fun RecommendationStrip(
 
 @Composable
 private fun RecommendationCoverMosaic(songs: List<Song>, onArtworkSettled: (android.net.Uri?) -> Unit) {
+    if (com.songguomusic.app.diagnostics.RenderAblation.omits(
+            com.songguomusic.app.diagnostics.RenderAblation.Factor.MOSAIC)) return
     val context = LocalContext.current.applicationContext
     val density = LocalDensity.current.density
     val identity = LocalRecommendationMosaicIdentity.current
@@ -1199,6 +1201,9 @@ private fun RecommendationCoverMosaic(songs: List<Song>, onArtworkSettled: (andr
         var cacheFile by remember(cacheKey) { mutableStateOf<File?>(null) }
         var checked by remember(cacheKey) { mutableStateOf(cacheKey == null) }
         var failedCachedImage by remember(cacheKey) { mutableStateOf(false) }
+        var presentation by remember(cacheKey) { mutableStateOf(MosaicPresentation(cacheKey)) }
+        var tilesStarted by remember(cacheKey) { mutableStateOf(cacheKey == null) }
+        var tilesFullyVisible by remember(cacheKey) { mutableStateOf(false) }
         val settled = remember(cacheKey, members) { mutableSetOf<String>() }
         var allTilesSettled by remember(cacheKey, members) { mutableStateOf(false) }
         LaunchedEffect(cacheKey) {
@@ -1209,14 +1214,15 @@ private fun RecommendationCoverMosaic(songs: List<Song>, onArtworkSettled: (andr
             } catch (_: Exception) {
                 cacheFile = null
             }
+            tilesStarted = cacheFile == null
             checked = true
         }
-        if (cacheKey != null && checked && allTilesSettled && cacheFile == null && !failedCachedImage) {
+        if (cacheKey != null && checked && allTilesSettled && tilesFullyVisible && cacheFile == null && !failedCachedImage) {
             LaunchedEffect(cacheKey) {
                 try {
-                    // Keep the already-visible tiles for this composition. The durable image
-                    // is used on recreation, avoiding another asynchronous decode/blank swap.
-                    RecommendationMosaicCache.create(context, cacheKey, songs, width, height)
+                    // Decode the new single image over the live tiles. Only a successful
+                    // painter for this identity releases their individual image consumers.
+                    cacheFile = RecommendationMosaicCache.create(context, cacheKey, songs, width, height)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
@@ -1235,26 +1241,39 @@ private fun RecommendationCoverMosaic(songs: List<Song>, onArtworkSettled: (andr
                 }
             }
         }
-        if (cacheFile != null && !failedCachedImage) {
-            AsyncImage(model = remember(cacheFile) {
-                ImageRequest.Builder(context).data(cacheFile).crossfade(false).build()
-            }, contentDescription = null, contentScale = ContentScale.FillBounds,
-                modifier = Modifier.fillMaxSize(),
-                onSuccess = { members.forEach { (_, uri) -> settledCallback(android.net.Uri.parse(uri)) } },
-                onError = { failedCachedImage = true; cacheFile = null })
-        } else if (checked) {
-            RecommendationCoverTiles(songs) { uri ->
+        if (checked && tilesStarted && presentation.showTiles) {
+            RecommendationCoverTiles(songs, onFullyVisible = { tilesFullyVisible = true }) { uri ->
                 settledCallback(uri)
                 if (cacheKey != null && uri != null && settled.add(uri.toString()) && settled.size == uniqueMemberCount) {
                     allTilesSettled = true
                 }
             }
         }
+        if (cacheFile != null && !failedCachedImage) {
+            AsyncImage(model = remember(cacheFile) {
+                ImageRequest.Builder(context).data(cacheFile).crossfade(false).build()
+            }, contentDescription = null, contentScale = ContentScale.FillBounds,
+                modifier = Modifier.fillMaxSize(),
+                onSuccess = {
+                    if (cacheKey != null) presentation = presentation.decoded(cacheKey)
+                    members.forEach { (_, uri) -> settledCallback(android.net.Uri.parse(uri)) }
+                },
+                onError = {
+                    if (cacheKey != null) presentation = presentation.failed(cacheKey)
+                    failedCachedImage = true
+                    cacheFile = null
+                    tilesStarted = true
+                })
+        }
     }
 }
 
 @Composable
-private fun RecommendationCoverTiles(songs: List<Song>, onArtworkSettled: (android.net.Uri?) -> Unit) {
+private fun RecommendationCoverTiles(
+    songs: List<Song>,
+    onFullyVisible: () -> Unit = {},
+    onArtworkSettled: (android.net.Uri?) -> Unit,
+) {
     val rowCount = 3
     val columnCount = recommendationMosaicColumnCount(songs.size, rowCount)
     val rows = remember(songs, columnCount) {
@@ -1274,6 +1293,11 @@ private fun RecommendationCoverTiles(songs: List<Song>, onArtworkSettled: (andro
         animationSpec = LocalSongMotion.current.fade(),
         label = "recommendationCoverTilesFade",
     )
+    val fullyVisible by rememberUpdatedState(onFullyVisible)
+    LaunchedEffect(songs) {
+        snapshotFlow { groupAlpha.value }.first { it == 1f }
+        fullyVisible()
+    }
     Column(Modifier.fillMaxSize().graphicsLayer { alpha = groupAlpha.value }) {
         repeat(rowCount) { row ->
             Row(Modifier.fillMaxWidth().weight(1f)) {

@@ -353,9 +353,6 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
         reducedMotion = !motion.animationsEnabled,
         onSceneMotion = { chromeSceneSerial.longValue++ },
     )
-    // 远距离跳页（主页↔设置）时，目的页要到动画途中才第一次合成，合成卡在动画里。
-    // 跳页前先让 Pager 把屏外的目的页合成好，动画开始后就不会再被合成打断。
-    val rootPagerWarmup = remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val pagerTapRecovery = remember { com.songguomusic.app.ui.motion.PagerTapRecoveryController() }
     val pagerPageRequests = remember { com.songguomusic.app.ui.motion.RootPagerPageRequestCoordinator() }
     DisposableEffect(pagerPageRequests) { onDispose { pagerPageRequests.interrupt() } }
@@ -990,19 +987,11 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
         ) { target ->
             val request = archiveRetention.accept(requestOwner, topLevelPagerState, target, fromDock)
             var settled = false
-            var warmed = false
             try {
-                if (abs(target - topLevelPagerState.currentPage) > 1) {
-                    warmed = true
-                    rootPagerWarmup.intValue++
-                    // 合成与测量都在下一帧完成；多等一帧再起步。
-                    repeat(3) { withFrameNanos { } }
-                }
                 moveRootPagerToTab(topLevelPagerState, target, currentPageRequestMotion)
                 settled = topLevelPagerState.exactlySettledPage() == target
             } finally {
                 if (request != null) archiveRetention.finish(request, settled)
-                if (warmed) rootPagerWarmup.intValue--
             }
         }
     }
@@ -1982,8 +1971,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                             userScrollEnabled = rootPagerInputAllowed,
                             modifier = Modifier.fillMaxSize().captureHomeWallPagerDrag(wallHandoff)
                                 .nestedScroll(chromeScrollMotion.nestedScrollConnection),
-                            beyondViewportPageCount = if (rootPagerWarmup.intValue > 0)
-                                SongChromeDestination.entries.size - 1 else RootPagerBeyondViewportPageCount,
+                            beyondViewportPageCount = RootPagerBeyondViewportPageCount,
                         ) { page ->
                             ProgressivePagerPage(
                                 pager = topLevelPagerState,
@@ -2137,12 +2125,10 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                                 topLevelPagerDragged.value,
                                         )
                                     }
-                                    // 跳页预热期间把中途会经过的藏馆页也准备好，避免动画途中才合成。
-                                    val warmingUp = rootPagerWarmup.intValue > 0
-                                    val needsArchiveBody = if (deferArchiveBody && !warmingUp) false else if (archiveBodyPrepared) true else {
+                                    val needsArchiveBody = if (deferArchiveBody) false else if (archiveBodyPrepared) true else {
                                         val needed by remember(topLevelPagerState) {
                                             derivedStateOf {
-                                                rootPagerWarmup.intValue > 0 || archivePagerExposed || topLevelPagerState.isScrollInProgress &&
+                                                archivePagerExposed || topLevelPagerState.isScrollInProgress &&
                                                     (topLevelPagerDragged.value ||
                                                         topLevelPagerState.targetPage > libraryPage)
                                             }
@@ -2958,7 +2944,9 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
             val paintHomeTrayChrome by remember(homeTrayChrome) { derivedStateOf { homeTrayChrome.value > .001f } }
             val renderGlobalMini = paintHomeTrayChrome && !localCatalogMini &&
                 (showMiniPlayer || immersiveCatalogBar != null) && LocalArtistPickerPlaybackOwner.current != playerOwner
-            if (rootEntry != null || renderGlobalMini) {
+            if ((rootEntry != null || renderGlobalMini) &&
+                !com.songguomusic.app.diagnostics.RenderAblation.omits(
+                    com.songguomusic.app.diagnostics.RenderAblation.Factor.CHROME)) {
                 IsolatedAppRootScope {
                 CompositionLocalProvider(LocalGlassBackgroundBackdrop provides rootBodyBackdrop) {
                 ProvideSongChromePlaybackMaterial(source = rootBodyBackdrop, dark = !LocalGlassDarkInk.current,

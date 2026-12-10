@@ -4,24 +4,19 @@ import com.songguomusic.app.ui.glass.GlassRenderRole
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.songguomusic.app.ui.components.PageCardMetrics
 import com.songguomusic.app.ui.components.LocalDemoGlassBackgroundCoverage
@@ -47,14 +42,16 @@ internal fun UnifiedPlaylistGlassGroup(
     playlistKeys: List<String>,
     palette: ListeningCardPalette,
     modifier: Modifier = Modifier,
+    onCommitted: (() -> Unit)? = null,
 ) {
+    if (onCommitted != null) SideEffect(onCommitted)
     val density = LocalDensity.current
     val parameters = LocalGlassConfiguration.current?.effective(LocalGlassComponent.current)
     val edgeMargin = with(density) {
         (2f * (parameters?.cornerRadiusDp ?: 24f) + (parameters?.edgeDepthDp ?: 20f) + 2f).dp.toPx()
     }
     val groupKeys = remember(playlistKeys) { playlistKeys.toSet() + PlaylistGroupHeaderKey + PlaylistGroupEmptyKey }
-    val bounds by remember(state, groupKeys, edgeMargin) { derivedStateOf {
+    val bounds = remember(state, groupKeys, edgeMargin) { derivedStateOf {
         val layout = state.layoutInfo
         val visible = layout.visibleItemsInfo.filter { it.key in groupKeys }
         if (visible.isEmpty() || layout.viewportSize.height <= 0) null else {
@@ -71,25 +68,25 @@ internal fun UnifiedPlaylistGlassGroup(
                 .takeIf { it.bottom > it.top }
         }
     } }
-    Box(modifier.fillMaxSize().graphicsLayer {
-        // Reuse the existing viewport clip layer; only its raster strategy changes.
+    Layout(modifier = modifier.fillMaxSize().graphicsLayer {
+        // The empty background already owns its filtered layer. A second texture
+        // covering the whole viewport adds a full-screen composite on every scroll.
         clip = true
-        val width = size.width
-        val height = size.height
-        val bounded = width.isFinite() && height.isFinite() &&
-            width > 0f && height > 0f && width <= 4096f && height <= 4096f &&
-            kotlin.math.ceil(width.toDouble()).toLong() *
-                kotlin.math.ceil(height.toDouble()).toLong() * 4L <= 20L * 1024L * 1024L
-        // This keeps the current clip/children live; fractional texture AA is not strict-qualified.
-        compositingStrategy = if (android.os.Build.VERSION.SDK_INT >= 33 && bounded)
-            CompositingStrategy.Offscreen else CompositingStrategy.Auto
-    }) {
-        bounds?.let { rectangle ->
-            PlaylistGroupBackgroundCarrier(Modifier.fillMaxWidth().padding(horizontal = PageCardMetrics.HorizontalPadding)
-                .offset { IntOffset(0, rectangle.top.roundToInt()) }
-                .wrapContentHeight(align = Alignment.Top, unbounded = true)
-                .height(with(density) { (rectangle.bottom - rectangle.top).toDp() })
-                .testTag("library_playlist_glass_group"), palette)
+    }, content = {
+        PlaylistGroupBackgroundCarrier(Modifier.fillMaxWidth()
+            .padding(horizontal = PageCardMetrics.HorizontalPadding)
+            .testTag("library_playlist_glass_group"), palette)
+    }) { measurables, constraints ->
+        // Scroll geometry belongs to measurement/placement. Reading it in
+        // composition rebuilt the background subtree for every pixel of travel.
+        val rectangle = bounds.value
+        val background = rectangle?.let {
+            measurables.single().measure(androidx.compose.ui.unit.Constraints.fixed(
+                constraints.maxWidth, (it.bottom - it.top).roundToInt().coerceAtLeast(1)))
+        }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            if (background != null && rectangle != null)
+                background.place(0, rectangle.top.roundToInt())
         }
     }
 }

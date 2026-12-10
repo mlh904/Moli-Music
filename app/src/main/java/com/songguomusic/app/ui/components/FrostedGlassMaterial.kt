@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import com.kyant.backdrop.Backdrop
-import kotlin.math.ceil
 
 /**
  * 毛玻璃（BASIC 材质）的光学参数。
@@ -68,7 +67,9 @@ internal object FrostedGlassOptics {
 internal fun Modifier.frostedGlass(shape: Shape, backdrop: CoverBackdrop? = null): Modifier = composed {
     val source = backdrop ?: LocalGlassBackgroundBackdrop.current ?: LocalCoverBackdrop.current
     val darkInk = LocalGlassDarkInk.current
-    if (source == null || Build.VERSION.SDK_INT < 31) {
+    if (source == null || Build.VERSION.SDK_INT < 31 ||
+        com.songguomusic.app.diagnostics.RenderAblation.omits(
+            com.songguomusic.app.diagnostics.RenderAblation.Factor.BLUR)) {
         return@composed Modifier.frostedTintOnly(shape, darkInk)
     }
     val density = LocalDensity.current.density
@@ -77,21 +78,41 @@ internal fun Modifier.frostedGlass(shape: Shape, backdrop: CoverBackdrop? = null
     val mappingCache = remember { MenuBackdropMappingCache() }
     val geometry = remember { GlassGeometryObservation() }
     val blurRadiusPx = FrostedGlassOptics.BlurDp * density
+    val shared = LocalSharedFrostedBackdrop.current?.takeIf { it.source === source }
+    val reveal = LocalGlassReveal.current
+    val transformObserver = LocalGlassTransformObserver.current
     Modifier.observeGlassGeometry(geometry).clip(shape).drawWithCache {
-        val inset = ceil(blurRadiusPx * 2f).toInt().coerceIn(0, 512)
-        val buffer = IntSize(ceil(size.width).toInt() + 2 * inset, ceil(size.height).toInt() + 2 * inset)
-        val usable = buffer.width in 1..4096 && buffer.height in 1..4096 &&
-            buffer.width.toLong() * buffer.height.toLong() * 4L <= 20L * 1024L * 1024L
+        val plan = frostedBufferPlan(size.width, size.height, blurRadiusPx)
+        val inset = plan?.inset ?: 0
+        val buffer = plan?.let { IntSize(it.width, it.height) }
         val outline = shape.createOutline(size, layoutDirection, this)
-        layer.renderEffect = if (usable) BackdropBlurEffects.effect(blurRadiusPx) else null
+        val localEffect = if (plan != null) BackdropBlurEffects.effect(blurRadiusPx) else null
         onDrawWithContent {
+            // Ancestor motion changes coordinates without relaying out this draw node.
+            reveal?.invoke()
+            transformObserver?.invoke()
             val sourceGeometry = source.geometrySignal
             val consumerGeometry = geometry.basis
-            val mapping = if (usable && source.contentSignal > 0L && sourceGeometry != null &&
+            val mapping = if (buffer != null && source.contentSignal > 0L && sourceGeometry != null &&
                 consumerGeometry != null && !source.layer.isReleased) {
                 mappingCache.read(source.coordinates, geometry.coordinates, inset.toFloat())
             } else null
-            if (mapping != null) {
+            val sharedPlan = if (mapping != null &&
+                canShareFrostedBlur(mapping.xx, mapping.xy, mapping.yx, mapping.yy)) shared?.prepare(this) else null
+            if (mapping != null && sharedPlan != null && shared != null) {
+                if (commands.forget()) {
+                    layer.renderEffect = null
+                    layer.record(size = IntSize(1, 1)) { }
+                }
+                // The filter belongs to the scene. Scrolling a card now changes only
+                // its sample translation, without recording/filtering another texture.
+                withTransform({
+                    translate(-inset.toFloat(), -inset.toFloat())
+                    transform(mapping.cachedMatrix())
+                    translate(-sharedPlan.inset.toFloat(), -sharedPlan.inset.toFloat())
+                }) { drawLayer(shared.layer) }
+            } else if (mapping != null && buffer != null) {
+                if (layer.renderEffect !== localEffect) layer.renderEffect = localEffect
                 val sourceLayer = source.layer
                 val sourceBackdrop: Backdrop = source
                 // 缓存的父节点可能还在、只有子节点的显示列表被丢弃；空裁剪重放一次即可补回来。
@@ -112,7 +133,12 @@ internal fun Modifier.frostedGlass(shape: Shape, backdrop: CoverBackdrop? = null
                 withTransform({ translate(-inset.toFloat(), -inset.toFloat()) }) { drawLayer(layer) }
             } else {
                 // 背景还没就绪：只放一层半透明底色，绝不画成不透明黑。
-                if (commands.forget()) layer.record(size = buffer) { }
+                // Clear dependencies with a legal tiny target, including oversized,
+                // zero and invalid transitional geometry.
+                if (commands.forget()) {
+                    layer.renderEffect = null
+                    layer.record(size = IntSize(1, 1)) { }
+                }
             }
             drawOutline(outline, frostedTint(darkInk))
             drawRect(FrostedGlassOptics.grain, alpha = FrostedGlassOptics.GrainAlpha)

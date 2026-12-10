@@ -62,7 +62,9 @@ internal fun GlassBackgroundSurface(modifier: Modifier = Modifier,
     backgroundContent: (@Composable BoxScope.() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit) {
     val (source, capture) = rememberGlassCapture(backgroundOnly = true, allowHalfFilterSampling = allowHalfFilterSampling)
-    CompositionLocalProvider(LocalGlassBackgroundBackdrop provides source) {
+    val frosted = rememberSharedFrostedBackdrop(source)
+    CompositionLocalProvider(LocalGlassBackgroundBackdrop provides source,
+        LocalSharedFrostedBackdrop provides frosted) {
         Box(modifier) {
             Box(Modifier.matchParentSize().then(capture).then(background)) {
                 backgroundContent?.invoke(this)

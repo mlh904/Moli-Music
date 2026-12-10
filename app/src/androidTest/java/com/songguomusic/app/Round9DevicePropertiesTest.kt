@@ -29,7 +29,7 @@ class Round9DevicePropertiesTest {
     private fun nodes(node:AccessibilityNodeInfo?=ui.rootInActiveWindow):List<AccessibilityNodeInfo> =
         if(node==null) emptyList() else listOf(node)+(0 until node.childCount).flatMap { nodes(node.getChild(it)) }
     private fun tag(name:String)=nodes().firstOrNull { it.viewIdResourceName?.substringAfterLast('/')==name }
-    private fun click(name:String) {
+    private fun click(name:String,settleMillis:Long=650) {
         val deadline=SystemClock.uptimeMillis()+3000
         var node=tag(name)
         while(node==null&&SystemClock.uptimeMillis()<deadline){SystemClock.sleep(40);node=tag(name)}
@@ -38,7 +38,7 @@ class Round9DevicePropertiesTest {
         while(target!=null&&!target.isClickable)target=target.parent
         assertTrue("Cannot click $name",target?.performAction(AccessibilityNodeInfo.ACTION_CLICK)==true)
         instrumentation.waitForIdleSync()
-        SystemClock.sleep(650) // Observe the complete existing spring; no production timing changes.
+        SystemClock.sleep(settleMillis) // Test waiting only; production timing stays unchanged.
     }
     private fun swipe(bounds:Rect,down:Boolean,random:Random) {
         val x=bounds.centerX().toFloat()+random.nextInt(-10,11)
@@ -56,6 +56,19 @@ class Round9DevicePropertiesTest {
     private fun alive(scenario:ActivityScenario<MainActivity>) {
         scenario.onActivity { assertFalse(it.isDestroyed);assertFalse(it.isFinishing) }
         assertNotNull("App window disappeared",ui.rootInActiveWindow)
+    }
+    private fun withRenderAblation(action:()->Unit) {
+        val ablation=com.songguomusic.app.diagnostics.RenderAblation
+        val previous=ablation.factor
+        val selected=com.songguomusic.app.diagnostics.RenderAblation.Factor.valueOf(
+            InstrumentationRegistry.getArguments().getString("ablation","NONE").uppercase(java.util.Locale.ROOT))
+        try {
+            instrumentation.runOnMainSync { ablation.select(selected) }
+            instrumentation.waitForIdleSync()
+            action()
+        } finally {
+            instrumentation.runOnMainSync { ablation.select(previous) }
+        }
     }
 
     @Test fun randomModeReversalsKeepActivityAndSampledFramesNonWhite() {
@@ -119,6 +132,65 @@ class Round9DevicePropertiesTest {
         }
     }
 
+    /** R10: use the real drawer across theme changes and both builtin/Navidrome rows. */
+    @Test fun round10DrawerSourceThemeFoldAndSwipeSequencesRemainAlive() {
+        val before=shell("cmd uimode night").trim().substringAfterLast(' ').lowercase()
+        assertTrue("Cannot preserve system night setting: $before",before in listOf("auto","yes","no","custom"))
+        val random=Random(10005)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                SystemClock.sleep(1500)
+                click("chrome_account_button")
+                val sources=nodes().mapNotNull { it.viewIdResourceName?.substringAfterLast('/') }
+                    .filter { (it.startsWith("source_quick_") && !it.endsWith("_artwork") && !it.endsWith("_actions")) ||
+                        it.startsWith("source_select_navidrome_") }.distinct()
+                assumeTrue("Need at least two prepared source/account rows; never log out in this regression",sources.size>=2)
+                assumeTrue("Need a real compact/full drawer to exercise ^",tag("source_expand_hint")!=null)
+                var previous: String?=null
+                repeat(24) { iteration ->
+                    if(tag("music_source_switcher")==null)click("chrome_account_button")
+                    click("source_expand_hint")
+                    shell("cmd uimode night " + if(random.nextBoolean())"yes" else "no")
+                    instrumentation.waitForIdleSync()
+                    click("source_back_quick")
+                    alive(scenario)
+                    val chosen=sources.filter { it!=previous }.random(random)
+                    click(chosen)
+                    previous=chosen
+                    alive(scenario)
+                    click("chrome_account_button")
+                    click("source_expand_hint")
+                    click("source_back_quick")
+                    val bounds=Rect()
+                    requireNotNull(tag("music_source_switcher")).getBoundsInScreen(bounds)
+                    swipe(bounds,true,random)
+                    SystemClock.sleep(650)
+                    alive(scenario)
+                    assertNull("seed=10005 iteration=$iteration drawer did not dismiss",tag("music_source_switcher"))
+                }
+            }
+        } finally { shell("cmd uimode night $before") }
+    }
+
+    @Test fun round10RapidRootPageRequestsSettleOnTheLastRequestedPage() {
+        val random=Random(10006)
+        val tabs=listOf("chrome_tab_home","chrome_tab_library","chrome_tab_archive")
+        withRenderAblation {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            SystemClock.sleep(1500)
+            repeat(32) { iteration ->
+                // Include nonadjacent travel and reversals while the native pager is moving.
+                repeat(random.nextInt(1,5)) { click(tabs.random(random),settleMillis=0) }
+                val target=tabs.random(random)
+                click(target)
+                alive(scenario)
+                val selected=tabs.filter { tag(it)?.isSelected==true }
+                assertEquals("seed=10006 iteration=$iteration last request must own selection",listOf(target),selected)
+            }
+        }
+        }
+    }
+
     /** Launch first, then let the operator open a real list. Instrumentation can restart the app. */
     @Test fun measurePreparedListContinuousScroll() {
         val args=InstrumentationRegistry.getArguments()
@@ -135,7 +207,9 @@ class Round9DevicePropertiesTest {
             alive(scenario)
             var activity:MainActivity?=null
             scenario.onActivity { activity=it }
-            measureList(requireNotNull(activity),expected,args)
+            withRenderAblation {
+                measureList(requireNotNull(activity),expected,args)
+            }
         }
     }
 
@@ -153,7 +227,9 @@ class Round9DevicePropertiesTest {
         }
         try {
             instrumentation.runOnMainSync { live.window.addOnFrameMetricsAvailableListener(listener,Handler(thread.looper)) }
-            val scrollable=nodes().firstOrNull { it.isScrollable } ?: error("Prepared scene has no real scrollable list")
+            val scrollable=args.getString("scrollTag")?.let { name ->
+                tag(name) ?: error("Prepared scene is missing requested scrollTag=$name")
+            } ?: nodes().firstOrNull { it.isScrollable } ?: error("Prepared scene has no real scrollable list")
             val bounds=Rect();scrollable.getBoundsInScreen(bounds)
             val random=Random(9019)
             repeat(36){swipe(bounds,it%6>=3,random)}
@@ -168,11 +244,12 @@ class Round9DevicePropertiesTest {
             val budget=1_000_000_000.0/expected
             val sorted=data.sorted()
             val report=JSONObject().put("label",args.getString("label")).put("scene",args.getString("scene"))
+                .put("ablation",args.getString("ablation", "NONE"))
                 .put("hz",expected).put("frames",data.size).put("meanMs",data.average()/1e6)
                 .put("p95Ms",sorted[(sorted.lastIndex*.95).toInt()]/1e6)
                 .put("overBudgetPercent",data.count{it>budget}*100.0/data.size)
                 .put("callbackDrops",callbackDrops).put("device",Build.MODEL).put("sdk",Build.VERSION.SDK_INT)
-            val file=File(live.getExternalFilesDir(null),"round9-${args.getString("label")}-${args.getString("scene")}-${expected.toInt()}hz.json")
+            val file=File(live.getExternalFilesDir(null),"round10-${args.getString("label")}-${args.getString("scene")}-${args.getString("ablation", "NONE")}-${expected.toInt()}hz.json")
             file.writeText(report.toString(2))
             instrumentation.sendStatus(0,Bundle().apply{putString("moliFrameReport",file.absolutePath)})
         } finally {
