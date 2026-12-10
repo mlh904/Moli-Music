@@ -38,9 +38,9 @@ internal enum class SettingsCategory(
     val sectionKeys: Set<String>,
 ) {
     APPEARANCE(
-        title = "外观与动效",
-        description = "页面背景、字体颜色与动画速率",
-        sectionKeys = setOf("home-background", "font-color", "animation-speed"),
+        title = "个性化",
+        description = "玻璃材质、页面背景、字体与动效",
+        sectionKeys = setOf("glass-appearance", "home-background", "font-color", "animation-speed"),
     ),
     PLAYBACK(
         title = "播放与搜索",

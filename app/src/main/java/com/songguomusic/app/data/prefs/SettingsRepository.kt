@@ -362,7 +362,10 @@ class SettingsRepository internal constructor(
         (asMap()[Keys.LISTENING_CALENDAR_EXCLUDED_SOURCES] as? String)
             .orEmpty().split('|').filter { it == "LOCAL" || isOnlineListeningSource(it) }.toSet()
 
-    /** Only the Full player's more menu consumes this preference. Reads never migrate old settings. */
+    /** Shared glass appearance; stored choices survive process restarts. */
+    suspend fun setPlayerMenuMaterialMode(value: PlayerMenuMaterialMode) {
+        store.edit { it[Keys.PLAYER_MENU_MATERIAL_MODE] = value.name }
+    }
     val playerMenuMaterialMode: Flow<PlayerMenuMaterialMode> = store.data.map { preferences ->
         when (val stored = preferences.asMap()[Keys.PLAYER_MENU_MATERIAL_MODE]) {
             null -> PlayerMenuMaterialMode.DEFAULT

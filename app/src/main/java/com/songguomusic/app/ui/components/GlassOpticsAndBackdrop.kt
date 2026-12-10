@@ -746,6 +746,10 @@ internal fun ReferenceButtonCardBackground(
     restingBackdrop: CoverBackdrop? = null,
     standaloneMenuProgress: (() -> Float)? = null,
 ) {
+    if (LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC) {
+        Box(modifier.staticFrostedGlass(shape))
+        return
+    }
     if (Build.VERSION.SDK_INT < 31) {
         PlaybackGlassBackground(shape, modifier)
         return

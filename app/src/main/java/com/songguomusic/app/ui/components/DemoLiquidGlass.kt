@@ -567,6 +567,9 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
     readingSurface: Boolean = false,
     readingSurfaceBlurDp: Float = 7f,
     preserveBackdropColor: Boolean = false): Modifier = composed {
+    if (LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC) {
+        return@composed Modifier.staticFrostedGlass(shape)
+    }
     val requested = parameters ?: (if (LocalPlaybackGlassOptics.current) playbackGlassParameters() else null)
         ?: LocalGlassConfiguration.current?.effective(LocalGlassComponent.current) ?: GlassParameters()
     val component = LocalGlassComponent.current
@@ -867,3 +870,20 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
     }
 }
 
+
+
+/** Static tint and grain only: no backdrop capture, RenderEffect, shader or frame listener. */
+internal fun Modifier.staticFrostedGlass(shape: Shape): Modifier = composed {
+    val darkInk = LocalGlassDarkInk.current
+    val fill = if (darkInk) Color(0xFFE0E4E8).copy(alpha = .90f) else Color(0xFF303640).copy(alpha = .90f)
+    clip(shape).drawWithCache {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val random = kotlin.random.Random(0)
+        val grain = List(256) { Offset(random.nextFloat() * size.width, random.nextFloat() * size.height) }
+        onDrawBehind {
+            drawOutline(outline, fill)
+            grain.forEach { drawCircle(Color.White.copy(alpha = .045f), .65f, it) }
+            drawOutline(outline, Color.White.copy(alpha = .22f), style = Stroke(1f))
+        }
+    }
+}

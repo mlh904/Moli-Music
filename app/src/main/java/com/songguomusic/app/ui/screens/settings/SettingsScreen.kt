@@ -199,6 +199,8 @@ class SettingsViewModel @Inject constructor(
     }
     val playbackCacheEnabled = settingsRepository.playbackCacheEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), true)
     fun setPlaybackCacheEnabled(value: Boolean) { viewModelScope.launch { settingsRepository.setPlaybackCacheEnabled(value) } }
+    val materialMode = settingsRepository.playerMenuMaterialMode.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), com.songguomusic.app.ui.components.PlayerMenuMaterialMode.DEFAULT)
+    fun setMaterialMode(value: com.songguomusic.app.ui.components.PlayerMenuMaterialMode) { viewModelScope.launch { settingsRepository.setPlayerMenuMaterialMode(value) } }
     val imageCacheCapacityMb = settingsRepository.imageCacheCapacityMb.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), 1024)
     val audioCacheCapacityMb = settingsRepository.audioCacheCapacityMb.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), 1024)
     val imageRequestConcurrency = settingsRepository.imageRequestConcurrency.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), 4)
@@ -464,6 +466,16 @@ internal fun SettingsScreen(
                 .testTag("settings_scroll_${selectedCategory.name}")
                 .padding(vertical = 8.dp),
         ) {
+            settingsSection(selectedCategory, "glass-appearance", 12.dp) {
+                val mode by viewModel.materialMode.collectAsStateWithLifecycle()
+                Column(Modifier.padding(horizontal = 18.dp)) {
+                    SettingsOptionSegments("界面材质", listOf("LIGHT_REFRACTION" to "玻璃", "BASIC" to "毛玻璃"),
+                        if (mode == com.songguomusic.app.ui.components.PlayerMenuMaterialMode.LIGHT_REFRACTION) "LIGHT_REFRACTION" else "BASIC",
+                        descriptions = listOf("实时液态玻璃折射。", "静态磨砂，关闭实时背景模糊与折射，降低渲染开销。"),
+                        onSelect = { viewModel.setMaterialMode(com.songguomusic.app.ui.components.PlayerMenuMaterialMode.valueOf(it)) },
+                        tag = "settings_glass_appearance")
+                }
+            }
             settingsSection(selectedCategory, "home-background", 12.dp) {
                 homeBackgroundContent()
             }
