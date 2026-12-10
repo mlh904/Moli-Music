@@ -229,6 +229,37 @@ class PlaylistSongDiskCache private constructor(
 
     // v2 contains no account identity. Leave it intact without adopting its rows for a new owner.
     private val serializer = PlaylistSongSnapshot.serializer()
+    private val recommendationSerializer = NavidromeRecommendationSnapshot.serializer()
+    private val navidromeCatalogSerializer = ListSerializer(PlatformPlaylist.serializer())
+
+    suspend fun readNavidromeCatalog(accountId: String): MetadataSnapshot<List<PlatformPlaylist>>? = files.read(
+        MusicSource.NAVIDROME.name, accountId, "playlist-catalog", navidromeCatalogSerializer,
+        decodeValueDirectly = true,
+    )
+
+    suspend fun writeNavidromeCatalog(
+        accountId: String,
+        playlists: List<PlatformPlaylist>,
+        updatedAtMs: Long = System.currentTimeMillis(),
+    ) = files.write(MusicSource.NAVIDROME.name, accountId, "playlist-catalog", playlists,
+        navidromeCatalogSerializer, updatedAtMs)
+
+    /** Recommendation rows share the same bounded, account-isolated disk layer as playlist rows. */
+    suspend fun readNavidromeRecommendation(
+        accountId: String,
+        collection: String,
+    ): MetadataSnapshot<NavidromeRecommendationSnapshot>? = files.read(
+        MusicSource.NAVIDROME.name, accountId, "recommendation:$collection", recommendationSerializer,
+        decodeValueDirectly = true,
+    )
+
+    suspend fun writeNavidromeRecommendation(
+        accountId: String,
+        collection: String,
+        snapshot: NavidromeRecommendationSnapshot,
+        updatedAtMs: Long = System.currentTimeMillis(),
+    ) = files.write(MusicSource.NAVIDROME.name, accountId, "recommendation:$collection", snapshot,
+        recommendationSerializer, updatedAtMs)
 
     suspend fun read(source: MusicSource, accountId: String, playlistId: String): MetadataSnapshot<List<Song>>? =
         readSnapshot(source, accountId, playlistId)?.let { MetadataSnapshot(it.value.songs, it.updatedAtMs) }
@@ -267,6 +298,9 @@ class PlaylistSongDiskCache private constructor(
         } else song
     }
 }
+
+@Serializable
+data class NavidromeRecommendationSnapshot(val date: String, val songs: List<Song>)
 
 /** The provider's real detail and its rows share one successful read time and atomic file. */
 @Serializable

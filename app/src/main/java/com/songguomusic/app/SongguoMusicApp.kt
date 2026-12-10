@@ -7,8 +7,16 @@ import coil3.PlatformContext
 import com.songguomusic.app.player.PlayerController
 import com.songguomusic.app.network.SongHttpClients
 import com.songguomusic.app.util.createArtworkImageLoader
+import com.songguomusic.app.util.configureArtworkLoading
+import com.songguomusic.app.data.prefs.SettingsRepository
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 
 @HiltAndroidApp
 class SongguoMusicApp : Application(), SingletonImageLoader.Factory {
@@ -26,9 +34,17 @@ class SongguoMusicApp : Application(), SingletonImageLoader.Factory {
     @Inject
     lateinit var playerController: dagger.Lazy<PlayerController>
 
+    @Inject
+    lateinit var settingsRepository: SettingsRepository
+
     override fun onCreate() {
         super.onCreate()
         if (isPluginLoginProcess()) return
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            combine(settingsRepository.imageCacheCapacityMb, settingsRepository.imageRequestConcurrency) { capacity, concurrency ->
+                capacity to concurrency
+            }.collect { (capacity, concurrency) -> configureArtworkLoading(this@SongguoMusicApp, capacity, concurrency) }
+        }
         // Defer constructing the full PlayerController graph until after Application.onCreate()
         // so MainActivity cold-start inflation and first-frame composition are not blocked.
         android.os.Handler(android.os.Looper.getMainLooper()).post {

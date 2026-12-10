@@ -18,6 +18,7 @@ import com.songguomusic.app.ui.components.LocalGlassBackgroundBackdrop
 import com.songguomusic.app.ui.components.LocalCoverBackdrop
 import com.songguomusic.app.ui.components.LocalPopupCoverBackdrop
 import android.annotation.SuppressLint
+import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -94,6 +95,11 @@ import com.songguomusic.app.ui.screens.playlist.PlaylistBatchBar
 import com.songguomusic.app.ui.screens.playlist.PlaylistBatchSelection
 import com.songguomusic.app.ui.screens.playlist.PlaylistSelectableSongRow
 import com.songguomusic.app.ui.screens.playlist.rememberPlaylistBatchSelection
+import com.songguomusic.app.util.ArtworkRequest
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import coil3.imageLoader
+import dagger.hilt.android.qualifiers.ApplicationContext
 import com.songguomusic.app.ui.motion.LocalSongPlayerListScope
 import com.songguomusic.app.ui.motion.LocalSongMotion
 import com.songguomusic.app.ui.screens.playlist.PlaylistSongDivider
@@ -107,6 +113,13 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -139,6 +152,7 @@ class DailyRecommendationViewModel @Inject constructor(
     private val remoteMusicRepository: RemoteMusicRepository,
     private val playerController: PlayerController,
     private val navidrome: com.songguomusic.app.data.sources.NavidromeRepository,
+    @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
     val source: MusicSource = runCatching {
         MusicSource.valueOf(savedStateHandle.get<String>("source").orEmpty())
@@ -178,6 +192,7 @@ class DailyRecommendationViewModel @Inject constructor(
     private var batchJob: Job? = null
     private var singleActionJob: Job? = null
     private var playlistsJob: Job? = null
+    private var artworkPrefetchJob: Job? = null
     private val favoriteJobs = mutableMapOf<String, Job>()
     private val playbackAvailability = mutableMapOf<String, Song>()
 
@@ -263,6 +278,7 @@ class DailyRecommendationViewModel @Inject constructor(
                 val loadedKeys = loaded.mapTo(HashSet(), Song::stableKey)
                 playbackAvailability.keys.retainAll(loadedKeys)
                 songs.value = loaded
+                if (source == MusicSource.NAVIDROME) prefetchArtwork(loaded)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -271,6 +287,23 @@ class DailyRecommendationViewModel @Inject constructor(
             } finally {
                 loading.value = false
                 refreshing.value = false
+            }
+        }
+    }
+
+    private fun prefetchArtwork(rows: List<Song>) {
+        artworkPrefetchJob?.cancel()
+        artworkPrefetchJob = viewModelScope.launch(Dispatchers.IO) {
+            val limiter = Semaphore(4)
+            coroutineScope {
+                rows.mapNotNull { it.remoteArtworkUrl?.takeIf(String::isNotBlank) }.distinct().map { url ->
+                    async {
+                        limiter.withPermit {
+                            appContext.imageLoader.execute(ImageRequest.Builder(appContext)
+                                .data(ArtworkRequest(android.net.Uri.parse(url))).size(360).crossfade(false).build())
+                        }
+                    }
+                }.awaitAll()
             }
         }
     }

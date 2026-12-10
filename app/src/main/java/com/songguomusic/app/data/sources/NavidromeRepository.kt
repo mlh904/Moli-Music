@@ -12,6 +12,8 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import com.songguomusic.app.data.model.NavidromeStreamQuality
 import com.songguomusic.app.data.prefs.SettingsRepository
+import com.songguomusic.app.data.cache.PlaylistSongDiskCache
+import com.songguomusic.app.data.cache.NavidromeRecommendationSnapshot
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
@@ -40,6 +42,7 @@ class NavidromeRepository @Inject internal constructor(
     private val protocol: NavidromeProtocol,
     layout: com.songguomusic.app.data.prefs.MineLayoutRepository,
     private val settingsRepository: SettingsRepository,
+    private val playlistSongDiskCache: PlaylistSongDiskCache,
     @ApplicationContext private val context: Context,
 ) {
     internal val activeSource = kotlinx.coroutines.flow.combine(layout.sourceSwitcherSelection, sources.sources) { key, saved ->
@@ -49,7 +52,9 @@ class NavidromeRepository @Inject internal constructor(
         kotlinx.coroutines.flow.SharingStarted.Eagerly, null)
     internal val sourceChanges = sources.sources
     internal suspend fun activeId(): String = activeSource.first { it != null }!!.id
-    internal suspend fun owner(id: String): String = accountHash(session(id).credentials.username)
+    internal suspend fun owner(id: String): String = session(id).let {
+        accountHash("$id:${it.source.address}:${it.source.credentialCiphertext}:${it.credentials.username}")
+    }
     private val extensionCache = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
     private suspend fun extensions(session: Session): Set<String> {
         val key = session.source.id + session.source.credentialCiphertext + session.source.address
@@ -133,13 +138,19 @@ class NavidromeRepository @Inject internal constructor(
         NavidromeSearch(result.objects("artist").map { session.artist(it) },
             result.objects("album").map { session.album(it) }, result.objects("song").map { session.song(it) })
     }
-    private val recommendationCache = java.util.concurrent.ConcurrentHashMap<String, List<Song>>()
     internal suspend fun recommendations(sourceId: String, kind: NavidromeRecommendation, force: Boolean = false): List<Song> = withContext(Dispatchers.IO) {
         val session = session(sourceId)
-        val key = "$sourceId:${session.source.credentialCiphertext}:${session.source.address}:${java.time.LocalDate.now()}:$kind"
-        if (!force) recommendationCache[key]?.let { return@withContext it }
+        val owner = owner(sourceId)
+        val collection = kind.name.lowercase()
+        val today = java.time.LocalDate.now().toString()
+        if (!force) {
+            playlistSongDiskCache.readNavidromeRecommendation(owner, collection)?.value
+                ?.takeIf { it.date == today }?.let { return@withContext it.songs }
+        }
         navidromeRecommendationRecords(kind) { endpoint, params -> session.get(endpoint, params) }
-            .map { session.song(it) }.also { recommendationCache[key] = it }
+            .map { session.song(it) }
+            .also { playlistSongDiskCache.writeNavidromeRecommendation(owner, collection,
+                NavidromeRecommendationSnapshot(today, it)) }
     }
 
     internal suspend fun playlists(sourceId: String): List<NavidromePlaylist> = withContext(Dispatchers.IO) {
@@ -158,6 +169,10 @@ class NavidromeRepository @Inject internal constructor(
         val prefix = "NAVIDROME:$sourceId:"
         likedKeys.update { keys -> keys.filterNot { it.startsWith(prefix) }.toSet() + songs.map(Song::stableKey) }
         songs
+    }
+    internal fun restoreLiked(sourceId: String, songs: List<Song>) {
+        val prefix = "NAVIDROME:$sourceId:"
+        likedKeys.update { keys -> keys.filterNot { it.startsWith(prefix) }.toSet() + songs.map(Song::stableKey) }
     }
     suspend fun setLiked(song: Song, liked: Boolean): Boolean = withContext(Dispatchers.IO) {
         favoriteLock.lock()

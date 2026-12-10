@@ -844,6 +844,7 @@ private fun NavidromeQualitySetting(
     enabled: Boolean,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var selectedQuality by remember(quality) { mutableStateOf(quality) }
     val visual = rememberSurfaceVisual(recordOnDemand = true)
     val sourceKey = remember { "settings-navidrome-quality:${title}" }
     val labels = mapOf(
@@ -859,7 +860,9 @@ private fun NavidromeQualitySetting(
             .padding(start = 18.dp, end = 10.dp, top = 13.dp, bottom = 13.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-            Text(labels.getValue(quality), style = MaterialTheme.typography.bodyMedium)
+            Text(labels[selectedQuality] ?: labels.getValue(NavidromeStreamQuality.ORIGINAL),
+                Modifier.testTag("settings_navidrome_quality_value_${title.hashCode()}"),
+                style = MaterialTheme.typography.bodyMedium)
             SettingsChoiceChevrons(visual, MaterialTheme.colorScheme.onSurface.copy(alpha = .64f))
         }
         LiquidGlassDropdownMenu(expanded = enabled && expanded, onDismissRequest = { expanded = false },
@@ -869,12 +872,12 @@ private fun NavidromeQualitySetting(
             Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp).selectableGroup()) {
                 NavidromeStreamQuality.entries.forEach { option ->
                     Row(Modifier.fillMaxWidth().height(SettingsChoiceHeight).selectable(
-                        selected = option == quality, role = Role.RadioButton, onClick = {
-                            val select = { onSelect(option); expanded = false }
+                        selected = option == selectedQuality, role = Role.RadioButton, onClick = {
+                            val select = { selectedQuality = option; onSelect(option); expanded = false }
                             if (requestExit == null) select() else requestExit(select)
                         }).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(labels.getValue(option), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        if (option == quality) Icon(Icons.Filled.Check, contentDescription = null)
+                        if (option == selectedQuality) Icon(Icons.Filled.Check, contentDescription = null)
                     }
                 }
             }
@@ -884,19 +887,15 @@ private fun NavidromeQualitySetting(
 
 @Composable
 private fun PlaybackTransitionSetting(value: PlaybackTransition, onSelect: (PlaybackTransition) -> Unit, enabled: Boolean) {
-    val labels = mapOf(PlaybackTransition.FADE to "淡入淡出", PlaybackTransition.SEAMLESS to "无缝切换")
-    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp)) {
-        Text("播放过渡", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-        Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PlaybackTransition.entries.forEach { option ->
-                Row(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable(enabled = enabled) { onSelect(option) }
-                    .padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(labels.getValue(option), Modifier.weight(1f))
-                    if (option == value) Icon(Icons.Filled.Check, contentDescription = null)
-                }
-            }
-        }
-    }
+    SettingsOptionSegments(
+        title = "播放过渡",
+        choices = listOf("FADE" to "淡入淡出", "SEAMLESS" to "无缝切换"),
+        selected = value.name,
+        descriptions = listOf("歌曲结尾渐弱，下一首开头渐强。", "跳过曲目中的无声片段，连续播放。"),
+        enabled = enabled,
+        onSelect = { selected -> onSelect(PlaybackTransition.valueOf(selected)) },
+        tag = "settings_playback_transition",
+    )
 }
 
 @Composable
@@ -908,20 +907,81 @@ private fun CacheSettingsContent(viewModel: SettingsViewModel, enabled: Boolean)
     val audioCapacity by viewModel.audioCacheCapacityMb.collectAsStateWithLifecycle()
     val concurrency by viewModel.imageRequestConcurrency.collectAsStateWithLifecycle()
     val refresh = { stats = artworkCacheStats(context); audio = audioCacheStats(context) }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("图片缓存：${stats.count} 张 · ${formatCacheBytes(stats.bytes)}")
-        Text("图片缓存容量：${imageCapacity}MB · 并发请求：$concurrency")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("清除图片缓存", Modifier.clickable(enabled = enabled) { clearArtworkCache(context); refresh() }.padding(8.dp))
-            Text("容量 512/1024/2048/4096MB", Modifier.clickable(enabled = enabled) {
-                viewModel.setImageCacheCapacityMb(if (imageCapacity >= 4096) 512 else imageCapacity * 2)
-            }.padding(8.dp))
+    val cacheOptions = listOf("512" to "512MB", "1024" to "1GB", "2048" to "2GB", "4096" to "4GB")
+    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().settingsDetailSurface(RoundedCornerShape(22.dp)).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("图片缓存", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text("${stats.count} 张 · ${formatCacheBytes(stats.bytes)} 已缓存",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SettingsOptionSegments("最大容量", cacheOptions, imageCapacity.toString(), enabled = enabled,
+                onSelect = { viewModel.setImageCacheCapacityMb(it.toInt()) }, tag = "settings_image_cache_capacity")
+            SettingsOptionSegments("最大并发请求", listOf("2" to "2", "4" to "4", "8" to "8", "12" to "12"),
+                concurrency.toString(), enabled = enabled,
+                onSelect = { viewModel.setImageRequestConcurrency(it.toInt()) }, tag = "settings_image_cache_concurrency")
+            Text("手动设置的封面单独保存，不受清除图片缓存影响。",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SettingsCacheAction("清除图片缓存", enabled) { clearArtworkCache(context); refresh() }
         }
-        Text("音频缓存：${formatCacheBytes(audio.bytes)} · 容量 ${audioCapacity}MB")
-        Text("清除全部音频缓存", Modifier.clickable(enabled = enabled) { clearAudioCache(context); refresh() }.padding(8.dp))
-        Text("图片并发数量：2/4/8/12", Modifier.clickable(enabled = enabled) {
-            viewModel.setImageRequestConcurrency(if (concurrency >= 12) 2 else concurrency * 2)
-        }.padding(8.dp))
+        Column(Modifier.fillMaxWidth().settingsDetailSurface(RoundedCornerShape(22.dp)).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("音频缓存", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text("${formatCacheBytes(audio.bytes)} 已缓存",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SettingsOptionSegments("最大容量", cacheOptions, audioCapacity.toString(), enabled = enabled,
+                onSelect = { viewModel.setAudioCacheCapacityMb(it.toInt()) }, tag = "settings_audio_cache_capacity")
+            SettingsCacheAction("清除全部音频缓存", enabled) { clearAudioCache(context); refresh() }
+        }
+    }
+}
+
+@Composable
+private fun SettingsOptionSegments(
+    title: String,
+    choices: List<Pair<String, String>>,
+    selected: String,
+    descriptions: List<String> = emptyList(),
+    enabled: Boolean = true,
+    onSelect: (String) -> Unit,
+    tag: String,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f))
+            .selectableGroup().testTag(tag), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            choices.forEach { (key, label) ->
+                val chosen = key == selected
+                Box(Modifier.weight(1f).padding(3.dp).clip(RoundedCornerShape(11.dp))
+                    .background(if (chosen) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                    .selectable(selected = chosen, enabled = enabled, role = Role.RadioButton,
+                        onClick = { onSelect(key) }).heightIn(min = 38.dp).padding(horizontal = 3.dp),
+                    contentAlignment = Alignment.Center) {
+                    Text(label, maxLines = 1, style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (chosen) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        if (descriptions.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                descriptions.forEachIndexed { index, description ->
+                    Text(description, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsCacheAction(title: String, enabled: Boolean, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+        .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+        .heightIn(min = 46.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+            color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("清除", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

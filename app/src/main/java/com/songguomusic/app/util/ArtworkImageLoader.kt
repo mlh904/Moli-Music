@@ -80,15 +80,58 @@ internal fun createArtworkImageLoader(
 
 /** Preserve the old singleton disk ownership, but never open v2's directory as v3. */
 private object SongArtworkDiskCache {
-    private var instance: DiskCache? = null
+    private var instance: AdjustableArtworkDiskCache? = null
+    private var capacityMb = 1024
 
-    @Synchronized fun get(context: Context): DiskCache = instance ?: DiskCache.Builder()
-        .directory(File(context.cacheDir, "coil3_disk_cache").toOkioPath())
+    @Synchronized fun get(context: Context): DiskCache = instance ?: AdjustableArtworkDiskCache(
+        File(context.cacheDir, "coil3_disk_cache").toOkioPath(), capacityMb,
+    ).also { instance = it }
+
+    @Synchronized fun configure(context: Context, valueMb: Int) {
+        capacityMb = valueMb.coerceIn(512, 4096)
+        instance?.configure(capacityMb)
+    }
+
+    @Synchronized fun clear() { instance?.clear() }
+}
+
+/** Stable Coil-facing object whose bounded LRU delegate can be resized without rebuilding Coil. */
+private class AdjustableArtworkDiskCache(
+    private val cacheDirectory: okio.Path,
+    initialCapacityMb: Int,
+) : DiskCache {
+    @Volatile private var capacityMb = initialCapacityMb
+    @Volatile private var delegate: DiskCache = build(initialCapacityMb)
+
+    private fun build(valueMb: Int): DiskCache = DiskCache.Builder()
+        .directory(cacheDirectory)
+        .maxSizeBytes(valueMb.toLong() * 1024L * 1024L)
         .cleanupCoroutineContext(Dispatchers.IO)
-    .build()
-        .also { instance = it }
+        .build()
 
-    @Synchronized fun clear() { kotlinx.coroutines.runBlocking { instance?.clear() } }
+    @Synchronized fun configure(valueMb: Int) {
+        val normalized = valueMb.coerceIn(512, 4096)
+        if (capacityMb == normalized) return
+        val old = delegate
+        old.shutdown()
+        delegate = build(normalized)
+        capacityMb = normalized
+    }
+
+    override val size: Long get() = delegate.size
+    override val maxSize: Long get() = delegate.maxSize
+    override val directory: okio.Path get() = delegate.directory
+    override val fileSystem: okio.FileSystem get() = delegate.fileSystem
+    override fun openSnapshot(key: String) = delegate.openSnapshot(key)
+    override fun openEditor(key: String) = delegate.openEditor(key)
+    override fun remove(key: String) = delegate.remove(key)
+    override fun clear() = delegate.clear()
+    override fun shutdown() = delegate.shutdown()
+}
+
+fun configureArtworkLoading(context: Context, capacityMb: Int, maxConcurrentRequests: Int) {
+    SongArtworkDiskCache.configure(context.applicationContext, capacityMb)
+    ArtworkRequestConcurrency.configure(maxConcurrentRequests)
 }
 
 data class ArtworkCacheStats(val count: Int, val bytes: Long)

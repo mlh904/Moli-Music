@@ -1,5 +1,6 @@
 package com.songguomusic.app.ui.screens.home
 
+import android.content.Context
 import android.annotation.SuppressLint
 import android.net.Uri
 import androidx.core.net.toUri
@@ -24,6 +25,11 @@ import com.songguomusic.app.data.remote.DailyRecommendationRefresh
 import com.songguomusic.app.data.remote.NeteaseRecommendationRefresh
 import com.songguomusic.app.data.remote.RecommendationPreview
 import com.songguomusic.app.data.remote.PrivateRadarPreview
+import com.songguomusic.app.util.ArtworkRequest
+import dagger.hilt.android.qualifiers.ApplicationContext
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.songguomusic.app.data.repository.MusicRepository
 import com.songguomusic.app.player.PlayerController
 import com.songguomusic.app.player.collectionPlaybackStartIndex
@@ -47,6 +53,9 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -59,6 +68,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 
 internal data class HomeRecentPlayback(
@@ -144,21 +154,50 @@ class HomeViewModel @Inject constructor(
     private val pluginAppRepository: PluginAppRepository,
     mineLayoutRepository: MineLayoutRepository,
     internal val navidrome: com.songguomusic.app.data.sources.NavidromeRepository,
+    @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
     internal val navidromeSource = navidrome.activeSource
     internal val navidromeRecommendations = MutableStateFlow<Map<com.songguomusic.app.data.sources.NavidromeRecommendation, List<Song>>>(emptyMap())
     internal val navidromeError = MutableStateFlow<String?>(null)
+    private val recommendationWindow = MutableStateFlow(DailyRecommendationRefresh.currentWindowDate())
+    private val navidromeRecommendationDate = MutableStateFlow(LocalDate.now())
     init {
         viewModelScope.launch {
-            navidromeSource.collectLatest { source ->
+            combine(navidromeSource, navidromeRecommendationDate) { source, _ -> source }
+                .collectLatest { source ->
                 navidromeRecommendations.value = emptyMap()
                 navidromeError.value = null
                 if (source != null) for (kind in com.songguomusic.app.data.sources.NavidromeRecommendation.entries) {
-                    try { navidromeRecommendations.update { it + (kind to navidrome.recommendations(source.id, kind)) } }
+                    try {
+                        val songs = navidrome.recommendations(source.id, kind)
+                        navidromeRecommendations.update { it + (kind to songs) }
+                        prefetchNavidromeArtwork(songs)
+                    }
                     catch (e: CancellationException) { throw e }
                     catch (_: Exception) { navidromeError.value = "Navidrome 推荐加载失败，请进入详情刷新重试" }
                 }
+                }
+        }
+        viewModelScope.launch {
+            while (isActive) {
+                val nextMidnight = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                delay((nextMidnight - System.currentTimeMillis()).coerceAtLeast(1_000L))
+                navidromeRecommendationDate.value = LocalDate.now()
+            }
+        }
+    }
+
+    private fun prefetchNavidromeArtwork(songs: List<Song>) {
+        viewModelScope.launch(Dispatchers.IO) {
+            coroutineScope {
+                songs.mapNotNull { it.remoteArtworkUrl?.takeIf(String::isNotBlank) }.distinct().map { url ->
+                    async {
+                        // ArtworkRequestInterceptor applies the persisted global concurrency limit.
+                        appContext.imageLoader.execute(ImageRequest.Builder(appContext)
+                            .data(ArtworkRequest(Uri.parse(url))).size(360).crossfade(false).build())
+                    }
+                }.awaitAll()
             }
         }
     }
@@ -203,7 +242,6 @@ class HomeViewModel @Inject constructor(
     private val pluginHomeCacheReload = MutableStateFlow(0L)
     private var consumedPluginHomeRefresh = 0L
     internal val recommendationMosaicSnapshots = MutableStateFlow<Map<MusicSource, RecommendationMosaicSnapshot>>(emptyMap())
-    private val recommendationWindow = MutableStateFlow(DailyRecommendationRefresh.currentWindowDate())
     private val neteaseHomeResume = MutableStateFlow(0L)
     private val neteaseDailyCheck = neteaseHomeResume.flatMapLatest { resume ->
         flow {

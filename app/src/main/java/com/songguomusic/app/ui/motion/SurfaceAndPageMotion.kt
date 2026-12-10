@@ -714,7 +714,7 @@ internal const val ListeningCardSourceKey = "card-page:listening"
 internal const val LibraryCardSourceKey = "card-page:library"
 internal const val SettingsCardSourceKey = "card-page:settings"
 internal fun dailyCardSourceKey(source: String, collection: String = "DAILY"): String =
-    if (source == "NETEASE" && collection == "RADAR") "card-page:daily:$source:RADAR"
+    if (collection == "RADAR") "card-page:daily:$source:RADAR"
     else "card-page:daily:$source"
 internal fun playlistCardSourceKey(source: String, id: String): String = "card-page:playlist:$source:$id"
 internal fun playlistArtworkSourceKey(cardKey: String): String = "$cardKey:artwork"

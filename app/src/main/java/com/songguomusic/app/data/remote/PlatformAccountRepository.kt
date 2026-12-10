@@ -398,6 +398,9 @@ class PlatformAccountRepository @Inject constructor(
 
     /** Cache observation is read-only and scoped to source, playlist and the current account. */
     private val navidromeSnapshots = MutableStateFlow<Map<String, PlaylistSongsSnapshot<PlatformPlaylist>>>(emptyMap())
+    private val navidromeSnapshotTimes = ConcurrentHashMap<String, Long>()
+    private val navidromeRefreshes = ConcurrentHashMap.newKeySet<String>()
+    private val navidromeCatalogRefreshes = ConcurrentHashMap.newKeySet<String>()
     fun observePlaylistSongs(source: MusicSource, playlistId: String): Flow<PlaylistSongsSnapshot<PlatformPlaylist>> {
         if (source == MusicSource.NAVIDROME) return combine(playlistAccountOwner(source, playlistId), navidromeSnapshots) { owner, snapshots ->
             snapshots[playlistId]?.takeIf { it.accountId == owner } ?: PlaylistSongsSnapshot(owner, null)
@@ -776,7 +779,7 @@ class PlatformAccountRepository @Inject constructor(
             val server = navidrome.playlistIdentity(playlistId).first
             val remote = navidrome.playlistIdentity(playlistId).second
             return if (remote == "__radar__") navidrome.syntheticRadarPlaylist(server)
-            else navidrome.platformPlaylists(server).first { it.id == playlistId }
+            else cachedPlaylist(source, playlistId) ?: loadPlaylists(source).first { it.id == playlistId }
         }
         if (source != MusicSource.PLUGIN) {
             val owner = metadataOwner(source)
@@ -1706,7 +1709,7 @@ class PlatformAccountRepository @Inject constructor(
         pluginId: String? = null,
         allowStaleOnFailure: Boolean = !forceRefresh,
     ): List<PlatformPlaylist> = withContext(Dispatchers.IO) {
-        if (source == MusicSource.NAVIDROME) return@withContext navidrome.platformPlaylists(navidrome.activeId())
+        if (source == MusicSource.NAVIDROME) return@withContext loadNavidromePlaylists(forceRefresh)
         if (source == MusicSource.PLUGIN) {
             musicPlugins.initialize()
             val selectedId = pluginId ?: pluginApp.activeSource.value?.id ?: error("请先选择插件音源")
@@ -1801,6 +1804,33 @@ class PlatformAccountRepository @Inject constructor(
             }
             throw error
         }
+    }
+
+    private suspend fun loadNavidromePlaylists(forceRefresh: Boolean): List<PlatformPlaylist> {
+        val server = navidrome.activeId()
+        val owner = navidrome.owner(server)
+        var cached = playlistDiskCache.readNavidromeCatalog(owner)
+        fun publish(rows: List<PlatformPlaylist>) {
+            playlistCache.update { it + (MusicSource.NAVIDROME to rows) }
+            playlistCacheLoadedAt.update { it + (MusicSource.NAVIDROME to (cached?.updatedAtMs ?: System.currentTimeMillis())) }
+        }
+        if (!forceRefresh && cached != null) {
+            val snapshot = checkNotNull(cached)
+            publish(snapshot.value)
+            if (!snapshot.isFresh() && navidromeCatalogRefreshes.add(server)) verificationScope.launch {
+                try { runCatching { loadNavidromePlaylists(forceRefresh = true) } }
+                finally { navidromeCatalogRefreshes.remove(server) }
+            }
+            return snapshot.value
+        }
+        val rows = navidrome.platformPlaylists(server)
+        val currentOwner = navidrome.owner(server)
+        check(currentOwner == owner) { "音乐源账号已切换，请重新读取" }
+        val updatedAt = System.currentTimeMillis()
+        playlistDiskCache.writeNavidromeCatalog(owner, rows, updatedAt)
+        cached = com.songguomusic.app.data.cache.MetadataSnapshot(rows, updatedAt)
+        publish(rows)
+        return rows
     }
 
     /** Creates a cloud playlist for providers whose account write protocol is verified. */
@@ -2016,17 +2046,7 @@ class PlatformAccountRepository @Inject constructor(
         allowStaleOnFailure: Boolean = !forceRefresh,
     ): Pair<PlatformPlaylist, List<Song>> = withContext(Dispatchers.IO) {
         if (playlist.source == MusicSource.NAVIDROME) {
-            val (server, remote) = navidrome.playlistIdentity(playlist.id)
-            val songs = when (remote) {
-                "__starred__" -> navidrome.starred(server)
-                "__radar__" -> navidrome.radarPlaylist(server)
-                else -> navidrome.playlist(server, remote)
-            }
-            val result = playlist.copy(trackCount = songs.size,
-                artworkUrl = playlist.artworkUrl.ifBlank { songs.firstOrNull()?.remoteArtworkUrl.orEmpty() }) to songs
-            val owner = navidrome.owner(server)
-            navidromeSnapshots.update { it + (playlist.id to PlaylistSongsSnapshot(owner, result)) }
-            return@withContext result
+            return@withContext loadNavidromePlaylistSongs(playlist, forceRefresh, allowStaleOnFailure)
         }
         if (playlist.source == MusicSource.PLUGIN) return@withContext loadPluginPlaylistSongs(playlist, forceRefresh)
         val requestedNetworkRevision = songNetworkRevision.get()
@@ -2145,6 +2165,58 @@ class PlatformAccountRepository @Inject constructor(
             if (allowStaleOnFailure && isTransientMetadataFailure(error)) {
                 retainedSongs(owner, playlist.id)?.let { return@withContext it.value }
             }
+            throw error
+        }
+    }
+
+    private suspend fun loadNavidromePlaylistSongs(
+        playlist: PlatformPlaylist,
+        forceRefresh: Boolean,
+        allowStaleOnFailure: Boolean,
+    ): Pair<PlatformPlaylist, List<Song>> {
+        val (server, remote) = navidrome.playlistIdentity(playlist.id)
+        val owner = navidrome.owner(server)
+        var cached = navidromeSnapshots.value[playlist.id]?.takeIf { it.accountId == owner }?.value
+        var loadedAt = navidromeSnapshotTimes[playlist.id]
+        if (cached == null) {
+            val disk = playlistDiskCache.readSnapshot(MusicSource.NAVIDROME, owner, playlist.id)
+            if (disk != null && disk.value.matches(MusicSource.NAVIDROME, playlist.id)) {
+                val metadata = disk.value.platformMeta ?: playlist.copy(trackCount = disk.value.songs.size,
+                    artworkUrl = playlist.artworkUrl.ifBlank { disk.value.songs.firstOrNull()?.remoteArtworkUrl.orEmpty() })
+                cached = metadata to disk.value.songs
+                loadedAt = disk.updatedAtMs
+                navidromeSnapshotTimes[playlist.id] = disk.updatedAtMs
+                navidromeSnapshots.update { it + (playlist.id to PlaylistSongsSnapshot(owner, cached)) }
+            }
+        }
+        if (!forceRefresh && cached != null) {
+            val snapshot = checkNotNull(cached)
+            if (remote == "__starred__") navidrome.restoreLiked(server, snapshot.second)
+            if (loadedAt == null || MetadataSnapshot(snapshot, loadedAt ?: 0L).isFresh()) return snapshot
+            if (navidromeRefreshes.add(playlist.id)) verificationScope.launch {
+                try { loadNavidromePlaylistSongs(playlist, true, true) }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { /* Retained playlist rows remain visible. */ }
+                finally { navidromeRefreshes.remove(playlist.id) }
+            }
+            return snapshot
+        }
+        return try {
+            val songs = when (remote) {
+                "__starred__" -> navidrome.starred(server)
+                "__radar__" -> navidrome.radarPlaylist(server)
+                else -> navidrome.playlist(server, remote)
+            }
+            val result = playlist.copy(trackCount = songs.size,
+                artworkUrl = playlist.artworkUrl.ifBlank { songs.firstOrNull()?.remoteArtworkUrl.orEmpty() }) to songs
+            val updatedAt = System.currentTimeMillis()
+            navidromeSnapshots.update { it + (playlist.id to PlaylistSongsSnapshot(owner, result)) }
+            navidromeSnapshotTimes[playlist.id] = updatedAt
+            playlistDiskCache.write(MusicSource.NAVIDROME, owner, playlist.id, songs, updatedAt, platformMeta = result.first)
+            result
+        } catch (error: Exception) {
+            if (error is CancellationException) throw error
+            if (allowStaleOnFailure) cached?.let { return it }
             throw error
         }
     }

@@ -182,6 +182,7 @@ class PlayerController @Inject constructor(
         private const val NEIGHBOR_AUDIO_YIELD_BUFFER_MS = 2_500L
         private const val BACKGROUND_PLAYING_INTERVAL_MS = 1_000L
         private const val PROGRESS_PERSIST_INTERVAL_MS = 15_000L
+        private const val TRACK_FADE_MS = 700L
     }
 
     /** 服务销毁时会 release 并置空；下次访问时按需重建 */
@@ -203,6 +204,47 @@ class PlayerController @Inject constructor(
         playbackWakeMode = mode
     }
 
+    /** Fade the outgoing item near its real end; one ExoPlayer cannot overlap two decoders. */
+    private fun watchTrackTail(p: ExoPlayer) {
+        tailFadeJob?.cancel()
+        tailFadeJob = scope.launch {
+            while (playerInstance === p && p.isPlaying && playbackTransition == PlaybackTransition.FADE) {
+                val duration = p.duration
+                val hasNext = p.repeatMode != Player.REPEAT_MODE_OFF || p.currentMediaItemIndex < p.mediaItemCount - 1
+                val remaining = duration - p.currentPosition
+                if (hasNext && duration > 0L && duration != C.TIME_UNSET && remaining in 1..TRACK_FADE_MS) {
+                    val start = p.currentPosition
+                    val fadeDuration = remaining.coerceIn(1L, TRACK_FADE_MS)
+                    while (playerInstance === p && p.isPlaying && playbackTransition == PlaybackTransition.FADE) {
+                        val progress = ((p.currentPosition - start).toFloat() / fadeDuration).coerceIn(0f, 1f)
+                        p.volume = 1f - progress
+                        if (progress >= 1f) break
+                        delay(20L)
+                    }
+                    break
+                }
+                delay(80L)
+            }
+        }
+    }
+
+    private fun fadeNextTrackIn(p: ExoPlayer) {
+        tailFadeJob?.cancel()
+        nextFadeJob?.cancel()
+        p.volume = 0f
+        nextFadeJob = scope.launch {
+            val started = SystemClock.uptimeMillis()
+            while (playerInstance === p && p.playWhenReady && SystemClock.uptimeMillis() - started < TRACK_FADE_MS) {
+                p.volume = ((SystemClock.uptimeMillis() - started).toFloat() / TRACK_FADE_MS).coerceIn(0f, 1f)
+                delay(20L)
+            }
+            if (playerInstance === p) {
+                p.volume = 1f
+                if (p.isPlaying && playbackTransition == PlaybackTransition.FADE) watchTrackTail(p)
+            }
+        }
+    }
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val checkpointWriter = OrderedPlaybackCheckpointWriter(scope)
     private val positionTickerWakeups = Channel<Unit>(Channel.CONFLATED)
@@ -216,6 +258,8 @@ class PlayerController @Inject constructor(
     private val startupActions = StartupPlaybackActions()
     private var interruptionSettings = PlaybackInterruptionSettings()
     private var playbackTransition = PlaybackTransition.SEAMLESS
+    private var tailFadeJob: Job? = null
+    private var nextFadeJob: Job? = null
     private var interruptionHandler: PlaybackInterruptionHandler? = null
     private val _interruptionResumePending = MutableStateFlow(false)
     internal val interruptionResumePending = _interruptionResumePending.asStateFlow()
@@ -414,6 +458,13 @@ class PlayerController @Inject constructor(
             settingsRepository.playbackTransition.collectLatest { transition ->
                 playbackTransition = transition
                 playerInstance?.setSkipSilenceEnabled(transition == PlaybackTransition.SEAMLESS)
+                if (transition == PlaybackTransition.SEAMLESS) {
+                    tailFadeJob?.cancel()
+                    nextFadeJob?.cancel()
+                    playerInstance?.volume = 1f
+                } else {
+                    playerInstance?.takeIf { it.isPlaying }?.let(::watchTrackTail)
+                }
             }
         }
         scope.launch {
@@ -1297,6 +1348,12 @@ class PlayerController @Inject constructor(
                     override fun onIsPlayingChanged(playing: Boolean) {
                         if (playerInstance !== p) return
                         if (qualityMediaItemMutationDepth > 0) return
+                        if (playbackTransition == PlaybackTransition.FADE) {
+                            if (playing) watchTrackTail(p) else {
+                                tailFadeJob?.cancel()
+                                if (p.playbackState != Player.STATE_ENDED) p.volume = 1f
+                            }
+                        }
                         if (playing) {
                             if (p.currentMediaItem?.mediaId == _currentSong.value?.stableKey) {
                                 playbackFailureNotices.clear()
@@ -1367,19 +1424,13 @@ class PlayerController @Inject constructor(
 
                     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                         if (playerInstance !== p) return
+                        tailFadeJob?.cancel()
                         if (playbackTransition == PlaybackTransition.FADE &&
                             reason in setOf(Player.MEDIA_ITEM_TRANSITION_REASON_AUTO, Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)) {
-                            val target = p.volume
-                            p.volume = 0f
-                            scope.launch {
-                                val start = android.os.SystemClock.uptimeMillis()
-                                while (playerInstance === p && p.playWhenReady && android.os.SystemClock.uptimeMillis() - start < 420L) {
-                                    val fraction = ((android.os.SystemClock.uptimeMillis() - start) / 420f).coerceIn(0f, 1f)
-                                    p.volume = target * fraction
-                                    delay(24L)
-                                }
-                                if (playerInstance === p) p.volume = target
-                            }
+                            fadeNextTrackIn(p)
+                        } else {
+                            nextFadeJob?.cancel()
+                            p.volume = 1f
                         }
                         if (!listeningSemanticPending && reason in setOf(Player.MEDIA_ITEM_TRANSITION_REASON_AUTO, Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)) {
                             listeningIntent(ListeningEndReason.FINISHED, lastListeningState ?: captureListeningState())

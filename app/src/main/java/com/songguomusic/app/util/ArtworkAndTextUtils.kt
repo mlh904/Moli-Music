@@ -26,10 +26,30 @@ internal class ArtworkRequestGate {
     suspend fun <T> withRequest(key: String, load: suspend () -> T): T {
         val lane = synchronized(guard) { lanes.getOrPut(key) { Lane() }.also { it.users++ } }
         try {
-            return lane.mutex.withLock { load() }
+            return lane.mutex.withLock { ArtworkRequestConcurrency.withPermit(load) }
         } finally {
             synchronized(guard) { if (--lane.users == 0) lanes.remove(key) }
         }
+    }
+}
+
+/** Shared bounded scheduler for artwork misses; changing the setting affects new requests at once. */
+internal object ArtworkRequestConcurrency {
+    @Volatile private var limit = 4
+    @Volatile private var permits = kotlinx.coroutines.sync.Semaphore(limit)
+
+    fun configure(maxRequests: Int) {
+        val normalized = maxRequests.coerceIn(2, 12)
+        if (limit != normalized) {
+            limit = normalized
+            permits = kotlinx.coroutines.sync.Semaphore(normalized)
+        }
+    }
+
+    suspend fun <T> withPermit(block: suspend () -> T): T {
+        val current = permits
+        current.acquire()
+        return try { block() } finally { current.release() }
     }
 }
 
