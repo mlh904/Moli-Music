@@ -1024,10 +1024,12 @@ class PlayerController @Inject constructor(
                     return@launch
                 }
             }
-            val cacheKey = cached?.takeIf { candidate ->
+            val cacheEnabled = settingsRepository.playbackCacheEnabled.first()
+            val cacheKey = if (!cacheEnabled) null else cached?.takeIf { candidate ->
                 neighborAudioKey(playable, candidate.authority) == candidate.cacheKey &&
                     (target.source != MusicSource.PLUGIN || readNeighborAudioAuthority(playable) == candidate.authority)
-            }?.cacheKey
+            }?.cacheKey ?: readNeighborAudioAuthority(playable)?.let { neighborAudioKey(playable, it) }
+            if (cacheEnabled) configureAudioCache(context, settingsRepository.audioCacheCapacityMb.first().toLong() * 1024L * 1024L)
             if (request != lazyOnlineQueueRequest || lazyOnlineQueueIndex != index) return@launch
             if (queueSongs.getOrNull(index)?.stableKey != target.stableKey) return@launch
             queueSongs[index] = playable
@@ -2507,7 +2509,7 @@ class PlayerController @Inject constructor(
         ?: queueSongs.indexOfFirst { it.stableKey == _currentSong.value?.stableKey }
 
     internal suspend fun prefetchNeighborAudio(song: Song): Boolean = withContext(Dispatchers.Main.immediate) {
-        if (!song.canPrefetchNeighborAudio()) return@withContext false
+        if (!settingsRepository.playbackCacheEnabled.first() || !song.canPrefetchNeighborAudio()) return@withContext false
         val neighbors = readPlaybackPrefetchNeighbors()
         if (!neighbors.ready || song !in neighbors.previous && song !in neighbors.next) return@withContext false
         val originPlayer = playerInstance ?: return@withContext false
@@ -2645,6 +2647,7 @@ class PlayerController @Inject constructor(
             SystemClock.elapsedRealtime() - completedAtMs < NEIGHBOR_AUDIO_MAX_AGE_MS
 
     private suspend fun liveNeighborAudioResolution(index: Int, target: Song): NeighborAudioResolution? {
+        if (!settingsRepository.playbackCacheEnabled.first()) return null
         val uid = queueItemUids.getOrNull(index) ?: return null
         val candidate = neighborAudioResolutions[uid]?.takeIf { it.isUsableFor(target) } ?: return null
         if (readNeighborAudioAuthority(target) != candidate.authority) return null

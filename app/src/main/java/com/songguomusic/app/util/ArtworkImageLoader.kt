@@ -125,7 +125,12 @@ private class AdjustableArtworkDiskCache(
     override fun openSnapshot(key: String) = delegate.openSnapshot(key)
     override fun openEditor(key: String) = delegate.openEditor(key)
     override fun remove(key: String) = delegate.remove(key)
-    override fun clear() = delegate.clear()
+    @Synchronized override fun clear() {
+        // Reopen a clean journal: retained Coil loaders continue using this stable wrapper.
+        delegate.clear()
+        delegate.shutdown()
+        delegate = build(capacityMb)
+    }
     override fun shutdown() = delegate.shutdown()
 }
 
@@ -137,10 +142,12 @@ fun configureArtworkLoading(context: Context, capacityMb: Int, maxConcurrentRequ
 data class ArtworkCacheStats(val count: Int, val bytes: Long)
 fun artworkCacheStats(context: Context): ArtworkCacheStats {
     val files = File(context.cacheDir, "coil3_disk_cache").walkTopDown().filter { it.isFile }.toList()
-    return ArtworkCacheStats(files.size, files.sumOf { it.length() })
+    val entries = files.filter { it.name.endsWith(".1") }
+    return ArtworkCacheStats(entries.size, entries.sumOf { it.length() })
 }
 fun clearArtworkCache(context: Context) {
-    SongArtworkDiskCache.clear()
+    coil3.SingletonImageLoader.get(context).memoryCache?.clear()
+    SongArtworkDiskCache.get(context).clear()
     File(context.cacheDir, "image_cache").deleteRecursively()
 }
 

@@ -58,15 +58,19 @@ private object NeighborAudioDiskCache {
         instance
     }.getOrNull()
 
-    @Synchronized fun clear() { cache?.let { runCatching { it.release() } }; cache = null }
+    @Synchronized fun clear(context: Context) {
+        // Keep the live cache usable by playback sources; do not release/delete underneath them.
+        get(context)?.let { live -> live.keys.toList().forEach(live::removeResource) }
+    }
 }
+
+internal fun configureAudioCache(context: Context, maxBytes: Long) { NeighborAudioDiskCache.get(context, maxBytes) }
 
 data class AudioCacheStats(val bytes: Long)
 internal fun audioCacheStats(context: Context): AudioCacheStats = AudioCacheStats(
-    File(context.cacheDir, "neighbor-audio-v1").walkTopDown().filter { it.isFile }.sumOf { it.length() })
+    NeighborAudioDiskCache.get(context)?.cacheSpace ?: 0L)
 internal fun clearAudioCache(context: Context) {
-    NeighborAudioDiskCache.clear()
-    File(context.cacheDir, "neighbor-audio-v1").deleteRecursively()
+    NeighborAudioDiskCache.clear(context)
 }
 
 @UnstableApi
@@ -222,12 +226,12 @@ private class NeighborPlaybackDataSource(
         request = dataSpec
         bytesRead = 0L
         val cache = if (cacheFailed || dataSpec.key != key) null else {
-            NeighborAudioDiskCache.get(context)?.takeIf { runCatching { it.hasUsableHead(key) }.getOrDefault(false) }
+            NeighborAudioDiskCache.get(context)
         }
         if (cache == null) return openUpstream(dataSpec)
         val source = CacheDataSource.Factory().setCache(cache)
             .setUpstreamDataSourceFactory(upstream)
-            .setCacheWriteDataSinkFactory(null)
+            .setCacheWriteDataSinkFactory(CacheDataSink.Factory().setCache(cache))
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
             .createDataSource()
         fromCache = true

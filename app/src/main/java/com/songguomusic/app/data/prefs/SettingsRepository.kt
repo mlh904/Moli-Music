@@ -74,6 +74,7 @@ class SettingsRepository internal constructor(
         val ALLOW_CONCURRENT_PLAYBACK = booleanPreferencesKey("allow_concurrent_playback")
         val AUTO_ADAPT_QUALITY_BY_NETWORK = booleanPreferencesKey("auto_adapt_quality_by_network_v1")
         val NEIGHBOR_PREFETCH_COUNT = intPreferencesKey("neighbor_prefetch_count_v1")
+        val PLAYBACK_CACHE_ENABLED = booleanPreferencesKey("playback_cache_enabled")
         val IMAGE_CACHE_CAPACITY_MB = intPreferencesKey("image_cache_capacity_mb_v1")
         val AUDIO_CACHE_CAPACITY_MB = intPreferencesKey("audio_cache_capacity_mb_v1")
         val IMAGE_REQUEST_CONCURRENCY = intPreferencesKey("image_request_concurrency_v1")
@@ -161,6 +162,8 @@ class SettingsRepository internal constructor(
     suspend fun setNeighborPrefetchCount(value: Int) {
         store.edit { it[Keys.NEIGHBOR_PREFETCH_COUNT] = value.coerceIn(0, MAX_NEIGHBOR_PREFETCH_COUNT) }
     }
+    val playbackCacheEnabled: Flow<Boolean> = store.data.map { it[Keys.PLAYBACK_CACHE_ENABLED] ?: true }.distinctUntilChanged()
+    suspend fun setPlaybackCacheEnabled(value: Boolean) { store.edit { it[Keys.PLAYBACK_CACHE_ENABLED] = value } }
     val imageCacheCapacityMb: Flow<Int> = store.data.map { (it[Keys.IMAGE_CACHE_CAPACITY_MB] ?: 1024).coerceIn(512, 4096) }
     val audioCacheCapacityMb: Flow<Int> = store.data.map { (it[Keys.AUDIO_CACHE_CAPACITY_MB] ?: 1024).coerceIn(512, 4096) }
     val imageRequestConcurrency: Flow<Int> = store.data.map { (it[Keys.IMAGE_REQUEST_CONCURRENCY] ?: 4).coerceIn(2, 12) }

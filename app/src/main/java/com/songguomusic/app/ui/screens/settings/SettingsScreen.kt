@@ -197,6 +197,8 @@ class SettingsViewModel @Inject constructor(
     fun setAutoAdaptQualityByNetwork(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setAutoAdaptQualityByNetwork(enabled) }
     }
+    val playbackCacheEnabled = settingsRepository.playbackCacheEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), true)
+    fun setPlaybackCacheEnabled(value: Boolean) { viewModelScope.launch { settingsRepository.setPlaybackCacheEnabled(value) } }
     val imageCacheCapacityMb = settingsRepository.imageCacheCapacityMb.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), 1024)
     val audioCacheCapacityMb = settingsRepository.audioCacheCapacityMb.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), 1024)
     val imageRequestConcurrency = settingsRepository.imageRequestConcurrency.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), 4)
@@ -483,7 +485,7 @@ internal fun SettingsScreen(
                 )
             }
             settingsSection(selectedCategory, "cache-settings", 12.dp) {
-                CacheSettingsContent(viewModel, rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
+                CacheSettingsContent(viewModel, palette, rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
             }
             if (selectedCategory == SettingsCategory.PLAYBACK) {
                 val playbackSettings by viewModel.playbackInterruptionSettings.collectAsStateWithLifecycle()
@@ -887,13 +889,20 @@ private fun PlaybackTransitionSetting(value: PlaybackTransition, onSelect: (Play
 }
 
 @Composable
-private fun CacheSettingsContent(viewModel: SettingsViewModel, enabled: Boolean) {
+private fun CacheSettingsContent(viewModel: SettingsViewModel, palette: ListeningCardPalette, enabled: Boolean) {
     val context = LocalContext.current
     var stats by remember { mutableStateOf(artworkCacheStats(context)) }
     var audio by remember { mutableStateOf(audioCacheStats(context)) }
     val imageCapacity by viewModel.imageCacheCapacityMb.collectAsStateWithLifecycle()
     val audioCapacity by viewModel.audioCacheCapacityMb.collectAsStateWithLifecycle()
     val concurrency by viewModel.imageRequestConcurrency.collectAsStateWithLifecycle()
+    val cacheEnabled by viewModel.playbackCacheEnabled.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(2_000L)
+            stats = artworkCacheStats(context); audio = audioCacheStats(context)
+        }
+    }
     val refresh = { stats = artworkCacheStats(context); audio = audioCacheStats(context) }
     val cacheOptions = listOf("512" to "512MB", "1024" to "1GB", "2048" to "2GB", "4096" to "4GB")
     Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -918,7 +927,9 @@ private fun CacheSettingsContent(viewModel: SettingsViewModel, enabled: Boolean)
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             SettingsOptionSegments("最大容量", cacheOptions, audioCapacity.toString(), enabled = enabled,
                 onSelect = { viewModel.setAudioCacheCapacityMb(it.toInt()) }, tag = "settings_audio_cache_capacity")
-            SettingsCacheAction("清除全部音频缓存", enabled) { clearAudioCache(context); refresh() }
+            PlaybackSettingSwitch("关闭播放缓存", "关闭后不读取或写入音频缓存。", !cacheEnabled,
+                "settings_disable_playback_cache", palette, { viewModel.setPlaybackCacheEnabled(!it) }, enabled)
+            SettingsCacheAction("清除音频缓存", enabled) { clearAudioCache(context); refresh() }
         }
     }
 }
@@ -941,13 +952,13 @@ private fun SettingsOptionSegments(
             choices.forEach { (key, label) ->
                 val chosen = key == selected
                 Box(Modifier.weight(1f).padding(3.dp).clip(RoundedCornerShape(11.dp))
-                    .background(if (chosen) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                    .then(if (chosen) Modifier.settingsDetailSurface(RoundedCornerShape(11.dp)) else Modifier)
                     .selectable(selected = chosen, enabled = enabled, role = Role.RadioButton,
                         onClick = { onSelect(key) }).heightIn(min = 38.dp).padding(horizontal = 3.dp),
                     contentAlignment = Alignment.Center) {
                     Text(label, maxLines = 1, style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (chosen) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                        color = if (chosen) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -969,7 +980,7 @@ private fun SettingsCacheAction(title: String, enabled: Boolean, onClick: () -> 
         .heightIn(min = 46.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
             color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("清除", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
