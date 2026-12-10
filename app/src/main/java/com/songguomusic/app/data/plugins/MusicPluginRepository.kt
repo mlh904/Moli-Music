@@ -214,7 +214,7 @@ class MusicPluginRepository @Inject constructor(
         val id = requireNotNull(song.pluginId) { "歌曲缺少插件身份" }
         initialize()
         val plugin = store.plugins.value.firstOrNull { it.manifest.id == id && it.enabled }
-            ?: throw MusicPluginException("此音源已停用，请在插件管理中启用", "disabled")
+            ?: throw MusicPluginException("此音源已停用，请在音源列表中启用", "disabled")
         val identity = accountScope(id)
         val requestedQuality = quality ?: store.setting(id, "songPlaybackQuality")
             .takeIf { it in setOf("standard", "high", "lossless") } ?: "high"

@@ -91,6 +91,9 @@ import com.songguomusic.app.ui.components.SoftLiquidIcon
 import com.songguomusic.app.ui.components.SoftLiquidGlyph
 import com.songguomusic.app.ui.components.SoftLiquidPearlWhite
 import com.songguomusic.app.ui.components.clearLiquidGlass
+import com.songguomusic.app.ui.components.LocalLiquidGlassMaterialMode
+import com.songguomusic.app.ui.components.PlayerMenuMaterialMode
+import com.songguomusic.app.ui.components.frostedGlass
 import com.songguomusic.app.ui.glass.GlassRenderRole
 import com.songguomusic.app.ui.glass.GlassTabItem
 import com.songguomusic.app.ui.motion.LocalSongMotion
@@ -253,6 +256,8 @@ internal fun SongChromeNavigationLens(
     SideEffect { settingsVisual.foreground = settingsForeground; settingsVisual.fixedGlassDark = settingsDark }
     var touch by remember { mutableStateOf(Offset.Zero) }
     var touchedTab by remember { mutableIntStateOf(-1) }
+    // 毛玻璃模式下不录选中镜头的副本；选中体与底栏一样是磨砂玻璃。
+    val frosted = LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC
     val elastic = policy.spatialMotionEnabled && material?.quality != SongChromeQuality.Efficient
     val tapFeedbackIndex: (() -> Int)? = if (followPageSelection) ({ if (elastic) touchedTab else -1 }) else null
     val recordSelection = material != null && material.quality != SongChromeQuality.Efficient && !fullyCompact
@@ -491,6 +496,7 @@ internal fun SongChromeNavigationLens(
                     ChromeMaterialRole.Lens, appearancePolicy = material.appearancePolicy, protectForeground = false,
                     thickness = { .63f + .88f * motion.pressProgress.coerceIn(0f, 1f) +
                         .10f * abs(tanh(motion.velocity / 5f)) })
+            else if (frosted) Modifier.frostedGlass(NavigationCapsule)
             else Modifier.clip(NavigationCapsule)
                 .background(Color.White.copy(alpha = if (LocalSongChromeDark.current) .14f else .65f))
             Box(Modifier.fillMaxSize().testTag("chrome_navigation_lens")

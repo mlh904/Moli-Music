@@ -141,7 +141,7 @@ internal fun HomeFlowBackgroundSurface(
         if (!running) return@LaunchedEffect
         var previous = withFrameNanos { it }
         while (true) {
-            kotlinx.coroutines.delay(28L)
+            kotlinx.coroutines.delay(HomeFlowFrameIntervalMs)
             withFrameNanos { now ->
                 val seconds = ((now - previous) / 1_000_000_000f).coerceIn(0f, .1f)
                 scene.phase = ((scene.phase + seconds /
@@ -161,6 +161,14 @@ internal fun HomeFlowBackgroundSurface(
         ) { content() }
     }
 }
+
+/**
+ * The flow drifts through a 28 s cycle, so one step is a fraction of a percent of the
+ * sweep. Redrawing the full-screen shader (and re-publishing the captured backdrop to
+ * every glass consumer) at ~35 Hz bought nothing visible; ~14 Hz looks the same and
+ * costs less than half the frames.
+ */
+private const val HomeFlowFrameIntervalMs = 72L
 
 internal const val HomeFlowShader = """
     uniform float2 resolution;

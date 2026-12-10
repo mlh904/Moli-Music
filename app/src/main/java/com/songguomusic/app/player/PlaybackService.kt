@@ -250,7 +250,7 @@ class PlaybackService : MediaSessionService() {
         )
         val song = playerController.currentSong.value
         return NotificationCompat.Builder(this, DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification_app_mark)
             .setContentTitle(song?.title ?: getString(R.string.app_name))
             .setContentText(song?.displayArtist)
             .setContentIntent(contentIntent)

@@ -1,5 +1,6 @@
 package com.songguomusic.app.ui.screens.settings
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -51,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.mutableStateOf
@@ -108,8 +110,10 @@ import com.songguomusic.app.update.UpdateViewModel
 import com.songguomusic.app.data.listening.ListeningRecordRepository
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.model.NavidromeStreamQuality
+import com.songguomusic.app.util.ArtworkCacheStats
 import com.songguomusic.app.util.artworkCacheStats
 import com.songguomusic.app.util.clearArtworkCache
+import com.songguomusic.app.player.AudioCacheStats
 import com.songguomusic.app.player.audioCacheStats
 import com.songguomusic.app.player.clearAudioCache
 import com.songguomusic.app.data.plugins.MusicPluginRepository
@@ -124,8 +128,6 @@ import com.songguomusic.app.data.remote.PrivatePlaybackAccounts
 import com.songguomusic.app.ui.screens.home.ListeningCardPalette
 import com.songguomusic.app.ui.screens.home.animateListeningCardPalette
 import com.songguomusic.app.ui.screens.home.deriveAmbientCollectionPalette
-import com.songguomusic.app.ui.screens.plugins.PluginManagementSection
-import com.songguomusic.app.ui.screens.plugins.PluginManagementViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
@@ -136,7 +138,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
 
 internal data class ListeningCalendarSourceSettings(
@@ -318,15 +322,13 @@ internal fun SettingsScreen(
         }
     }
     val category = expansion.category
-    val pluginViewModel: PluginManagementViewModel = hiltViewModel(key = "settings-plugin-management")
-    val pluginState by pluginViewModel.state.collectAsStateWithLifecycle()
     val musicSourcesViewModel: MusicDataSourcesViewModel = hiltViewModel(key = "settings-music-data-sources")
     val musicSourcesState by musicSourcesViewModel.state.collectAsStateWithLifecycle()
     val navidromeBrowser: NavidromeBrowserViewModel = hiltViewModel(key = "settings-navidrome-browser")
     val browsingSource = musicSourcesState.browsingSource
     val musicSourcesOwnBack = category == SettingsCategory.MUSIC_SOURCES &&
         (musicSourcesState.draft != null || browsingSource != null)
-    val pluginOwnsBack = (category == SettingsCategory.PLUGINS && pluginState.canGoBack) || musicSourcesOwnBack
+    val pluginOwnsBack = musicSourcesOwnBack
     val navigateSettingsBack = {
         when {
             musicSourcesOwnBack -> {
@@ -335,7 +337,6 @@ internal fun SettingsScreen(
                     musicSourcesViewModel.back()
                 }
             }
-            pluginOwnsBack -> pluginViewModel.back()
             else -> expansion.close()
         }
     }
@@ -373,7 +374,6 @@ internal fun SettingsScreen(
     LaunchedEffect(topLevelPage, pageRetained) {
         if (topLevelPage && !pageRetained) {
             expansion.reset()
-            pluginViewModel.resetNavigation()
             categoryListScroll.scrollTo(0)
         }
     }
@@ -455,13 +455,9 @@ internal fun SettingsScreen(
         LaunchedEffect(browsingSource?.id) {
             if (selectedCategory == SettingsCategory.MUSIC_SOURCES) scroll.scrollTo(0)
         }
-        SettingsScrollAtTop(scroll, topLevelPage && pageActive && selectedCategory != SettingsCategory.PLUGINS,
-            onScrollAtTopChanged)
+        SettingsScrollAtTop(scroll, topLevelPage && pageActive, onScrollAtTopChanged)
         Box(Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }) {
-        if (selectedCategory == SettingsCategory.PLUGINS) {
-            PluginManagementSection(pluginViewModel, Modifier.fillMaxWidth(),
-                showDialogs = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
-        } else Column(
+        Column(
             modifier = Modifier.fillMaxWidth()
                 .then(if (topLevelPage) Modifier else Modifier.heightIn(max = 540.dp))
                 .verticalScroll(scroll)
@@ -473,7 +469,7 @@ internal fun SettingsScreen(
                 Column(Modifier.padding(horizontal = 18.dp)) {
                     SettingsOptionSegments("界面材质", listOf("LIGHT_REFRACTION" to "玻璃", "BASIC" to "毛玻璃"),
                         if (mode == com.songguomusic.app.ui.components.PlayerMenuMaterialMode.LIGHT_REFRACTION) "LIGHT_REFRACTION" else "BASIC",
-                        descriptions = listOf("实时液态玻璃折射。", "静态磨砂，关闭实时背景模糊与折射，降低渲染开销。"),
+                        descriptions = listOf("实时液态玻璃折射。", "磨砂玻璃：背景模糊后透出，只在画面变化时更新，更省电。"),
                         onSelect = { viewModel.setMaterialMode(com.songguomusic.app.ui.components.PlayerMenuMaterialMode.valueOf(it)) },
                         tag = "settings_glass_appearance")
                 }
@@ -910,25 +906,36 @@ private fun PlaybackTransitionSetting(value: PlaybackTransition, onSelect: (Play
 @Composable
 private fun CacheSettingsContent(viewModel: SettingsViewModel, palette: ListeningCardPalette, enabled: Boolean) {
     val context = LocalContext.current
-    var stats by remember { mutableStateOf(artworkCacheStats(context)) }
-    var audio by remember { mutableStateOf(audioCacheStats(context)) }
+    val scope = rememberCoroutineScope()
+    // Both figures walk the disk (Coil's directory tree and the audio cache index), so they
+    // are read off the UI thread; an empty cache reports after the first background read.
+    var stats by remember { mutableStateOf<ArtworkCacheStats?>(null) }
+    var audio by remember { mutableStateOf<AudioCacheStats?>(null) }
     val imageCapacity by viewModel.imageCacheCapacityMb.collectAsStateWithLifecycle()
     val audioCapacity by viewModel.audioCacheCapacityMb.collectAsStateWithLifecycle()
     val concurrency by viewModel.imageRequestConcurrency.collectAsStateWithLifecycle()
     val cacheEnabled by viewModel.playbackCacheEnabled.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) {
+    LaunchedEffect(context) {
         while (true) {
-            kotlinx.coroutines.delay(2_000L)
-            stats = artworkCacheStats(context); audio = audioCacheStats(context)
+            val (nextStats, nextAudio) = withContext(Dispatchers.IO) { readCacheStats(context) }
+            stats = nextStats
+            audio = nextAudio
+            kotlinx.coroutines.delay(CacheStatsPollIntervalMs)
         }
     }
-    val refresh = { stats = artworkCacheStats(context); audio = audioCacheStats(context) }
+    val refresh = {
+        scope.launch {
+            val (nextStats, nextAudio) = withContext(Dispatchers.IO) { readCacheStats(context) }
+            stats = nextStats
+            audio = nextAudio
+        }
+    }
     val cacheOptions = listOf("512" to "512MB", "1024" to "1GB", "2048" to "2GB", "4096" to "4GB")
     Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.fillMaxWidth().clearLiquidGlass(RoundedCornerShape(22.dp)).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("图片缓存", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text("${stats.count} 张 · ${formatCacheBytes(stats.bytes)} 已缓存",
+            Text(stats?.let { "${it.count} 张 · ${formatCacheBytes(it.bytes)} 已缓存" } ?: "正在统计…",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             SettingsOptionSegments("最大容量", cacheOptions, imageCapacity.toString(), enabled = enabled,
                 onSelect = { viewModel.setImageCacheCapacityMb(it.toInt()) }, tag = "settings_image_cache_capacity")
@@ -937,21 +944,31 @@ private fun CacheSettingsContent(viewModel: SettingsViewModel, palette: Listenin
                 onSelect = { viewModel.setImageRequestConcurrency(it.toInt()) }, tag = "settings_image_cache_concurrency")
             Text("手动设置的封面单独保存，不受清除图片缓存影响。",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            SettingsCacheAction("清除图片缓存", enabled) { clearArtworkCache(context); refresh() }
+            SettingsCacheAction("清除图片缓存", enabled) {
+                scope.launch { withContext(Dispatchers.IO) { clearArtworkCache(context) }; refresh() }
+            }
         }
         Column(Modifier.fillMaxWidth().clearLiquidGlass(RoundedCornerShape(22.dp)).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("音频缓存", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text("${formatCacheBytes(audio.bytes)} 已缓存",
+            Text(audio?.let { "${formatCacheBytes(it.bytes)} 已缓存" } ?: "正在统计…",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             SettingsOptionSegments("最大容量", cacheOptions, audioCapacity.toString(), enabled = enabled,
                 onSelect = { viewModel.setAudioCacheCapacityMb(it.toInt()) }, tag = "settings_audio_cache_capacity")
             PlaybackSettingSwitch("关闭播放缓存", "关闭后不读取或写入音频缓存。", !cacheEnabled,
                 "settings_disable_playback_cache", palette, { viewModel.setPlaybackCacheEnabled(!it) }, enabled)
-            SettingsCacheAction("清除音频缓存", enabled) { clearAudioCache(context); refresh() }
+            SettingsCacheAction("清除音频缓存", enabled) {
+                scope.launch { withContext(Dispatchers.IO) { clearAudioCache(context) }; refresh() }
+            }
         }
     }
 }
+
+/** Both readings touch the file system; callers keep them off the UI thread. */
+private fun readCacheStats(context: Context): Pair<ArtworkCacheStats, AudioCacheStats> =
+    artworkCacheStats(context) to audioCacheStats(context)
+
+private const val CacheStatsPollIntervalMs = 5_000L
 
 @Composable
 private fun SettingsOptionSegments(

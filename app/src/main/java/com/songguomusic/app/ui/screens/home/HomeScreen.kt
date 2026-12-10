@@ -185,7 +185,7 @@ fun HomeScreen(
     }
     val navidromeSource by viewModel.navidromeSource.collectAsStateWithLifecycle()
     val navidromeRecommendations by viewModel.navidromeRecommendations.collectAsStateWithLifecycle()
-    val navidromeError by viewModel.navidromeError.collectAsStateWithLifecycle()
+    val navidromeErrors by viewModel.navidromeErrors.collectAsStateWithLifecycle()
     val neteaseLoggedIn by viewModel.neteaseLoggedIn.collectAsStateWithLifecycle()
     val neteaseDailyCount by viewModel.neteaseDailyCount.collectAsStateWithLifecycle()
     val neteaseDailySongs by viewModel.neteaseDailySongs.collectAsStateWithLifecycle()
@@ -240,13 +240,23 @@ fun HomeScreen(
         )
     }
     val recommendations = remember(allRecommendationCards, selectedBuiltin, pluginSelected, neteaseLoggedIn, qqLoggedIn, kugouLoggedIn,
-        navidromeSource, navidromeRecommendations, navidromeError) {
+        navidromeSource, navidromeRecommendations, navidromeErrors) {
         if (selectedSourceKey?.startsWith("navidrome:") == true) {
             listOf(RecommendationProvider.NETEASE to com.songguomusic.app.data.sources.NavidromeRecommendation.DAILY,
                 RecommendationProvider.NETEASE_RADAR to com.songguomusic.app.data.sources.NavidromeRecommendation.RADAR).associate { (slot, kind) ->
+                val failure = navidromeErrors[kind]
+                val loaded = navidromeRecommendations[kind]
                 slot to allRecommendationCards.getValue(slot).copy(name = "Navidrome", source = MusicSource.NAVIDROME,
-                    songs = navidromeRecommendations[kind].orEmpty(), mosaicIdentity = null,
-                    status = navidromeError ?: navidromeRecommendations[kind]?.let { "${it.size} 首" } ?: "正在加载…")
+                    songs = loaded.orEmpty(), mosaicIdentity = null,
+                    // A failure names its reason and offers a tap to load again; it never sticks
+                    // once the collection has loaded.
+                    status = when {
+                        failure != null -> "$failure · 点击重试"
+                        loaded != null -> "${loaded.size} 首"
+                        navidromeSource == null -> "正在连接音源…"
+                        else -> "正在加载…"
+                    },
+                    retryable = failure != null)
             }
         } else if (pluginSelected) emptyMap() else allRecommendationCards.filterValues { card ->
             val loggedIn = when (card.musicSource) {
@@ -504,7 +514,11 @@ fun HomeScreen(
                         visual = visual,
                         clickEnabled = onHome && !lifted && !retiring && !editingCards,
                         onArtworkSettled = if (onHome) onArtworkSettled else { _ -> },
-                        onClick = { if (canOpen()) onOpenDaily(visual.musicSource, visual.collection, navidromeSource?.id) },
+                        onClick = {
+                            // A failed Navidrome strip reloads in place instead of opening an empty page.
+                            if (visual.retryable) viewModel.retryNavidromeRecommendations()
+                            else if (canOpen()) onOpenDaily(visual.musicSource, visual.collection, navidromeSource?.id)
+                        },
                     )
                 }
                 module == HomeModule.PLUGIN_RECOMMENDATIONS -> {
@@ -983,6 +997,8 @@ internal data class RecommendationVisual(
     val source: MusicSource? = null,
     val artworkUrl: String? = null,
     val returnKey: String? = null,
+    /** True when the last load failed; the strip reloads in place instead of opening its page. */
+    val retryable: Boolean = false,
 ) {
     val musicSource: MusicSource get() = source ?: when (provider) {
         RecommendationProvider.NETEASE, RecommendationProvider.NETEASE_RADAR -> MusicSource.NETEASE

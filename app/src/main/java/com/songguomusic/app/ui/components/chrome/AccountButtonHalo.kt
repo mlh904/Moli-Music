@@ -75,7 +75,12 @@ internal fun rememberAccountHaloPhase(visible: () -> Boolean): AccountHaloPhase 
     return phase
 }
 
-private const val ACCOUNT_HALO_FRAME_INTERVAL_MS = 28L
+/**
+ * The halo walks a 6.8 s cycle. Every tick re-records the node and invalidates the whole
+ * window, so the tick rate is the redraw rate of every glass surface on screen; ~20 Hz
+ * still reads as a continuous drift.
+ */
+private const val ACCOUNT_HALO_FRAME_INTERVAL_MS = 50L
 
 @Composable
 internal fun AccountButtonHalo(

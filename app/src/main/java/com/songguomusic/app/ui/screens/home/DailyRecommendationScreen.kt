@@ -181,6 +181,8 @@ class DailyRecommendationViewModel @Inject constructor(
     val playbackRequestKey = MutableStateFlow<String?>(null)
     val favoritePendingKeys = MutableStateFlow<Set<String>>(emptySet())
     val notice = MutableStateFlow<String?>(null)
+    /** Reason the last load failed; shown with a reload action instead of an empty list. */
+    val loadError = MutableStateFlow<String?>(null)
     val neteaseLikedSongIds = neteaseAccountRepository.likedSongIds
     val platformLikedKeys = platformAccountRepository.likedKeys
     val writableNeteasePlaylists = MutableStateFlow<List<RemotePlaylist>>(emptyList())
@@ -258,6 +260,7 @@ class DailyRecommendationViewModel @Inject constructor(
         if (!loggedIn.value || loadJob?.isActive == true || batchBusy.value) return
         loading.value = true
         refreshing.value = forceRefresh
+        loadError.value = null
         loadJob = viewModelScope.launch {
             try {
                 val loaded = if (source == MusicSource.NAVIDROME) {
@@ -282,7 +285,11 @@ class DailyRecommendationViewModel @Inject constructor(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                notice.value = error.message ?: "${collection.title}加载失败"
+                val reason = if (source == MusicSource.NAVIDROME)
+                    com.songguomusic.app.data.sources.navidromeRecommendationFailure(error)
+                    else error.message ?: "${collection.title}加载失败"
+                // The failed load is not stored anywhere, so reloading always asks the server again.
+                loadError.value = reason
                 if (forceRefresh) AppNoticeCenter.post("刷新暂未完成，请稍后重试", failure = true)
             } finally {
                 loading.value = false
@@ -672,6 +679,7 @@ class DailyRecommendationViewModel @Inject constructor(
 
     private fun clearSongs() {
         songs.value = emptyList()
+        loadError.value = null
         playbackAvailability.clear()
     }
 }
@@ -699,6 +707,7 @@ fun DailyRecommendationScreen(
     val writableNeteasePlaylists by viewModel.writableNeteasePlaylists.collectAsStateWithLifecycle()
     val writablePlatformPlaylists by viewModel.writablePlatformPlaylists.collectAsStateWithLifecycle()
     val playlistsLoading by viewModel.playlistsLoading.collectAsStateWithLifecycle()
+    val loadError by viewModel.loadError.collectAsStateWithLifecycle()
     val batchBusy by viewModel.batchBusy.collectAsStateWithLifecycle()
     val accountId by viewModel.accountId.collectAsStateWithLifecycle()
     val batchAvailable = viewModel.supportsBatchActions
@@ -863,6 +872,7 @@ fun DailyRecommendationScreen(
                                 "recommendation:${viewModel.source.name}:${viewModel.collection.name}"
                                 else "recommendation:${viewModel.source.name}",
                             title = if (batchAvailable) null else "今日歌曲",
+                            emptyReason = loadError,
                             palette = palette,
                             resolvingKey = resolvingKey,
                             canStartPlayback = { viewModel.resolvingKey.value == null && !viewModel.batchBusy.value },
@@ -1013,6 +1023,7 @@ private fun RecommendationSongList(
     songs: List<Song>,
     playerListScope: String,
     title: String?,
+    emptyReason: String?,
     palette: ListeningCardPalette,
     resolvingKey: String?,
     canStartPlayback: () -> Boolean,
@@ -1043,10 +1054,11 @@ private fun RecommendationSongList(
                     ) {
                         Icon(Icons.Filled.CloudOff, contentDescription = null)
                         Spacer(Modifier.height(8.dp))
-                        Text("这份推荐暂时不可用")
+                        // A failed load names its reason; the action below loads it again.
+                        Text(emptyReason ?: "这份推荐暂时不可用")
                         Button(onClick = onReload, enabled = refreshEnabled && !refreshing,
                             modifier = Modifier.padding(top = 12.dp)) {
-                            Text("重新加载")
+                            Text(if (refreshing) "正在重新加载…" else "重新加载")
                         }
                     }
                 }

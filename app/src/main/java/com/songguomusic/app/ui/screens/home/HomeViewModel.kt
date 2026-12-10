@@ -159,23 +159,37 @@ class HomeViewModel @Inject constructor(
 
     internal val navidromeSource = navidrome.activeSource
     internal val navidromeRecommendations = MutableStateFlow<Map<com.songguomusic.app.data.sources.NavidromeRecommendation, List<Song>>>(emptyMap())
-    internal val navidromeError = MutableStateFlow<String?>(null)
+    /** Per-collection failure reason; a collection that loaded is not marked as failed. */
+    internal val navidromeErrors = MutableStateFlow<Map<com.songguomusic.app.data.sources.NavidromeRecommendation, String>>(emptyMap())
+    /** Collections currently loading, so a tap does not start a second request. */
+    private val navidromeLoading = MutableStateFlow<Set<com.songguomusic.app.data.sources.NavidromeRecommendation>>(emptySet())
+    private val navidromeReload = MutableStateFlow(0L)
     private val recommendationWindow = MutableStateFlow(DailyRecommendationRefresh.currentWindowDate())
     private val navidromeRecommendationDate = MutableStateFlow(LocalDate.now())
     init {
         viewModelScope.launch {
-            combine(navidromeSource, navidromeRecommendationDate) { source, _ -> source }
+            // Loading starts only once the active source has been read from disk; a null source
+            // means "not read yet or none configured", never "finished with no result".
+            combine(navidromeSource, navidromeRecommendationDate, navidromeReload) { source, _, _ -> source }
                 .collectLatest { source ->
                 navidromeRecommendations.value = emptyMap()
-                navidromeError.value = null
-                if (source != null) for (kind in com.songguomusic.app.data.sources.NavidromeRecommendation.entries) {
+                navidromeErrors.value = emptyMap()
+                navidromeLoading.value = emptySet()
+                if (source == null) return@collectLatest
+                for (kind in com.songguomusic.app.data.sources.NavidromeRecommendation.entries) {
+                    navidromeLoading.update { it + kind }
                     try {
                         val songs = navidrome.recommendations(source.id, kind)
                         navidromeRecommendations.update { it + (kind to songs) }
                         prefetchNavidromeArtwork(songs)
                     }
                     catch (e: CancellationException) { throw e }
-                    catch (_: Exception) { navidromeError.value = "Navidrome 推荐加载失败，请进入详情刷新重试" }
+                    catch (error: Exception) {
+                        // The failure is never cached as the day's result; the real reason is shown
+                        // and the strip can be tapped to load again.
+                        navidromeErrors.update { it + (kind to com.songguomusic.app.data.sources.navidromeRecommendationFailure(error)) }
+                    }
+                    finally { navidromeLoading.update { it - kind } }
                 }
                 }
         }
@@ -186,6 +200,17 @@ class HomeViewModel @Inject constructor(
                 navidromeRecommendationDate.value = LocalDate.now()
             }
         }
+    }
+
+    /**
+     * Load the Navidrome recommendations again after a failure; the strip calls this on tap.
+     * Collections that already loaded come back from today's cache, failed ones are requested
+     * again, so a cold-start failure never stays as the day's result.
+     */
+    internal fun retryNavidromeRecommendations() {
+        if (navidromeSource.value == null || navidromeLoading.value.isNotEmpty()) return
+        if (navidromeErrors.value.isEmpty()) return
+        navidromeReload.update { it + 1L }
     }
 
     private fun prefetchNavidromeArtwork(songs: List<Song>) {

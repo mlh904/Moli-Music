@@ -118,8 +118,8 @@ internal fun MusicSourceAccountMark(
         val avatarSize = if (fillsDock) Modifier.fillMaxSize().padding(3.dp)
             else Modifier.align(Alignment.TopStart).size(39.dp)
         if (local) {
-            val avatarResource = if (fillsDock) R.drawable.song_launcher_pearl_art else R.drawable.song_local_account_avatar
-            Image(painterResource(avatarResource), contentDescription = null,
+            // The local account shows the app's own M mark, the same artwork as the launcher icon.
+            Image(painterResource(R.mipmap.ic_launcher), contentDescription = null,
                 modifier = avatarSize.clip(CircleShape).testTag("${testTagPrefix}_avatar"))
         } else if (avatar != null) key(selection, avatar) {
             ArtworkImage(

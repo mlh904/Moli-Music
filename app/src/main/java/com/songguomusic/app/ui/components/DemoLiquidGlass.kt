@@ -872,18 +872,8 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
 
 
 
-/** Static tint and grain only: no backdrop capture, RenderEffect, shader or frame listener. */
-internal fun Modifier.staticFrostedGlass(shape: Shape): Modifier = composed {
-    val darkInk = LocalGlassDarkInk.current
-    val fill = if (darkInk) Color(0xFFE0E4E8).copy(alpha = .90f) else Color(0xFF303640).copy(alpha = .90f)
-    clip(shape).drawWithCache {
-        val outline = shape.createOutline(size, layoutDirection, this)
-        val random = kotlin.random.Random(0)
-        val grain = List(256) { Offset(random.nextFloat() * size.width, random.nextFloat() * size.height) }
-        onDrawBehind {
-            drawOutline(outline, fill)
-            grain.forEach { drawCircle(Color.White.copy(alpha = .045f), .65f, it) }
-            drawOutline(outline, Color.White.copy(alpha = .22f), style = Stroke(1f))
-        }
-    }
-}
+/**
+ * 毛玻璃（BASIC 材质）：取样底下背景、模糊后透出，只在几何变化时重录，不挂帧监听。
+ * 真正的绘制在 [frostedGlass] 里；这里保留旧名字，避免改动调用方。
+ */
+internal fun Modifier.staticFrostedGlass(shape: Shape): Modifier = frostedGlass(shape)

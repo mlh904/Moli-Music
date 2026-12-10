@@ -138,18 +138,27 @@ class NavidromeRepository @Inject internal constructor(
         NavidromeSearch(result.objects("artist").map { session.artist(it) },
             result.objects("album").map { session.album(it) }, result.objects("song").map { session.song(it) })
     }
-    internal suspend fun recommendations(sourceId: String, kind: NavidromeRecommendation, force: Boolean = false): List<Song> = withContext(Dispatchers.IO) {
+    /**
+     * Today's recommendation for one collection. A transient failure (cold start, dropped
+     * connection, first-request timeout) is retried once. A failed load is never written to the
+     * disk cache, and an empty result is not cached either, so neither can become the day's
+     * final answer.
+     */
+    internal suspend fun recommendations(sourceId: String, kind: NavidromeRecommendation, force: Boolean = false): List<Song> =
+        withContext(Dispatchers.IO) { withNavidromeRetry { loadRecommendations(sourceId, kind, force) } }
+
+    private suspend fun loadRecommendations(sourceId: String, kind: NavidromeRecommendation, force: Boolean): List<Song> {
         val session = session(sourceId)
         val owner = owner(sourceId)
         val collection = kind.name.lowercase()
         val today = java.time.LocalDate.now().toString()
         if (!force) {
             playlistSongDiskCache.readNavidromeRecommendation(owner, collection)?.value
-                ?.takeIf { it.date == today }?.let { return@withContext it.songs }
+                ?.takeIf { it.date == today && it.songs.isNotEmpty() }?.let { return it.songs }
         }
-        navidromeRecommendationRecords(kind) { endpoint, params -> session.get(endpoint, params) }
+        return navidromeRecommendationRecords(kind) { endpoint, params -> session.get(endpoint, params) }
             .map { session.song(it) }
-            .also { playlistSongDiskCache.writeNavidromeRecommendation(owner, collection,
+            .also { if (it.isNotEmpty()) playlistSongDiskCache.writeNavidromeRecommendation(owner, collection,
                 NavidromeRecommendationSnapshot(today, it)) }
     }
 

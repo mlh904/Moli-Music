@@ -90,6 +90,7 @@ enum class SoftLiquidGlyph {
     UPDATE_DOWNLOAD,
     STATEMENT,
     ALBUM,
+    CACHE,
 }
 
 /**
@@ -291,5 +292,6 @@ internal fun softLiquidDrawableFor(glyph: SoftLiquidGlyph): Int = when (glyph) {
     SoftLiquidGlyph.UPDATE_DOWNLOAD -> R.drawable.soft_liquid_update_download
     SoftLiquidGlyph.STATEMENT -> R.drawable.soft_liquid_statement
     SoftLiquidGlyph.ALBUM -> R.drawable.soft_liquid_album
+    SoftLiquidGlyph.CACHE -> R.drawable.soft_liquid_cache
 }
 

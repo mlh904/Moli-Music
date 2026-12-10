@@ -58,11 +58,6 @@ internal enum class SettingsCategory(
         description = "添加、检测与管理音乐服务器",
         sectionKeys = setOf("music-data-sources"),
     ),
-    PLUGINS(
-        title = "插件管理",
-        description = "导入插件、启用音源与管理插件账号",
-        sectionKeys = setOf("music-plugins"),
-    ),
     LISTENING(
         title = "聆听与藏馆",
         description = "聆听记录、短试听与计入音源",
@@ -124,9 +119,8 @@ internal fun SettingsCategoryMenu(
                     glyph = when (category) {
                         SettingsCategory.APPEARANCE -> SoftLiquidGlyph.APPEARANCE
                         SettingsCategory.PLAYBACK -> SoftLiquidGlyph.PLAYBACK_SEARCH
-                        SettingsCategory.CACHE -> SoftLiquidGlyph.LIBRARY
+                        SettingsCategory.CACHE -> SoftLiquidGlyph.CACHE
                         SettingsCategory.MUSIC_SOURCES -> SoftLiquidGlyph.LIBRARY
-                        SettingsCategory.PLUGINS -> SoftLiquidGlyph.LIBRARY
                         SettingsCategory.LISTENING -> SoftLiquidGlyph.LISTENING_ARCHIVE
                         SettingsCategory.BACKUP -> SoftLiquidGlyph.BACKUP_RESTORE
                         SettingsCategory.UPDATES -> SoftLiquidGlyph.UPDATE_DOWNLOAD

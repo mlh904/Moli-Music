@@ -1,9 +1,49 @@
 package com.songguomusic.app.data.sources
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
 
 internal enum class NavidromeRecommendation(val title: String) {
     DAILY("每日推荐"), RADAR("私人雷达")
+}
+
+/**
+ * One retry for a request that failed for a transient reason (cold start, a dropped connection,
+ * a first-request timeout). Auth, permission and malformed-response failures are final: retrying
+ * them only doubles the wait before the user sees the real reason.
+ */
+internal fun isTransientNavidromeFailure(error: Throwable): Boolean = when (error) {
+    is SourceConnectionException -> when {
+        error.reason.startsWith("网络不通") || error.reason.startsWith("连接或读取超时") ||
+            error.reason.startsWith("TLS 连接失败") || error.reason.startsWith("HTTP 5") -> true
+        else -> false
+    }
+    is java.io.IOException -> true
+    else -> false
+}
+
+/**
+ * Run [request] and retry it once after [retryDelayMs] when it fails transiently.
+ * Cancellation is never retried, and a retry can never turn a failure into a fabricated result.
+ */
+internal suspend fun <T> withNavidromeRetry(
+    retryDelayMs: Long = 600L,
+    request: suspend () -> T,
+): T = try {
+    request()
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (error: Exception) {
+    if (!isTransientNavidromeFailure(error)) throw error
+    delay(retryDelayMs)
+    request()
+}
+
+/** Only curated reasons reach the UI; raw server bodies and addresses are never echoed. */
+internal fun navidromeRecommendationFailure(error: Throwable): String = when (error) {
+    is SourceConnectionException -> error.reason
+    else -> "Navidrome 推荐加载失败"
 }
 
 /** Real server records only. The injectable request function also supports offline fixture tests. */

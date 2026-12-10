@@ -64,7 +64,7 @@ class AppUpdateRepository @Inject constructor(
                 val bytes = body.byteStream().use { it.readBytesBounded(64 * 1024) }
                 currentCoroutineContext().ensureActive()
                 val release = UpdatePolicy.parse(bytes.toString(Charsets.UTF_8))
-                if (!UpdatePolicy.isNewer(release.versionCode, BuildConfig.VERSION_CODE.toLong())) {
+                if (!UpdatePolicy.isNewerVersion(release.versionName, BuildConfig.VERSION_NAME)) {
                     UpdateCheckResult.UpToDate
                 } else {
                     val reason = when {
@@ -150,7 +150,8 @@ class AppUpdateRepository @Inject constructor(
         require(archive.applicationInfo?.minSdkVersion == release.minSdk) { "安装包系统要求与发布信息不一致" }
         require(release.minSdk <= Build.VERSION.SDK_INT) { "当前系统版本不支持此更新" }
         val code = if (Build.VERSION.SDK_INT >= 28) archive.longVersionCode else archive.versionCode.toLong()
-        UpdatePolicy.verifyIdentity(release, archive.packageName, code, signatures(archive), installedSigners())
+        val name = archive.versionName.orEmpty()
+        UpdatePolicy.verifyIdentity(release, archive.packageName, code, name, signatures(archive), installedSigners())
     }
 
     private fun installedSigners(): Set<String> = signatures(

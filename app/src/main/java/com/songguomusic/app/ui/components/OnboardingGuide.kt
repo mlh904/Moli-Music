@@ -227,7 +227,7 @@ internal enum class OnboardingScene(
             OnboardingStep(
                 id = "account_swipe_expand",
                 title = "上滑展开全部音源，下滑收起",
-                detail = "在账号卡片上向上滑动（或点顶部小箭头）可展开全部内置音源与插件管理列表；向下滑动卡片可快速收起。",
+                detail = "在账号卡片上向上滑动（或点顶部小箭头）可展开全部内置音源列表；向下滑动卡片可快速收起。",
                 anchorKey = "account_sheet_hint",
                 fallbackAnchorKey = "account_sheet_card",
                 cornerRadiusDp = 24f,

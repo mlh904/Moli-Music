@@ -61,12 +61,33 @@ data class UpdateManifest(
     val signingCertificateSha256: String,
     val releaseNotes: String,
     val releaseTag: String = "",
+    /** False when the manifest was derived from a GitHub release, which carries no version code. */
+    val declaresVersionCode: Boolean = true,
 ) {
     val releaseUrl: String get() = "$RELEASES_URL/tag/${releaseTag.ifBlank { "v$versionName" }}"
 }
 
 internal object UpdatePolicy {
     private val json = Json { ignoreUnknownKeys = true }
+    private val versionPattern = Regex("[0-9]+\\.[0-9]+\\.[0-9]+")
+
+    /**
+     * Monotonic rank of an x.y.z version (major, then minor, then patch).
+     * Version names — not version codes — decide whether a release is newer, so Moli's own
+     * numbering never has to line up with the upstream project's.
+     */
+    fun versionRank(version: String): Long {
+        // A version without capture groups matches but yields an empty group list.
+        val parts = version.split('.')
+            .takeIf { versionPattern.matches(version) && it.size == 3 }
+            ?.map { it.toLong() }?.takeIf { it.all { part -> part < 10_000 } }
+            ?: error("版本号无效")
+        // Plain tuple order: a positional base would make 1.10.0 sort below 1.9.0.
+        return parts[0] * 100_000_000L + parts[1] * 10_000L + parts[2]
+    }
+
+    fun isNewerVersion(remote: String, installed: String): Boolean =
+        versionRank(remote) > versionRank(installed)
 
     fun parse(text: String): UpdateManifest {
         require(text.length <= 64 * 1024) { "更新说明过大" }
@@ -78,7 +99,6 @@ internal object UpdatePolicy {
                 ?: error("GitHub 发布标签缺失")
             val version = Regex("moli-v(\\d+\\.\\d+\\.\\d+)(?:-r\\d+)?").matchEntire(tag)?.groupValues?.get(1)
                 ?: error("GitHub 发布版本无效")
-            val versionParts = version.split('.').map(String::toLong)
             val asset = root["assets"]?.jsonArray
                 ?.firstOrNull { it.jsonObject["name"]?.jsonPrimitive?.contentOrNull
                     ?.endsWith(".apk", ignoreCase = true) == true }
@@ -89,9 +109,11 @@ internal object UpdatePolicy {
             require(digest.matches(Regex("[a-fA-F0-9]{64}"))) { "GitHub APK 校验信息缺失" }
             UpdateManifest(
                 schemaVersion = 1,
-                // This project increments versionCode with the patch release; revision tags
-                // keep the same app version and therefore do not trigger a self-update.
-                versionCode = versionParts[2] + 1,
+                // A GitHub release declares no version code; the version name decides whether
+                // this is an update, and the downloaded APK must still be newer than the
+                // installed build (see verifyIdentity).
+                versionCode = 0,
+                declaresVersionCode = false,
                 versionName = version,
                 minSdk = 26,
                 packageName = BuildConfig.APPLICATION_ID,
@@ -105,8 +127,9 @@ internal object UpdatePolicy {
         }
         require(manifest.schemaVersion == 1) { "暂不支持此更新格式" }
         require(manifest.packageName == BuildConfig.APPLICATION_ID) { "安装包不属于当前Moli Music应用" }
-        require(manifest.versionCode > 0 && manifest.minSdk >= 26) { "更新版本信息无效" }
-        require(manifest.versionName.matches(Regex("[0-9]+\\.[0-9]+\\.[0-9]+"))) { "更新版本号无效" }
+        require(manifest.minSdk >= 26) { "更新版本信息无效" }
+        require(!manifest.declaresVersionCode || manifest.versionCode > 0) { "更新版本信息无效" }
+        require(versionPattern.matches(manifest.versionName)) { "更新版本号无效" }
         require(manifest.sizeBytes in 1..MAX_APK_BYTES) { "安装包大小无效" }
         require(manifest.sha256.matches(Regex("[a-fA-F0-9]{64}"))) { "缺少安装包校验信息" }
         require(manifest.signingCertificateSha256.equals(RELEASE_CERTIFICATE_SHA256, true)) { "更新签名信息不匹配" }
@@ -123,19 +146,23 @@ internal object UpdatePolicy {
     fun shouldCheckAutomatically(nowMs: Long, lastAttemptMs: Long): Boolean =
         lastAttemptMs <= 0 || nowMs < lastAttemptMs || nowMs - lastAttemptMs >= AUTO_CHECK_INTERVAL_MS
 
-    fun isNewer(remoteCode: Long, installedCode: Long): Boolean = remoteCode > installedCode
-
     fun verifyIdentity(
         manifest: UpdateManifest,
         actualPackage: String,
         actualCode: Long,
+        actualVersionName: String,
         actualSigners: Set<String>,
         installedSigners: Set<String>,
     ) {
-        require(actualPackage == BuildConfig.APPLICATION_ID &&
-            actualPackage == manifest.packageName && actualCode == manifest.versionCode) {
+        require(actualPackage == BuildConfig.APPLICATION_ID && actualPackage == manifest.packageName) {
             "安装包版本或包名与发布信息不一致"
         }
+        require(actualVersionName == manifest.versionName &&
+            (!manifest.declaresVersionCode || actualCode == manifest.versionCode)) {
+            "安装包版本或包名与发布信息不一致"
+        }
+        // Android refuses to install over a build with an equal or higher version code.
+        require(actualCode > BuildConfig.VERSION_CODE.toLong()) { "安装包版本不比当前版本新" }
         val signers = actualSigners.map { it.lowercase() }.toSet()
         require(signers == setOf(RELEASE_CERTIFICATE_SHA256)) { "安装包不是正式签名版本" }
         require(signers == installedSigners.map { it.lowercase() }.toSet()) {

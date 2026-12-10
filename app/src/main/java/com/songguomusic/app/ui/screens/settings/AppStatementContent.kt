@@ -63,7 +63,7 @@ internal val AppStatementSections: List<AppStatementSection> = listOf(
     ),
     AppStatementSection(
         title = "开源引用与致谢",
-        body = "沉浸页视觉与逐字歌词思路引用并适配自 Mineradio（GPL-3.0）；插件管理引用并兼容 MyGo 云音乐插件规范（不内置第三方插件）；实时液态玻璃基于 Kyant0/Backdrop（Apache-2.0）。",
+        body = "沉浸页视觉与逐字歌词思路引用并适配自 Mineradio（GPL-3.0）；实时液态玻璃基于 Kyant0/Backdrop（Apache-2.0）。",
     ),
 )
 

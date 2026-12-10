@@ -46,6 +46,59 @@ class NavidromeRecommendationsTest {
         assertEquals(listOf("star", "frequent", "random"), rows.map { it["id"]!!.jsonPrimitive.content })
     }
 
+    @Test fun transientFailureIsRetriedOnceAndSucceeds() = runBlocking {
+        var attempts = 0
+        val result = withNavidromeRetry(retryDelayMs = 0L) {
+            attempts++
+            if (attempts == 1) throw SourceConnectionException("连接或读取超时") else "loaded"
+        }
+        assertEquals("loaded", result)
+        assertEquals(2, attempts)
+    }
+
+    @Test fun secondTransientFailureIsNotRetriedAgain() = runBlocking {
+        var attempts = 0
+        try {
+            withNavidromeRetry(retryDelayMs = 0L) {
+                attempts++
+                throw SourceConnectionException("网络不通，无法连接服务器，请检查地址与端口")
+            }
+            fail("A second failure must surface")
+        } catch (_: SourceConnectionException) { }
+        assertEquals(2, attempts)
+    }
+
+    @Test fun authAndMalformedFailuresAreNotRetried() = runBlocking {
+        for (reason in listOf("鉴权失败，用户名或密码不正确（错误码 40）", "Subsonic 响应缺少 albumList2 数据")) {
+            var attempts = 0
+            try {
+                withNavidromeRetry(retryDelayMs = 0L) {
+                    attempts++
+                    throw SourceConnectionException(reason)
+                }
+                fail("A final failure must surface")
+            } catch (_: SourceConnectionException) { }
+            assertEquals(reason, 1, attempts)
+        }
+    }
+
+    @Test fun cancellationIsNeverRetried() = runBlocking {
+        var attempts = 0
+        try {
+            withNavidromeRetry(retryDelayMs = 0L) {
+                attempts++
+                throw kotlinx.coroutines.CancellationException("stopped")
+            }
+            fail("Cancellation must propagate")
+        } catch (_: kotlinx.coroutines.CancellationException) { }
+        assertEquals(1, attempts)
+    }
+
+    @Test fun failureReasonIsCurated() {
+        assertEquals("连接或读取超时", navidromeRecommendationFailure(SourceConnectionException("连接或读取超时")))
+        assertEquals("Navidrome 推荐加载失败", navidromeRecommendationFailure(IllegalStateException("http://user:secret@host")))
+    }
+
     @Test fun emptyLibraryStaysEmptyAndMalformedResponseFails() = runBlocking {
         val empty = navidromeRecommendationRecords(NavidromeRecommendation.DAILY) { method, _ ->
             response(if (method == "getAlbumList2") """{"albumList2":{}}""" else """{"randomSongs":{}}""")

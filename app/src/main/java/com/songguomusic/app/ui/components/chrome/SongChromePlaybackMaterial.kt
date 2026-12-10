@@ -33,6 +33,9 @@ import com.songguomusic.app.ui.components.CoverBackdrop
 import com.songguomusic.app.ui.components.GlassGeometryObservation
 import com.songguomusic.app.ui.components.observeGlassGeometry
 import com.songguomusic.app.ui.components.LocalGlassTransformObserver
+import com.songguomusic.app.ui.components.LocalLiquidGlassMaterialMode
+import com.songguomusic.app.ui.components.PlayerMenuMaterialMode
+import com.songguomusic.app.ui.components.frostedGlass
 import com.songguomusic.app.ui.components.MenuBackdropAffine
 import com.songguomusic.app.ui.components.MenuBackdropBasis
 import com.songguomusic.app.ui.components.MenuBackdropMappingCache
@@ -265,6 +268,8 @@ private class ChromeMaterialEnvironment(
     val appearancePolicy: ChromeAppearancePolicy,
 )
 private val LocalChromeMaterial = staticCompositionLocalOf<ChromeMaterialEnvironment?> { null }
+/** 毛玻璃模式下 chrome 直接取样的原始背景源（不经过折射映射层）。 */
+private val LocalChromeFrostedSource = staticCompositionLocalOf<CoverBackdrop?> { null }
 internal val LocalSongChromeDark = compositionLocalOf { true }
 
 /** Navigation's replica and lens reuse the exact same live source and appearance as its shell. */
@@ -279,8 +284,9 @@ internal data class SongChromeNavigationMaterial(
 @Composable
 internal fun rememberSongChromeNavigationMaterial(): SongChromeNavigationMaterial? {
     val environment = LocalChromeMaterial.current
-    return remember(environment) {
-        if (Build.VERSION.SDK_INT < 31) null else environment?.source?.let { source ->
+    val frosted = LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC
+    return remember(environment, frosted) {
+        if (Build.VERSION.SDK_INT < 31 || frosted) null else environment?.source?.let { source ->
             SongChromeNavigationMaterial(source, environment.quality, environment.dark,
                 environment.reducedMotion, environment.appearancePolicy)
         }
@@ -300,12 +306,14 @@ internal fun ProvideSongChromePlaybackMaterial(
     reuseReadyMapping: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    // 毛玻璃模式下底栏/播放栏不做折射与 GPU 历史分析：整个 chrome 只走 frostedGlass。
+    val frosted = LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC
     val inheritedClock = LocalChromeSceneClock.current
     // SONG retains explicit SongText/SoftLiquid colors. Independently switching only
     // their material's light/dark polarity made a grey coat appear during transitions.
     // Fixed foreground uses live optics with one appearance; real adaptive-ink callers
     // may opt in to the retained shared analysis implementation.
-    val adaptive = appearancePolicy == ChromeAppearancePolicy.AdaptiveChrome
+    val adaptive = !frosted && appearancePolicy == ChromeAppearancePolicy.AdaptiveChrome
     val ownedClock = remember(adaptive, inheritedClock) { if (adaptive && inheritedClock == null) ChromeSceneClock() else null }
     val clock = if (adaptive) inheritedClock ?: ownedClock else null
     DisposableEffect(ownedClock) { onDispose { ownedClock?.close() } }
@@ -315,7 +323,7 @@ internal fun ProvideSongChromePlaybackMaterial(
             while (clock.needsSettleFrames) withFrameNanos { clock.advanceFrame(it, false) }
         }
     }
-    val external = rememberDemoExternalDrawSignal(source)
+    val external = rememberDemoExternalDrawSignal(if (frosted) null else source)
     val observer = LocalGlassTransformObserver.current
     val sceneRevision = LocalChromeSceneRevision.current
     val inheritedSampling = LocalArchiveChromeSampling.current
@@ -328,8 +336,9 @@ internal fun ProvideSongChromePlaybackMaterial(
         }
     }
     val canReuseMapping = reuseReadyMapping && !adaptive && backdropHandoff == null && archiveSampling == null
-    val primary = remember(source, external, observer, clock, sceneRevision, archiveSampling, canReuseMapping) {
-        source?.let { ChromeMappedSource(it, external, observer, clock, sceneRevision, archiveSampling?.observation, canReuseMapping) }
+    val primary = remember(source, external, observer, clock, sceneRevision, archiveSampling, canReuseMapping, frosted) {
+        if (frosted) null
+        else source?.let { ChromeMappedSource(it, external, observer, clock, sceneRevision, archiveSampling?.observation, canReuseMapping) }
     }
     val handoff = backdropHandoff?.takeUnless { it.resting === source }
     val mapped = if (primary != null && handoff != null) {
@@ -348,6 +357,7 @@ internal fun ProvideSongChromePlaybackMaterial(
     }
     CompositionLocalProvider(LocalChromeSceneClock provides clock, LocalChromeMaterial provides environment,
         LocalArchiveChromeSampling provides archiveSampling, LocalSongChromeDark provides dark,
+        LocalChromeFrostedSource provides if (frosted) source else null,
         content = content)
 }
 
@@ -369,6 +379,10 @@ internal fun Modifier.songChromePlaybackMaterial(
 ): Modifier = composed {
     val environment = LocalChromeMaterial.current
     val source = environment?.source
+    if (LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC) {
+        // 毛玻璃：底栏/播放栏与卡片一样是半透明磨砂，不做折射。
+        return@composed Modifier.frostedGlass(shape, LocalChromeFrostedSource.current)
+    }
     if (Build.VERSION.SDK_INT < 31 || environment == null || source == null) return@composed this
     val appearance = if (environment.appearancePolicy == ChromeAppearancePolicy.AdaptiveChrome)
         rememberChromeAppearance(source, environment.quality, environment.dark, policy = environment.appearancePolicy)

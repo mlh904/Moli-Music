@@ -169,7 +169,7 @@ class MusicPluginRuntime @Inject constructor(
     private fun session(id: String): Session {
         sessions[id]?.let { return it }
         val installed = store.plugins.value.firstOrNull { it.manifest.id == id && it.enabled }
-            ?: throw MusicPluginException("请先在插件管理中启用此音源", "disabled")
+            ?: throw MusicPluginException("请先在音源列表中启用此音源", "disabled")
         require(installed.manifest.playback == "stream") { "此插件需要外部播放器，当前仅支持流媒体音源" }
         require(installed.manifest.main.substringAfterLast('.').lowercase() in setOf("js", "mjs")) {
             "此版本支持JavaScript入口，请导入作者提供的JS发行包"

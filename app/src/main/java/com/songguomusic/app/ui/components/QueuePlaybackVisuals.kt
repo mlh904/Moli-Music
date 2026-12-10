@@ -41,6 +41,12 @@ internal fun shouldAnimateQueuePlayback(
     motionAllowed: Boolean,
 ): Boolean = currentItemVisible && isPlaying && !scrolling && motionAllowed
 
+/**
+ * The indicator is a 1.6 s wave, so half the display rate is indistinguishable from a
+ * frame-locked one while halving the redraws it forces on the queue surface.
+ */
+private const val QueueEqualizerFrameIntervalMs = 33L
+
 /** Decorative playback indicator, not an audio-spectrum measurement. Each column is out of phase. */
 internal fun queueEqualizerLevel(bar: Int, phase: Float): Float {
     require(bar in 0 until QueueEqualizerBarCount)
@@ -66,7 +72,7 @@ internal fun rememberQueuePlaybackPhase(animate: Boolean, songKey: String?): Sta
             // This is decorative motion rather than audio timing, so its clock follows App speed.
             var previous = withFrameNanos { it }
             while (true) {
-                delay(16L)
+                delay(QueueEqualizerFrameIntervalMs)
                 withFrameNanos { now ->
                     val seconds = ((now - previous) / 1_000_000_000f).coerceIn(0f, .1f)
                     phase.floatValue = (phase.floatValue + seconds /

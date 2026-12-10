@@ -1,0 +1,136 @@
+package com.songguomusic.app.ui.components
+
+import android.os.Build
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
+import com.kyant.backdrop.Backdrop
+import kotlin.math.ceil
+
+/**
+ * 毛玻璃（BASIC 材质）的光学参数。
+ *
+ * 与玻璃模式相比只保留"把底下背景模糊后透出来"这一层：模糊更强、更磨砂，
+ * 不做折射、不做边缘透镜、不做 GPU 历史分析，也不挂任何帧监听。
+ */
+internal object FrostedGlassOptics {
+    /** 模糊半径（dp）。比玻璃模式的 7.33dp 更强，读起来是磨砂而不是透明。 */
+    const val BlurDp = 20f
+
+    /** 半透明底色：只压一点对比度，绝不盖成不透明黑。 */
+    const val LightTintAlpha = .26f
+    const val DarkTintAlpha = .32f
+    const val RimAlpha = .22f
+
+    /** 磨砂颗粒：一张 64×64 的白噪点贴图平铺，整块表面只多一次 drawRect。 */
+    private const val GrainSize = 64
+    const val GrainAlpha = .045f
+    internal val grain: ShaderBrush by lazy {
+        val pixels = IntArray(GrainSize * GrainSize)
+        // 固定种子，每次启动颗粒一致；透明度很低，只负责打散平滑的模糊色块。
+        val random = kotlin.random.Random(0)
+        for (index in pixels.indices) {
+            pixels[index] = if (random.nextFloat() < .5f) android.graphics.Color.argb(255, 255, 255, 255)
+                else android.graphics.Color.argb(0, 255, 255, 255)
+        }
+        val bitmap = android.graphics.Bitmap.createBitmap(
+            pixels, GrainSize, GrainSize, android.graphics.Bitmap.Config.ARGB_8888)
+        ShaderBrush(ImageShader(bitmap.asImageBitmap(), TileMode.Repeated, TileMode.Repeated))
+    }
+}
+
+/**
+ * 真正的毛玻璃：把卡片/播放栏底下的背景按当前映射取样、模糊后透出来。
+ *
+ * 省电做法：
+ * - 只有一张 [androidx.compose.ui.graphics.layer.GraphicsLayer]，内容是"背景源的显示列表 + 模糊滤镜"；
+ *   几何不变时这张层不重录。
+ * - 只有位置/尺寸/映射真的变了才重新录制，没有每帧监听、没有 AGSL 折射着色器、没有像素回读。
+ * - 没有可取样背景或系统不支持模糊时退回半透明底色 + 细边，仍然不是不透明黑。
+ */
+internal fun Modifier.frostedGlass(shape: Shape, backdrop: CoverBackdrop? = null): Modifier = composed {
+    val source = backdrop ?: LocalGlassBackgroundBackdrop.current ?: LocalCoverBackdrop.current
+    val darkInk = LocalGlassDarkInk.current
+    if (source == null || Build.VERSION.SDK_INT < 31) {
+        return@composed Modifier.frostedTintOnly(shape, darkInk)
+    }
+    val density = LocalDensity.current.density
+    val layer = rememberGraphicsLayer()
+    val commands = remember { DemoGlassCommands() }
+    val mappingCache = remember { MenuBackdropMappingCache() }
+    val geometry = remember { GlassGeometryObservation() }
+    val blurRadiusPx = FrostedGlassOptics.BlurDp * density
+    Modifier.observeGlassGeometry(geometry).clip(shape).drawWithCache {
+        val inset = ceil(blurRadiusPx * 2f).toInt().coerceIn(0, 512)
+        val buffer = IntSize(ceil(size.width).toInt() + 2 * inset, ceil(size.height).toInt() + 2 * inset)
+        val usable = buffer.width in 1..4096 && buffer.height in 1..4096 &&
+            buffer.width.toLong() * buffer.height.toLong() * 4L <= 20L * 1024L * 1024L
+        val outline = shape.createOutline(size, layoutDirection, this)
+        layer.renderEffect = if (usable) BackdropBlurEffects.effect(blurRadiusPx) else null
+        onDrawWithContent {
+            val sourceGeometry = source.geometrySignal
+            val consumerGeometry = geometry.basis
+            val mapping = if (usable && source.contentSignal > 0L && sourceGeometry != null &&
+                consumerGeometry != null && !source.layer.isReleased) {
+                mappingCache.read(source.coordinates, geometry.coordinates, inset.toFloat())
+            } else null
+            if (mapping != null) {
+                val sourceLayer = source.layer
+                val sourceBackdrop: Backdrop = source
+                // 缓存的父节点可能还在、只有子节点的显示列表被丢弃；空裁剪重放一次即可补回来。
+                clipRect(0f, 0f, 0f, 0f) {
+                    with(sourceBackdrop) { drawBackdrop(density = this@clipRect, coordinates = null, layerBlock = null) }
+                }
+                if (layer.size != buffer ||
+                    commands.needsRecording(sourceLayer, buffer, inset, mapping, Color.Transparent)) {
+                    layer.record(size = buffer) {
+                        withTransform({ transform(mapping.cachedMatrix()) }) {
+                            with(sourceBackdrop) {
+                                drawBackdrop(density = this@withTransform, coordinates = null, layerBlock = null)
+                            }
+                        }
+                    }
+                    commands.recorded(sourceLayer, buffer, inset, mapping, Color.Transparent)
+                }
+                withTransform({ translate(-inset.toFloat(), -inset.toFloat()) }) { drawLayer(layer) }
+            } else {
+                // 背景还没就绪：只放一层半透明底色，绝不画成不透明黑。
+                if (commands.forget()) layer.record(size = buffer) { }
+            }
+            drawOutline(outline, frostedTint(darkInk))
+            drawRect(FrostedGlassOptics.grain, alpha = FrostedGlassOptics.GrainAlpha)
+            drawOutline(outline, Color.White.copy(alpha = FrostedGlassOptics.RimAlpha), style = Stroke(1f))
+            drawContent()
+        }
+    }
+}
+
+/** 没有可取样背景、或系统不支持模糊时的毛玻璃：半透明底色 + 细边。 */
+internal fun Modifier.frostedTintOnly(shape: Shape, darkInk: Boolean): Modifier = clip(shape).drawWithCache {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    onDrawBehind {
+        drawOutline(outline, frostedTint(darkInk))
+        drawRect(FrostedGlassOptics.grain, alpha = FrostedGlassOptics.GrainAlpha)
+        drawOutline(outline, Color.White.copy(alpha = FrostedGlassOptics.RimAlpha), style = Stroke(1f))
+    }
+}
+
+internal fun frostedTint(darkInk: Boolean): Color =
+    if (darkInk) Color(0xFFE0E4E8).copy(alpha = FrostedGlassOptics.LightTintAlpha)
+    else Color(0xFF303640).copy(alpha = FrostedGlassOptics.DarkTintAlpha)
