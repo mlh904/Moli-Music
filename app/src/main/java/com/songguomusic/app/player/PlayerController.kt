@@ -168,6 +168,7 @@ class PlayerController @Inject constructor(
     private val platformAccounts: PlatformAccountRepository,
     private val musicRepository: MusicRepository,
     private val remoteMusicRepository: RemoteMusicRepository,
+    private val navidromeRepository: com.songguomusic.app.data.sources.NavidromeRepository,
     private val startupFavoriteRestorer: StartupFavoriteRestorer,
     private val httpClients: SongHttpClients,
     private val musicPlugins: MusicPluginRepository,
@@ -2659,6 +2660,7 @@ class PlayerController @Inject constructor(
         if (!song.canPrefetchNeighborAudio()) return null
         return try {
             val account = when (song.source) {
+                MusicSource.NAVIDROME -> navidromeRepository.owner(song.dataSourceId ?: return null)
                 MusicSource.NETEASE -> {
                     val session = neteaseAccounts.session.first()
                     accountFingerprint(session?.profile?.userId?.toString().orEmpty(), session?.cookie.orEmpty(),
@@ -3012,7 +3014,7 @@ private fun neighborAudioKey(song: Song, authority: String): String? {
     val fingerprint = accountFingerprint(*buildList {
         add(song.neighborAudioIdentity())
         add(authority)
-        add(raw)
+        add(if (song.source == MusicSource.NAVIDROME) com.songguomusic.app.util.subsonicResourceCacheKey(raw) ?: raw else raw)
         add(song.requestedPlaybackQuality?.name.orEmpty())
         add(song.resolvedPlaybackQuality?.name.orEmpty())
         add(streamType)

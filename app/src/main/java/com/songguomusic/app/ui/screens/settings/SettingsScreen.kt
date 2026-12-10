@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import com.songguomusic.app.ui.components.GlassSwitch as Switch
@@ -82,6 +83,7 @@ import com.songguomusic.app.ui.components.LocalRootCardSlotBridge
 import com.songguomusic.app.ui.components.rememberGlassDialogSiblingOverlayHost
 import com.songguomusic.app.ui.components.GlassInPlaceBackGesture
 import com.songguomusic.app.ui.components.LocalSettingsDetailStyle
+import com.songguomusic.app.ui.components.clearLiquidGlass
 import com.songguomusic.app.ui.components.settingsDetailSurface
 import com.songguomusic.app.ui.components.SettingsReferenceGlassInk
 import com.songguomusic.app.ui.components.SettingsReferenceGlassSecondaryInk
@@ -923,7 +925,7 @@ private fun CacheSettingsContent(viewModel: SettingsViewModel, palette: Listenin
     val refresh = { stats = artworkCacheStats(context); audio = audioCacheStats(context) }
     val cacheOptions = listOf("512" to "512MB", "1024" to "1GB", "2048" to "2GB", "4096" to "4GB")
     Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.fillMaxWidth().settingsDetailSurface(RoundedCornerShape(22.dp)).padding(16.dp),
+        Column(Modifier.fillMaxWidth().clearLiquidGlass(RoundedCornerShape(22.dp)).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("图片缓存", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text("${stats.count} 张 · ${formatCacheBytes(stats.bytes)} 已缓存",
@@ -937,7 +939,7 @@ private fun CacheSettingsContent(viewModel: SettingsViewModel, palette: Listenin
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             SettingsCacheAction("清除图片缓存", enabled) { clearArtworkCache(context); refresh() }
         }
-        Column(Modifier.fillMaxWidth().settingsDetailSurface(RoundedCornerShape(22.dp)).padding(16.dp),
+        Column(Modifier.fillMaxWidth().clearLiquidGlass(RoundedCornerShape(22.dp)).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("音频缓存", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text("${formatCacheBytes(audio.bytes)} 已缓存",
@@ -969,7 +971,7 @@ private fun SettingsOptionSegments(
             choices.forEach { (key, label) ->
                 val chosen = key == selected
                 Box(Modifier.weight(1f).padding(3.dp).clip(RoundedCornerShape(11.dp))
-                    .then(if (chosen) Modifier.settingsDetailSurface(RoundedCornerShape(11.dp)) else Modifier)
+                    .then(if (chosen) Modifier.clearLiquidGlass(RoundedCornerShape(11.dp)) else Modifier)
                     .selectable(selected = chosen, enabled = enabled, role = Role.RadioButton,
                         onClick = { onSelect(key) }).heightIn(min = 38.dp).padding(horizontal = 3.dp),
                     contentAlignment = Alignment.Center) {

@@ -96,7 +96,7 @@ private object SongArtworkDiskCache {
 }
 
 /** Stable Coil-facing object whose bounded LRU delegate can be resized without rebuilding Coil. */
-private class AdjustableArtworkDiskCache(
+internal class AdjustableArtworkDiskCache(
     private val cacheDirectory: okio.Path,
     initialCapacityMb: Int,
 ) : DiskCache {
@@ -270,7 +270,11 @@ private class LegacyArtworkCacheInterceptor(
         if (url != null && importer.hasLegacyJournal() && request.allowsLegacyImport()) {
             importer.importIfAbsent(request.diskCacheKey ?: url)
         }
-        val result = chain.withRequest(request).proceed()
+        val resourceKey = url?.let(::subsonicResourceCacheKey)
+        val stableRequest = if (resourceKey == null) request else request.newBuilder()
+            .diskCacheKey(request.diskCacheKey ?: resourceKey)
+            .memoryCacheKey(resourceKey).build()
+        val result = chain.withRequest(stableRequest).proceed()
         if (url != null) memoryKeys.record(url, result)
         return result
     }
@@ -289,7 +293,10 @@ private class ArtworkRequestInterceptor(
         val height = (chain.size.height as? Dimension.Pixels)?.px
         val side = if (width != null && height != null) maxOf(width, height) else null
         val plan = artworkRequestPlan(artwork.uri.toString(), side)
-        val request = chain.request.newBuilder().data(plan.download).build()
+        val resourceKey = subsonicResourceCacheKey(plan.download)
+        val request = chain.request.newBuilder().data(plan.download).apply {
+            if (resourceKey != null) { diskCacheKey(resourceKey); memoryCacheKey(resourceKey) }
+        }.build()
         val loader = imageLoader()
         // Zero-IO memory fast path: when Coil already holds this resized/original key in memory,
         // skip the request gate and disk probes completely.
