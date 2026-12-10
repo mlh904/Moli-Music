@@ -834,9 +834,10 @@ private fun NavidromeQualitySetting(
     enabled: Boolean,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    var selectedQuality by remember(quality) { mutableStateOf(quality) }
     val visual = rememberSurfaceVisual(recordOnDemand = true)
-    val sourceKey = remember { "settings-navidrome-quality:${title}" }
+    val sourceKey = remember { "settings-navidrome-quality:${java.util.UUID.randomUUID()}" }
+    SideEffect { visual.foreground = visual }
+    LaunchedEffect(enabled) { if (!enabled) expanded = false }
     val labels = mapOf(
         NavidromeStreamQuality.ORIGINAL to "原品质",
         NavidromeStreamQuality.LOSSLESS to "SQ 无损品质",
@@ -845,29 +846,33 @@ private fun NavidromeQualitySetting(
         NavidromeStreamQuality.STANDARD to "标准品质",
     )
     Box(Modifier.fillMaxWidth().settingsDetailSurface(RoundedCornerShape(22.dp))) {
-        Row(Modifier.fillMaxWidth().armSurfaceVisualOnTouch(visual).surfaceControlSource(visual, listOf(sourceKey), 22.dp)
+        Row(Modifier.fillMaxWidth().armSurfaceVisualOnTouch(visual)
             .clickable(enabled = enabled, role = Role.Button) { expanded = true }
             .padding(start = 18.dp, end = 10.dp, top = 13.dp, bottom = 13.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-            Text(labels[selectedQuality] ?: labels.getValue(NavidromeStreamQuality.ORIGINAL),
+            Text(labels[quality] ?: labels.getValue(NavidromeStreamQuality.ORIGINAL),
                 Modifier.testTag("settings_navidrome_quality_value_${title.hashCode()}"),
                 style = MaterialTheme.typography.bodyMedium)
-            SettingsChoiceChevrons(visual, MaterialTheme.colorScheme.onSurface.copy(alpha = .64f))
+            Box(Modifier.size(36.dp).surfaceControlSource(visual, listOf(sourceKey), 18.dp, embeddedIcon = true),
+                contentAlignment = Alignment.Center) {
+                SettingsChoiceChevrons(visual, MaterialTheme.colorScheme.onSurface.copy(alpha = .64f))
+            }
         }
         LiquidGlassDropdownMenu(expanded = enabled && expanded, onDismissRequest = { expanded = false },
             modifier = Modifier.width(170.dp), returnTargetKey = sourceKey, ownerInline = true,
+            songRowFluidMorph = true, anchorToReturnTarget = true,
             paneTitle = title, alignToAnchorEnd = true, anchorOpensDown = true) {
             val requestExit = LocalGlassMenuExit.current
             Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp).selectableGroup()) {
                 NavidromeStreamQuality.entries.forEach { option ->
                     Row(Modifier.fillMaxWidth().height(SettingsChoiceHeight).selectable(
-                        selected = option == selectedQuality, role = Role.RadioButton, onClick = {
-                            val select = { selectedQuality = option; onSelect(option); expanded = false }
+                        selected = option == quality, role = Role.RadioButton, onClick = {
+                            val select = { onSelect(option); expanded = false }
                             if (requestExit == null) select() else requestExit(select)
                         }).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(labels.getValue(option), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        if (option == selectedQuality) Icon(Icons.Filled.Check, contentDescription = null)
+                        if (option == quality) Icon(Icons.Filled.Check, contentDescription = null)
                     }
                 }
             }
