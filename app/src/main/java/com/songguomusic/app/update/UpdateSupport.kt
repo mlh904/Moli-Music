@@ -33,91 +33,17 @@ import java.io.IOException
 import java.net.URI
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-
-enum class UpdateFallbackReason {
-    CHECK_UNAVAILABLE,
-    NOT_PUBLISHED,
-    DOWNLOAD_UNAVAILABLE,
-}
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.longOrNull
 
 /** Only transport failures belong here; validation and local file failures stay distinct. */
 internal class UpdateNetworkException(message: String, cause: IOException? = null) :
     IOException(message, cause)
-
-/** A browser download is offered only for explicitly classified GitHub availability failures. */
-internal object UpdateFallbackPolicy {
-    fun checkFailure(error: Exception): UpdateFallbackReason? =
-        if (error is UpdateNetworkException) UpdateFallbackReason.CHECK_UNAVAILABLE else null
-
-    fun checkResult(result: UpdateCheckResult): UpdateFallbackReason? =
-        if (result == UpdateCheckResult.NotPublished) UpdateFallbackReason.NOT_PUBLISHED else null
-
-    fun downloadFailure(error: Exception): UpdateFallbackReason? =
-        if (error is UpdateNetworkException) UpdateFallbackReason.DOWNLOAD_UNAVAILABLE else null
-}
-
-/** A verified, public folder share. This is a browser fallback, never an APK download URL. */
-internal const val UPDATE_BACKUP_SHARE_URL = "https://wwbea.lanzouq.com/b01giao5fg"
-// This is a public folder extraction code, not a cloud-account password or API credential.
-internal const val UPDATE_BACKUP_EXTRACTION_CODE = "songguo"
-internal const val UPDATE_BACKUP_SHARE_TEXT = "$UPDATE_BACKUP_SHARE_URL\n提取码：$UPDATE_BACKUP_EXTRACTION_CODE"
-internal const val UPDATE_QUARK_SHARE_URL = "https://pan.quark.cn/s/e03f1f108636"
-
-internal object UpdateBackupPolicy {
-    fun isOfficialShareUrl(value: String): Boolean = runCatching {
-        val url = URI(value)
-        url.scheme == "https" && url.host == "wwbea.lanzouq.com" && url.port == -1 &&
-            url.userInfo == null && url.query == null && url.fragment == null &&
-            url.rawPath == "/b01giao5fg"
-    }.getOrDefault(false)
-
-    fun open(openExternal: (String) -> Unit, copyLink: (String) -> Unit): BackupActionResult {
-        check(isOfficialShareUrl(UPDATE_BACKUP_SHARE_URL))
-        return try {
-            openExternal(UPDATE_BACKUP_SHARE_URL)
-            BackupActionResult.OPENED
-        } catch (_: Exception) {
-            copy(copyLink)
-        }
-    }
-
-    fun copy(copyLink: (String) -> Unit): BackupActionResult {
-        check(isOfficialShareUrl(UPDATE_BACKUP_SHARE_URL))
-        return try {
-            copyLink(UPDATE_BACKUP_SHARE_TEXT)
-            BackupActionResult.COPIED
-        } catch (_: Exception) {
-            BackupActionResult.UNAVAILABLE
-        }
-    }
-
-    fun isOfficialQuarkShareUrl(value: String): Boolean = runCatching {
-        val url = URI(value)
-        url.scheme == "https" && url.host == "pan.quark.cn" && url.port == -1 &&
-            url.userInfo == null && url.query == null && url.fragment == null &&
-            url.rawPath == "/s/e03f1f108636"
-    }.getOrDefault(false)
-
-    fun openQuark(openExternal: (String) -> Unit, copyLink: (String) -> Unit): BackupActionResult {
-        check(isOfficialQuarkShareUrl(UPDATE_QUARK_SHARE_URL))
-        return try {
-            openExternal(UPDATE_QUARK_SHARE_URL)
-            BackupActionResult.OPENED
-        } catch (_: Exception) {
-            try {
-                copyLink(UPDATE_QUARK_SHARE_URL)
-                BackupActionResult.COPIED
-            } catch (_: Exception) {
-                BackupActionResult.UNAVAILABLE
-            }
-        }
-    }
-}
-
-internal enum class BackupActionResult { OPENED, COPIED, UNAVAILABLE }
-
-internal const val RELEASES_URL = "https://github.com/SongTuT666/Songguo-SONG/releases"
-internal const val UPDATE_MANIFEST_URL = "$RELEASES_URL/latest/download/update-songguomusic.json"
+internal const val RELEASES_URL = "https://github.com/mlh904/Moli-Music/releases"
+internal const val UPDATE_MANIFEST_URL = "https://api.github.com/repos/mlh904/Moli-Music/releases/latest"
 internal const val RELEASE_CERTIFICATE_SHA256 = "48f87231fb0da0dbf6775aaa072421bced9967c91c93c41188d7cbe82b9305f8"
 internal const val MAX_APK_BYTES = 200L * 1024 * 1024
 internal const val AUTO_CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
@@ -134,8 +60,9 @@ data class UpdateManifest(
     val sha256: String,
     val signingCertificateSha256: String,
     val releaseNotes: String,
+    val releaseTag: String = "",
 ) {
-    val releaseUrl: String get() = "$RELEASES_URL/tag/v$versionName"
+    val releaseUrl: String get() = "$RELEASES_URL/tag/${releaseTag.ifBlank { "v$versionName" }}"
 }
 
 internal object UpdatePolicy {
@@ -143,7 +70,39 @@ internal object UpdatePolicy {
 
     fun parse(text: String): UpdateManifest {
         require(text.length <= 64 * 1024) { "更新说明过大" }
-        val manifest = json.decodeFromString<UpdateManifest>(text)
+        val root = json.parseToJsonElement(text).jsonObject
+        val manifest = if ("schemaVersion" in root) {
+            json.decodeFromString<UpdateManifest>(text)
+        } else {
+            val tag = root["tag_name"]?.jsonPrimitive?.contentOrNull
+                ?: error("GitHub 发布标签缺失")
+            val version = Regex("moli-v(\\d+\\.\\d+\\.\\d+)(?:-r\\d+)?").matchEntire(tag)?.groupValues?.get(1)
+                ?: error("GitHub 发布版本无效")
+            val versionParts = version.split('.').map(String::toLong)
+            val asset = root["assets"]?.jsonArray
+                ?.firstOrNull { it.jsonObject["name"]?.jsonPrimitive?.contentOrNull
+                    ?.endsWith(".apk", ignoreCase = true) == true }
+                ?.jsonObject ?: error("GitHub 发布缺少 APK")
+            val assetUrl = asset["browser_download_url"]?.jsonPrimitive?.contentOrNull
+                ?: error("GitHub APK 地址缺失")
+            val digest = asset["digest"]?.jsonPrimitive?.contentOrNull.orEmpty().removePrefix("sha256:")
+            require(digest.matches(Regex("[a-fA-F0-9]{64}"))) { "GitHub APK 校验信息缺失" }
+            UpdateManifest(
+                schemaVersion = 1,
+                // This project increments versionCode with the patch release; revision tags
+                // keep the same app version and therefore do not trigger a self-update.
+                versionCode = versionParts[2] + 1,
+                versionName = version,
+                minSdk = 26,
+                packageName = BuildConfig.APPLICATION_ID,
+                apkUrl = assetUrl,
+                sizeBytes = asset["size"]?.jsonPrimitive?.longOrNull ?: error("GitHub APK 大小缺失"),
+                sha256 = digest,
+                signingCertificateSha256 = RELEASE_CERTIFICATE_SHA256,
+                releaseNotes = root["body"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                releaseTag = tag,
+            )
+        }
         require(manifest.schemaVersion == 1) { "暂不支持此更新格式" }
         require(manifest.packageName == BuildConfig.APPLICATION_ID) { "安装包不属于当前Moli Music应用" }
         require(manifest.versionCode > 0 && manifest.minSdk >= 26) { "更新版本信息无效" }
@@ -154,7 +113,7 @@ internal object UpdatePolicy {
         val url = URI(manifest.apkUrl)
         require(url.scheme == "https" && url.host == "github.com" && url.port == -1 &&
             url.userInfo == null && url.query == null && url.fragment == null &&
-            url.rawPath == "/SongTuT666/Songguo-SONG/releases/download/v${manifest.versionName}/SONG-v${manifest.versionName}.apk") {
+            url.rawPath.startsWith("/mlh904/Moli-Music/releases/download/${manifest.releaseTag.ifBlank { "v${manifest.versionName}" }}/")) {
             "更新下载地址不属于官方发布仓库"
         }
         require(manifest.releaseNotes.length <= 12_000) { "更新说明过大" }

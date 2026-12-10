@@ -25,7 +25,6 @@ data class UpdateUiState(
     val readyToInstall: Boolean = false,
     val preparingInstall: Boolean = false,
     val error: String? = null,
-    val backupReason: UpdateFallbackReason? = null,
 )
 
 @HiltViewModel
@@ -58,7 +57,7 @@ class UpdateViewModel @Inject constructor(private val repository: AppUpdateRepos
         revealAutomaticUpdate = !manual
         mutableState.update {
             it.copy(checking = true, dialogVisible = manual, status = "正在检查 GitHub 更新…",
-                release = null, installBlockReason = null, error = null, backupReason = null)
+                release = null, installBlockReason = null, error = null)
         }
         viewModelScope.launch {
             val result = try {
@@ -68,15 +67,12 @@ class UpdateViewModel @Inject constructor(private val repository: AppUpdateRepos
                 throw cancelled
             } catch (error: Exception) {
                 ensureActive()
-                val reason = UpdateFallbackPolicy.checkFailure(error)
-                val message = if (reason != null) "GitHub 检查失败，可使用备用下载" else error.userMessage()
-                finishCheck(message, failed = true, backupReason = reason)
+                finishCheck(error.userMessage(), failed = true)
                 return@launch
             }
             when (result) {
                 UpdateCheckResult.Throttled -> finishCheck("本次未发起 GitHub 检查，请重试", failed = true)
-                UpdateCheckResult.NotPublished -> finishCheck("GitHub 暂无更新清单，可使用备用下载",
-                    failed = true, backupReason = UpdateFallbackPolicy.checkResult(result))
+                UpdateCheckResult.NotPublished -> finishCheck("GitHub 暂无更新清单", failed = true)
                 UpdateCheckResult.UpToDate -> finishCheck("当前已是最新版本")
                 is UpdateCheckResult.Available -> mutableState.update {
                     val show = it.dialogVisible || (revealAutomaticUpdate && result.installBlockReason == null)
@@ -87,10 +83,10 @@ class UpdateViewModel @Inject constructor(private val repository: AppUpdateRepos
         }
     }
 
-    private fun finishCheck(message: String, failed: Boolean = false, backupReason: UpdateFallbackReason? = null) {
+    private fun finishCheck(message: String, failed: Boolean = false) {
         mutableState.update { current ->
             current.copy(checking = false, status = if (current.dialogVisible) message else "",
-                error = if (failed && current.dialogVisible) message else null, backupReason = backupReason)
+                error = if (failed && current.dialogVisible) message else null)
         }
     }
 
@@ -99,7 +95,7 @@ class UpdateViewModel @Inject constructor(private val repository: AppUpdateRepos
         val release = current.release ?: return
         if (current.installBlockReason != null || downloadJob?.isCompleted == false) return
         mutableState.update {
-            it.copy(progress = 0, error = null, readyToInstall = false, backupReason = null)
+            it.copy(progress = 0, error = null, readyToInstall = false)
         }
         downloadJob = viewModelScope.launch {
             try {
@@ -110,7 +106,7 @@ class UpdateViewModel @Inject constructor(private val repository: AppUpdateRepos
                 ensureActive()
                 mutableState.update {
                     it.copy(progress = null, error = error.userMessage(),
-                        backupReason = UpdateFallbackPolicy.downloadFailure(error))
+                        )
                 }
             }
         }
@@ -125,7 +121,7 @@ class UpdateViewModel @Inject constructor(private val repository: AppUpdateRepos
         downloadJob?.cancel()
         repository.cancelDownload()
         mutableState.update {
-            it.copy(progress = null, error = "下载已取消，可重新下载", backupReason = null)
+            it.copy(progress = null, error = "下载已取消，可重新下载")
         }
     }
 
@@ -133,7 +129,7 @@ class UpdateViewModel @Inject constructor(private val repository: AppUpdateRepos
         val release = mutableState.value.release ?: return
         val file = downloaded ?: return
         if (mutableState.value.preparingInstall) return
-        mutableState.update { it.copy(preparingInstall = true, error = null, backupReason = null) }
+        mutableState.update { it.copy(preparingInstall = true, error = null) }
         viewModelScope.launch {
             try { onIntent(repository.installIntent(file, release)) }
             catch (cancel: CancellationException) { throw cancel }
@@ -149,7 +145,7 @@ class UpdateViewModel @Inject constructor(private val repository: AppUpdateRepos
     override fun onCleared() { repository.cancelDownload(); super.onCleared() }
 
     private fun Exception.userMessage(): String = when (this) {
-        is UpdateNetworkException -> "GitHub 连接失败，可重试或使用备用下载"
+        is UpdateNetworkException -> "GitHub 连接失败，请重试"
         is javax.net.ssl.SSLException -> "更新连接安全校验失败，已停止。请检查设备时间与网络后重试"
         is IllegalArgumentException, is IllegalStateException -> message ?: "更新信息校验失败，请稍后重试"
         is IOException -> "网络或文件读取失败，请检查网络与剩余空间后重试"

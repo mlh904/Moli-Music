@@ -100,7 +100,6 @@ import com.songguomusic.app.ui.motion.armSurfaceVisualOnTouch
 import com.songguomusic.app.ui.motion.rememberSurfaceVisual
 import com.songguomusic.app.ui.motion.surfaceControlSource
 import com.songguomusic.app.ui.motion.surfaceReturnTarget
-import com.songguomusic.app.update.rememberUpdateBackupActionsContent
 import com.songguomusic.app.update.UpdateActionButton
 import com.songguomusic.app.update.UpdateDialogSourceKey
 import com.songguomusic.app.update.UpdateViewModel
@@ -409,13 +408,6 @@ internal fun SettingsScreen(
             updateButtonContainerColor, updateButtonBorderColor,
             showDialogs = rootCardInteractive && expansion.isDetailInteractive && category == SettingsCategory.BACKUP && readyCategory == category)
             else ({})
-        val backupDownloadsContent: @Composable () -> Unit = if (updatesPrepared) rememberUpdateBackupActionsContent(
-            modifier = Modifier.fillMaxWidth().settingsDetailSurface(glassShape)
-                .padding(horizontal = 18.dp, vertical = 16.dp),
-            ink = downloadsInk, muted = downloadsMuted,
-            buttonContainerColor = updateButtonContainerColor,
-            buttonBorderColor = updateButtonBorderColor)
-            else ({})
         val windowOverlay: @Composable BoxScope.() -> Unit = {
             DisposableEffect(category, rootCardInteractive) {
                 val activeCategory = category
@@ -629,10 +621,6 @@ internal fun SettingsScreen(
                         )
                     }
                 }
-            }
-            settingsSection(selectedCategory, "backup-downloads", 0.dp) {
-                // Keep the quieter card in the same artwork-derived color family as the primary card.
-                backupDownloadsContent()
             }
             settingsSection(selectedCategory, "music-data-sources", 0.dp) {
                 if (browsingSource != null) {

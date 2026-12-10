@@ -167,7 +167,7 @@ class AppUpdateRepository @Inject constructor(
     private fun signingFlags(): Int = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
     private fun ByteArray.hex(): String = joinToString("") { "%02x".format(it.toInt() and 0xff) }
     private fun request(url: String): Request = Request.Builder().url(url)
-        .header("User-Agent", "SongguoSONG/${BuildConfig.VERSION_NAME}").build()
+        .header("User-Agent", "MoliMusic/${BuildConfig.VERSION_NAME}").build()
 
     // Only transport errors may recommend a second source. Disk I/O and payload/identity
     // validation remain separate so the browser fallback never masks a security failure.

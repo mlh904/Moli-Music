@@ -75,12 +75,12 @@ internal enum class SettingsCategory(
     ),
     UPDATES(
         title = "更新与下载",
-        description = "版本更新与备用下载",
-        sectionKeys = setOf("version-update", "backup-downloads"),
+        description = "检查并安装版本更新",
+        sectionKeys = setOf("version-update"),
     ),
     STATEMENT(
         title = "使用声明",
-        description = "免责说明、防骗提示与开源致谢",
+        description = "免责说明与开源致谢",
         sectionKeys = setOf("app-statement"),
     );
 

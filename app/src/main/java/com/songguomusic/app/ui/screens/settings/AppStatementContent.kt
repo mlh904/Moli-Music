@@ -62,10 +62,6 @@ internal val AppStatementSections: List<AppStatementSection> = listOf(
         body = "账号会话、聆听记录、歌单收藏与个人设置均仅保存在你的设备本地，不上传任何远程服务器。",
     ),
     AppStatementSection(
-        title = "免费开源 · 收费防骗提示",
-        body = "本项目基于 GNU GPL-3.0 协议完全免费开源，没有任何付费版、激活码、VIP 破解版或付费群。任何渠道收费售卖、改皮倒卖或假借本项目名义收费的行为均非本人所为，请勿上当受骗。",
-    ),
-    AppStatementSection(
         title = "开源引用与致谢",
         body = "沉浸页视觉与逐字歌词思路引用并适配自 Mineradio（GPL-3.0）；插件管理引用并兼容 MyGo 云音乐插件规范（不内置第三方插件）；实时液态玻璃基于 Kyant0/Backdrop（Apache-2.0）。",
     ),
