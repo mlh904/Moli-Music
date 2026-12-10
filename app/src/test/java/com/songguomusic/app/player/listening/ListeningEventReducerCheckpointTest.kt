@@ -79,4 +79,27 @@ class ListeningEventReducerCheckpointTest {
         assertEquals("2026-12-09", segments[1].date)
         assertEquals(3_000L, segments[1].listenedMs)
     }
+
+    @Test fun randomContinuousSamplesAcrossMidnightConserveListeningTimeAndIgnoreDuplicateSequence() {
+        val random=kotlin.random.Random(9026)
+        repeat(200) { run ->
+            var mono=1000L
+            var epoch=Instant.parse("2026-12-08T15:59:58Z").toEpochMilli()+random.nextInt(-1000,1000)
+            val reducer=ListeningEventReducer("session-$run",ListeningClock { ListeningTime(mono,epoch,"Asia/Shanghai") },
+                ListeningIdFactory { "event-$run" })
+            var position=0L
+            reducer.reduce(ListeningInput("session-$run",1,playingState(position)))
+            repeat(120) { index ->
+                val elapsed=random.nextLong(100,1000)
+                mono+=elapsed;epoch+=elapsed;position+=elapsed
+                val input=ListeningInput("session-$run",index+2L,playingState(position))
+                val snapshot=requireNotNull(reducer.reduce(input).currentEvent)
+                assertEquals(position,snapshot.confirmedListenedMs)
+                assertEquals(position,snapshot.segments.sumOf { it.listenedMs })
+                assertTrue(snapshot.segments.all { it.listenedMs>=0 && it.endedAtMonotonicMs>=it.startedAtMonotonicMs })
+                reducer.reduce(input)
+                assertEquals(position,reducer.currentEvent!!.confirmedListenedMs)
+            }
+        }
+    }
 }

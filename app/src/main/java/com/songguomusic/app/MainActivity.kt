@@ -3,6 +3,7 @@ package com.songguomusic.app
 import android.Manifest
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -42,6 +43,7 @@ class MainActivity : ComponentActivity() {
             // Edge-to-edge 底部由 Compose 自己绘制，禁止系统补一层导航栏对比色矩形。
             window.isNavigationBarContrastEnforced = false
         }
+        updateWindowBackground(resources.configuration)
         requestNotificationPermissionIfNeeded()
         setContent {
             // Keep business startup concurrent; the existing AppRoot first-draw gate waits for
@@ -64,6 +66,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        enableEdgeToEdge()
+        updateWindowBackground(newConfig)
         refreshRateController.refresh()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
@@ -71,6 +75,12 @@ class MainActivity : ComponentActivity() {
             // the App-owned bar before drawing, even if that child runs after us.
             window.decorView.doOnPreDraw { window.isNavigationBarContrastEnforced = false }
         }
+    }
+
+    // uiMode is handled in place: keep the Compose tree, decoded artwork and glass producers alive.
+    private fun updateWindowBackground(configuration: Configuration) {
+        val dark = configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        window.setBackgroundDrawable(ColorDrawable(com.songguomusic.app.ui.theme.windowBackgroundArgb(dark)))
     }
 
     override fun onStart() {

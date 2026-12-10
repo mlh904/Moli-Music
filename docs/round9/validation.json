@@ -1,0 +1,346 @@
+{
+  "baseline": "9328a1a6883ca97c17016d173dfe1890e2bbf5c3",
+  "command": "./gradlew testDebugUnitTest assembleDebugAndroidTest --offline --console=plain",
+  "execution": "desktop terminal, outside Codex filesystem sandbox",
+  "jvm": {
+    "tests": 87,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 2.055
+  },
+  "suiteCount": 24,
+  "androidTestApk": "compiled, not run",
+  "deviceFpsBeforeAfter60_90_120": "未测得",
+  "crashStack": "未测得",
+  "whiteFlashVideo": "未测得",
+  "suites": [
+    {
+      "name": "com.songguomusic.app.DisplayRefreshPropertiesTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.019,
+      "methods": [
+        "system60_90_120ModesNeverGetPromotedOrChangeResolution"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.data.model.AudioFileInfoTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.025,
+      "methods": [
+        "formatsRealSubsonicFieldsWithoutInventingQuality",
+        "samplingRateFallbackUsesHertzAndSampleRateTakesPrecedence",
+        "missingSampleRateAndSizeLeaveNoPlaceholderOrEmptySegments",
+        "ignoresInvalidNumbersAndNominalPlaybackBitrate"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.data.model.Round9AudioPropertiesTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.069,
+      "methods": [
+        "audioRowsContainOnlyRealPositiveMetadataWithNoEmptySegments",
+        "invalidPrimarySampleRateAlwaysFallsBackToPositiveHertz"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.data.prefs.EmilyVisualSettingsMigrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.14,
+      "methods": [
+        "completeV4PresetMigratesOnceAndKeepsLyricsAndPointSize",
+        "changingAnyV4VisualDialKeepsTheWholeVisualMix",
+        "otherSchemasRetainTheirOwnJumpRules",
+        "baselineMotionMigratesOnlyForHistoricalPresets",
+        "randomCustomVisualSettingsMigrateIdempotentlyWithoutOverwritingTheMix",
+        "freshAndInvalidMotionSettingsUseTwentyPercent"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.data.prefs.NavidromeSelectionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.028,
+      "methods": [
+        "randomServerSelectionsRemainScopedAndAddressesAreRejected",
+        "rejectsAddressesAndEmptyInstances",
+        "sourceInstancesStayDistinctAndNeverBecomeBuiltinOrPlugin"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.data.remote.KugouCookiesTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.164,
+      "methods": [
+        "savedLoginWithChineseOrEmojiUsesOnlyAccountAndDeviceFields",
+        "cookieValuesUseUtf8EscapesWithoutReencodingExistingEscapes",
+        "freshQrProfileTreatsPercentEscapesAsLiteralTextAndLegacyProfilesStillDecode",
+        "randomQrProfilesRoundTripWithoutLeakingUnicodeOrDelimitersIntoWireHeaders",
+        "compoundWebLoginKeepsEscapesAndResolvesAliasesForBothEditions",
+        "qrDeviceRequestsWorkBeforeLoginAndKeepMembershipFromTheResponse",
+        "qrProfileDelimitersAndLiteralPercentSurviveLocalStorage"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.data.remote.catalog.QqPlaylistPlaybackTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.195,
+      "methods": [
+        "conflictingNumericIdIsRejectedForBothLookupForms",
+        "sameTitleAndNumericIdCannotSubstituteAnotherSongMid",
+        "legacyFileMidCopiedFromSongMidTriggersLookupByOriginalMid",
+        "randomPlaylistAndSearchFieldsKeepTheSameFileAndDuration",
+        "playlistAndSearchKeepTheSameAudioFileAndDuration",
+        "numericLookupKeepsTheOriginalQueueRowAndAddsPlaybackFields",
+        "completeRowsIncludingExplicitlyEqualMidsSkipDetailRequests",
+        "missingFileIsKeptDistinctFromTheSongMid"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.data.sources.NavidromeCatalogIdentityTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.011,
+      "methods": [
+        "sameRemoteIdInDifferentServersAndAccountsNeverSharesCatalogCacheKey",
+        "malformedAndUnscopedReferencesCannotEnterSharedCatalog"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.data.sources.NavidromeProtocolTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.06,
+      "methods": [
+        "authenticationErrorNeverEchoesServerMessage",
+        "pingUsesTokenAndCorrectEndpoint",
+        "preservesOtherSubsonicErrorCodes",
+        "httpErrorIsReportedEvenIfBodySaysOk",
+        "rejectsInvalidOrCredentialBearingAddresses",
+        "normalizesWhitespaceAndRestSuffix",
+        "preservesReverseProxyPathEncoding",
+        "acceptsOnlyExplicitSubsonicOk",
+        "protocolPerformsRealGetWithFreshSalt"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.data.sources.NavidromeRecommendationsTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.01,
+      "methods": [
+        "emptyLibraryStaysEmptyAndMalformedResponseFails",
+        "authAndMalformedFailuresAreNotRetried",
+        "failureReasonIsCurated",
+        "secondTransientFailureIsNotRetriedAgain",
+        "radarKeepsStarredThenFrequentThenDiscoveryAndDeduplicates",
+        "transientFailureIsRetriedOnceAndSucceeds",
+        "cancellationIsNeverRetried",
+        "dailyUsesNewestAlbumsAndRandomSongsWithoutInventingTracks"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.data.sources.Round9DataPropertiesTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.181,
+      "methods": [
+        "catalogIdsRoundTripUnicodeAndStayScoped",
+        "concurrentSameDayColdLoadsPublishOnceAndNeverMixOwners",
+        "retryIsBoundedAndNeverRetriesCancellationOrAuth",
+        "failuresEmptyLibrariesAndCancellationLeaveNoDailyAnswer",
+        "artistsAlwaysUseId3AndPreserveEveryServerId",
+        "randomServerRecordsRemainOrderedBoundedUniqueAndReal"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.player.listening.ListeningEventReducerCheckpointTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.074,
+      "methods": [
+        "randomContinuousSamplesAcrossMidnightConserveListeningTimeAndIgnoreDuplicateSequence",
+        "checkpointsFireOnMilestonesAnd30sSteadyInterval",
+        "dayBoundaryCacheSplitsAcrossMidnightAccurately"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.ui.RecommendationNavigationPropertiesTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004,
+      "methods": [
+        "radarAlwaysOpensTheSelectedServersRealPlaylist"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.ui.components.AccountTravelPropertiesTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.41,
+      "methods": [
+        "randomOpenSwitchResizeCollapseAndInterruptedReturnHaveFiniteGeometry"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.ui.components.LauncherPropertiesTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.189,
+      "methods": [
+        "legacyRoundAndNotificationContainTheSameWhiteSilhouetteWithoutClipping",
+        "everyDensityAndRandomMaskRotationKeepsCriticalMarkInsideTheAdaptiveSafeCircle"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.ui.components.OnboardingGuideTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.022,
+      "methods": [
+        "randomSeenScenesRoundTripWithoutSuppressingOtherScenes",
+        "encodeDecodeRoundTripAndSkipAllBehavior",
+        "allScenesAndStepsHaveUniqueIdsAndValidFallbackBounds"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.ui.motion.SurfaceFrameCrashRegressionTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005,
+      "methods": [
+        "surfaceFramePreservesNormalPositiveInterpolation",
+        "surfaceFrameDoesNotThrowOnZeroSizeOrInvertedSourceBounds"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.ui.screens.playlist.PlaylistWallAnimationAndMatchingTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.012,
+      "methods": [
+        "coalesceGateWaitsForBatchWhenMultipleCoversPending",
+        "memoryMatchIdentityAlignsSizeBucketsAcrossPublicCdns",
+        "staggeredTileEntrancePhaseIsMonotonicAndOrdered",
+        "dailyCdRendererWhitelistAcceptsAllNativeCoverFormats",
+        "singleHeroCandidateDoesNotReplicateAcross17SlotsBeforeSongsArrive"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.ui.screens.settings.Round9SettingsPropertiesTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.065,
+      "methods": [
+        "everyQualityHasAnUnambiguousRealRowLabelAndBitrate",
+        "cacheStatisticsNeverRunOnCallingUiThreadAndFailuresPropagate"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.ui.theme.ModeSwitchPropertiesTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.011,
+      "methods": [
+        "randomModeReversalsAlwaysHaveAnOpaqueMatchingNativeFallbackAndPreservedGlassTint"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.update.UpdatePolicyVersionTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.021,
+      "methods": [
+        "versionRankIsStableAndOrdered",
+        "nonNumericVersionsAreRejected",
+        "sameOrOlderVersionsAreNotUpdates",
+        "newerVersionsWinByMajorThenMinorThenPatch",
+        "malformedVersionsAreRejected",
+        "randomVersionTriplesAreReflexiveAntisymmetricAndNumericallyOrdered"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.util.ArtworkDiskCacheLifecycleTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.061,
+      "methods": [
+        "clearingAndResizingKeepTheSameCacheWritable"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.util.Round9CachePropertiesTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.176,
+      "methods": [
+        "randomClearResizeAndRewriteNeverDisableTheRetainedLoaderCache"
+      ]
+    },
+    {
+      "name": "com.songguomusic.app.util.SubsonicResourceCacheKeyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.103,
+      "methods": [
+        "randomAuthRotationsReuseResourcesButNeverOtherOwnersOrQualities",
+        "keepsAccountsSongsAndQualitiesSeparate",
+        "randomizedAuthenticationReusesOneResource"
+      ]
+    }
+  ]
+}

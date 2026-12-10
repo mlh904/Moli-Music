@@ -64,7 +64,6 @@ internal fun rememberAccountHaloPhase(visible: () -> Boolean): AccountHaloPhase 
         if (!animate) return@LaunchedEffect
         var previous = withFrameNanos { it }
         while (true) {
-            delay(ACCOUNT_HALO_FRAME_INTERVAL_MS)
             withFrameNanos { now ->
                 val elapsed = now - previous
                 if (elapsed > 0L) phase.advance(elapsed, period)
@@ -75,13 +74,7 @@ internal fun rememberAccountHaloPhase(visible: () -> Boolean): AccountHaloPhase 
     return phase
 }
 
-/**
- * The halo walks a 6.8 s cycle. Every tick re-records the node and invalidates the whole
- * window, so the tick rate is the redraw rate of every glass surface on screen; ~20 Hz
- * still reads as a continuous drift.
- */
-private const val ACCOUNT_HALO_FRAME_INTERVAL_MS = 50L
-
+// Sample in draw at the current display rate; do not throttle a visible app surface.
 @Composable
 internal fun AccountButtonHalo(
     modifier: Modifier,

@@ -43,4 +43,13 @@ class OnboardingGuideTest {
         val skipped = decodeSeenOnboardingScenes(ONBOARDING_SKIP_ALL_TOKEN)
         assertTrue(OnboardingScene.entries.all { OnboardingScene.isSeen(skipped, it) })
     }
+
+    @Test fun randomSeenScenesRoundTripWithoutSuppressingOtherScenes() {
+        val random=kotlin.random.Random(9027)
+        repeat(500) {
+            val selected=OnboardingScene.entries.filter { random.nextBoolean() }.map { it.id }.toSet()
+            val decoded=decodeSeenOnboardingScenes(encodeSeenOnboardingScenes(selected))
+            OnboardingScene.entries.forEach { assertEquals(it.id in selected,OnboardingScene.isSeen(decoded,it)) }
+        }
+    }
 }

@@ -20,4 +20,16 @@ class NavidromeSelectionTest {
         assertEquals("builtin:QQ", normalizeSourceSwitcherSelection("builtin:QQ"))
         assertEquals("plugin:example", normalizeSourceSwitcherSelection("plugin:example"))
     }
+
+    @Test fun randomServerSelectionsRemainScopedAndAddressesAreRejected() {
+        val random=kotlin.random.Random(9023)
+        repeat(1000) {
+            val id=java.util.UUID(random.nextLong(),random.nextLong()).toString()
+            val key="navidrome:$id"
+            assertEquals(key,normalizeSourceSwitcherSelection(key))
+            assertEquals(id,browsingNavidromeId(key))
+            assertNull(browsingBuiltinSource(key));assertNull(browsingPluginId(key))
+            assertNull(normalizeSourceSwitcherSelection("navidrome:https://$id.invalid"))
+        }
+    }
 }

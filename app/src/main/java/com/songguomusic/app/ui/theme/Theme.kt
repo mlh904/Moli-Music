@@ -6,6 +6,8 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text as MaterialText
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
+import com.songguomusic.app.ui.components.LocalGlassDarkInk
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -63,20 +65,29 @@ private val WarmLightColorScheme = lightColorScheme(
     outline = Color(0xFFD9CFB9),
 )
 
+/** Opaque native fallback agrees with the Compose background before any async settings read. */
+internal fun windowBackgroundArgb(dark: Boolean): Int = if (dark) 0xFF1D1711.toInt() else 0xFFFAF6EE.toInt()
+
+private val WarmDarkColorScheme = darkColorScheme(
+    primary = PineGreen, secondary = PineconeBrown, tertiary = Terracotta,
+    background = DeepBackground, surface = Color(0xFF29221B), surfaceVariant = Color(0xFF3D352C),
+    onBackground = CreamBackground, onSurface = CreamBackground, onSurfaceVariant = CreamSurfaceVariant,
+)
+
 @Composable
 fun MineradioTheme(
-    // 温暖浅色主题（播放页内部自带暗色舞台）
-    @Suppress("UNUSED_PARAMETER") darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = isSystemInDarkTheme(),
     animationSpeed: Float = 1f,
     customFontColorArgb: Long? = null,
     content: @Composable () -> Unit,
 ) {
     ProvideSongMotion(animationSpeed = animationSpeed) {
-        CompositionLocalProvider(LocalSongTextColor provides songFontColorFromArgb(customFontColorArgb)) {
-        GlassMaterialTheme(
-            colorScheme = WarmLightColorScheme,
-            content = content,
-        )
+        CompositionLocalProvider(LocalSongTextColor provides songFontColorFromArgb(customFontColorArgb),
+            LocalGlassDarkInk provides !darkTheme) {
+            GlassMaterialTheme(
+                colorScheme = if (darkTheme) WarmDarkColorScheme else WarmLightColorScheme,
+                content = content,
+            )
         }
     }
 }

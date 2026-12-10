@@ -111,8 +111,8 @@ class NavidromeRepository @Inject internal constructor(
     }
     internal suspend fun getArtists(sourceId: String, folderId: String?): List<NavidromeArtist> = withContext(Dispatchers.IO) {
         val session = session(sourceId)
-        session.get("getArtists", folder(folderId)).obj("artists").objects("index")
-            .flatMap { it.objects("artist") }.map { session.artist(it) }
+        navidromeArtistRecords(folderId) { endpoint, params -> session.get(endpoint, params) }
+            .map { session.artist(it) }
     }
     internal suspend fun getArtist(sourceId: String, id: String): NavidromeArtistDetail = withContext(Dispatchers.IO) {
         val session = session(sourceId)
@@ -147,19 +147,20 @@ class NavidromeRepository @Inject internal constructor(
     internal suspend fun recommendations(sourceId: String, kind: NavidromeRecommendation, force: Boolean = false): List<Song> =
         withContext(Dispatchers.IO) { withNavidromeRetry { loadRecommendations(sourceId, kind, force) } }
 
+    private val dailyCache = DailyRecommendationCache<Song>()
+
     private suspend fun loadRecommendations(sourceId: String, kind: NavidromeRecommendation, force: Boolean): List<Song> {
         val session = session(sourceId)
-        val owner = owner(sourceId)
+        // Reuse this authenticated session; owner(sourceId) would resolve/decrypt/discover again.
+        val owner = accountHash("$sourceId:${session.source.address}:${session.source.credentialCiphertext}:${session.credentials.username}")
         val collection = kind.name.lowercase()
         val today = java.time.LocalDate.now().toString()
-        if (!force) {
-            playlistSongDiskCache.readNavidromeRecommendation(owner, collection)?.value
-                ?.takeIf { it.date == today && it.songs.isNotEmpty() }?.let { return it.songs }
-        }
-        return navidromeRecommendationRecords(kind) { endpoint, params -> session.get(endpoint, params) }
-            .map { session.song(it) }
-            .also { if (it.isNotEmpty()) playlistSongDiskCache.writeNavidromeRecommendation(owner, collection,
-                NavidromeRecommendationSnapshot(today, it)) }
+        return dailyCache.load("$owner:$collection", today, force,
+            read = { playlistSongDiskCache.readNavidromeRecommendation(owner, collection)?.value?.let { it.date to it.songs } },
+            write = { date, songs -> playlistSongDiskCache.writeNavidromeRecommendation(owner, collection,
+                NavidromeRecommendationSnapshot(date, songs)) },
+            fetch = { navidromeRecommendationRecords(kind) { endpoint, params -> session.get(endpoint, params) }
+                .map { session.song(it) } })
     }
 
     internal suspend fun playlists(sourceId: String): List<NavidromePlaylist> = withContext(Dispatchers.IO) {
@@ -340,8 +341,10 @@ internal fun navidromeAudioFields(value: JsonObject): Map<String, String> = buil
         "size" to "audioSizeBytes", "suffix" to "audioFormat")) {
         value.optional(wire)?.takeIf(String::isNotBlank)?.let { put(local, it) }
     }
-    (value.optional("sampleRate")?.takeIf(String::isNotBlank)
-        ?: value.optional("samplingRate")?.takeIf(String::isNotBlank))
+    fun positiveRate(key: String) = value.optional(key)?.takeIf {
+        it.toDoubleOrNull()?.let { rate -> rate.isFinite() && rate > 0.0 } == true
+    }
+    (positiveRate("sampleRate") ?: positiveRate("samplingRate"))
         ?.let { put("audioSampleRate", it) }
 }
 

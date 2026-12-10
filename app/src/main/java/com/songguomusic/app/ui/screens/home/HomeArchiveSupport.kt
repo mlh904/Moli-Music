@@ -74,7 +74,6 @@ internal fun rememberTimelineAmbientPhase(active: Boolean): State<Float> {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             var lastFrame = withFrameNanos { it }
             while (true) {
-                delay(TIMELINE_AMBIENT_FRAME_INTERVAL_MS)
                 withFrameNanos { frame ->
                     val elapsed = frame - lastFrame
                     if (elapsed > 0L) {
@@ -91,7 +90,6 @@ internal fun rememberTimelineAmbientPhase(active: Boolean): State<Float> {
     return phase
 }
 
-private const val TIMELINE_AMBIENT_FRAME_INTERVAL_MS = 28L
 
 /** Keep one completed window while the same observed history and filter generation is live. */
 internal class HomeListeningCoverReferences<T : Any> {

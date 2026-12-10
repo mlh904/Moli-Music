@@ -1,0 +1,5 @@
+List of devices attached
+
+- waiting for device -
+/dev/kvm absent
+Android emulator/system image absent

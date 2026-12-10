@@ -38,6 +38,8 @@ internal fun selectDisplayRefreshMode(
     current: DisplayRefreshMode,
     supportedModes: List<DisplayRefreshMode>,
 ): DisplayRefreshMode {
+    // Respect the mode selected by system/user policy instead of forcing the fastest mode.
+    if (current.refreshRate.isFinite() && current.refreshRate > 0f) return current
     var selected = current
     for (mode in supportedModes) {
         if (mode.width == current.width && mode.height == current.height &&
@@ -50,7 +52,7 @@ internal fun selectDisplayRefreshMode(
     return selected
 }
 
-private fun Display.highestRefreshMode(): DisplayRefreshMode {
+private fun Display.systemRefreshMode(): DisplayRefreshMode {
     val current = mode
     return selectDisplayRefreshMode(
         DisplayRefreshMode(current.modeId, current.physicalWidth, current.physicalHeight, current.refreshRate),
@@ -94,7 +96,7 @@ internal fun requestMotionHighRefreshRate(view: View, token: Any, active: Boolea
     if (Build.VERSION.SDK_INT >= 35) MotionRefreshRateRequests.update(view, token, active)
 }
 
-/** A visible app window requests its display's highest rate at the current resolution. */
+/** Native windows follow the system-selected display mode; they never pin a faster mode. */
 internal class WindowRefreshRateController private constructor(
     private val window: Window?,
     private val decor: View,
@@ -117,7 +119,6 @@ internal class WindowRefreshRateController private constructor(
     private var originalWindowRate = 0f
     private var originalWindowMode = 0
     private var appliedWindowRate = 0f
-    private var appliedWindowMode = 0
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) = refresh()
         override fun onDisplayRemoved(displayId: Int) = refresh()
@@ -171,8 +172,8 @@ internal class WindowRefreshRateController private constructor(
             removeOnWindowFocusChangeListener(focusListener)
         }
         val attributes = windowAttributes()
-        if (attributes != null && attributes.preferredDisplayModeId == appliedWindowMode &&
-            abs(attributes.preferredRefreshRate - appliedWindowRate) < .01f) {
+        if (attributes != null && attributes.preferredDisplayModeId == 0 &&
+            abs(attributes.preferredRefreshRate) < .01f) {
             attributes.preferredRefreshRate = originalWindowRate
             attributes.preferredDisplayModeId = originalWindowMode
             applyWindowAttributes(attributes)
@@ -211,18 +212,13 @@ internal class WindowRefreshRateController private constructor(
         @Suppress("DEPRECATION")
         val display = decor.display ?: windowManager.defaultDisplay
         displayId = display.displayId
-        val selected = display.highestRefreshMode()
+        val selected = display.systemRefreshMode()
         if (!selected.refreshRate.isFinite() || selected.refreshRate <= 0f) return
-        // API 34+ treats this as a refresh-only, seamless Surface frame-rate vote.
-        // Earlier versions apply preferredRefreshRate to the default resolution, so
-        // select a supported mode with the current physical dimensions on those OSes.
         appliedWindowRate = selected.refreshRate
-        appliedWindowMode = if (Build.VERSION.SDK_INT >= 34) 0 else selected.id
         val attributes = windowAttributes() ?: return
-        if (attributes.preferredDisplayModeId != appliedWindowMode ||
-            abs(attributes.preferredRefreshRate - appliedWindowRate) >= .01f) {
-            attributes.preferredRefreshRate = appliedWindowRate
-            attributes.preferredDisplayModeId = appliedWindowMode
+        if (attributes.preferredDisplayModeId != 0 || attributes.preferredRefreshRate != 0f) {
+            attributes.preferredRefreshRate = 0f
+            attributes.preferredDisplayModeId = 0
             applyWindowAttributes(attributes)
         }
     }
@@ -267,13 +263,13 @@ internal fun Modifier.followDisplayRefreshRate(): Modifier {
     if (Build.VERSION.SDK_INT < 35) return this
     return composed {
         val view = LocalView.current
-        var refreshRate by remember(view) { mutableFloatStateOf(view.highestRefreshRate()) }
+        var refreshRate by remember(view) { mutableFloatStateOf(view.systemRefreshRate()) }
         DisposableEffect(view) {
             val displayManager = view.context.getSystemService(DisplayManager::class.java)
             var displayId = view.display?.displayId ?: Display.DEFAULT_DISPLAY
             fun update() {
                 displayId = view.display?.displayId ?: Display.DEFAULT_DISPLAY
-                refreshRate = view.highestRefreshRate()
+                refreshRate = view.systemRefreshRate()
             }
             val displayListener = object : DisplayManager.DisplayListener {
                 override fun onDisplayAdded(displayId: Int) = update()
@@ -303,10 +299,10 @@ internal fun Modifier.followDisplayRefreshRate(): Modifier {
     }
 }
 
-private fun View.highestRefreshRate(): Float {
+private fun View.systemRefreshRate(): Float {
     val targetDisplay = display ?: context.getSystemService(DisplayManager::class.java)
         ?.getDisplay(Display.DEFAULT_DISPLAY) ?: return 0f
-    return targetDisplay.highestRefreshMode().refreshRate.takeIf { it.isFinite() && it > 0f } ?: 0f
+    return targetDisplay.systemRefreshMode().refreshRate.takeIf { it.isFinite() && it > 0f } ?: 0f
 }
 
 /** Install once inside each real Dialog or Popup content root. */

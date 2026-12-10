@@ -2,6 +2,9 @@ package com.songguomusic.app.data.sources
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.*
 
 internal enum class NavidromeRecommendation(val title: String) {
@@ -58,9 +61,13 @@ internal suspend fun navidromeRecommendationRecords(
     val albums = request("getAlbumList2", mapOf("type" to
         if (kind == NavidromeRecommendation.DAILY) "newest" else "frequent", "size" to "5"))
         .child("albumList2").rows("album")
-    for (album in albums) {
-        val id = (album["id"] as? JsonPrimitive)?.contentOrNull ?: continue
-        records += request("getAlbum", mapOf("id" to id)).child("album").rows("song")
+    // At most five album reads run together; awaitAll retains server album order, regardless
+    // of completion order. Failure cancels siblings before the caller retries the whole load.
+    records += coroutineScope {
+        albums.take(5).mapNotNull { album ->
+            (album["id"] as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank)
+        }.map { id -> async { request("getAlbum", mapOf("id" to id)).child("album").rows("song") } }
+            .awaitAll().flatten()
     }
     // Random discovery supplements recent additions / personal favorites and frequent albums.
     records += request("getRandomSongs", mapOf("size" to if (kind == NavidromeRecommendation.DAILY) "30" else "35")).child("randomSongs").rows("song")

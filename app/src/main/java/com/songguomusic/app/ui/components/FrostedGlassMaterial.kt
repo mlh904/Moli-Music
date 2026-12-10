@@ -34,6 +34,7 @@ internal object FrostedGlassOptics {
     const val BlurDp = 20f
 
     /** 半透明底色：只压一点对比度，绝不盖成不透明黑。 */
+    // 唯一从 15eb4c7 抄下的第八轮白度：#E0E4E8 @ 0.26；不使用默认白底。
     const val LightTintAlpha = .26f
     const val DarkTintAlpha = .32f
     const val RimAlpha = .22f

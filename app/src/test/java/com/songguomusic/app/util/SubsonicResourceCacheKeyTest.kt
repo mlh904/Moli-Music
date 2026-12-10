@@ -21,4 +21,18 @@ class SubsonicResourceCacheKeyTest {
         }
         assertNull(subsonicResourceCacheKey("https://example.invalid/image.jpg"))
     }
+
+    @Test fun randomAuthRotationsReuseResourcesButNeverOtherOwnersOrQualities() {
+        val random=kotlin.random.Random(9022)
+        repeat(1000) {
+            val user="u${random.nextLong()}";val id="s${random.nextLong()}"
+            val url="https://example.invalid/rest/stream.view?id=$id&u=$user&t=${random.nextLong()}&s=${random.nextLong()}&maxBitRate=192"
+            val rotated=url.replace(Regex("([?&][ts]=)[^&]+")) { "${it.groupValues[1]}${random.nextLong()}" }
+            val key=subsonicResourceCacheKey(url)
+            assertNotNull(key);assertEquals(key,subsonicResourceCacheKey(rotated))
+            assertNotEquals(key,subsonicResourceCacheKey(url.replace("u=$user","u=other-$user")))
+            assertNotEquals(key,subsonicResourceCacheKey(url.replace("maxBitRate=192","maxBitRate=320")))
+            assertNotEquals(key,subsonicResourceCacheKey(url.replace("id=$id","id=other-$id")))
+        }
+    }
 }

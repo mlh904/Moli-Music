@@ -80,4 +80,18 @@ class EmilyVisualSettingsMigrationTest {
         assertEquals(zero, EmilyVisualSettings.fromStored(stored(zero, 2)))
         assertEquals(defaults, EmilyVisualSettings.fromStored(stored(zero, 1)))
     }
+
+    @Test fun randomCustomVisualSettingsMigrateIdempotentlyWithoutOverwritingTheMix() {
+        val random=kotlin.random.Random(9025)
+        repeat(500) {
+            val custom=EmilyVisualSettings(stageJumpStrength=.66f+random.nextFloat()*.2f,
+                cameraStrength=random.nextFloat(),depth=random.nextFloat(),
+                intensity=.4f+random.nextFloat()*.6f,pointScale=.7f+random.nextFloat()*.7f,
+                lyricScale=.8f+random.nextFloat()*.4f,particleLyrics=random.nextBoolean()).normalized()
+            val migrated=EmilyVisualSettings.fromStored(stored(custom,4))
+            assertEquals(custom,migrated)
+            assertEquals(migrated,EmilyVisualSettings.fromStored(migrated.toStored()))
+            assertFalse(EmilyVisualSettings.requiresStorageMigration(migrated.toStored()))
+        }
+    }
 }

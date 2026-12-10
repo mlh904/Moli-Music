@@ -267,7 +267,7 @@ fun AppRoot(measureHomeStartup: Boolean = true, motionSettingsReady: Boolean = t
         LocalSurfaceSource provides surfaceSource,
     ) {
         com.songguomusic.app.ui.components.GlassMaterialTheme {
-            Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
+            Box(Modifier.fillMaxSize().background(androidx.compose.material3.MaterialTheme.colorScheme.background).semantics { testTagsAsResourceId = true }) {
                 com.songguomusic.app.ui.screens.home.RetainedDailyCdSceneHost {
                     AppRootContent(measureHomeStartup, motionSettingsReady, surfaceSource, settingsPopupVisible,
                         onSettingsVisibilityChanged = { settingsPopupVisible = it })
@@ -2036,10 +2036,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                 0 -> HomeScreen(
                                     onOpenPlayer = { navigateTo(Routes.PLAYER, bodyOwner) },
                                     onOpenDaily = { source, collection, navidromeId ->
-                                        val route = if (source == MusicSource.NETEASE) Routes.recommendation(source, collection.name)
-                                            else if (source == MusicSource.NAVIDROME && collection == NeteaseRecommendationCollection.RADAR && !navidromeId.isNullOrBlank())
-                                                Routes.platformPlaylist(source.name, "server:$navidromeId:__radar__")
-                                            else Routes.recommendation(source, collection.name)
+                                        val route = recommendationRoute(source, collection, navidromeId)
                                         openCardPage(route, dailyCardSourceKey(source.name, collection.name), bodyOwner)
                                     },
                                     onOpenListeningHistory = { openCardPage(Routes.LISTENING_HISTORY, ListeningCardSourceKey, bodyOwner) },

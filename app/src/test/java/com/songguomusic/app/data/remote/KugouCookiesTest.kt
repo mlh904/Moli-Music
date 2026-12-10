@@ -89,4 +89,20 @@ class KugouCookiesTest {
         val header = kugouRequestCookie(mapOf("viptoken" to "A%2F+中🎵; B", "备注" to "资料"))
         assertEquals(mapOf("viptoken" to "A%2F+%E4%B8%AD%F0%9F%8E%B5%3B%20B"), requestFields(header))
     }
+
+    @Test fun randomQrProfilesRoundTripWithoutLeakingUnicodeOrDelimitersIntoWireHeaders() {
+        val random=kotlin.random.Random(9020)
+        repeat(500) {
+            val nickname="茉莉;=+100% 🎶/${random.nextLong()}%41"
+            val token="token+${random.nextLong()}=="
+            val fields=mapOf("userid" to "${random.nextInt(1,Int.MAX_VALUE)}", "token" to token,
+                "nickname" to nickname,"pic" to "https://example.invalid/图;片=${random.nextInt()}")
+            val saved=kugouQrSessionCookie(fields)
+            assertEquals(nickname,decodeKugouCookieValue(cookieMap(saved).getValue("nickname")))
+            val wire=requestFields(kugouRequestCookie(saved))
+            assertEquals(token,wire["token"])
+            assertFalse(wire.containsKey("nickname"));assertFalse(wire.containsKey("pic"))
+            assertTrue(kugouRequestCookie(saved).all { c -> c.code in 32..126 })
+        }
+    }
 }

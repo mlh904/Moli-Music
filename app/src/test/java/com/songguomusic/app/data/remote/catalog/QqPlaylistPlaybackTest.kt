@@ -111,4 +111,20 @@ class QqPlaylistPlaybackTest {
         }
         assertDetailRequests()
     }
+
+    @Test fun randomPlaylistAndSearchFieldsKeepTheSameFileAndDuration() {
+        val random=kotlin.random.Random(9021)
+        repeat(500) {
+            val id=random.nextInt(1,Int.MAX_VALUE)
+            val mid="003${random.nextInt(100000,999999)}AbC"
+            val file="002${random.nextInt(100000,999999)}XYZ"
+            val seconds=random.nextInt(1,7200)
+            val playlist=track("""{"songid":$id,"songmid":"$mid","songname":"Song","strMediaMid":"$file","interval":0,"playtime":$seconds}""")
+            val search=track("""{"id":$id,"mid":"$mid","name":"Song","file":{"media_mid":"$file"},"interval":$seconds}""")
+            assertEquals(search.stableKey,playlist.stableKey)
+            assertEquals(file,playlist.platformData["media_mid"])
+            assertEquals(seconds*1000L,playlist.durationMs)
+            assertEquals(search.durationMs,playlist.durationMs)
+        }
+    }
 }

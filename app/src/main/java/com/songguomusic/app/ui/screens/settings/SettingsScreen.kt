@@ -710,7 +710,7 @@ private fun SettingsTopLevelFrame(
         }
     }
     CompositionLocalProvider(LocalRootCardSlotBridge provides null, LocalGlassPanelMotion provides null,
-        LocalGlassDarkInk provides true, LocalPlaybackGlassOptics provides false) {
+        LocalPlaybackGlassOptics provides false) {
         GlassMaterialTheme(colorScheme = SettingsReferenceGlassColorScheme) {
             val cardShape = rememberDemoGlassShape(26f, .8125f)
             Box(Modifier.fillMaxSize().testTag("settings_page")) {
@@ -848,20 +848,13 @@ private fun NavidromeQualitySetting(
     val sourceKey = remember { "settings-navidrome-quality:${java.util.UUID.randomUUID()}" }
     SideEffect { visual.foreground = visual }
     LaunchedEffect(enabled) { if (!enabled) expanded = false }
-    val labels = mapOf(
-        NavidromeStreamQuality.ORIGINAL to "原品质",
-        NavidromeStreamQuality.LOSSLESS to "SQ 无损品质",
-        NavidromeStreamQuality.HQ to "HQ 高品质",
-        NavidromeStreamQuality.HIGH to "高品质",
-        NavidromeStreamQuality.STANDARD to "标准品质",
-    )
     Box(Modifier.fillMaxWidth().settingsDetailSurface(RoundedCornerShape(22.dp))) {
         Row(Modifier.fillMaxWidth().armSurfaceVisualOnTouch(visual)
             .clickable(enabled = enabled, role = Role.Button) { expanded = true }
             .padding(start = 18.dp, end = 10.dp, top = 13.dp, bottom = 13.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-            Text(labels[quality] ?: labels.getValue(NavidromeStreamQuality.ORIGINAL),
+            Text(navidromeQualityLabel(quality),
                 Modifier.testTag("settings_navidrome_quality_value_${title.hashCode()}"),
                 style = MaterialTheme.typography.bodyMedium)
             Box(Modifier.size(36.dp).surfaceControlSource(visual, listOf(sourceKey), 18.dp, embeddedIcon = true),
@@ -881,7 +874,7 @@ private fun NavidromeQualitySetting(
                             val select = { onSelect(option); expanded = false }
                             if (requestExit == null) select() else requestExit(select)
                         }).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(labels.getValue(option), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        Text(navidromeQualityLabel(option), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                         if (option == quality) Icon(Icons.Filled.Check, contentDescription = null)
                     }
                 }
@@ -917,7 +910,7 @@ private fun CacheSettingsContent(viewModel: SettingsViewModel, palette: Listenin
     val cacheEnabled by viewModel.playbackCacheEnabled.collectAsStateWithLifecycle()
     LaunchedEffect(context) {
         while (true) {
-            val (nextStats, nextAudio) = withContext(Dispatchers.IO) { readCacheStats(context) }
+            val (nextStats, nextAudio) = readCacheStats(context)
             stats = nextStats
             audio = nextAudio
             kotlinx.coroutines.delay(CacheStatsPollIntervalMs)
@@ -925,7 +918,7 @@ private fun CacheSettingsContent(viewModel: SettingsViewModel, palette: Listenin
     }
     val refresh = {
         scope.launch {
-            val (nextStats, nextAudio) = withContext(Dispatchers.IO) { readCacheStats(context) }
+            val (nextStats, nextAudio) = readCacheStats(context)
             stats = nextStats
             audio = nextAudio
         }
@@ -965,8 +958,8 @@ private fun CacheSettingsContent(viewModel: SettingsViewModel, palette: Listenin
 }
 
 /** Both readings touch the file system; callers keep them off the UI thread. */
-private fun readCacheStats(context: Context): Pair<ArtworkCacheStats, AudioCacheStats> =
-    artworkCacheStats(context) to audioCacheStats(context)
+private suspend fun readCacheStats(context: Context): Pair<ArtworkCacheStats, AudioCacheStats> =
+    readCacheStatsOffMainThread { artworkCacheStats(context) to audioCacheStats(context) }
 
 private const val CacheStatsPollIntervalMs = 5_000L
 

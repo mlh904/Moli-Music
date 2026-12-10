@@ -38,4 +38,17 @@ class UpdatePolicyVersionTest {
     fun nonNumericVersionsAreRejected() {
         UpdatePolicy.versionRank("1.2.x")
     }
+
+    @Test fun randomVersionTriplesAreReflexiveAntisymmetricAndNumericallyOrdered() {
+        val random=kotlin.random.Random(9024)
+        repeat(1000) {
+            val major=random.nextInt(0,50);val minor=random.nextInt(0,50);val patch=random.nextInt(0,50)
+            val current="$major.$minor.$patch"
+            assertFalse(UpdatePolicy.isNewerVersion(current,current))
+            for(newer in listOf("${major+1}.0.0","$major.${minor+1}.0","$major.$minor.${patch+1}")) {
+                assertTrue(UpdatePolicy.isNewerVersion(newer,current))
+                assertFalse(UpdatePolicy.isNewerVersion(current,newer))
+            }
+        }
+    }
 }
