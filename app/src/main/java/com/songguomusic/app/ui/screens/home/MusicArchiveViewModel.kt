@@ -20,6 +20,8 @@ import java.time.YearMonth
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -294,7 +296,13 @@ class MusicArchiveViewModel @Inject constructor(
                     current.includeShortListening == mutableState.value.includeShortListening &&
                     current.excludedSources == mutableState.value.excludedSources
                 ) {
-                    val projection = page.copy(tracks = tracks.distinctBy { it.reference().let { ref -> ref.trackKey to ref.accountScopeKey } })
+                    val projection = withContext(Dispatchers.Default) {
+                        page.copy(tracks = tracks.distinctBy { it.reference().let { ref -> ref.trackKey to ref.accountScopeKey } })
+                    }
+                    // Account/filter/revision can change while the background projection runs.
+                    if (request != dailyGeneration || revision != mutableState.value.dailyRevision ||
+                        current.includeShortListening != mutableState.value.includeShortListening ||
+                        current.excludedSources != mutableState.value.excludedSources) return@launch
                     dailyLoadedRevision[date] = revision
                     mutableState.update { it.copy(dailyTracks = it.dailyTracks + (date to projection)) }
                     touchDaily(date)

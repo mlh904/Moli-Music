@@ -19,6 +19,9 @@ import com.songguomusic.app.data.prefs.recentQueueSourceKey
 import com.songguomusic.app.data.prefs.RecommendationLayoutRepository
 import com.songguomusic.app.data.prefs.RecommendationProvider
 import com.songguomusic.app.data.remote.NeteaseAccountRepository
+import com.songguomusic.app.data.remote.AccountScopedCatalog
+import com.songguomusic.app.data.remote.RemotePlaylist
+import com.songguomusic.app.data.remote.PlatformPlaylist
 import com.songguomusic.app.data.remote.PlatformAccountRepository
 import com.songguomusic.app.data.remote.RemoteMusicRepository
 import com.songguomusic.app.data.remote.DailyRecommendationRefresh
@@ -45,6 +48,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.filterNotNull
@@ -66,6 +70,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -79,6 +84,35 @@ internal data class HomeRecentPlayback(
 )
 
 internal data class HomeBrowsingSource(val key: String?)
+
+private data class HomeRecentProjectionInput(
+    val localSongs: List<Song>?,
+    val sessions: List<RecentSession>?,
+    val current: PlaybackSessionRepository.Session?,
+    val accountOwners: Map<String, String?>,
+    val neteaseCatalog: AccountScopedCatalog<RemotePlaylist>,
+    val platformCatalogs: Map<MusicSource, AccountScopedCatalog<PlatformPlaylist>>,
+    val pluginCovers: Map<String, String?>,
+)
+
+/** A recent queue may borrow a cover only from its captured catalogue and recorded owner. */
+internal fun recentPlaylistCover(
+    key: String, owner: String?, netease: AccountScopedCatalog<RemotePlaylist>,
+    platforms: Map<MusicSource, AccountScopedCatalog<PlatformPlaylist>>,
+): String? {
+    val source = key.substringBefore(':')
+    val accountId = owner?.takeIf { it.startsWith("builtin:$source|account:") }
+        ?.removePrefix("builtin:$source|account:") ?: return null
+    val id = key.substringAfter(':', "").takeIf(String::isNotBlank) ?: return null
+    return when (source) {
+        MusicSource.NETEASE.name -> id.toLongOrNull()?.let { numeric ->
+            netease.forAccount(accountId).firstOrNull { it.id == numeric }?.coverUrl
+        }
+        MusicSource.QQ.name, MusicSource.KUGOU.name, MusicSource.QISHUI.name ->
+            platforms[MusicSource.valueOf(source)]?.forAccount(accountId)?.firstOrNull { it.id == id }?.artworkUrl
+        else -> null
+    }?.takeIf(String::isNotBlank)
+}
 
 /** Playback labels are user-visible names. Only actual snapshots and playlist keys prove provenance. */
 internal fun recentPlaybackSourceKey(session: RecentSession, pluginIdForPlaylist: (String) -> String?): String? {
@@ -305,17 +339,32 @@ class HomeViewModel @Inject constructor(
     internal val recentPlayback: StateFlow<List<HomeRecentPlayback>> =
         combine(allSongs, recentSessions, lastSession,
             neteaseAccountRepository.playlistCatalog, platformAccountRepository.playlistCatalog) { all, sessions, current, _, _ ->
+            // PlayerController owns its mutable account map on Main. Capture only the few
+            // representative owners here before sending complete queue/list projections away.
+            val owners = (sessions.orEmpty().mapNotNull { it.songs.firstOrNull() } +
+                listOfNotNull(current?.songs?.firstOrNull()))
+                .associate { it.stableKey to playerController.recentAccountOwner(it) }
+            val pluginCovers = (sessions.orEmpty().mapNotNull { it.playlistKey } + listOfNotNull(current?.playlistKey))
+                .filter { it.startsWith("PLUGIN:") }.distinct().associateWith { key ->
+                    platformAccountRepository.cachedPlaylist(MusicSource.PLUGIN, key.substringAfter(':'))?.artworkUrl
+                }
+            HomeRecentProjectionInput(all, sessions, current, owners,
+                neteaseAccountRepository.cachedPlaylistCatalog(), platformAccountRepository.cachedPlaylistCatalogs(), pluginCovers)
+        }.mapLatest { input -> withContext(Dispatchers.Default) {
+            val (all, sessions, current, owners, neteaseCatalog, platformCatalogs, pluginCovers) = input
             val needsLegacy = sessions.orEmpty().any { s -> needsLegacyHistoryLookup(s.songIds.size, s.songs.size, s.index) }
-            if (!canPublishRecentProjection(sessions != null, needsLegacy, all != null)) return@combine null
-            val byId = all.orEmpty().associateBy { it.id }
+            if (!canPublishRecentProjection(sessions != null, needsLegacy, all != null)) return@withContext null
+            val byId = if (needsLegacy) all.orEmpty().associateBy { it.id } else emptyMap()
             recentWithSavedQueue(sessions.orEmpty(), current, pluginAppRepository::pluginIdForPlaylist).map { recent ->
                 val recovered = if (recent.songs.isEmpty() && recent.playlistKey?.startsWith("LOCAL:") == true) {
                     val known = recent.songIds.mapNotNull(byId::get)
                     if (known.size == recent.songIds.size) recent.copy(songs = known) else recent
                 } else recent
                 val session = recentPlaylistSession(recovered, current) { key ->
-                    if (recent.accountOwner != null && recentSessionBelongsToCurrentAccount(recovered, playerController::recentAccountOwner))
-                        cachedRecentPlaylistCover(key) else null
+                    if (recent.accountOwner != null && recentSessionBelongsToCurrentAccount(recovered) { owners[it.stableKey] })
+                        if (key.startsWith("PLUGIN:")) pluginCovers[key] else
+                            recentPlaylistCover(key, recent.accountOwner, neteaseCatalog, platformCatalogs)
+                    else null
                 }
                 val playlistCover = session.playlistArtworkUrl?.takeIf(String::isNotBlank)
                 val representative = if (playlistCover != null) null else {
@@ -329,21 +378,11 @@ class HomeViewModel @Inject constructor(
                     recentPlaybackSourceKey(session, pluginAppRepository::pluginIdForPlaylist),
                 )
             }
-        }.filterNotNull().combine(playerController.recentAccountRevision) { entries, _ ->
+        } }.filterNotNull().combine(playerController.recentAccountRevision) { entries, _ ->
             entries.filter { recentSessionBelongsToCurrentAccount(it.session, playerController::recentAccountOwner) }
         }
             .onEach { contentLoaded(HomeContentPart.RECENT) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
-    private fun cachedRecentPlaylistCover(key: String): String? {
-        val id = key.substringAfter(':', "").takeIf(String::isNotBlank) ?: return null
-        return when (val source = MusicSource.entries.firstOrNull { it.name == key.substringBefore(':') }) {
-            MusicSource.NETEASE -> id.toLongOrNull()?.let(neteaseAccountRepository::cachedPlaylist)?.coverUrl
-            MusicSource.KUGOU, MusicSource.QQ, MusicSource.QISHUI, MusicSource.PLUGIN ->
-                platformAccountRepository.cachedPlaylist(source, id)?.artworkUrl
-            else -> null
-        }?.takeIf(String::isNotBlank)
-    }
 
 
     internal fun setPluginHomeSurfaceActive(owner: Any, active: Boolean) {
@@ -388,7 +427,19 @@ class HomeViewModel @Inject constructor(
                     pluginHomeState.value = PluginHomeState()
                     return@collectLatest
                 }
-                if (!visible) return@collectLatest
+                if (!visible) {
+                    // Disk preparation is independent from foreground network admission. Keep
+                    // a matching local snapshot ready before the user starts the next transition.
+                    try {
+                        val cached = pluginAppRepository.cachedHomeSnapshot(source)
+                        if (cached != null) pluginHomeState.value = PluginHomeState(source.id, source.scope, cached.value,
+                            contentHash = source.contentHash,
+                            refreshState = com.songguomusic.app.data.cache.MetadataRefreshState(
+                                updatedAtMs = cached.updatedAtMs, isCached = true))
+                    } catch (cancelled: CancellationException) { throw cancelled
+                    } catch (_: Exception) { /* The visible refresh handles actual errors. */ }
+                    return@collectLatest
+                }
                 val previous = pluginHomeState.value
                 val retained = previous.cards.takeIf { previous.pluginId == source.id && previous.scope == source.scope &&
                     previous.contentHash == source.contentHash }.orEmpty()

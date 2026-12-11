@@ -32,9 +32,9 @@ internal class LegacyArtworkCacheImporter(
     private val indexLock = Any()
     @Volatile private var index: Index? = null
 
-    fun hasLegacyJournal(): Boolean {
-        val dir = legacyDirectory ?: return false
-        return File(dir, "journal").isFile
+    suspend fun hasLegacyJournal(): Boolean = withContext(Dispatchers.IO) {
+        val dir = legacyDirectory ?: return@withContext false
+        File(dir, "journal").isFile
     }
 
     /** True means a destination entry is now available; never returns a live stream. */

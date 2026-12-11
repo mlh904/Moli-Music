@@ -397,6 +397,10 @@ class NeteaseAccountRepository @Inject constructor(
     fun cachedPlaylist(playlistId: Long): RemotePlaylist? =
         playlistCache.value.firstOrNull { it.id == playlistId }
 
+    internal fun cachedPlaylistCatalog(): AccountScopedCatalog<RemotePlaylist> = synchronized(playlistAccountGuard) {
+        AccountScopedCatalog(playlistCacheAccountId?.toString(), playlistCache.value)
+    }
+
     fun peekCachedPlaylistSongs(playlistId: Long): Pair<RemotePlaylist?, List<Song>>? {
         val accountId = synchronized(playlistAccountGuard) { playlistCacheAccountId } ?: return null
         return playlistSongsCache.get(playlistId)?.takeIf { it.accountId == accountId }?.value

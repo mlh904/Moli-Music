@@ -1460,6 +1460,15 @@ class PlatformAccountRepository @Inject constructor(
         } == true
     }
 
+    internal fun cachedPlaylistCatalogs(): Map<MusicSource, AccountScopedCatalog<PlatformPlaylist>> = synchronized(metadataGuard) {
+        playlistCache.value.filterKeys { it != MusicSource.PLUGIN }.mapValues { (source, rows) ->
+            val owner = if (source == MusicSource.NAVIDROME) {
+                rows.firstOrNull()?.platformData?.get("dataSourceId")
+            } else metadataOwners[source]?.accountId
+            AccountScopedCatalog(owner, rows)
+        }
+    }
+
     suspend fun loadCollectionPage(source: MusicSource, artists: Boolean, offset: Int,
         expectedOwner: String? = null): com.songguomusic.app.data.model.AccountCollectionPage {
         if (source == MusicSource.NAVIDROME) {

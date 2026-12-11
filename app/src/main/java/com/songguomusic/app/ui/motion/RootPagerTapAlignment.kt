@@ -93,22 +93,39 @@ internal fun rootPagerTapDistance(
     return (offsetDistanceInPages.toDouble() * stride.toDouble()).toFloat().takeIf { it.isFinite() }
 }
 
-/** A tab command replaces the viewport immediately; drag/release physics use their own path. */
+/** A short native slide. Drag/release physics keep their separate spring and velocity path. */
 @OptIn(ExperimentalFoundationApi::class)
 internal suspend fun moveRootPagerToTab(
     pager: PagerState,
     targetPage: Int,
+    motion: SongMotionScheme,
 ) {
     if (targetPage !in 0 until pager.pageCount) return
     withRootPagerUserScrollOwnership(pager) {
-        // Use the existing UserInput mutation so a trailing fling cannot replace this tap.
-        // Snapping inside it also avoids painting intervening pages during a distant tab jump.
+        val distance = rootPagerTapDistance(
+            pager.getOffsetDistanceInPages(targetPage), pager.layoutInfo.pageSize, pager.layoutInfo.pageSpacing,
+        ) ?: return@withRootPagerUserScrollOwnership
+        with(pager) { updateTargetPage(targetPage) }
+        if (motion.spatialMotionEnabled && abs(distance) > .5f &&
+            !com.songguomusic.app.diagnostics.RenderAblation.omits(
+                com.songguomusic.app.diagnostics.RenderAblation.Factor.PAGER)) {
+            // A fixed duration also bounds distant tab requests. No alpha/crossfade layer is
+            // involved: Pager places the opaque pages beside each other throughout the slide.
+            var consumed = 0f
+            animate(0f, distance, animationSpec = tween<Float>(
+                durationMillis = motion.durationMillis(RootTabSlideMillis), easing = FastOutSlowInEasing,
+            )) { value, _ -> consumed += scrollBy(value - consumed) }
+        }
+        // Finish within the same UserInput owner; a superseded animation is cancelled before
+        // reaching this point and therefore cannot snap back over a newer selection.
         with(pager) {
             updateCurrentPage(targetPage, 0f)
             updateTargetPage(targetPage)
         }
     }
 }
+
+internal const val RootTabSlideMillis = 220
 
 /** Continue a movement using the Pager mutation already owned by the caller. */
 @OptIn(ExperimentalFoundationApi::class)

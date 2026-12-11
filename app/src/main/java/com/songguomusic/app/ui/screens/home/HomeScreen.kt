@@ -149,6 +149,7 @@ fun HomeScreen(
     onSearchVisibilityChanged: (Boolean) -> Unit = {},
     isPageActive: Boolean = true,
     isBackdropExposed: Boolean = isPageActive,
+    dataWorkActive: Boolean = isPageActive,
     onOpenImmersive: () -> Unit = {},
     onOpenMusicLibrary: () -> Unit = {},
     accountViewModel: MineViewModel = hiltViewModel(),
@@ -159,17 +160,17 @@ fun HomeScreen(
     browseBottomPadding: (() -> Dp)? = null,
 ) {
     val pluginSurfaceOwner = remember(viewModel) { Any() }
-    LifecycleResumeEffect(viewModel, isPageActive, isBackdropExposed) {
-        // A visible sampled underlay is still a real display consumer even after
-        // input ownership moves to an overlay. Each Root projection owns its lease.
-        viewModel.setPluginHomeSurfaceActive(pluginSurfaceOwner, isPageActive || isBackdropExposed)
+    LifecycleResumeEffect(viewModel, dataWorkActive) {
+        // Root admits background refresh after the page transition has settled. A sampled
+        // underlay can continue drawing its held cards without starting another data load.
+        viewModel.setPluginHomeSurfaceActive(pluginSurfaceOwner, dataWorkActive)
         onPauseOrDispose {
             viewModel.setPluginHomeSurfaceActive(pluginSurfaceOwner, false)
         }
     }
     val readiness by viewModel.contentReadiness.collectAsStateWithLifecycle()
     val browsingSource by viewModel.browsingSource.collectAsStateWithLifecycle()
-    val neteaseHomeActive = isPageActive && browsingSource?.let { it.key == null || it.key == "builtin:NETEASE" } == true
+    val neteaseHomeActive = dataWorkActive && browsingSource?.let { it.key == null || it.key == "builtin:NETEASE" } == true
     LifecycleResumeEffect(viewModel, neteaseHomeActive) {
         if (neteaseHomeActive) viewModel.recheckNeteaseRecommendations()
         onPauseOrDispose { }

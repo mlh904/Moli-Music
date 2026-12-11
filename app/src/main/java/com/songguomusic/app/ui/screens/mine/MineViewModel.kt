@@ -125,7 +125,7 @@ class MineViewModel @Inject constructor(
 
     val localPlaylistSongCounts: StateFlow<Map<Long, Int>> = playlistRepository.playlistSongCounts
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
-    val localSongCount = MutableStateFlow(0)
+    val localSongCount = MutableStateFlow(musicRepository.cachedSongs()?.size ?: 0)
 
     val neteaseSession: StateFlow<NeteaseSession?> = neteaseAccountRepository.session
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -140,6 +140,8 @@ class MineViewModel @Inject constructor(
     val platformQrTicket = MutableStateFlow<PlatformQrLoginTicket?>(null)
     val platformQrStatus = MutableStateFlow("")
     val platformPlaylists = MutableStateFlow<Map<MusicSource, List<PlatformPlaylist>>>(emptyMap())
+    internal fun cachedNeteaseCatalog() = neteaseAccountRepository.cachedPlaylistCatalog()
+    internal fun cachedPlatformCatalogs() = platformAccountRepository.cachedPlaylistCatalogs()
     val platformPlaylistLoading = MutableStateFlow<Set<MusicSource>>(emptySet())
     val notice = MutableStateFlow<String?>(null)
     val qqSession: StateFlow<PlatformSession?> = platformAccountRepository.session(MusicSource.QQ)
@@ -175,7 +177,7 @@ class MineViewModel @Inject constructor(
                     previousIdentity = identity
                 }
                 updateAccountVisibility()
-                if (libraryPageActive) loadPluginLibrary()
+                if (libraryPageActive) loadPluginLibrary() else restorePluginLibraryCache()
             }
         }
         viewModelScope.launch {
@@ -288,6 +290,24 @@ class MineViewModel @Inject constructor(
                     }
             }
         }
+    }
+
+    /** Hidden page preparation may read its account-scoped disk seed, but never invokes a plugin. */
+    private suspend fun restorePluginLibraryCache() {
+        val source = activePluginSource.value ?: return
+        val category = mutablePluginCategory.value
+        val generation = pluginLibraryGeneration
+        try {
+            val cached = pluginAppRepository.cachedLibrarySnapshot(source, category) ?: return
+            if (!libraryPageActive && generation == pluginLibraryGeneration &&
+                activePluginSource.value?.let { it.id == source.id && it.scope == source.scope && it.contentHash == source.contentHash } == true &&
+                mutablePluginCategory.value == category) {
+                mutablePluginLibraryState.value = PluginLibraryState(source.id, source.scope, category,
+                    entries = cached.value, contentHash = source.contentHash,
+                    refreshState = MetadataRefreshState(updatedAtMs = cached.updatedAtMs, isCached = true))
+            }
+        } catch (cancelled: CancellationException) { throw cancelled
+        } catch (_: Exception) { /* Passive disk restoration is retried by the visible refresh. */ }
     }
 
     /** Called for the actual/entering pager page, never merely because it was precomposed. */

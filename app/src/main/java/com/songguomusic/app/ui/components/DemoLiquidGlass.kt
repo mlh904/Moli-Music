@@ -572,14 +572,16 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
     }
     val requested = parameters ?: (if (LocalPlaybackGlassOptics.current) playbackGlassParameters() else null)
         ?: LocalGlassConfiguration.current?.effective(LocalGlassComponent.current) ?: GlassParameters()
+    val materialMode = LocalLiquidGlassMaterialMode.current
     val component = LocalGlassComponent.current
     val neutralBodyProtection = !preserveBackdropColor && Build.VERSION.SDK_INT >= 33 &&
         SharedGlassSurfacePolicy.applies(component, nested, opticalProfile, Build.VERSION.SDK_INT)
-    val p = remember(requested, component, role, nested, opticalProfile, readingSurface, readingSurfaceBlurDp) {
+    val p = remember(requested, component, role, nested, opticalProfile, readingSurface, readingSurfaceBlurDp, materialMode) {
         val projected = SharedGlassSurfacePolicy.project(requested, component, role, nested, opticalProfile, Build.VERSION.SDK_INT)
-        if (readingSurface && projected.material == GlassMaterial.REGULAR && projected.blurDp < readingSurfaceBlurDp) {
+        val readingParameters = if (readingSurface && projected.material == GlassMaterial.REGULAR && projected.blurDp < readingSurfaceBlurDp) {
             projected.copy(blurDp = readingSurfaceBlurDp)
         } else projected
+        PersonalizationGlassAppearance.project(readingParameters, materialMode)
     }
     val source = LocalGlassBackgroundBackdrop.current
     val reveal = LocalGlassReveal.current

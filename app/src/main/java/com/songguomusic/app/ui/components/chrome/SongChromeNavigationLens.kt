@@ -93,6 +93,7 @@ import com.songguomusic.app.ui.components.SoftLiquidPearlWhite
 import com.songguomusic.app.ui.components.clearLiquidGlass
 import com.songguomusic.app.ui.components.LocalLiquidGlassMaterialMode
 import com.songguomusic.app.ui.components.PlayerMenuMaterialMode
+import com.songguomusic.app.ui.components.PersonalizationGlassAppearance
 import com.songguomusic.app.ui.components.frostedGlass
 import com.songguomusic.app.ui.glass.GlassRenderRole
 import com.songguomusic.app.ui.glass.GlassTabItem
@@ -115,11 +116,18 @@ internal fun Modifier.songChromeNavigationBody(
     accountFusion: (() -> AccountCardFusion?)? = null,
     archiveConsumer: ArchiveRimConsumer? = null,
     frostedDarkInk: Boolean? = null,
+    glassDark: Boolean? = null,
+    efficientFill: Color? = null,
 ): Modifier = then(
     if (Build.VERSION.SDK_INT >= 31) Modifier.songChromePlaybackMaterial(
         shape, thickness = thickness, accountFusion = accountFusion, archiveConsumer = archiveConsumer,
         frostedDarkInk = frostedDarkInk,
-    ) else if (frostedDarkInk != null) Modifier.composed {
+        glassDark = glassDark, efficientFill = efficientFill,
+    ) else if (glassDark == true && efficientFill != null) {
+        // API 26–30 has no backdrop blur. Retain its live clear sample and add
+        // only the root Glass coat, including when the source is not ready.
+        Modifier.clearLiquidGlass(shape, role = GlassRenderRole.CONTROL).background(efficientFill, shape)
+    } else if (frostedDarkInk != null) Modifier.composed {
         // Older systems keep the same tint-only BASIC fallback with the root
         // dock's explicit ink. Other materials and default callers stay as before.
         if (LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC)
@@ -208,8 +216,9 @@ internal fun SongChromeNavigationLens(
         modifier = modifier,
         trailingSettings = trailingSettings,
         itemTestTag = { "chrome_tab_${destinations[it].name.lowercase()}" },
-        // Only the bottom navigation shell has fixed dark frosted glass. Local
-        // tab rows, the selection lens and the account button retain their look.
+        // The root selection has its own recorded inner body and fallback. Keep
+        // its Glass appearance independent of the theme as well as the shell.
+        rootGlassSelection = true,
         frostedBackgroundDarkInk = false,
     )
 }
@@ -235,6 +244,7 @@ internal fun SongChromeNavigationLens(
     itemContent: (@Composable (Int, Color) -> Unit)? = null,
     followPageSelection: Boolean = false,
     frostedBackgroundDarkInk: Boolean? = null,
+    rootGlassSelection: Boolean = false,
 ) {
     require(items.isNotEmpty() && selectedIndex in items.indices)
     val policy = LocalSongMotion.current
@@ -269,7 +279,12 @@ internal fun SongChromeNavigationLens(
     var touch by remember { mutableStateOf(Offset.Zero) }
     var touchedTab by remember { mutableIntStateOf(-1) }
     // 毛玻璃模式下不录选中镜头的副本；选中体与底栏一样是磨砂玻璃。
-    val frosted = LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC
+    val materialMode = LocalLiquidGlassMaterialMode.current
+    val frosted = materialMode == PlayerMenuMaterialMode.BASIC
+    val darkGlassSelection = rootNavigationUsesDarkGlassSelection(rootGlassSelection, materialMode)
+    val selectionDark = darkGlassSelection || (material?.dark ?: LocalSongChromeDark.current)
+    val selectionTint = navigationSelectionGlassTint(rootGlassSelection, materialMode, selectionDark)
+    val glassOpacityScale = PersonalizationGlassAppearance.opacityScale(materialMode)
     val elastic = policy.spatialMotionEnabled && material?.quality != SongChromeQuality.Efficient
     val tapFeedbackIndex: (() -> Int)? = if (followPageSelection) ({ if (elastic) touchedTab else -1 }) else null
     val recordSelection = material != null && material.quality != SongChromeQuality.Efficient && !fullyCompact
@@ -463,7 +478,9 @@ internal fun SongChromeNavigationLens(
                     }
                     .songChromeNavigationBody(NavigationCapsule, thickness = thickness,
                         accountFusion = { outerContour }, archiveConsumer = ArchiveRimConsumer.Dock,
-                        frostedDarkInk = frostedBackgroundDarkInk))
+                        frostedDarkInk = frostedBackgroundDarkInk,
+                        glassDark = true.takeIf { darkGlassSelection },
+                        efficientFill = selectionTint.takeIf { darkGlassSelection }))
             } else {
                 val outerGlassRebound = if (followPageSelection && elastic) Modifier.graphicsLayer {
                     val expanded = 1f - chromeSmoothPhase(currentCollapse(), .12f, .84f)
@@ -480,7 +497,9 @@ internal fun SongChromeNavigationLens(
                 Box(Modifier.fillMaxSize().then(outerGlassRebound)
                     .songChromeNavigationBody(NavigationCapsule, thickness = thickness,
                         archiveConsumer = ArchiveRimConsumer.Dock,
-                        frostedDarkInk = frostedBackgroundDarkInk).clip(NavigationCapsule))
+                        frostedDarkInk = frostedBackgroundDarkInk,
+                        glassDark = true.takeIf { darkGlassSelection },
+                        efficientFill = selectionTint.takeIf { darkGlassSelection }).clip(NavigationCapsule))
             }
 
             NavigationItems(selectedIndex, items, itemTestTag, itemContent, collapse, verticalCollapse, compact, enabled, expandedWidthPx,
@@ -496,23 +515,25 @@ internal fun SongChromeNavigationLens(
                     modifier = Modifier.alpha(0f).layerBackdrop(tabsBackdrop)
                         .readyNavigationSource(material.source)
                         .chromeReferenceGlass(material.source.forArchiveRimConsumer(ArchiveRimConsumer.Replica),
-                            material.quality, material.dark, NavigationCapsule,
+                            material.quality, selectionDark, NavigationCapsule,
                             ChromeMaterialRole.Navigation, renderEdges = false,
                             appearancePolicy = material.appearancePolicy, protectForeground = false,
-                            surfaceTint = { Color.White.copy(alpha = (if (material.dark) .14f else .65f) *
+                            surfaceOpacityScale = glassOpacityScale,
+                            surfaceTint = { selectionTint.copy(alpha = selectionTint.alpha *
                                 (1f - chromeSmoothPhase(collapse()))) })
                         .clip(NavigationCapsule))
             }
 
             val lensOptics = if (fullyCompact) Modifier else if (recordSelection && selectionBackdrop != null && material != null)
                 Modifier.readyNavigationSource(material.source)
-                .chromeReferenceGlass(selectionBackdrop, material.quality, material.dark, NavigationCapsule,
+                .chromeReferenceGlass(selectionBackdrop, material.quality, selectionDark, NavigationCapsule,
                     ChromeMaterialRole.Lens, appearancePolicy = material.appearancePolicy, protectForeground = false,
+                    surfaceOpacityScale = glassOpacityScale,
                     thickness = { .63f + .88f * motion.pressProgress.coerceIn(0f, 1f) +
                         .10f * abs(tanh(motion.velocity / 5f)) })
             else if (frosted) Modifier.frostedGlass(NavigationCapsule)
             else Modifier.clip(NavigationCapsule)
-                .background(Color.White.copy(alpha = if (LocalSongChromeDark.current) .14f else .65f))
+                .background(selectionTint)
             Box(Modifier.fillMaxSize().testTag("chrome_navigation_lens")
                 .graphicsLayer {
                     alpha = 1f - chromeSmoothPhase(collapse(), .12f, .84f)

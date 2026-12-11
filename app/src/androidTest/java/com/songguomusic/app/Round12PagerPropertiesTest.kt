@@ -12,6 +12,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.withFrameNanos
@@ -25,8 +26,10 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.songguomusic.app.ui.motion.ProgressivePagerPage
+import com.songguomusic.app.ui.motion.SongMotionScheme
 import com.songguomusic.app.ui.motion.moveRootPagerToTab
 import com.songguomusic.app.ui.motion.rememberRootPagerPreparedRadius
+import com.songguomusic.app.ui.motion.rememberRootPageDataWorkPage
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -41,26 +44,31 @@ import org.junit.runner.RunWith
 /** Real Pager/layout/draw checks; these deliberately make no device performance claims. */
 @RunWith(AndroidJUnit4::class)
 class Round12PagerPropertiesTest {
-    @Test fun idlePreparationKeepsEveryTargetMountedAndTabJumpsPaintOnlyItsOpaquePage() {
+    @Test fun idlePreparationReusesBodiesAndShortTabSlidesSettleWithoutBlendedPixels() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val prepare = mutableStateOf(false)
         val mounted = AtomicIntegerArray(4)
         val measured = Collections.synchronizedSet(mutableSetOf<Int>())
         val frames = Collections.synchronizedList(mutableListOf<Pair<Int, Float>>())
         val observe = AtomicBoolean(false)
+        val targetWorkStartedDuringTravel = AtomicBoolean(false)
         val colors = listOf(Color.Red, Color.Green, Color.Blue, Color.Yellow)
         lateinit var pager: PagerState
+        lateinit var dataWorkPage: State<Int>
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 activity.setContent {
                     MaterialTheme {
                         val state = rememberPagerState { 4 }
-                        SideEffect { pager = state }
+                        val refreshPage = rememberRootPageDataWorkPage(state)
+                        SideEffect { pager = state; dataWorkPage = refreshPage }
                         val radius by rememberRootPagerPreparedRadius(state, prepare.value,
                             hasHorizontalTouch = { false }, sceneRevision = { 0L })
                         HorizontalPager(state = state, beyondViewportPageCount = radius,
                             modifier = Modifier.fillMaxSize().drawWithContent {
                                 if (observe.get()) frames.add(state.currentPage to state.currentPageOffsetFraction)
+                                if (observe.get() && state.isScrollInProgress && refreshPage.value == state.targetPage)
+                                    targetWorkStartedDuringTravel.set(true)
                                 drawContent()
                             }) { page ->
                             ProgressivePagerPage(state, page, allowDeferredMount = true,
@@ -100,7 +108,7 @@ class Round12PagerPropertiesTest {
                     observe.set(true)
                     activity.lifecycleScope.launch {
                         try {
-                            moveRootPagerToTab(pager, target)
+                            moveRootPagerToTab(pager, target, SongMotionScheme())
                             assertEquals(target, pager.currentPage)
                             assertEquals(target, pager.settledPage)
                             assertEquals(target, pager.targetPage)
@@ -111,7 +119,7 @@ class Round12PagerPropertiesTest {
                     }
                 }
                 assertTrue("Tab request timed out", completed.await(3, TimeUnit.SECONDS))
-                failure.get()?.let { throw AssertionError("Tab did not complete atomically", it) }
+                failure.get()?.let { throw AssertionError("Tab slide did not complete", it) }
                 instrumentation.waitForIdleSync()
                 val screenshot = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
                 try {
@@ -125,10 +133,35 @@ class Round12PagerPropertiesTest {
                 observe.set(false)
                 val painted = synchronized(frames) { frames.toList() }
                 assertTrue("Need at least one real drawn frame", painted.isNotEmpty())
-                assertTrue("Tab must not paint old/intermediate pages or fractional travel: $painted",
-                    painted.all { it.first == target && it.second == 0f })
+                assertTrue("An enabled tab animation must draw fractional travel, not hard cut: $painted",
+                    painted.any { kotlin.math.abs(it.second) > .001f })
+                assertEquals("The final frame must be fully aligned", target to 0f, painted.last())
+                assertFalse("Target refresh must wait for travel to finish", targetWorkStartedDuringTravel.get())
+                val refreshDeadline = SystemClock.uptimeMillis() + 3_000
+                var refreshPage = -1
+                do {
+                    instrumentation.runOnMainSync { refreshPage = dataWorkPage.value }
+                    if (refreshPage != target) SystemClock.sleep(10)
+                } while (refreshPage != target && SystemClock.uptimeMillis() < refreshDeadline)
+                assertEquals("Refresh must resume after settling", target, refreshPage)
                 (0..3).forEach { assertEquals("Tab must reuse its prepared body", 1, mounted.get(it)) }
             }
+
+            // Respect an explicit animation-off policy without changing gesture animation specs.
+            val reduced = CountDownLatch(1)
+            scenario.onActivity { activity ->
+                frames.clear()
+                observe.set(true)
+                activity.lifecycleScope.launch {
+                    moveRootPagerToTab(pager, 0, SongMotionScheme(systemDurationScale = 0f))
+                    reduced.countDown()
+                }
+            }
+            assertTrue("Reduced motion request timed out", reduced.await(3, TimeUnit.SECONDS))
+            instrumentation.waitForIdleSync()
+            observe.set(false)
+            assertTrue("Animation-off policy must align directly",
+                synchronized(frames) { frames.isNotEmpty() && frames.all { it == (0 to 0f) } })
 
             // A pending native fling may not resume after the deliberately selected tab.
             val interrupted = CountDownLatch(1)
@@ -138,7 +171,7 @@ class Round12PagerPropertiesTest {
                     try {
                         val fling = launch { pager.animateScrollToPage(3, animationSpec = tween(1_000)) }
                         repeat(2) { withFrameNanos { } }
-                        moveRootPagerToTab(pager, 0)
+                        moveRootPagerToTab(pager, 0, SongMotionScheme())
                         repeat(3) { withFrameNanos { } }
                         assertTrue("Tab must cancel the previous native fling", fling.isCancelled)
                         assertEquals(0, pager.currentPage)
@@ -149,6 +182,26 @@ class Round12PagerPropertiesTest {
             }
             assertTrue("Fling interruption timed out", interrupted.await(3, TimeUnit.SECONDS))
             failure.get()?.let { throw AssertionError("A trailing fling replaced the selected tab", it) }
+
+            val superseded = CountDownLatch(1)
+            failure.set(null)
+            scenario.onActivity { activity ->
+                activity.lifecycleScope.launch {
+                    try {
+                        val oldTab = launch { moveRootPagerToTab(pager, 3, SongMotionScheme()) }
+                        repeat(2) { withFrameNanos { } }
+                        moveRootPagerToTab(pager, 1, SongMotionScheme())
+                        assertTrue("A newer tab must cancel the old tab animation", oldTab.isCancelled)
+                        repeat(5) { withFrameNanos { } }
+                        assertEquals("A superseded tab must never snap back", 1, pager.settledPage)
+                        assertEquals(1, pager.targetPage)
+                        assertEquals(0f, pager.currentPageOffsetFraction, 0f)
+                    } catch (error: Throwable) { failure.set(error) }
+                    finally { superseded.countDown() }
+                }
+            }
+            assertTrue("Rapid tab replacement timed out", superseded.await(3, TimeUnit.SECONDS))
+            failure.get()?.let { throw AssertionError("A superseded tab regained ownership", it) }
         }
     }
 }

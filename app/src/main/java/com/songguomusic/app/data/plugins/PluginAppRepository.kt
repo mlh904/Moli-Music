@@ -16,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*
 
@@ -197,12 +198,24 @@ class PluginAppRepository @Inject constructor(
 
     suspend fun home(source: PluginAppSource, force: Boolean = false): List<PluginHomeCard> = homeSnapshot(source, force).value
 
-    suspend fun homeSnapshot(source: PluginAppSource, force: Boolean = false): MetadataSnapshot<List<PluginHomeCard>> {
-        val current = checkedSource(source)
+    suspend fun homeSnapshot(source: PluginAppSource, force: Boolean = false): MetadataSnapshot<List<PluginHomeCard>> =
+        withContext(Dispatchers.Default) { homeSnapshotValue(source, force, cachedOnly = false) }
+
+    internal suspend fun cachedHomeSnapshot(source: PluginAppSource): MetadataSnapshot<List<PluginHomeCard>>? =
+        withContext(Dispatchers.Default) {
+            try { homeSnapshotValue(source, force = false, cachedOnly = true) }
+            catch (_: MissingCachedSnapshot) { null }
+        }
+
+    private class MissingCachedSnapshot : RuntimeException()
+
+    private suspend fun homeSnapshotValue(source: PluginAppSource, force: Boolean, cachedOnly: Boolean): MetadataSnapshot<List<PluginHomeCard>> {
+        val current = if (cachedOnly) source.also(::checkScope) else checkedSource(source)
         val cards = mutableListOf<PluginHomeCard>()
         var updatedAt: Long? = null
         if ("home" in current.capabilities) {
-            val snapshot = homePayloadSnapshot(current, force)
+            val snapshot = if (cachedOnly) snapshots.cachedSnapshot(snapshotKey(current, "home"))
+                ?: throw MissingCachedSnapshot() else homePayloadSnapshot(current, force)
             val payload = snapshot.value
             updatedAt = snapshot.updatedAtMs
             val root = payload as? JsonObject ?: JsonObject(emptyMap())
@@ -241,7 +254,7 @@ class PluginAppRepository @Inject constructor(
                 if (method in current.capabilities) cards += PluginHomeCard(collection(current, method, name = title))
             }
             if ("playlists" in current.capabilities) {
-                val directory = playlistDirectorySnapshot(current, force)
+                val directory = playlistDirectorySnapshotValue(current, force, cachedOnly)
                 updatedAt = updatedAt?.let { minOf(it, directory.updatedAtMs) } ?: directory.updatedAtMs
                 directory.value.filterNot(PlatformPlaylist::favorite).forEach { playlist ->
                     cards += PluginHomeCard(playlist)
@@ -268,12 +281,18 @@ class PluginAppRepository @Inject constructor(
     suspend fun playlistDirectory(source: PluginAppSource, force: Boolean = false): List<PlatformPlaylist> =
         playlistDirectorySnapshot(source, force).value
 
-    suspend fun playlistDirectorySnapshot(source: PluginAppSource, force: Boolean = false): MetadataSnapshot<List<PlatformPlaylist>> {
-        val current = checkedSource(source)
+    suspend fun playlistDirectorySnapshot(source: PluginAppSource, force: Boolean = false): MetadataSnapshot<List<PlatformPlaylist>> =
+        withContext(Dispatchers.Default) { playlistDirectorySnapshotValue(source, force, cachedOnly = false) }
+
+    private suspend fun playlistDirectorySnapshotValue(source: PluginAppSource, force: Boolean, cachedOnly: Boolean): MetadataSnapshot<List<PlatformPlaylist>> {
+        val current = if (cachedOnly) source.also(::checkScope) else checkedSource(source)
         var updatedAt = System.currentTimeMillis()
         val rows = if ("playlists" in current.capabilities) {
-            val snapshot = snapshots.getSnapshot(snapshotKey(current, "playlists"), force, METADATA_FRESH_MS) {
-                JsonArray(entities(current, "playlists"))
+            val snapshot = if (cachedOnly) snapshots.cachedSnapshot(snapshotKey(current, "playlists"))
+                ?: throw MissingCachedSnapshot() else {
+                snapshots.getSnapshot(snapshotKey(current, "playlists"), force, METADATA_FRESH_MS) {
+                    JsonArray(entities(current, "playlists"))
+                }
             }
             updatedAt = snapshot.updatedAtMs
             (snapshot.value as JsonArray).mapNotNull { it as? JsonObject }
@@ -325,7 +344,18 @@ class PluginAppRepository @Inject constructor(
         return result.distinctBy { it.id }
     }
 
-    suspend fun librarySnapshot(source: PluginAppSource, category: LibraryCategory, force: Boolean = false): MetadataSnapshot<List<PlatformPlaylist>> {
+    internal suspend fun cachedLibrarySnapshot(source: PluginAppSource, category: LibraryCategory): MetadataSnapshot<List<PlatformPlaylist>>? =
+        withContext(Dispatchers.Default) {
+            if (category !in listOf(LibraryCategory.CREATED, LibraryCategory.COLLECTED)) return@withContext null
+            val directory = try { playlistDirectorySnapshotValue(source, force = false, cachedOnly = true) }
+                catch (_: MissingCachedSnapshot) { return@withContext null }
+            MetadataSnapshot(directory.value.filter { it.owned == (category == LibraryCategory.CREATED) }, directory.updatedAtMs)
+        }
+
+    suspend fun librarySnapshot(source: PluginAppSource, category: LibraryCategory, force: Boolean = false): MetadataSnapshot<List<PlatformPlaylist>> =
+        withContext(Dispatchers.Default) { librarySnapshotValue(source, category, force) }
+
+    private suspend fun librarySnapshotValue(source: PluginAppSource, category: LibraryCategory, force: Boolean): MetadataSnapshot<List<PlatformPlaylist>> {
         if (category == LibraryCategory.CREATED || category == LibraryCategory.COLLECTED) {
             val directory = playlistDirectorySnapshot(source, force)
             val owned = category == LibraryCategory.CREATED

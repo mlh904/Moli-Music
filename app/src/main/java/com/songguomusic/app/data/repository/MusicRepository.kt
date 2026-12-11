@@ -19,6 +19,9 @@ class MusicRepository @Inject constructor(
     @Volatile
     private var snapshot: Snapshot? = null
 
+    /** A display seed can be stale; refreshing it must not blank an already cached library. */
+    fun cachedSongs(): List<Song>? = snapshot?.songs
+
     suspend fun loadSongs(forceRefresh: Boolean = false, reportUnavailable: Boolean = false): List<Song> {
         val observedSnapshot = snapshot
         fun freshSnapshot(): List<Song>? = snapshot?.takeIf {

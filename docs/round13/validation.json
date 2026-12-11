@@ -1,0 +1,114 @@
+{
+  "baseCommit": "4f2b83276fd87e63f03836817a12dddc21407253",
+  "apkBuiltInCodexSandbox": false,
+  "standardGradleUnitTests": {
+    "status": "blocked before build startup",
+    "command": "./gradlew testDebugUnitTest --offline --console=plain -g .codex-work/cache/gradle-user",
+    "reason": "FileLockContentionHandler: Could not determine a usable wildcard IP for this machine",
+    "exitCode": 1
+  },
+  "offlineCachedCompilation": {
+    "mainKotlinFiles": 61,
+    "jvmTestKotlinFiles": 37,
+    "androidTestKotlinFiles": 5,
+    "mainAndJvmExitCode": 0,
+    "androidTestCompileExitCode": 0,
+    "limitations": "Cached dependencies and unchanged compiled project classes; not a full Gradle build; Android tests compiled only"
+  },
+  "offlineJUnit": {
+    "ignored": 0,
+    "failures": [],
+    "assumptionSkips": [],
+    "testDurationMs": 1603,
+    "blockedEnvironmentCases": [
+      "httpErrorIsReportedEvenIfBodySaysOk(com.songguomusic.app.data.sources.NavidromeProtocolTest): Operation not permitted",
+      "protocolPerformsRealGetWithFreshSalt(com.songguomusic.app.data.sources.NavidromeProtocolTest): Operation not permitted"
+    ],
+    "testsRun": 126,
+    "passed": 124,
+    "runner": "Cached Kotlin/Compose compilation + JUnitCore; not Gradle; no APK generated"
+  },
+  "sourceChecks": {
+    "gitDiffCheck": "passed",
+    "resourceXmlFiles": 38,
+    "resourceXmlSyntax": "passed",
+    "preservedSources": {
+      "app/src/main/java/com/songguomusic/app/ui/components/MusicSourceArtwork.kt": {
+        "unchanged": true,
+        "sha256": "f9af1728752367bd3bdf2837389fe2aff7be320d59432018f45ed153a1a20787"
+      },
+      "app/src/main/java/com/songguomusic/app/ui/components/MusicSourceMark.kt": {
+        "unchanged": true,
+        "sha256": "8b0f96e1e22b84c44d18bf4e1ca1588037e040f0a23a74e21d619a4447096481"
+      },
+      "app/src/main/java/com/songguomusic/app/ui/components/PlatformVisuals.kt": {
+        "unchanged": true,
+        "sha256": "54a3c288580428f217d9eef4fbe96c56fbd9d1bb4613094619ff6ff05ee4a38c"
+      },
+      "app/src/main/java/com/songguomusic/app/ui/components/FrostedGlassMaterial.kt": {
+        "unchanged": true,
+        "sha256": "f8595561fdc5bb6ea40871fd5155ee83411612e4c3fdb032bbbfb19d1a74870d"
+      },
+      "app/src/main/java/com/songguomusic/app/ui/components/DemoGlassShader.kt": {
+        "unchanged": true,
+        "sha256": "184b0dd1144bc5855289e2eec227bb583bc2629e36257f9a8bd70799630bb547"
+      },
+      "app/src/main/java/com/songguomusic/app/ui/theme/Theme.kt": {
+        "unchanged": true,
+        "sha256": "904d37916b5d45d3fd2262fb4f2d6b7a35f83225144ff1f14d5d119331be4604"
+      },
+      "resourceXmlSyntax": {
+        "files": 38,
+        "passed": true
+      }
+    },
+    "scriptSyntax": {
+      "docs/round13/build-on-mlh.sh": "Bash syntax and embedded Python parse passed; not executed",
+      "tools/verify-round13-device.sh": "Bash syntax and embedded Python parse passed; not executed"
+    },
+    "deviceResultParserCases": 5,
+    "deviceResultParser": "passed"
+  },
+  "deviceAcceptance": {
+    "status": "未测得",
+    "reason": "No connected real device; no original 2026-12-11 14:42 screenshot available",
+    "glassScreenshotComparison": "未测得",
+    "drawerCompleteSequence": "未测得",
+    "home": {
+      "clickToVisuallyStableMs": "未测得",
+      "averageFrameMs": "未测得",
+      "maximumFrameMs": "未测得"
+    },
+    "library": {
+      "clickToVisuallyStableMs": "未测得",
+      "averageFrameMs": "未测得",
+      "maximumFrameMs": "未测得"
+    },
+    "archive": {
+      "clickToVisuallyStableMs": "未测得",
+      "averageFrameMs": "未测得",
+      "maximumFrameMs": "未测得"
+    },
+    "settings": {
+      "clickToVisuallyStableMs": "未测得",
+      "averageFrameMs": "未测得",
+      "maximumFrameMs": "未测得"
+    }
+  },
+  "configuredTabAnimationMillis": 220,
+  "configuredDurationIsMeasuredLatency": false,
+  "apk": {
+    "built": false,
+    "sizeBytes": "未取得",
+    "sha256": "未取得",
+    "packageInArtifact": "未测得",
+    "versionInArtifact": "未测得",
+    "signature": "未测得",
+    "sourceOnlyPackage": "com.songguomusic.app",
+    "sourceOnlyVersionName": "1.2.0",
+    "sourceOnlyVersionCode": 29,
+    "externalBuildScript": "docs/round13/build-on-mlh.sh"
+  },
+  "evidenceDirectory": ".codex-work/round13-validation",
+  "localCommitRecord": ".codex-work/round13-local-commit.json"
+}

@@ -29,7 +29,7 @@ class LibraryViewModel @Inject constructor(
 ) : ViewModel() {
 
     /** null = 尚未加载（等待权限） */
-    private val _songs = MutableStateFlow<List<Song>?>(null)
+    private val _songs = MutableStateFlow(musicRepository.cachedSongs())
     val songs: StateFlow<List<Song>?> = _songs
 
     private val _loading = MutableStateFlow(false)
@@ -55,17 +55,17 @@ class LibraryViewModel @Inject constructor(
 
     private fun loadInitial() {
         viewModelScope.launch {
-            _loading.value = true
-            _songs.value = musicRepository.loadSongs()
-            _loading.value = false
+            _loading.value = _songs.value == null
+            try { _songs.value = musicRepository.loadSongs() }
+            finally { _loading.value = false }
         }
     }
 
     fun refresh() {
         viewModelScope.launch {
             _loading.value = true
-            _songs.value = musicRepository.loadSongs(forceRefresh = true)
-            _loading.value = false
+            try { _songs.value = musicRepository.loadSongs(forceRefresh = true) }
+            finally { _loading.value = false }
         }
     }
 

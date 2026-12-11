@@ -135,6 +135,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
@@ -270,7 +271,7 @@ class SettingsViewModel @Inject constructor(
             }
         }
         ListeningCalendarSourceSettings(names, excludedSources)
-    }
+    }.flowOn(Dispatchers.Default)
 
     fun setListeningCalendarSourceIncluded(source: String, included: Boolean) {
         viewModelScope.launch { settingsRepository.setListeningCalendarSourceIncluded(source, included) }

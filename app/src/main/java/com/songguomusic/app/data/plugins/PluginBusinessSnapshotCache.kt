@@ -65,8 +65,15 @@ internal class PluginBusinessSnapshotCache(
     suspend fun get(key: PluginSnapshotKey, force: Boolean, freshForMs: Long, load: suspend () -> JsonElement): JsonElement =
         getSnapshot(key, force, freshForMs, load).value
 
-    suspend fun getSnapshot(key: PluginSnapshotKey, force: Boolean, freshForMs: Long, load: suspend () -> JsonElement): MetadataSnapshot<JsonElement> {
+    /** Restore a display seed while a page is offscreen, without admitting any plugin/network call. */
+    suspend fun cachedSnapshot(key: PluginSnapshotKey): MetadataSnapshot<JsonElement>? {
         val epoch = synchronized(guard) { epochs[key.pluginId] ?: 0L }
+        val snapshot = retainedSnapshot(key, epoch) ?: return null
+        requireCurrent(key, epoch)
+        return MetadataSnapshot(snapshot.payload, snapshot.storedAt)
+    }
+
+    private suspend fun retainedSnapshot(key: PluginSnapshotKey, epoch: Long, ignoreBlocked: Boolean = false): PluginStoredSnapshot? {
         requireCurrent(key, epoch)
         var cached = synchronized(guard) { values[key] }
         if (cached == null) {
@@ -88,11 +95,20 @@ internal class PluginBusinessSnapshotCache(
         val snapshot = cached?.takeIf { MetadataSnapshot(it.payload, it.storedAt).isRetained(now()) }
         synchronized(guard) {
             requireCurrent(key, epoch)
-            if (!force) blocked[key]?.let { throw it }
+            // Explicit source/auth failures must not be hidden by a cached display.
+            if (!ignoreBlocked) blocked[key]?.let { throw it }
             if (snapshot != null && states[key] == null) {
                 states[key] = MetadataRefreshState(updatedAtMs = snapshot.storedAt, isCached = true)
             }
         }
+        return snapshot
+    }
+
+    suspend fun getSnapshot(key: PluginSnapshotKey, force: Boolean, freshForMs: Long, load: suspend () -> JsonElement): MetadataSnapshot<JsonElement> {
+        val epoch = synchronized(guard) { epochs[key.pluginId] ?: 0L }
+        // An explicit retry retains its ability to recover from a previous authorization/error
+        // response. A passive cache probe never clears that error or starts a retry.
+        val snapshot = retainedSnapshot(key, epoch, ignoreBlocked = force)
         if (snapshot != null && !force) {
             if (synchronized(guard) { key in restoredStale } ||
                 !MetadataSnapshot(snapshot.payload, snapshot.storedAt).isFresh(now(), freshForMs)) {

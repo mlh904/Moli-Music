@@ -990,7 +990,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
             val request = archiveRetention.accept(requestOwner, topLevelPagerState, target, fromDock)
             var settled = false
             try {
-                moveRootPagerToTab(topLevelPagerState, target)
+                moveRootPagerToTab(topLevelPagerState, target, motion)
                 settled = topLevelPagerState.exactlySettledPage() == target
             } finally {
                 if (request != null) archiveRetention.finish(request, settled)
@@ -1965,6 +1965,10 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                 !homeSearchActive && !librarySearchActive && !homeModuleTrayVisible &&
                                 LocalDecorativeMotionAllowed.current)) {
                         val pageFling = com.songguomusic.app.ui.motion.rememberSongPagerFlingBehavior(topLevelPagerState, motion)
+                        val dataWorkPage by rememberRootPageDataWorkPage(topLevelPagerState)
+                        val settledPage by remember(topLevelPagerState) {
+                            derivedStateOf { topLevelPagerState.exactlySettledPage() }
+                        }
                         val preparedRadius by com.songguomusic.app.ui.motion.rememberRootPagerPreparedRadius(
                             pager = topLevelPagerState,
                             enabled = homeContentReady && rootDirectDraw && rootPagerInputAllowed &&
@@ -1980,6 +1984,13 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                 topLevelPagerState, pageFling, wallHandoff),
                             userScrollEnabled = rootPagerInputAllowed,
                             modifier = Modifier.fillMaxSize().captureHomeWallPagerDrag(wallHandoff)
+                                .testTag(when (settledPage) {
+                                    0 -> "root_pager_settled_home"
+                                    1 -> "root_pager_settled_library"
+                                    2 -> "root_pager_settled_archive"
+                                    3 -> "root_pager_settled_settings"
+                                    else -> "root_pager_moving"
+                                })
                                 .nestedScroll(chromeScrollMotion.nestedScrollConnection),
                             beyondViewportPageCount = preparedRadius,
                         ) { page ->
@@ -2048,6 +2059,8 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                     accountViewModel = accountViewModel,
                                     onScrollAtTopChanged = { rootScrollAtTop[0] = it },
                                     isPageActive = isTopLevelRoute && !accountOwnsInput && topLevelPagerState.currentPage == 0 && !playerOwnsInput,
+                                    dataWorkActive = isTopLevelRoute && !accountOwnsInput && !playerOwnsInput &&
+                                        settledPage == 0 && dataWorkPage == 0,
                                     isBackdropExposed = isTopLevelRoute && homeBackdropExposed && !playerTransitionVisible,
                                     playbackGlassColor = miniBarColor,
                                     backgroundArtworkUri = song?.albumArtUri,
@@ -2079,6 +2092,8 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                         searchViewModel = topLevelSearchViewModel,
                                         onSearchVisibilityChanged = { if (it) finishRetiringRootCard(); librarySearchActive = it },
                                         isPageActive = isTopLevelRoute && !accountOwnsInput && libraryPagerExposed && !playerOwnsInput,
+                                        dataWorkActive = isTopLevelRoute && !accountOwnsInput && !playerOwnsInput &&
+                                            settledPage == 1 && dataWorkPage == 1,
                                         skipRetainedPageDraw = if (
                                             rootDirectDraw && rootPagerInputAllowed &&
                                             !rootCardState.present && !playerTransitionVisible

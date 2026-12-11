@@ -30,6 +30,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -72,6 +73,7 @@ import com.songguomusic.app.ui.screens.home.animateListeningCardPalette
 import com.songguomusic.app.ui.screens.home.deriveAmbientCollectionPalette
 import com.songguomusic.app.ui.theme.SongText as Text
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,6 +87,7 @@ fun MineScreen(
     playbackGlassColor: Color = Color(0xFF33573E),
     contentBottomPadding: Dp = 176.dp,
     isPageActive: Boolean = true,
+    dataWorkActive: Boolean = isPageActive,
     viewModel: MineViewModel = hiltViewModel(),
     collections: LibraryCollectionsViewModel = hiltViewModel(),
     onOpenHome: () -> Unit = {},
@@ -188,40 +191,11 @@ fun MineScreen(
         platformPlaylistLoading + catalogRefreshStates.filterValues { it.isRefreshing }.keys +
             if (cloudLoading) setOf(MusicSource.NETEASE) else emptySet()
     }
-    val baselinePlaylists = remember(
-        localSongCount,
-        localPlaylists,
-        localPlaylistSongCounts,
-        favoriteCount,
-        neteaseSession,
-        neteasePlaylists,
-        platformSessions,
-        platformPlaylists,
-    ) {
-        buildUnifiedPlaylistModels(
-            localSongCount = localSongCount,
-            localPlaylists = localPlaylists,
-            localPlaylistSongCounts = localPlaylistSongCounts,
-            favoriteCount = favoriteCount,
-            neteaseSession = neteaseSession,
-            neteasePlaylists = neteasePlaylists,
-            platformSessions = platformSessions,
-            platformPlaylists = platformPlaylists,
-        )
-    }
     val pluginStateCurrent = activePlugin?.let { source ->
         pluginLibraryState.sourceId == source.id && pluginLibraryState.scope == source.scope &&
             pluginLibraryState.contentHash == source.contentHash &&
             pluginLibraryState.category == category
     } == true
-    val pluginPlaylists = remember(activePlugin, pluginLibraryState, category, pluginStateCurrent) {
-        if (pluginStateCurrent) {
-            pluginLibraryItems(pluginLibraryState.entries, category)
-        } else emptyList()
-    }
-    val unifiedPlaylists = remember(baselinePlaylists, pluginPlaylists, selectedPluginId, playlistOrder) {
-        applyPlaylistOrder(if (selectedPluginId != null) pluginPlaylists else baselinePlaylists, playlistOrder)
-    }
     val availableSources = remember(neteaseSession, qqSession, kugouSession, qishuiSession, navidromeSession) {
         availablePlaylistSources(
             neteaseLoggedIn = neteaseSession != null,
@@ -251,26 +225,40 @@ fun MineScreen(
         accountIds.filterKeys { effectivePlaylistSource == null || it == effectivePlaylistSource }
     }
     val collectionKey = libraryCollectionKey(category, selectedAccounts)
-    val visiblePlaylists = remember(browsingSourceReady, selectedPluginId, unifiedPlaylists, category, effectivePlaylistSource,
-        visits, accountIds, collectionState) {
-        if (!browsingSourceReady) {
-            emptyList()
-        } else if (selectedPluginId != null) {
-            unifiedPlaylists
-        } else {
-            val entries = when (category) {
-                LibraryCategory.RECENT -> recentLibraryItems(visits, unifiedPlaylists, accountIds)
-                LibraryCategory.CREATED -> unifiedPlaylists.filter { it.owned }
-                LibraryCategory.COLLECTED -> unifiedPlaylists.filter { !it.owned && it.countsAsPlaylist }
-                LibraryCategory.ALBUMS, LibraryCategory.ARTISTS ->
-                    collectionState.entries.takeIf { collectionState.requestKey == collectionKey }.orEmpty()
-            }
-            entries.filter { effectivePlaylistSource == null || it.source == effectivePlaylistSource }
-        }
+    val projectionScope = LibraryPlaylistProjectionScope(
+        browsingSelection, category, accountIds,
+        activePlugin?.let { Triple(it.id, it.scope, it.contentHash) },
+    )
+    val projectionInput by rememberUpdatedState(LibraryPlaylistProjectionInput(
+        scope = projectionScope,
+        browsingSourceReady = browsingSourceReady,
+        selectedPluginId = selectedPluginId,
+        effectiveSource = effectivePlaylistSource,
+        localSongCount = localSongCount,
+        localPlaylists = localPlaylists,
+        localPlaylistSongCounts = localPlaylistSongCounts,
+        favoriteCount = favoriteCount,
+        neteaseSession = neteaseSession,
+        neteaseCatalog = remember(neteasePlaylists, neteaseSession) { viewModel.cachedNeteaseCatalog() },
+        platformSessions = platformSessions,
+        platformCatalogs = remember(platformPlaylists, platformSessions) { viewModel.cachedPlatformCatalogs() },
+        pluginPlaylists = pluginLibraryState.entries.takeIf { pluginStateCurrent }.orEmpty(),
+        playlistOrder = playlistOrder,
+        visits = visits,
+        collectionState = collectionState,
+        collectionKey = collectionKey,
+    ))
+    val projected by produceState(LibraryPlaylistProjection(), viewModel, collections) {
+        snapshotFlow { projectionInput }.projectLibraryPlaylists().collect { value = it }
     }
-    val visiblePlaylistKeys = remember(visiblePlaylists) { visiblePlaylists.map(UnifiedPlaylistUiModel::stableKey) }
-    LaunchedEffect(browsingSourceReady, selectedPluginId, category, selectedAccounts, isPageActive, collectionRevision) {
-        if (isPageActive && browsingSourceReady && selectedPluginId == null) collections.load(category, selectedAccounts)
+    // Retain the last complete projection during a same-account background refresh. A source,
+    // category or account change must never expose rows from the previous request while mapping.
+    val projectionReady = browsingSourceReady && projected.scope == projectionScope
+    val unifiedPlaylists = projected.all.takeIf { projectionReady }.orEmpty()
+    val visiblePlaylists = projected.visible.takeIf { projectionReady }.orEmpty()
+    val visiblePlaylistKeys = projected.visibleKeys.takeIf { projectionReady }.orEmpty()
+    LaunchedEffect(browsingSourceReady, selectedPluginId, category, selectedAccounts, dataWorkActive, collectionRevision) {
+        if (dataWorkActive && browsingSourceReady && selectedPluginId == null) collections.load(category, selectedAccounts)
     }
     val playlistRefreshTargets = remember(effectivePlaylistSource, availableSources) {
         accountPlaylistRefreshTargets(effectivePlaylistSource, availableSources)
@@ -280,7 +268,7 @@ fun MineScreen(
     }
     val requestedCollectionLoading = selectedPluginId == null && collectionState.requestKey == collectionKey &&
         collectionState.loading
-    val libraryContentLoading = !browsingSourceReady || playlistCatalogRefreshing || requestedCollectionLoading ||
+    val libraryContentLoading = !projectionReady || playlistCatalogRefreshing || requestedCollectionLoading ||
         (activePlugin != null && (!pluginStateCurrent || pluginLibraryState.loading))
     val scopedSourceName = selectedBuiltin?.displayName
         ?: "Navidrome".takeIf { selectedNavidrome != null }
@@ -341,11 +329,11 @@ fun MineScreen(
     }
     val hasLibraryMessages = libraryMessages.isNotEmpty()
 
-    LifecycleResumeEffect(isPageActive) {
-        viewModel.setPageActive(isPageActive)
+    LifecycleResumeEffect(dataWorkActive) {
+        viewModel.setPageActive(dataWorkActive)
         onPauseOrDispose { viewModel.setPageActive(false) }
     }
-    if (isPageActive && browsingSourceReady && refreshesLocal) {
+    if (dataWorkActive && browsingSourceReady && refreshesLocal) {
         LifecycleResumeEffect(viewModel) {
             viewModel.refreshLocalSongCount()
             onPauseOrDispose { }

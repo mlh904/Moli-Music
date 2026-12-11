@@ -57,6 +57,8 @@ internal fun createArtworkImageLoader(
     val importer = LegacyArtworkCacheImporter(legacyCacheDirectory) { loader.diskCache }
     val memoryKeys = KnownMemoryKeyIndex()
     loader = ImageLoader.Builder(context)
+        .fetcherCoroutineContext(Dispatchers.IO)
+        .decoderCoroutineContext(Dispatchers.Default)
         .memoryCache {
             MemoryCache.Builder()
                 .maxSizePercent(context, 0.25)
@@ -267,7 +269,7 @@ private class LegacyArtworkCacheInterceptor(
             is coil3.Uri -> data.toString()
             else -> null
         }
-        if (url != null && importer.hasLegacyJournal() && request.allowsLegacyImport()) {
+        if (url != null && request.allowsLegacyImport()) {
             importer.importIfAbsent(request.diskCacheKey ?: url)
         }
         val resourceKey = url?.let(::subsonicResourceCacheKey)
@@ -304,7 +306,7 @@ private class ArtworkRequestInterceptor(
             return chain.withRequest(request).proceed()
         }
         return gate.withRequest(plan.download) {
-            if (importer.hasLegacyJournal() && request.allowsLegacyImport()) {
+            if (request.allowsLegacyImport()) {
                 importer.importIfAbsent(plan.download)
             }
             if (plan.resized) {
@@ -325,7 +327,7 @@ private class ArtworkRequestInterceptor(
         val loader = imageLoader()
         val inMemory = request.memoryCachePolicy.readEnabled && memoryCacheContains(loader, url)
         val onDisk = !inMemory && request.diskCachePolicy.readEnabled && withContext(Dispatchers.IO) {
-            if (importer.hasLegacyJournal() && request.allowsLegacyImport()) importer.importIfAbsent(url)
+            if (request.allowsLegacyImport()) importer.importIfAbsent(url)
             loader.diskCache?.openSnapshot(url)?.use { true } ?: false
         }
         if (!inMemory && !onDisk) return null

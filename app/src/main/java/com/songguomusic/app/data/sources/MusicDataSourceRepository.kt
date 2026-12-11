@@ -11,6 +11,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
@@ -45,7 +46,8 @@ internal class MusicDataSourceRepository @Inject constructor(
     private val crypto by lazy { PlatformSecretCrypto() }
     private fun decode(value: String?): List<MusicDataSource> =
         value?.let { json.decodeFromString<List<MusicDataSource>>(it) }.orEmpty()
-    val sources: Flow<List<MusicDataSource>> = context.musicDataSourcesStore.data.map { decode(it[key]) }
+    val sources: Flow<List<MusicDataSource>> = context.musicDataSourcesStore.data
+        .map { decode(it[key]) }.flowOn(Dispatchers.Default)
 
     suspend fun credentials(source: MusicDataSource): MusicSourceCredentials = withContext(Dispatchers.IO) {
         json.decodeFromString(crypto.decrypt(source.credentialCiphertext))

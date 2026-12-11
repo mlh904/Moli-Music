@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Shape
@@ -34,6 +35,7 @@ import com.songguomusic.app.ui.components.GlassGeometryObservation
 import com.songguomusic.app.ui.components.observeGlassGeometry
 import com.songguomusic.app.ui.components.LocalGlassTransformObserver
 import com.songguomusic.app.ui.components.LocalLiquidGlassMaterialMode
+import com.songguomusic.app.ui.components.PersonalizationGlassAppearance
 import com.songguomusic.app.ui.components.PlayerMenuMaterialMode
 import com.songguomusic.app.ui.components.frostedGlass
 import com.songguomusic.app.ui.components.MenuBackdropAffine
@@ -377,6 +379,8 @@ internal fun Modifier.songChromePlaybackMaterial(
     refractionScaleAtPose: (() -> Float)? = null,
     archiveConsumer: ArchiveRimConsumer? = null,
     frostedDarkInk: Boolean? = null,
+    glassDark: Boolean? = null,
+    efficientFill: Color? = null,
 ): Modifier = composed {
     val environment = LocalChromeMaterial.current
     val source = environment?.source
@@ -403,7 +407,7 @@ internal fun Modifier.songChromePlaybackMaterial(
             }
         }
         .then(if (appearance != null) Modifier.chromeAppearance(appearance) else Modifier)
-        .chromeReferenceGlass(source.forArchiveRimConsumer(archiveConsumer), environment.quality, environment.dark,
+        .chromeReferenceGlass(source.forArchiveRimConsumer(archiveConsumer), environment.quality, glassDark ?: environment.dark,
             if (opticalSize == null) corners else RoundedCornerShape(0.dp),
             ChromeMaterialRole.Playback, thickness = thickness, adaptiveAppearance = appearance,
             morphProgress = morphProgress,
@@ -414,6 +418,8 @@ internal fun Modifier.songChromePlaybackMaterial(
             detailDiffusionProgress = detailDiffusionProgress,
             refractionScale = refractionScale,
             refractionScaleAtPose = refractionScaleAtPose,
+            surfaceOpacityScale = PersonalizationGlassAppearance.opacityScale(LocalLiquidGlassMaterialMode.current),
+            efficientFill = efficientFill,
             appearancePolicy = environment.appearancePolicy,
             // The retained, user-selected foreground does not follow adaptive ink.
             // Keep chromatic transmission; do not impose a broad grey contrast coat.
