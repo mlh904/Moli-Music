@@ -85,6 +85,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.plugins.InstalledMusicPlugin
 import com.songguomusic.app.data.plugins.PluginLoginRequest
+import com.songguomusic.app.diagnostics.AppCrashDiagnostics
+import com.songguomusic.app.diagnostics.CrashOperation
 import com.songguomusic.app.ui.components.GlassIconButton
 import com.songguomusic.app.ui.components.LocalOnboardingAnchors
 import com.songguomusic.app.ui.components.LocalRootCardSlotBridge
@@ -170,51 +172,57 @@ internal fun MusicSourceSwitcher(
         plugins.filter { it.enabled && it.manifest.id !in pluginAccounts }
     }
     var headerHeight by remember { mutableIntStateOf(0) }
-    var showFullList by rememberSaveable { mutableStateOf(loginRequestKey != null) }
-    var enteredFullFromQuick by rememberSaveable { mutableStateOf(false) }
-    val complete = showFullList || signedInRows.isEmpty()
+    var listPresentation by rememberSaveable {
+        mutableStateOf(if (loginRequestKey != null) SourceListPresentation.FULL_FIXED else SourceListPresentation.QUICK)
+    }
+    val complete = sourceListIsComplete(listPresentation, signedInRows.size)
     val onboardingAnchors = LocalOnboardingAnchors.current
     DisposableEffect(onboardingAnchors, complete, enabled) {
         onboardingAnchors.accountSheetExpanded.value = enabled && complete
         onDispose { onboardingAnchors.accountSheetExpanded.value = false }
     }
-    val canReturnToQuick = enteredFullFromQuick && signedInRows.isNotEmpty()
+    val canReturnToQuick = listPresentation == SourceListPresentation.FULL_RETURNABLE && signedInRows.isNotEmpty()
     val card = LocalRootCardSlotBridge.current
     val density = LocalDensity.current
     val motion = LocalSongMotion.current
     val busy = state.loading || state.openingPluginId != null || pluginState.loading || pluginState.operation != null
     val canCancel = state.openingPluginId != null || pluginState.loading || pluginState.operation != null
-    val canExpand = enabled && !complete && !canCancel
-    val canFold = enabled && complete && canReturnToQuick && !canCancel
+    val canExpand = sourceListCanExpand(listPresentation, signedInRows.size, enabled, canCancel)
+    val canFold = sourceListCanFold(listPresentation, signedInRows.size, enabled, canCancel)
     val showHint = (!complete || canReturnToQuick) && !canCancel
     val quickScroll = rememberLazyListState()
-    val fullScroll = rememberLazyListState()
+    // A new full-list visit starts at the top without invalidating a detached list.
+    val fullScroll = key(complete) { rememberLazyListState() }
     var armedLogout by remember { mutableStateOf<String?>(null) }
     var movingLogout by remember { mutableStateOf<String?>(null) }
     var swipeProgress by remember { mutableFloatStateOf(0f) }
     val currentSelectionFinished by rememberUpdatedState(onSourceSelected)
-    fun selectBuiltin(source: MusicSource) {
+    fun selectBuiltin(source: MusicSource, operation: CrashOperation = CrashOperation.DRAWER_SOURCE_SWITCH) {
+        AppCrashDiagnostics.recordOperation(operation)
         pluginViewModel.leaveSection()
         viewModel.selectBuiltin(source)
         currentSelectionFinished()
     }
-    fun openPlugin(id: String, select: Boolean, onReady: () -> Unit = {}) {
+    fun openPlugin(id: String, select: Boolean,
+        operation: CrashOperation = CrashOperation.DRAWER_SOURCE_SWITCH, onReady: () -> Unit = {}) {
+        AppCrashDiagnostics.recordOperation(operation)
         pluginViewModel.leaveSection()
         viewModel.openPlugin(id, select, pluginViewModel::awaitPendingOperation, onReady)
     }
     fun startPluginLogin(id: String) {
-        showFullList = true
-        openPlugin(id, select = false) { pluginViewModel.loginSource(id) }
+        listPresentation = sourceListForLogin(listPresentation)
+        openPlugin(id, select = false, operation = CrashOperation.DRAWER_LOGIN) { pluginViewModel.loginSource(id) }
     }
     fun returnToQuick() {
+        if (!canFold) return
+        AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_FOLD)
         armedLogout = null
-        showFullList = false
-        enteredFullFromQuick = false
+        listPresentation = SourceListPresentation.QUICK
     }
     fun expandFullList() {
         if (!canExpand) return
-        enteredFullFromQuick = true
-        showFullList = true
+        AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_EXPAND)
+        listPresentation = expandSourceList(listPresentation)
     }
     fun cancelPending() {
         refreshingPrompt = null
@@ -300,9 +308,6 @@ internal fun MusicSourceSwitcher(
             movingLogout = null
         }
     }
-    LaunchedEffect(complete) {
-        if (!complete) fullScroll.requestScrollToItem(0)
-    }
     LaunchedEffect(signedInRows) {
         if (signedInRows.none { it.selection == armedLogout }) armedLogout = null
     }
@@ -328,8 +333,7 @@ internal fun MusicSourceSwitcher(
     }
     LaunchedEffect(enabled, loginRequestKey) {
         val request = loginRequestKey?.takeIf { enabled } ?: return@LaunchedEffect
-        showFullList = true
-        enteredFullFromQuick = false
+        listPresentation = SourceListPresentation.FULL_FIXED
         when {
             request.startsWith("plugin:") -> startPluginLogin(request.removePrefix("plugin:"))
             request.startsWith("builtin:") -> {
@@ -400,7 +404,7 @@ internal fun MusicSourceSwitcher(
                     }
                 } else if (showHint) {
                     Box(Modifier.fillMaxWidth().onboardingAnchor("account_sheet_hint", enabled = enabled), contentAlignment = Alignment.Center) {
-                        SourceExpandHint(expanded = complete, enabled = enabled,
+                        SourceExpandHint(expanded = complete, enabled = if (complete) canFold else canExpand,
                             onClick = {
                                 sourceHaptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 if (complete) returnToQuick() else expandFullList()
@@ -431,10 +435,13 @@ internal fun MusicSourceSwitcher(
                     }
                 }
             }
+            // Each mode gets its own measurement/prefetch owner and stable list state.
+            key(complete) {
             LazyColumn(
                 state = if (complete) fullScroll else quickScroll,
                 userScrollEnabled = complete || sources.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth().heightIn(max = viewportHeight)
+                    .testTag("source_account_list")
                     .nestedScroll(topPullConnection)
                     .pointerInput(canFold, swipeThreshold) {
                         if (!canFold) return@pointerInput
@@ -469,7 +476,7 @@ internal fun MusicSourceSwitcher(
                 val rowPlacement = motion.spatialSpring(dampingRatio = .85f, stiffness = 410f,
                     visibilityThreshold = IntOffset(1, 1))
                 val firstRow = Modifier.onSizeChanged { card?.accountFirstRowHeight = it.height }
-                // Keep the account rows composed during both directions of the glass resize.
+                // Stable row identities keep selection and account actions tied to the right source.
                 signedInRows.forEachIndexed { index, account ->
                     item(key = account.selection, contentType = "source-account") {
                         val builtin = account.builtin
@@ -485,6 +492,7 @@ internal fun MusicSourceSwitcher(
                         val avatarRefresh = if (complete) Modifier
                             .testTag("source_refresh_avatar_$rowKey")
                             .clickable(enabled = refreshEnabled, role = Role.Button, onClickLabel = refreshLabel, onClick = {
+                                AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_ACCOUNT_REFRESH)
                                 if (builtin != null) onRefresh(builtin.source)
                                 else if (pluginId != null) pluginViewModel.select(pluginId)
                             })
@@ -509,8 +517,9 @@ internal fun MusicSourceSwitcher(
                                 tint = SettingsReferenceGlassInk) },
                             onClick = {
                                 if (confirmingLogout) armedLogout = null
-                                else if (builtin != null) selectBuiltin(builtin.source)
-                                else if (pluginId != null) openPlugin(pluginId, select = true) { currentSelectionFinished() }
+                                else if (builtin != null) selectBuiltin(builtin.source, CrashOperation.DRAWER_ACCOUNT_SWITCH)
+                                else if (pluginId != null) openPlugin(pluginId, select = true,
+                                    operation = CrashOperation.DRAWER_ACCOUNT_SWITCH) { currentSelectionFinished() }
                             },
                             actions = {
                                 if (complete && (builtin != null || plugin?.capabilities?.contains("signOut") == true)) {
@@ -522,7 +531,9 @@ internal fun MusicSourceSwitcher(
                                                 movingLogout = account.selection
                                                 if (builtin != null) onLogout(builtin.source)
                                                 else if (pluginId != null) {
-                                                    openPlugin(pluginId, select = false) { pluginViewModel.logoutSource(pluginId) }
+                                                    openPlugin(pluginId, select = false, operation = CrashOperation.DRAWER_LOGOUT) {
+                                                        pluginViewModel.logoutSource(pluginId)
+                                                    }
                                                 }
                                             }
                                         },
@@ -538,7 +549,11 @@ internal fun MusicSourceSwitcher(
                             selected = state.selection == "navidrome:${source.id}", enabled = enabled,
                             testTag = "source_select_navidrome_${source.id}", reserveActionSpace = complete,
                             logo = { MusicSourceMark("builtin:NAVIDROME", Modifier.size(44.dp)) },
-                            onClick = { viewModel.selectNavidrome(source.id); currentSelectionFinished() })
+                            onClick = {
+                                AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_SOURCE_SWITCH)
+                                viewModel.selectNavidrome(source.id)
+                                currentSelectionFinished()
+                            })
                     }
                 }
                 if (sources.none { it.protocolId == "navidrome" }) {
@@ -623,6 +638,7 @@ internal fun MusicSourceSwitcher(
                         }
                     }
                 }
+            }
             }
         }
     }
@@ -811,4 +827,3 @@ private fun sourceTextButtonColors() = ButtonDefaults.textButtonColors(
     contentColor = SettingsReferenceGlassInk,
     disabledContentColor = SettingsReferenceGlassSecondaryInk,
 )
-

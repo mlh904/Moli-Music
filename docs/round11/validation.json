@@ -1,0 +1,46 @@
+{
+  "ignored": 0,
+  "failures": [],
+  "testDurationMs": 1550,
+  "exclusionReason": "java.net.SocketException: Operation not permitted on ServerSocket in initial full run",
+  "testsRun": 106,
+  "runner": "Cached Kotlin/Compose compilation + JUnitCore; not a Gradle execution",
+  "excludedEnvironmentCases": [
+    "com.songguomusic.app.data.sources.NavidromeProtocolTest#protocolPerformsRealGetWithFreshSalt",
+    "com.songguomusic.app.data.sources.NavidromeProtocolTest#httpErrorIsReportedEvenIfBodySaysOk"
+  ],
+  "baseline": "0a3f432263bc72aed4b0c914c2ea0ad45af2849b",
+  "kotlinCompile": {
+    "exitCode": 0,
+    "mainSourcesCompiled": 25,
+    "jvmTestSourcesCompiled": 32,
+    "usesExistingUnchangedDebugClasses": true
+  },
+  "androidTestCompile": {
+    "exitCode": 0,
+    "sourcesCompiled": 2,
+    "executed": false
+  },
+  "gitDiffCheck": "passed",
+  "manifestAndDiagnosticsXml": "parsed",
+  "apk": {
+    "built": false,
+    "packageSourceConfig": "com.songguomusic.app",
+    "versionSourceConfig": "1.2.0 (29)",
+    "sizeBytes": null,
+    "sha256": null,
+    "signatureVerified": false
+  },
+  "deviceResults": {
+    "drawerSequence": "未测得",
+    "modeSwitchWhiteFlash": "未测得",
+    "launcherAndNotificationIcons": "未测得",
+    "refreshRate60Hz": "未测得",
+    "refreshRate90Hz": "未测得",
+    "refreshRate120Hz": "未测得",
+    "averageFrameMsBeforeAfter": "未测得",
+    "actualDroppedFramesBeforeAfter": "未测得",
+    "crashCaptureAndShare": "未测得"
+  },
+  "repositoryCommitConstraint": "Original .git is mounted read-only; local commit saved in independent checkout under .codex-work/round11-local-checkout"
+}

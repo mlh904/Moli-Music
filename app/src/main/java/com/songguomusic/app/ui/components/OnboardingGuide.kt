@@ -674,12 +674,11 @@ internal fun OnboardingGuideOverlay(
         var entered by remember(displayScene) { mutableStateOf(false) }
         LaunchedEffect(displayScene) { entered = true }
 
-        // Smooth optical rainbow halo phase (28ms cadence, matching AccountButtonHalo).
+        // Smooth optical rainbow halo phase follows every display frame.
         var haloPhase by remember { mutableFloatStateOf(0.07f) }
         LaunchedEffect(displayScene) {
             var previous = withFrameNanos { it }
             while (true) {
-                delay(28L)
                 withFrameNanos { now ->
                     val elapsed = now - previous
                     if (elapsed > 0L) {

@@ -38,18 +38,15 @@ internal fun selectDisplayRefreshMode(
     current: DisplayRefreshMode,
     supportedModes: List<DisplayRefreshMode>,
 ): DisplayRefreshMode {
-    // Respect the mode selected by system/user policy instead of forcing the fastest mode.
-    if (current.refreshRate.isFinite() && current.refreshRate > 0f) return current
-    var selected = current
-    for (mode in supportedModes) {
-        if (mode.width == current.width && mode.height == current.height &&
-            mode.refreshRate.isFinite() && mode.refreshRate > 0f &&
-            (!selected.refreshRate.isFinite() || selected.refreshRate <= 0f ||
-                mode.refreshRate > selected.refreshRate)) {
-            selected = mode
-        }
-    }
-    return selected
+    // Request the fastest mode at this resolution. The OS still applies its thermal,
+    // battery and user policy; a 60 Hz display can only offer its 60 Hz mode here.
+    val fastest = supportedModes.asSequence()
+        .filter { it.width == current.width && it.height == current.height }
+        .filter { it.refreshRate.isFinite() && it.refreshRate > 0f }
+        .maxByOrNull { it.refreshRate }
+        ?: return current
+    // Retain an equally fast current mode so display callbacks do not churn mode IDs.
+    return if (current.refreshRate.isFinite() && current.refreshRate >= fastest.refreshRate) current else fastest
 }
 
 private fun Display.systemRefreshMode(): DisplayRefreshMode {
@@ -96,7 +93,7 @@ internal fun requestMotionHighRefreshRate(view: View, token: Any, active: Boolea
     if (Build.VERSION.SDK_INT >= 35) MotionRefreshRateRequests.update(view, token, active)
 }
 
-/** Native windows follow the system-selected display mode; they never pin a faster mode. */
+/** Request the display's highest supported rate for this window; system policy has final say. */
 internal class WindowRefreshRateController private constructor(
     private val window: Window?,
     private val decor: View,
@@ -119,6 +116,7 @@ internal class WindowRefreshRateController private constructor(
     private var originalWindowRate = 0f
     private var originalWindowMode = 0
     private var appliedWindowRate = 0f
+    private var appliedWindowMode = 0
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) = refresh()
         override fun onDisplayRemoved(displayId: Int) = refresh()
@@ -172,8 +170,9 @@ internal class WindowRefreshRateController private constructor(
             removeOnWindowFocusChangeListener(focusListener)
         }
         val attributes = windowAttributes()
-        if (attributes != null && attributes.preferredDisplayModeId == 0 &&
-            abs(attributes.preferredRefreshRate) < .01f) {
+        if (attributes != null && appliedWindowRate > 0f &&
+            abs(attributes.preferredRefreshRate - appliedWindowRate) < .01f &&
+            attributes.preferredDisplayModeId == appliedWindowMode) {
             attributes.preferredRefreshRate = originalWindowRate
             attributes.preferredDisplayModeId = originalWindowMode
             applyWindowAttributes(attributes)
@@ -193,6 +192,8 @@ internal class WindowRefreshRateController private constructor(
             }
         }
         originalViewRates.clear()
+        appliedWindowRate = 0f
+        appliedWindowMode = 0
         displayId = Display.INVALID_DISPLAY
     }
 
@@ -215,10 +216,14 @@ internal class WindowRefreshRateController private constructor(
         val selected = display.systemRefreshMode()
         if (!selected.refreshRate.isFinite() || selected.refreshRate <= 0f) return
         appliedWindowRate = selected.refreshRate
+        appliedWindowMode = selected.id
         val attributes = windowAttributes() ?: return
-        if (attributes.preferredDisplayModeId != 0 || attributes.preferredRefreshRate != 0f) {
-            attributes.preferredRefreshRate = 0f
-            attributes.preferredDisplayModeId = 0
+        if (abs(attributes.preferredRefreshRate - selected.refreshRate) >= .01f ||
+            attributes.preferredDisplayModeId != selected.id) {
+            // A nonzero mode ID takes precedence over preferredRefreshRate on older
+            // Android. Both requests must agree, and keep the current resolution.
+            attributes.preferredRefreshRate = selected.refreshRate
+            attributes.preferredDisplayModeId = selected.id
             applyWindowAttributes(attributes)
         }
     }

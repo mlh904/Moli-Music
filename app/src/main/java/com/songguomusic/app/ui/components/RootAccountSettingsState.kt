@@ -185,6 +185,11 @@ internal class RootAccountSettingsState(
 
     fun close() {
         if (!present || closing) return
+        if (target == RootCardTarget.ACCOUNT) {
+            com.songguomusic.app.diagnostics.AppCrashDiagnostics.recordOperation(
+                com.songguomusic.app.diagnostics.CrashOperation.DRAWER_DISMISS,
+            )
+        }
         revision++
         previewing = false
         previewStart = null

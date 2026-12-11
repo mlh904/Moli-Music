@@ -6,6 +6,8 @@ import coil3.SingletonImageLoader
 import coil3.PlatformContext
 import com.songguomusic.app.player.PlayerController
 import com.songguomusic.app.network.SongHttpClients
+import com.songguomusic.app.diagnostics.AppCrashDiagnostics
+import com.songguomusic.app.diagnostics.CrashOperation
 import com.songguomusic.app.util.createArtworkImageLoader
 import com.songguomusic.app.util.configureArtworkLoading
 import com.songguomusic.app.data.prefs.SettingsRepository
@@ -23,6 +25,7 @@ class SongguoMusicApp : Application(), SingletonImageLoader.Factory {
 
     override fun attachBaseContext(base: android.content.Context) {
         super.attachBaseContext(base)
+        runCatching { AppCrashDiagnostics.install(this, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong()) }
         if (!isPluginLoginProcess()) com.songguomusic.app.data.backup.BackupInstaller.install(dataDir)
     }
 
@@ -39,6 +42,7 @@ class SongguoMusicApp : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+        AppCrashDiagnostics.recordOperation(CrashOperation.APP_STARTED)
         if (isPluginLoginProcess()) return
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             combine(settingsRepository.imageCacheCapacityMb, settingsRepository.imageRequestConcurrency) { capacity, concurrency ->

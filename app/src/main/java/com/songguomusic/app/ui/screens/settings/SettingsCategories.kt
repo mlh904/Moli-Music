@@ -73,6 +73,11 @@ internal enum class SettingsCategory(
         description = "检查并安装版本更新",
         sectionKeys = setOf("version-update"),
     ),
+    DIAGNOSTICS(
+        title = "诊断信息",
+        description = "本机崩溃记录与刷新率测量",
+        sectionKeys = setOf("frame-performance"),
+    ),
     STATEMENT(
         title = "使用声明",
         description = "免责说明与开源致谢",
@@ -124,6 +129,7 @@ internal fun SettingsCategoryMenu(
                         SettingsCategory.LISTENING -> SoftLiquidGlyph.LISTENING_ARCHIVE
                         SettingsCategory.BACKUP -> SoftLiquidGlyph.BACKUP_RESTORE
                         SettingsCategory.UPDATES -> SoftLiquidGlyph.UPDATE_DOWNLOAD
+                        SettingsCategory.DIAGNOSTICS -> SoftLiquidGlyph.SETTINGS
                         SettingsCategory.STATEMENT -> SoftLiquidGlyph.STATEMENT
                     },
                     contentDescription = null,

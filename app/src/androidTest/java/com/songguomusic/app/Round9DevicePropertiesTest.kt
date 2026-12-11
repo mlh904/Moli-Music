@@ -191,6 +191,34 @@ class Round9DevicePropertiesTest {
         }
     }
 
+    /** R11: fold the actual list while fling/prefetch work may still belong to the full mode. */
+    @Test fun round11RepeatedFoldAfterFullListScrollKeepsDrawerAliveAndResetsItsViewport() {
+        val random = Random(11002)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            SystemClock.sleep(1500)
+            click("chrome_account_button")
+            assumeTrue("Need prepared signed-in rows and the real quick/full drawer",
+                tag("source_expand_hint") != null)
+            val quickRows = nodes().mapNotNull { it.viewIdResourceName?.substringAfterLast('/') }
+                .filter { it.startsWith("source_quick_") && !it.endsWith("_artwork") && !it.endsWith("_actions") }
+            assumeTrue("Need at least one prepared account", quickRows.isNotEmpty())
+            val firstFullRow = quickRows.first().replaceFirst("source_quick_", "source_select_")
+            repeat(32) { iteration ->
+                click("source_expand_hint")
+                val bounds = Rect()
+                requireNotNull(tag("source_account_list")).getBoundsInScreen(bounds)
+                swipe(bounds, false, random)
+                click("source_back_quick", settleMillis = 0)
+                alive(scenario)
+                assertNotNull("seed=11002 iteration=$iteration quick mode missing", tag("source_expand_hint"))
+                click("source_expand_hint")
+                assertNotNull("Full list must return to its first account", tag(firstFullRow))
+                click("source_back_quick")
+                alive(scenario)
+            }
+        }
+    }
+
     /** Launch first, then let the operator open a real list. Instrumentation can restart the app. */
     @Test fun measurePreparedListContinuousScroll() {
         val args=InstrumentationRegistry.getArguments()

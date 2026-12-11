@@ -9,6 +9,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.view.doOnPreDraw
 import androidx.compose.runtime.getValue
@@ -16,10 +23,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.songguomusic.app.data.prefs.AnimationSpeed
 import com.songguomusic.app.data.prefs.FontColorPreference
 import com.songguomusic.app.data.prefs.SettingsRepository
+import com.songguomusic.app.diagnostics.FramePerformanceDiagnostics
+import com.songguomusic.app.diagnostics.FramePerformanceOverlay
 import com.songguomusic.app.ui.AppRoot
 import com.songguomusic.app.ui.theme.MineradioTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -52,14 +65,29 @@ class MainActivity : ComponentActivity() {
                 .collectAsStateWithLifecycle(initialValue = null)
             val fontColor: FontColorPreference? by settingsRepository.fontColor
                 .collectAsStateWithLifecycle(initialValue = null)
+            val frameDiagnosticsEnabled by settingsRepository.framePerformanceDiagnosticsEnabled
+                .collectAsStateWithLifecycle(initialValue = false)
             MineradioTheme(
                 animationSpeed = animationSpeed?.multiplier ?: 1f,
                 customFontColorArgb = fontColor?.argb,
             ) {
-                AppRoot(
-                    measureHomeStartup = savedInstanceState == null,
-                    motionSettingsReady = animationSpeed != null && fontColor != null,
-                )
+                Box(Modifier.fillMaxSize()) {
+                    AppRoot(
+                        measureHomeStartup = savedInstanceState == null,
+                        motionSettingsReady = animationSpeed != null && fontColor != null,
+                    )
+                    if (frameDiagnosticsEnabled) FramePerformanceOverlay(
+                        Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(8.dp),
+                    )
+                }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+                settingsRepository.framePerformanceDiagnosticsEnabled.collectLatest { enabled ->
+                    if (enabled) FramePerformanceDiagnostics.start(window)
+                    else FramePerformanceDiagnostics.stop()
+                }
             }
         }
     }
@@ -95,6 +123,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         refreshRateController.stop()
+        FramePerformanceDiagnostics.stop()
         super.onPause()
     }
 
@@ -112,4 +141,3 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-

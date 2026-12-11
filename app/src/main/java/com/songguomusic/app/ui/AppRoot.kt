@@ -4,6 +4,8 @@ import com.songguomusic.app.ui.components.chrome.RootArchiveSelectedRim
 import com.songguomusic.app.ui.components.chrome.RootArchiveRimOverlay
 import com.songguomusic.app.ui.components.chrome.observeRootArchiveRimTouch
 import com.songguomusic.app.diagnostics.RenderPipelineDiagnostics
+import com.songguomusic.app.diagnostics.AppCrashDiagnostics
+import com.songguomusic.app.diagnostics.CrashOperation
 import com.songguomusic.app.followDisplayRefreshRate
 
 import com.songguomusic.app.ui.motion.observePagerTapRecovery
@@ -877,6 +879,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
         val owner = rootEntry?.id ?: return
         if (!isCurrentOwner(owner) || !(rootDirectDraw || committedPageReturnToRoot) ||
             homeSearchActive || librarySearchActive || queueOwnsInputNow() || playerOwnsInput) return
+        AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_OPEN)
         if (rootCardHost == null) {
             chromeScrollMotion.reveal()
             surfaceSource.returnAnchor(HomeAccountsSourceKey)?.let { anchor ->

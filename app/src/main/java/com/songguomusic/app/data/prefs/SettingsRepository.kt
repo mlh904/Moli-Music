@@ -104,6 +104,7 @@ class SettingsRepository internal constructor(
         val HOME_BACKGROUND_CROP = stringPreferencesKey("home_background_crop_v1")
         val APP_STATEMENT_ACKNOWLEDGED = booleanPreferencesKey("app_statement_acknowledged_v1")
         val SEEN_ONBOARDING_SCENES = stringPreferencesKey("seen_onboarding_scenes_v1")
+        val FRAME_PERFORMANCE_DIAGNOSTICS = booleanPreferencesKey("frame_performance_diagnostics_v1")
     }
 
     val playbackInterruptionSettings: Flow<PlaybackInterruptionSettings> = store.data.map {
@@ -149,6 +150,14 @@ class SettingsRepository internal constructor(
 
     suspend fun resetOnboardingScenes() {
         store.edit { it.remove(Keys.SEEN_ONBOARDING_SCENES) }
+    }
+
+    val framePerformanceDiagnosticsEnabled: Flow<Boolean> = store.data.map {
+        it[Keys.FRAME_PERFORMANCE_DIAGNOSTICS] ?: false
+    }.distinctUntilChanged()
+
+    suspend fun setFramePerformanceDiagnosticsEnabled(enabled: Boolean) {
+        store.edit { it[Keys.FRAME_PERFORMANCE_DIAGNOSTICS] = enabled }
     }
 
     val autoAdaptQualityByNetwork: Flow<Boolean> = store.data.map { preferences ->

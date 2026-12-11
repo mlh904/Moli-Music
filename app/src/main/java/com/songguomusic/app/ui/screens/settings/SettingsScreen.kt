@@ -163,6 +163,13 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setAnimationSpeed(speed) }
     }
 
+    val framePerformanceDiagnosticsEnabled = settingsRepository.framePerformanceDiagnosticsEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), false)
+
+    fun setFramePerformanceDiagnosticsEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setFramePerformanceDiagnosticsEnabled(enabled) }
+    }
+
     val fontColor: StateFlow<FontColorPreference?> = settingsRepository.fontColor
         .map<FontColorPreference, FontColorPreference?> { it }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), null)
@@ -291,6 +298,7 @@ internal fun SettingsScreen(
     topLevelOverviewIdle: MutableState<State<Boolean>?>? = null,
 ) {
     val context = LocalContext.current
+    val framePerformanceDiagnosticsEnabled by viewModel.framePerformanceDiagnosticsEnabled.collectAsStateWithLifecycle()
     val rootCardSlot = LocalRootCardSlotBridge.current.takeUnless { topLevelPage }
     val rootCardInteractive = if (topLevelPage) pageActive else rootCardSlot?.active != false
     // Reuse the live ViewRoot instead of starting a second renderer for each opening.
@@ -633,6 +641,14 @@ internal fun SettingsScreen(
                         )
                     }
                 }
+            }
+            settingsSection(selectedCategory, "frame-performance", 12.dp) {
+                FrameDiagnosticsSection(
+                    enabled = framePerformanceDiagnosticsEnabled,
+                    onEnabledChange = viewModel::setFramePerformanceDiagnosticsEnabled,
+                    palette = palette,
+                    settingEnabled = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category,
+                )
             }
             settingsSection(selectedCategory, "music-data-sources", 0.dp) {
                 if (browsingSource != null) {

@@ -43,6 +43,8 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.songguomusic.app.data.model.MusicSource
+import com.songguomusic.app.diagnostics.AppCrashDiagnostics
+import com.songguomusic.app.diagnostics.CrashOperation
 import com.songguomusic.app.data.remote.PlatformQrLoginType
 import com.songguomusic.app.data.remote.NeteaseSession
 import com.songguomusic.app.data.remote.PlatformSession
@@ -242,6 +244,7 @@ private fun HomeAccountsWindow(
     }
     fun dismiss() {
         if (!panel.closing) {
+            AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_DISMISS)
             if (shared != null) shared.close() else panel.dismiss { currentDismiss() }
         }
     }
@@ -276,6 +279,7 @@ private fun HomeAccountsWindow(
         viewModel.startPlatformQrLogin(type)
     }
     val onLogin: (MusicSource) -> Unit = { source ->
+        AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_LOGIN)
         when (source) {
             MusicSource.NETEASE -> {
                 loginPage = HomeAccountLoginPage.Netease
@@ -378,6 +382,7 @@ private fun HomeAccountsWindow(
                                                     else viewModel.forceRefreshPlatformPlaylists(source)
                                                 },
                                                 onLogout = { source ->
+                                                    AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_LOGOUT)
                                                     if (source == MusicSource.NETEASE) viewModel.logoutNetease()
                                                     else viewModel.logoutPlatform(source)
                                                 },
@@ -408,8 +413,11 @@ private fun HomeAccountsWindow(
                                                 ?: savedKugouEditions,
                                             savedStatus = savedKugouStatus,
                                             onUseSaved = { edition ->
-                                                if (current) viewModel.useSavedKugouEdition(edition) {
-                                                    if (loginPage == HomeAccountLoginPage.KugouChoice) loginPage = null
+                                                if (current) {
+                                                    AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_ACCOUNT_SWITCH)
+                                                    viewModel.useSavedKugouEdition(edition) {
+                                                        if (loginPage == HomeAccountLoginPage.KugouChoice) loginPage = null
+                                                    }
                                                 }
                                             },
                                             onDismiss = back,
