@@ -101,13 +101,13 @@ internal fun subsonicResponse(body: String): JsonObject {
 }
 
 @Singleton
-internal class NavidromeProtocol @Inject constructor() : MusicSourceProtocol {
+internal class NavidromeProtocol internal constructor(private val client: OkHttpClient) : MusicSourceProtocol {
     override val id = "navidrome"
     override val title = "Navidrome (Subsonic)"
     // No platform cookies, logging interceptors or automatic credential-bearing redirects.
-    private val client = OkHttpClient.Builder()
+    @Inject constructor() : this(OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS)
-        .callTimeout(20, TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false).build()
+        .callTimeout(20, TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false).build())
     private val random = SecureRandom()
     override fun normalizeAddress(address: String): String = normalizeSubsonicAddress(address)
 

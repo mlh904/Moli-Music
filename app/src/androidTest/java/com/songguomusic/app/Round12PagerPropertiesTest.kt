@@ -13,8 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -28,7 +26,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.songguomusic.app.ui.motion.ProgressivePagerPage
 import com.songguomusic.app.ui.motion.SongMotionScheme
 import com.songguomusic.app.ui.motion.moveRootPagerToTab
-import com.songguomusic.app.ui.motion.rememberRootPagerPreparedRadius
+import com.songguomusic.app.ui.motion.RootPagerBeyondViewportPageCount
 import com.songguomusic.app.ui.motion.rememberRootPageDataWorkPage
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
@@ -44,11 +42,9 @@ import org.junit.runner.RunWith
 /** Real Pager/layout/draw checks; these deliberately make no device performance claims. */
 @RunWith(AndroidJUnit4::class)
 class Round12PagerPropertiesTest {
-    @Test fun idlePreparationReusesBodiesAndShortTabSlidesSettleWithoutBlendedPixels() {
+    @Test fun fixedNeighbourBudgetAndNativeTabSlidesSettleWithoutBlendedPixels() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val prepare = mutableStateOf(false)
         val mounted = AtomicIntegerArray(4)
-        val measured = Collections.synchronizedSet(mutableSetOf<Int>())
         val frames = Collections.synchronizedList(mutableListOf<Pair<Int, Float>>())
         val observe = AtomicBoolean(false)
         val targetWorkStartedDuringTravel = AtomicBoolean(false)
@@ -62,9 +58,7 @@ class Round12PagerPropertiesTest {
                         val state = rememberPagerState { 4 }
                         val refreshPage = rememberRootPageDataWorkPage(state)
                         SideEffect { pager = state; dataWorkPage = refreshPage }
-                        val radius by rememberRootPagerPreparedRadius(state, prepare.value,
-                            hasHorizontalTouch = { false }, sceneRevision = { 0L })
-                        HorizontalPager(state = state, beyondViewportPageCount = radius,
+                        HorizontalPager(state = state, beyondViewportPageCount = RootPagerBeyondViewportPageCount,
                             modifier = Modifier.fillMaxSize().drawWithContent {
                                 if (observe.get()) frames.add(state.currentPage to state.currentPageOffsetFraction)
                                 if (observe.get() && state.isScrollInProgress && refreshPage.value == state.targetPage)
@@ -72,14 +66,13 @@ class Round12PagerPropertiesTest {
                                 drawContent()
                             }) { page ->
                             ProgressivePagerPage(state, page, allowDeferredMount = true,
-                                hasHorizontalTouch = { false }, preparedRadius = radius) {
+                                hasHorizontalTouch = { false }) {
                                 DisposableEffect(page) {
                                     mounted.incrementAndGet(page)
                                     onDispose { mounted.decrementAndGet(page) }
                                 }
                                 Box(Modifier.fillMaxSize().layout { measurable, constraints ->
                                     val placeable = measurable.measure(constraints)
-                                    measured.add(page)
                                     layout(placeable.width, placeable.height) { placeable.place(0, 0) }
                                 }.background(colors[page]))
                             }
@@ -88,18 +81,8 @@ class Round12PagerPropertiesTest {
                 }
             }
             instrumentation.waitForIdleSync()
-            assertEquals("Hidden distant bodies must wait until preparation is allowed", 0, mounted.get(3))
-            scenario.onActivity { prepare.value = true }
-            val deadline = SystemClock.uptimeMillis() + 5_000
-            while ((0..3).any { mounted.get(it) != 1 || !measured.contains(it) } &&
-                SystemClock.uptimeMillis() < deadline) {
-                instrumentation.waitForIdleSync()
-                SystemClock.sleep(20) // Test polling only, never a production navigation wait.
-            }
-            (0..3).forEach { page ->
-                assertEquals("Every target must already be composed exactly once: $page", 1, mounted.get(page))
-                assertTrue("Every target must already be measured: $page", measured.contains(page))
-            }
+            assertEquals("A distant Settings body must stay uncomposed while Home is idle", 0, mounted.get(3))
+            assertEquals("A distant Archive body must stay uncomposed while Home is idle", 0, mounted.get(2))
             for (target in listOf(3, 0, 2, 1)) {
                 val completed = CountDownLatch(1)
                 val failure = AtomicReference<Throwable?>()
@@ -144,7 +127,11 @@ class Round12PagerPropertiesTest {
                     if (refreshPage != target) SystemClock.sleep(10)
                 } while (refreshPage != target && SystemClock.uptimeMillis() < refreshDeadline)
                 assertEquals("Refresh must resume after settling", target, refreshPage)
-                (0..3).forEach { assertEquals("Tab must reuse its prepared body", 1, mounted.get(it)) }
+                (0..3).forEach { page ->
+                    if (kotlin.math.abs(page - target) > RootPagerBeyondViewportPageCount)
+                        assertEquals("Distant page $page must be released after settling at $target", 0, mounted.get(page))
+                    else assertEquals("Visible page and immediate neighbours compose once", 1, mounted.get(page))
+                }
             }
 
             // Respect an explicit animation-off policy without changing gesture animation specs.

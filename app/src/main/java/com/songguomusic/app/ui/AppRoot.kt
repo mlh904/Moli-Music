@@ -814,6 +814,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
             homeSearchActive, accountOwnsInput, librarySearchActive, immersiveInteractionActive && immersivePlayerVisible,
         )
     }
+    val currentPageRequestMotion by rememberUpdatedState(motion)
     DisposableEffect(pagerPageRequests, rootEntry?.id) {
         onDispose {
             archiveRetention.release()
@@ -989,7 +990,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
             val request = archiveRetention.accept(requestOwner, topLevelPagerState, target, fromDock)
             var settled = false
             try {
-                moveRootPagerToTab(topLevelPagerState, target, motion)
+                moveRootPagerToTab(topLevelPagerState, target, currentPageRequestMotion)
                 settled = topLevelPagerState.exactlySettledPage() == target
             } finally {
                 if (request != null) archiveRetention.finish(request, settled)
@@ -1968,14 +1969,6 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                         val settledPage by remember(topLevelPagerState) {
                             derivedStateOf { topLevelPagerState.exactlySettledPage() }
                         }
-                        val preparedRadius by com.songguomusic.app.ui.motion.rememberRootPagerPreparedRadius(
-                            pager = topLevelPagerState,
-                            enabled = homeContentReady && rootDirectDraw && rootPagerInputAllowed &&
-                                rootWindowInfo.isWindowFocused && rootLifecycleState == androidx.lifecycle.Lifecycle.State.RESUMED &&
-                                !rootCardState.present && !playerTransitionVisible && !queueSurfacePresent && !rootAccountsVisible,
-                            hasHorizontalTouch = { pagerTapRecovery.hasSynchronousHorizontalTouch },
-                            sceneRevision = { chromeSceneSerial.longValue },
-                        )
                         HorizontalPager(
                             state = topLevelPagerState,
                             flingBehavior = pageFling,
@@ -1991,14 +1984,15 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                     else -> "root_pager_moving"
                                 })
                                 .nestedScroll(chromeScrollMotion.nestedScrollConnection),
-                            beyondViewportPageCount = preparedRadius,
+                            // Match upstream: keep one neighbour, rather than composing every
+                            // full Home/Library/Archive/Settings body after a few idle frames.
+                            beyondViewportPageCount = RootPagerBeyondViewportPageCount,
                         ) { page ->
                             ProgressivePagerPage(
                                 pager = topLevelPagerState,
                                 page = page,
                                 allowDeferredMount = rootDirectDraw && rootPagerInputAllowed && motion.spatialMotionEnabled,
                                 hasHorizontalTouch = { pagerTapRecovery.hasSynchronousHorizontalTouch },
-                                preparedRadius = preparedRadius,
                             ) {
                             CompositionLocalProvider(LocalOverscrollFactory provides childOverscrollFactory,
                                 com.songguomusic.app.ui.motion.LocalPagerTapRecovery provides

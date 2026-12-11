@@ -8,6 +8,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
@@ -15,9 +16,10 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import com.kyant.backdrop.Backdrop
@@ -79,8 +81,6 @@ internal fun Modifier.frostedGlass(
         return@composed Modifier.frostedTintOnly(shape, surfaceDarkInk)
     }
     val density = LocalDensity.current.density
-    val layer = rememberGraphicsLayer()
-    val commands = remember { DemoGlassCommands() }
     val mappingCache = remember { MenuBackdropMappingCache() }
     val geometry = remember { GlassGeometryObservation() }
     val blurRadiusPx = FrostedGlassOptics.BlurDp * density
@@ -92,7 +92,10 @@ internal fun Modifier.frostedGlass(
         val inset = plan?.inset ?: 0
         val buffer = plan?.let { IntSize(it.width, it.height) }
         val outline = shape.createOutline(size, layoutDirection, this)
-        val localEffect = if (plan != null) BackdropBlurEffects.effect(blurRadiusPx) else null
+        // Most scrolling cards share the scene blur. Allocate a local RenderNode only
+        // for the scale/shear fallback, and let drawWithCache release it with its cache.
+        var localLayer: GraphicsLayer? = null
+        val commands = DemoGlassCommands()
         onDrawWithContent {
             // Ancestor motion changes coordinates without relaying out this draw node.
             reveal?.invoke()
@@ -107,17 +110,22 @@ internal fun Modifier.frostedGlass(
                 canShareFrostedBlur(mapping.xx, mapping.xy, mapping.yx, mapping.yy)) shared?.prepare(this) else null
             if (mapping != null && sharedPlan != null && shared != null) {
                 if (commands.forget()) {
-                    layer.renderEffect = null
-                    layer.record(size = IntSize(1, 1)) { }
+                    localLayer?.apply {
+                        renderEffect = null
+                        record(size = IntSize(1, 1)) { }
+                    }
                 }
                 // The filter belongs to the scene. Scrolling a card now changes only
                 // its sample translation, without recording/filtering another texture.
                 withTransform({
                     translate(-inset.toFloat(), -inset.toFloat())
                     transform(mapping.cachedMatrix())
+                    scale(1f / SharedFrostedRasterScale, 1f / SharedFrostedRasterScale, Offset.Zero)
                     translate(-sharedPlan.inset.toFloat(), -sharedPlan.inset.toFloat())
                 }) { drawLayer(shared.layer) }
             } else if (mapping != null && buffer != null) {
+                val layer = localLayer ?: obtainGraphicsLayer().also { localLayer = it }
+                val localEffect = BackdropBlurEffects.effect(blurRadiusPx)
                 if (layer.renderEffect !== localEffect) layer.renderEffect = localEffect
                 val sourceLayer = source.layer
                 val sourceBackdrop: Backdrop = source
@@ -142,8 +150,10 @@ internal fun Modifier.frostedGlass(
                 // Clear dependencies with a legal tiny target, including oversized,
                 // zero and invalid transitional geometry.
                 if (commands.forget()) {
-                    layer.renderEffect = null
-                    layer.record(size = IntSize(1, 1)) { }
+                    localLayer?.apply {
+                        renderEffect = null
+                        record(size = IntSize(1, 1)) { }
+                    }
                 }
             }
             drawOutline(outline, frostedTint(surfaceDarkInk))

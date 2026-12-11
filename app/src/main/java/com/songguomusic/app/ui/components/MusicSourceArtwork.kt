@@ -1,6 +1,7 @@
 package com.songguomusic.app.ui.components
 
 import android.content.res.Resources
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas as AndroidCanvas
 import android.util.TypedValue
@@ -27,10 +28,31 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import org.xmlpull.v1.XmlPullParser
+import java.util.WeakHashMap
 
 internal sealed interface MusicSourceArtwork {
     data class Vector(val image: ImageVector) : MusicSourceArtwork
     data class Raster(val image: ImageBitmap) : MusicSourceArtwork
+}
+
+private data class MusicSourceArtworkKey(val resourceId: Int, val adaptive: Boolean, val configuration: Configuration)
+
+/** Remounts reuse completed icons without retaining an Activity or its resource theme. */
+private object MusicSourceArtworkCache {
+    private val resources = WeakHashMap<Resources, WeakHashMap<Resources.Theme,
+        LinkedHashMap<MusicSourceArtworkKey, MusicSourceArtwork>>>()
+
+    @Synchronized fun load(resource: Resources, theme: Resources.Theme, key: MusicSourceArtworkKey): MusicSourceArtwork? {
+        val cache = resources.getOrPut(resource) { WeakHashMap() }.getOrPut(theme) {
+            LinkedHashMap(32, .75f, true)
+        }
+        cache[key]?.let { return it }
+        // Keep the first icon synchronous: the drawer must never swap from a placeholder.
+        val artwork = loadMusicSourceArtwork(resource, theme, key.resourceId, key.adaptive) ?: return null
+        cache[key] = artwork
+        while (cache.size > 32) cache.remove(cache.keys.first())
+        return artwork
+    }
 }
 
 /** Invalid IDs, unsupported drawable XML and decoding failures all select the resource-free fallback. */
@@ -99,7 +121,8 @@ internal fun MusicSourceResourceImage(
     val theme = LocalContext.current.theme
     val configuration = LocalConfiguration.current
     val artwork = remember(resources, theme, configuration, resourceId, allowAdaptiveIcon) {
-        loadMusicSourceArtwork(resources, theme, resourceId, allowAdaptiveIcon)
+        MusicSourceArtworkCache.load(resources, theme,
+            MusicSourceArtworkKey(resourceId, allowAdaptiveIcon, Configuration(configuration)))
     }
     when (artwork) {
         is MusicSourceArtwork.Vector -> Image(rememberVectorPainter(artwork.image), contentDescription, modifier)

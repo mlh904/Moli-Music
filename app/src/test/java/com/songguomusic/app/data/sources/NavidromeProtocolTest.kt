@@ -1,13 +1,15 @@
 package com.songguomusic.app.data.sources
 
-import java.net.ServerSocket
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 
-/** Fake credentials and loopback responses only; no user server or account is accessed. */
+/** Fake credentials and deterministic HTTP responses; no socket or user server is accessed. */
 class NavidromeProtocolTest {
     @Test fun normalizesWhitespaceAndRestSuffix() {
         assertEquals("https://example.invalid", normalizeSubsonicAddress(" https://example.invalid/rest/// "))
@@ -62,54 +64,45 @@ class NavidromeProtocolTest {
         assertTrue(error.reason.contains("70"))
     }
 
-    @Test fun protocolPerformsRealGetWithFreshSalt() = runBlocking {
-        withServer(200, """{"subsonic-response":{"status":"ok"}}""") { address, request ->
-            NavidromeProtocol().checkConnection("$address/rest/", "test-user", "test-password")
-            val line = request()
-            assertTrue(line.startsWith("GET /rest/ping.view?"))
-            assertTrue(line.contains("c=MoliMusic"))
-            assertFalse(line.contains("test-password"))
-            assertFalse(line.contains("&p="))
-            val salt = line.substringAfter("&s=").substringBefore('&')
+    @Test fun protocolEnqueuesGetWithFreshSalt() = runBlocking {
+        val requests = mutableListOf<Request>()
+        val protocol = respondingProtocol(200, """{"subsonic-response":{"status":"ok"}}""", requests)
+        repeat(2) {
+            protocol.checkConnection("https://example.invalid/rest/", "test-user", "test-password")
+        }
+        assertEquals(2, requests.size)
+        for (request in requests) {
+            assertEquals("GET", request.method)
+            assertEquals("/rest/ping.view", request.url.encodedPath)
+            assertEquals("no-store", request.header("Cache-Control"))
+            assertEquals("MoliMusic", request.url.queryParameter("c"))
+            assertFalse(request.url.toString().contains("test-password"))
+            assertNull(request.url.queryParameter("p"))
+            val salt = requireNotNull(request.url.queryParameter("s"))
             assertTrue(salt.length >= 6)
             assertTrue(salt.matches(Regex("[a-f0-9]+")))
+            assertEquals(subsonicPingUrl("https://example.invalid", "test-user", "test-password", salt), request.url)
         }
+        assertNotEquals(requests[0].url.queryParameter("s"), requests[1].url.queryParameter("s"))
     }
 
     @Test fun httpErrorIsReportedEvenIfBodySaysOk() = runBlocking {
-        withServer(401, """{"subsonic-response":{"status":"ok"}}""") { address, _ ->
-            try {
-                NavidromeProtocol().checkConnection(address, "test-user", "test-password")
-                fail("Expected HTTP error")
-            } catch (e: SourceConnectionException) {
-                assertTrue(e.reason.contains("HTTP 401"))
-                assertTrue(e.reason.contains("鉴权失败"))
-            }
+        val protocol = respondingProtocol(401, """{"subsonic-response":{"status":"ok"}}""")
+        try {
+            protocol.checkConnection("https://example.invalid", "test-user", "test-password")
+            fail("Expected HTTP error")
+        } catch (e: SourceConnectionException) {
+            assertTrue(e.reason.contains("HTTP 401"))
+            assertTrue(e.reason.contains("鉴权失败"))
         }
     }
 
-    private suspend fun withServer(
-        status: Int, body: String,
-        check: suspend (String, () -> String) -> Unit,
-    ) {
-        ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1")).use { server ->
-            server.soTimeout = 5_000
-            val executor = Executors.newSingleThreadExecutor()
-            try {
-                val received = executor.submit<String> {
-                    server.accept().use { socket ->
-                        socket.soTimeout = 5_000
-                        val reader = socket.getInputStream().bufferedReader()
-                        val request = reader.readLine()
-                        while (!reader.readLine().isNullOrEmpty()) Unit
-                        val bytes = body.toByteArray(Charsets.UTF_8)
-                        val headers = "HTTP/1.1 $status Test\r\nContent-Type: application/json\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n"
-                        socket.getOutputStream().apply { write(headers.toByteArray()); write(bytes); flush() }
-                        request
-                    }
-                }
-                check("http://127.0.0.1:${server.localPort}") { received.get(5, TimeUnit.SECONDS) }
-            } finally { executor.shutdownNow() }
-        }
-    }
+    // Intercept only the wire transport. The real OkHttp async call, protocol URL creation,
+    // status/body validation and dispatcher handoff still execute as in production.
+    private fun respondingProtocol(status: Int, body: String, requests: MutableList<Request> = mutableListOf()): NavidromeProtocol =
+        NavidromeProtocol(OkHttpClient.Builder().addInterceptor { chain ->
+            requests += chain.request()
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
+                .code(status).message("Test").body(body.toResponseBody()).build()
+        }.build())
 }

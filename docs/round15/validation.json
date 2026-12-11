@@ -1,0 +1,219 @@
+{
+  "round": 15,
+  "baseCommit": "2e2f74e0b931d97a1707bd88cce8bd05b709a3bb",
+  "localCommitReference": "未完成：git add 无法创建 .git/index.lock（Read-only file system），HEAD仍为第十四轮2e2f74e；本轮无提交号",
+  "recordedAtUtc": "2026-12-11T09:40:58.128467+00:00",
+  "upstream": {
+    "repository": "SongTuT666/Songguo-SONG",
+    "localClone": "/tmp/Songguo-SONG-latest",
+    "head": "ac051fc9d06412c5238e444256f8c22f0ab0aefd",
+    "describeTags": "v1.0.29",
+    "remoteVerification": {
+      "command": "git ls-remote origin refs/heads/main refs/tags/v1.0.29",
+      "attempts": 2,
+      "result": "failed: Could not resolve host: github.com",
+      "remoteStillLatestConfirmed": false
+    },
+    "historicalReference": "15ad667 / v1.0.27; subsequent 382677b / v1.0.28 and ac051fc / v1.0.29"
+  },
+  "gradle": {
+    "command": "./gradlew compileDebugKotlin testDebugUnitTest compileDebugAndroidTestKotlin --offline --console=plain",
+    "exitCode": 1,
+    "stage": "Gradle startup before tasks",
+    "error": "FileLockContentionHandler: Could not determine a usable wildcard IP for this machine",
+    "passed": false
+  },
+  "equivalentKotlinCheck": {
+    "command": "python3 docs/round15/offline-check.py",
+    "mainAndJvmCompilationExitCode": 0,
+    "androidTestCompilationExitCode": 0,
+    "mainSources": 414,
+    "cachedGeneratedRoomKotlinSources": 6,
+    "jvmTestSources": 41,
+    "androidTestSourcesCompiledOnly": 5,
+    "compilerAndPlugins": "Kotlin/Compose/serialization 2.4.10; JVM target 17",
+    "androidPlatform": "37.0",
+    "oldAppKotlinClassesUsed": false,
+    "compiledSourceHashesMatchFinalSources": true,
+    "compiledSourceManifestSha256": "61db097c31509cb4d4b9133bd2a6ca6d31b610faa5f1d828e88ef28cbaabfd28",
+    "cachedHiltFactoryConstructorLinkage": "Two affected generated factories: copied to /tmp, removed old Context constructor argument only, javac check exit 0; not KSP generation",
+    "limitations": "Not Gradle/AGP/KSP build. Uses cached generated Java/R/Room code and resolved dependencies. No APK. Android tests compiled only.",
+    "compilerWarnings": "Existing warnings remain; not warnings-as-errors"
+  },
+  "jvmTests": {
+    "ignored": 0,
+    "failures": [],
+    "assumptionSkips": [],
+    "testDurationMs": 1872,
+    "testsRun": 145,
+    "passed": 145,
+    "failed": 0,
+    "runner": "Current main/test Kotlin + JUnitCore; cached dependencies/generated code; no Gradle or APK"
+  },
+  "testChanges": {
+    "round14Tests": 131,
+    "additionalBehaviorTests": 14,
+    "lookup": 5,
+    "navidromeRecentSource": 5,
+    "searchCursor": 3,
+    "sharedFrostedRaster": 1,
+    "protocolTestsReplacedNotAdded": 2,
+    "protocolTransport": "OkHttp real enqueue and application-interceptor responses; no socket or real server integration"
+  },
+  "staticChecks": {
+    "unchangedFromRound14": {
+      "app/build.gradle.kts": true,
+      "app/src/main/AndroidManifest.xml": true,
+      "app/src/main/java/com/songguomusic/app/SongguoMusicApp.kt": true,
+      "app/src/main/java/com/songguomusic/app/MainActivity.kt": true,
+      "app/src/main/java/com/songguomusic/app/WindowRefreshRateController.kt": true
+    },
+    "byteIdenticalToUpstreamV1029": {
+      "ui/motion/ProgressivePagerMotion.kt": true,
+      "ui/motion/RootPagerTapAlignment.kt": true
+    },
+    "manifestResourceXmlParsed": 39,
+    "pythonSyntax": "pass"
+  },
+  "frameBoundary": {
+    "interactivePaths": "Compose display frame clock / Choreographer / postOnAnimation / requestAnimationFrame; no fixed low FPS gate found",
+    "upstream28msBackgroundDelayRestored": false,
+    "retiredDiagnosticFactor": "PAGER removed; old ablation PAGER explicitly fails; FPS setting preserved",
+    "measuredFrameDelivery": "未测得"
+  },
+  "identity": {
+    "applicationId": "com.songguomusic.app",
+    "versionName": "1.2.0",
+    "versionCode": 29,
+    "buildAndSigningConfigurationChanged": false
+  },
+  "apk": {
+    "builtInSandbox": false,
+    "assembleDebugExecuted": false,
+    "sizeBytes": null,
+    "sha256": null,
+    "externalBuild": "待外部在 mlh 终端 ./gradlew assembleDebug 后核对大小、SHA256、包名、版本和签名"
+  },
+  "deviceAcceptance": {
+    "executed": false,
+    "performance": "未测得",
+    "onlineAccountsAndActualMedia": "未验证",
+    "instrumentationTests": "compiled only, not executed"
+  },
+  "inventory": {
+    "definition": "UTF-8(-BOM), no NUL: splitlines physical lines including blanks/comments; binaries count files/bytes only. No generated paths. app = main + benchmark sources/resources/assets (licenses kept), app/root build config + gradle wrapper; tests and Room schemas excluded from app scope, included in whole repository. Same path rules before/after.",
+    "before": {
+      "appSourceResourcesBuildConfig": {
+        "files": 568,
+        "textFiles": 518,
+        "binaryFiles": 50,
+        "physicalLines": 163890,
+        "nonblankLines": 154801,
+        "bytes": 11782515
+      },
+      "wholeRepository": {
+        "files": 662,
+        "textFiles": 611,
+        "binaryFiles": 51,
+        "physicalLines": 175779,
+        "nonblankLines": 165929,
+        "bytes": 12895758
+      },
+      "appMainKotlin": {
+        "files": 413,
+        "textFiles": 413,
+        "binaryFiles": 0,
+        "physicalLines": 140064,
+        "nonblankLines": 132420,
+        "bytes": 6974076
+      },
+      "tests": {
+        "files": 44,
+        "textFiles": 44,
+        "binaryFiles": 0,
+        "physicalLines": 3433,
+        "nonblankLines": 3217,
+        "bytes": 185464
+      }
+    },
+    "after": {
+      "appSourceResourcesBuildConfig": {
+        "files": 569,
+        "textFiles": 519,
+        "binaryFiles": 50,
+        "physicalLines": 163886,
+        "nonblankLines": 154791,
+        "bytes": 11784281
+      },
+      "wholeRepository": {
+        "files": 673,
+        "textFiles": 622,
+        "binaryFiles": 51,
+        "physicalLines": 176576,
+        "nonblankLines": 166633,
+        "bytes": 12965354
+      },
+      "appMainKotlin": {
+        "files": 414,
+        "textFiles": 414,
+        "binaryFiles": 0,
+        "physicalLines": 140060,
+        "nonblankLines": 132410,
+        "bytes": 6975842
+      },
+      "tests": {
+        "files": 47,
+        "textFiles": 47,
+        "binaryFiles": 0,
+        "physicalLines": 3606,
+        "nonblankLines": 3368,
+        "bytes": 194307
+      }
+    },
+    "appNetPhysicalLinesRemoved": 4,
+    "appNetPhysicalLinesRemovedPercent": 0.002441,
+    "dependenciesBefore": {
+      "byConfiguration": {
+        "androidTestImplementation": 3,
+        "benchmarkImplementation": 1,
+        "debugImplementation": 1,
+        "implementation": 36,
+        "ksp": 2,
+        "testImplementation": 1,
+        "testRuntimeOnly": 1
+      },
+      "declarationsIncludingConditional": 45,
+      "resolvedTransitiveArtifacts": "未测得；未将缓存目录中的 jar 数当作依赖图"
+    },
+    "dependenciesAfter": {
+      "byConfiguration": {
+        "androidTestImplementation": 3,
+        "benchmarkImplementation": 1,
+        "debugImplementation": 1,
+        "implementation": 36,
+        "ksp": 2,
+        "testImplementation": 1,
+        "testRuntimeOnly": 1
+      },
+      "declarationsIncludingConditional": 45,
+      "resolvedTransitiveArtifacts": "未测得；未将缓存目录中的 jar 数当作依赖图"
+    },
+    "filesRemoved": [],
+    "resourcesRemoved": 0,
+    "dependenciesRemoved": 0
+  },
+  "commit": {
+    "completed": false,
+    "headUnchanged": "2e2f74e0b931d97a1707bd88cce8bd05b709a3bb",
+    "stageAttempt": "git add explicitly enumerated all expected source/test/docs paths",
+    "exitCode": 128,
+    "error": "fatal: Unable to create '/data/workspace/Moli-Music/.git/index.lock': Read-only file system",
+    "stagedFiles": 0,
+    "permissions": "approval policy never; .git read-only",
+    "localCommitMessageSuggested": "第十五轮：恢复原版邻页切换，删除整表封面预取并减轻毛玻璃",
+    "externalPatch": "/tmp/moli-round15.patch",
+    "pushed": false,
+    "tagged": false,
+    "releaseCreated": false
+  }
+}

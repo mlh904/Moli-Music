@@ -5,6 +5,13 @@ import kotlin.math.ceil
 
 internal data class FrostedBufferPlan(val width: Int, val height: Int, val inset: Int)
 
+// Only the already-blurred scene uses fewer pixels; foreground and frame cadence stay native.
+internal const val SharedFrostedRasterScale = .5f
+
+internal fun sharedFrostedBufferPlan(width: Float, height: Float, blurRadius: Float): FrostedBufferPlan? =
+    frostedBufferPlan(width * SharedFrostedRasterScale, height * SharedFrostedRasterScale,
+        blurRadius * SharedFrostedRasterScale)
+
 /** Validate before conversion/addition: even a rejected target must never reach record(). */
 internal fun frostedBufferPlan(width: Float, height: Float, blurRadius: Float): FrostedBufferPlan? {
     if (!width.isFinite() || !height.isFinite() || !blurRadius.isFinite() ||

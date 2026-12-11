@@ -1,6 +1,5 @@
 package com.songguomusic.app.ui.screens.home
 
-import android.content.Context
 import android.annotation.SuppressLint
 import android.net.Uri
 import androidx.core.net.toUri
@@ -8,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.data.model.MusicSource
+import com.songguomusic.app.data.local.resolveSavedPlaybackQueue
 import com.songguomusic.app.data.plugins.PluginAppRepository
 import com.songguomusic.app.data.plugins.PluginHomeCard
 import com.songguomusic.app.data.prefs.MineLayoutRepository
@@ -15,6 +15,7 @@ import com.songguomusic.app.data.prefs.HomeModule
 import com.songguomusic.app.data.prefs.DailyHeartRepository
 import com.songguomusic.app.data.prefs.PlaybackSessionRepository
 import com.songguomusic.app.data.prefs.RecentSession
+import com.songguomusic.app.data.prefs.browsingNavidromeId
 import com.songguomusic.app.data.prefs.recentQueueSourceKey
 import com.songguomusic.app.data.prefs.RecommendationLayoutRepository
 import com.songguomusic.app.data.prefs.RecommendationProvider
@@ -28,11 +29,6 @@ import com.songguomusic.app.data.remote.DailyRecommendationRefresh
 import com.songguomusic.app.data.remote.NeteaseRecommendationRefresh
 import com.songguomusic.app.data.remote.RecommendationPreview
 import com.songguomusic.app.data.remote.PrivateRadarPreview
-import com.songguomusic.app.util.ArtworkRequest
-import dagger.hilt.android.qualifiers.ApplicationContext
-import coil3.imageLoader
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import com.songguomusic.app.data.repository.MusicRepository
 import com.songguomusic.app.player.PlayerController
 import com.songguomusic.app.player.collectionPlaybackStartIndex
@@ -58,8 +54,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -116,13 +110,23 @@ internal fun recentPlaylistCover(
 
 /** Playback labels are user-visible names. Only actual snapshots and playlist keys prove provenance. */
 internal fun recentPlaybackSourceKey(session: RecentSession, pluginIdForPlaylist: (String) -> String?): String? {
-    val source = recentQueueSourceKey(session.songIds, session.songs) ?: return null
+    val recordedSource = recentQueueSourceKey(session.songIds, session.songs) ?: return null
+    // Saved queues use server:<id>; the source switcher uses navidrome:<id>.
+    val source = if (recordedSource.startsWith("server:")) {
+        "navidrome:${recordedSource.removePrefix("server:")}"
+            .takeIf { browsingNavidromeId(it) != null } ?: return null
+    } else recordedSource
     val playlist = session.playlistKey ?: return source
     val playlistId = playlist.substringAfter(':', "")
     if (playlistId.isBlank()) return null
     val playlistSource = when (val provider = playlist.substringBefore(':')) {
         "PLUGIN" -> pluginIdForPlaylist(playlistId)?.let { "plugin:$it" }
         "plugin" -> "plugin:${playlistId.substringBefore(':')}"
+        "NAVIDROME" -> playlistId.takeIf { it.startsWith("server:") }?.removePrefix("server:")?.let { key ->
+            val server = key.substringBefore(':')
+            val remote = key.substringAfter(':', "")
+            "navidrome:$server".takeIf { remote.isNotBlank() && browsingNavidromeId(it) != null }
+        }
         else -> "builtin:$provider"
     }
     return source.takeIf { playlistSource == source }
@@ -188,7 +192,6 @@ class HomeViewModel @Inject constructor(
     private val pluginAppRepository: PluginAppRepository,
     mineLayoutRepository: MineLayoutRepository,
     internal val navidrome: com.songguomusic.app.data.sources.NavidromeRepository,
-    @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
     internal val navidromeSource = navidrome.activeSource
@@ -215,7 +218,6 @@ class HomeViewModel @Inject constructor(
                     try {
                         val songs = navidrome.recommendations(source.id, kind)
                         navidromeRecommendations.update { it + (kind to songs) }
-                        prefetchNavidromeArtwork(songs)
                     }
                     catch (e: CancellationException) { throw e }
                     catch (error: Exception) {
@@ -247,19 +249,6 @@ class HomeViewModel @Inject constructor(
         navidromeReload.update { it + 1L }
     }
 
-    private fun prefetchNavidromeArtwork(songs: List<Song>) {
-        viewModelScope.launch(Dispatchers.IO) {
-            coroutineScope {
-                songs.mapNotNull { it.remoteArtworkUrl?.takeIf(String::isNotBlank) }.distinct().map { url ->
-                    async {
-                        // ArtworkRequestInterceptor applies the persisted global concurrency limit.
-                        appContext.imageLoader.execute(ImageRequest.Builder(appContext)
-                            .data(ArtworkRequest(Uri.parse(url))).size(360).crossfade(false).build())
-                    }
-                }.awaitAll()
-            }
-        }
-    }
     private val allSongs = MutableStateFlow<List<Song>?>(null)
     private val localHistoryLoadLock = Mutex()
     private var localHistoryLoaded = false
@@ -806,17 +795,43 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /** 播放某个最近会话 */
-    fun playSession(session: RecentSession): Boolean {
+    /** Resolve the request before opening Player; a covered Home cannot finish an old tap. */
+    suspend fun playSession(session: RecentSession, requestCurrent: () -> Boolean): Boolean {
         val source = browsingSource.value ?: return false
-        if (source.key != null && recentPlaybackSourceKey(session, pluginAppRepository::pluginIdForPlaylist) != source.key) return false
-        if (session.songs.isEmpty() && !canRestoreRecentFromLocalIds(session.playlistKey)) return false
         val guard = playerController.captureHistoryPlaybackGuard()
-        fun stillCurrent() = browsingSource.value == source && playerController.isHistoryPlaybackGuardCurrent(guard) &&
+        val target = session.songs.getOrNull(session.index)
+        val requestedOwner = target?.let(playerController::recentAccountOwner)
+        val pluginRevision = playerController.recentAccountRevision.value.takeIf { target?.source == MusicSource.PLUGIN }
+        fun stillCurrent() = requestCurrent() && browsingSource.value == source && playerController.isHistoryPlaybackGuardCurrent(guard) &&
+            (pluginRevision == null || playerController.recentAccountRevision.value == pluginRevision) &&
+            target?.let(playerController::recentAccountOwner) == requestedOwner &&
             recentSessionBelongsToCurrentAccount(session, playerController::recentAccountOwner)
         if (!stillCurrent()) return false
-        viewModelScope.launch { playStored(session.songs, session.songIds, session.index, session.source,
-            session.positionMs, session.playlistKey, session.playlistArtworkUrl, ::stillCurrent) }
+        if (source.key != null) {
+            val recentSource = withContext(Dispatchers.Default) {
+                recentPlaybackSourceKey(session, pluginAppRepository::pluginIdForPlaylist)
+            }
+            if (recentSource != source.key || !stillCurrent()) return false
+        }
+        val queue = resolveSavedPlaybackQueue(session.songs, session.songIds, session.index, session.playlistKey, ::loadLocalHistorySongs)
+        currentCoroutineContext().ensureActive()
+        if (!stillCurrent()) return false
+        checkNotNull(queue) { "这条最近播放记录中的歌曲已不可用" }
+        val online = withContext(Dispatchers.Default) { queue.songs.any { !it.isLocal } }
+        val playable = if (online) {
+            val result = remoteMusicRepository.resolvePlayback(queue.songs[queue.index])
+            currentCoroutineContext().ensureActive()
+            if (!stillCurrent() || result.externalStarted) return false
+            checkNotNull(result.song) { result.message ?: "这首歌暂时无法播放" }.also {
+                check(it.stableKey == queue.songs[queue.index].stableKey) { "歌曲信息已变化，请重新选择" }
+            }
+        } else null
+        if (!stillCurrent()) return false
+        val label = session.source.ifBlank { "播放队列" }
+        if (playable != null) playerController.playOnlineQueue(queue.songs, queue.index, playable, source = label,
+            startPositionMs = session.positionMs, playlistKey = session.playlistKey, playlistArtworkUrl = session.playlistArtworkUrl)
+        else playerController.playQueue(queue.songs, queue.index, source = label, startPositionMs = session.positionMs,
+            playlistKey = session.playlistKey, playlistArtworkUrl = session.playlistArtworkUrl)
         return true
     }
 
@@ -830,50 +845,6 @@ class HomeViewModel @Inject constructor(
 
     fun addHomeModule(module: HomeModule, before: HomeModule? = null) {
         viewModelScope.launch { recommendationLayoutRepository.addHomeModule(module, before) }
-    }
-
-    private suspend fun playStored(
-        embedded: List<Song>,
-        ids: List<Long>,
-        requestedIndex: Int,
-        source: String,
-        positionMs: Long,
-        playlistKey: String?,
-        playlistArtworkUrl: String?,
-        stillCurrent: () -> Boolean = { true },
-    ) {
-        val base = embedded.ifEmpty {
-            if (!canRestoreRecentFromLocalIds(playlistKey)) return
-            // A tap on legacy history must await its lookup instead of depending on an eager
-            // startup scan having happened to finish already.
-            val byId = loadLocalHistorySongs().associateBy { it.id }
-            ids.mapNotNull { byId[it] }
-        }
-        if (base.isEmpty() || !stillCurrent()) return
-        val startIndex = requestedIndex.coerceIn(base.indices)
-        val sourceLabel = source.ifBlank { "播放队列" }
-        if (base.any { !it.isLocal }) {
-            val playable = remoteMusicRepository.resolvePlayback(base[startIndex]).song ?: return
-            if (!stillCurrent() || playable.stableKey != base[startIndex].stableKey) return
-            playerController.playOnlineQueue(
-                songs = base,
-                startIndex = startIndex,
-                playableCurrent = playable,
-                source = sourceLabel,
-                startPositionMs = positionMs,
-                playlistKey = playlistKey,
-                playlistArtworkUrl = playlistArtworkUrl,
-            )
-        } else {
-            playerController.playQueue(
-                songs = base,
-                startIndex = startIndex,
-                source = sourceLabel,
-                startPositionMs = positionMs,
-                playlistKey = playlistKey,
-                playlistArtworkUrl = playlistArtworkUrl,
-            )
-        }
     }
 
     private suspend fun loadLocalHistorySongs(): List<Song> = localHistoryLoadLock.withLock {

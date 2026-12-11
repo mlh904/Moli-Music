@@ -7,7 +7,7 @@ import com.songguomusic.app.BuildConfig
 
 /** In-memory instrumentation switches. Default/release behavior keeps every visual. */
 internal object RenderAblation {
-    enum class Factor { NONE, MOSAIC, BLUR, PAGER, CHROME }
+    enum class Factor { NONE, MOSAIC, BLUR, CHROME }
     var factor by mutableStateOf(Factor.NONE)
         private set
 

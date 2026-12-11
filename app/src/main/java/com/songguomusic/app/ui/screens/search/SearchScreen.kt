@@ -435,11 +435,13 @@ class SearchViewModel @Inject constructor(
                         }
                     } else {
                         val requestedScopes = capturePluginSearchScopes(source, scope.plugin)
-                        val songs = retainCurrentPluginSearchSongs(searchSongs(text, 0, scope), requestedScopes)
+                        val page = searchSongPage(text, 0, scope)
+                        val songs = retainCurrentPluginSearchSongs(page.items, requestedScopes)
                         if (isCurrentSearch(generation, requestedKey)) {
                             rememberPluginSearchScopes(songs, requestedScopes, replace = true, selectionScope = scope.pluginScope)
                             mutableOnlineResults.value = songs.distinctBy(Song::stableKey)
-                            mutableOnlineHasMore.value = songs.size >= SEARCH_PAGE_SIZE
+                            nextOnlineOffset = page.nextOffset ?: 0
+                            mutableOnlineHasMore.value = page.hasMore
                         }
                     }
                 } catch (cancelled: CancellationException) {
@@ -531,14 +533,15 @@ class SearchViewModel @Inject constructor(
             (selectedPlugin == null || (selectedPlugin.id == action.pluginId && selectedPlugin.scope == action.scope))
     }
 
-    private suspend fun searchSongs(text: String, offset: Int, scope: SearchSourceScope): List<Song> {
+    private suspend fun searchSongPage(text: String, offset: Int, scope: SearchSourceScope): CatalogPage<Song> {
         if (scope.source == MusicSource.NAVIDROME)
-            return navidrome.search3(checkNotNull(scope.dataSourceId), null, text, offset, SEARCH_PAGE_SIZE).songs
+            return songSearchPage(navidrome.search3(checkNotNull(scope.dataSourceId), null, text, offset, SEARCH_PAGE_SIZE).songs,
+                offset, scope)
         val plugin = scope.plugin
         if (plugin == null) {
             check(scope.pluginId == null) { "所选音源尚不可用" }
-            return remoteMusicRepository.searchSongs(text, SEARCH_PAGE_SIZE, offset, setOf(scope.source))
-                .filter(scope::includes)
+            return songSearchPage(remoteMusicRepository.searchSongs(text, SEARCH_PAGE_SIZE, offset, setOf(scope.source)),
+                offset, scope)
         }
         check(pluginAppRepository.source(plugin.id).scope == plugin.scope) { "音源账号已变化，请重新搜索" }
         val response = musicPlugins.call(plugin.id, "search", buildJsonObject {
@@ -547,7 +550,7 @@ class SearchViewModel @Inject constructor(
             put("offset", offset)
         }, expectedAccountScope = plugin.scope)
         check(pluginAppRepository.source(plugin.id).scope == plugin.scope) { "音源账号已变化，请重新搜索" }
-        return musicPlugins.songs(plugin.id, response).filter(scope::includes).take(SEARCH_PAGE_SIZE)
+        return songSearchPage(musicPlugins.songs(plugin.id, response).take(SEARCH_PAGE_SIZE), offset, scope)
     }
 
     internal fun beginSearch(): String {
@@ -624,12 +627,13 @@ class SearchViewModel @Inject constructor(
                     }
                 } else {
                     val requestedScopes = capturePluginSearchScopes(source, scope.plugin)
-                    val next = retainCurrentPluginSearchSongs(searchSongs(text, requestedOffset, scope), requestedScopes)
+                    val page = searchSongPage(text, requestedOffset, scope)
+                    val next = retainCurrentPluginSearchSongs(page.items, requestedScopes)
                     if (isCurrentSearch(generation, requestedKey)) {
                         rememberPluginSearchScopes(next, requestedScopes, replace = false)
                         mutableOnlineResults.value = (mutableOnlineResults.value + next).distinctBy(Song::stableKey)
-                        nextOnlineOffset = requestedOffset + SEARCH_PAGE_SIZE
-                        mutableOnlineHasMore.value = next.size >= SEARCH_PAGE_SIZE
+                        nextOnlineOffset = page.nextOffset ?: 0
+                        mutableOnlineHasMore.value = page.hasMore
                     }
                 }
             } catch (cancelled: CancellationException) {
@@ -862,6 +866,11 @@ internal fun searchResultKinds(source: MusicSource): List<SearchResultKind> = bu
 
 internal fun resolveSearchResultKind(source: MusicSource, requested: SearchResultKind): SearchResultKind =
     requested.takeIf { it in searchResultKinds(source) } ?: SearchResultKind.SONGS
+
+/** Scope/account filtering must not consume the provider's remaining cursor. */
+internal fun songSearchPage(songs: List<Song>, offset: Int, scope: SearchSourceScope): CatalogPage<Song> =
+    CatalogPage(songs.filter(scope::includes),
+        (offset + SEARCH_PAGE_SIZE).takeIf { it > offset && songs.size >= SEARCH_PAGE_SIZE })
 
 /** A provider may advance its cursor while repeating the previous page; stop without new rows. */
 internal fun appendArtistSearchPage(
@@ -1660,6 +1669,7 @@ private fun SearchResultsContent(
         selectedSource == MusicSource.LOCAL -> localResults.isEmpty()
         else -> sourceResults.isEmpty()
     }
+    val moreAvailable = hasMoreResults && (selectedSource == MusicSource.LOCAL || currentOnlineState)
     val arrival = Modifier.contentArrival(currentKey, hasContent = !resultsEmpty, loading = requestLoading)
     Column(modifier) {
         val kinds = searchResultKinds(selectedSource)
@@ -1668,6 +1678,7 @@ private fun SearchResultsContent(
         }
         val contentModifier = Modifier.fillMaxWidth().weight(1f, fill = false)
         key(currentKey) {
+            var autoLoadedCount by remember { androidx.compose.runtime.mutableIntStateOf(-1) }
             when {
                 sourceScope.unavailableMessage != null -> {
                     Text(
@@ -1685,7 +1696,7 @@ private fun SearchResultsContent(
                         modifier = contentModifier,
                     )
                 }
-                resultsEmpty && !requestLoading -> {
+                resultsEmpty && !requestLoading && !moreAvailable -> {
                     Column(
                         modifier = contentModifier.padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1704,7 +1715,8 @@ private fun SearchResultsContent(
                             textAlign = TextAlign.Center,
                         )
                         if (currentSearchError != null && onlineEnabled) {
-                            TextButton(onClick = onRetry, modifier = Modifier.padding(top = 8.dp)) { Text("重新搜索") }
+                            TextButton(onClick = { if (inputAllowed()) onRetry() },
+                                modifier = Modifier.padding(top = 8.dp)) { Text("重新搜索") }
                         }
                         if (selectedSource == MusicSource.QISHUI) QishuiSearchLink()
                     }
@@ -1776,18 +1788,30 @@ private fun SearchResultsContent(
                             item(key = "qishui_external") { QishuiSearchLink() }
                         }
                     }
-                    if (!resultsEmpty && currentSearchError != null) {
+                    if (currentSearchError != null) {
                         item(key = "search_refresh_error") {
                             Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(currentSearchError, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
-                                TextButton(onClick = onRetry) { Text("重新搜索") }
+                                TextButton(onClick = { if (inputAllowed()) onRetry() }) { Text("重新搜索") }
                             }
                         }
                     }
-                    if (hasMoreResults && !requestLoading && (selectedSource == MusicSource.LOCAL || currentOnlineState)) {
+                    if (moreAvailable && !requestLoading) {
                         item(key = "load_more_${selectedSource.name}_${currentKind.name}_${localResults.size}_${sourceResults.size}_${artists.size}_${albums.size}") {
-                            LaunchedEffect(currentKey, localResults.size, sourceResults.size, artists.size, albums.size, currentLoadMoreError) {
-                                if (currentLoadMoreError == null) onLoadMore()
+                            // Latest upstream admits one automatic request per displayed length.
+                            // A filtered-empty page keeps its cursor available for an explicit tap.
+                            LaunchedEffect(currentKey, localResults.size, sourceResults.size, artists.size, albums.size) {
+                                val count = when {
+                                    selectedSource == MusicSource.LOCAL -> localResults.size
+                                    currentKind == SearchResultKind.ARTISTS -> artists.size
+                                    currentKind == SearchResultKind.ALBUMS -> albums.size
+                                    else -> sourceResults.size
+                                }
+                                if (count > 0 && count != autoLoadedCount && inputAllowed() &&
+                                    currentLoadMoreError == null && currentSearchError == null) {
+                                    autoLoadedCount = count
+                                    onLoadMore()
+                                }
                             }
                             Column(
                                 Modifier.fillMaxWidth().padding(18.dp),
@@ -1797,9 +1821,9 @@ private fun SearchResultsContent(
                                     currentOnlineState && loadingMore -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
                                     currentLoadMoreError != null -> {
                                         Text(currentLoadMoreError, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
-                                        TextButton(onClick = onLoadMore) { Text("重试加载") }
+                                        TextButton(onClick = { if (inputAllowed()) onLoadMore() }) { Text("重试加载") }
                                     }
-                                    else -> TextButton(onClick = onLoadMore) { Text("加载更多") }
+                                    else -> TextButton(onClick = { if (inputAllowed()) onLoadMore() }) { Text("加载更多") }
                                 }
                             }
                         }

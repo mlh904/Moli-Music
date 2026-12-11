@@ -107,6 +107,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.Lifecycle
 import com.songguomusic.app.data.prefs.RecommendationProvider
 import com.songguomusic.app.data.prefs.HomeModule
+import com.songguomusic.app.data.prefs.RecentSession
 import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.plugins.PluginAppSource
@@ -487,7 +488,26 @@ fun HomeScreen(
     LaunchedEffect(isPageActive, searchVisible) {
         if (!isPageActive || searchVisible) finishEditing()
     }
-    val homeLifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val homeLifecycle = LocalLifecycleOwner.current.lifecycle
+    val homeLifecycleState by homeLifecycle.currentStateAsState()
+    val acceptsRecentPlayback = isPageActive && !editingCards && !searchVisible && homeLifecycleState == Lifecycle.State.RESUMED
+    var recentPlaybackRequest by remember(acceptsRecentPlayback, browsingSource) { mutableStateOf<RecentSession?>(null) }
+    val openRecentPlayer by rememberUpdatedState(onOpenPlayer)
+    LaunchedEffect(recentPlaybackRequest, acceptsRecentPlayback, browsingSource) {
+        val request = recentPlaybackRequest ?: return@LaunchedEffect
+        if (!acceptsRecentPlayback) return@LaunchedEffect
+        fun isCurrent() = recentPlaybackRequest === request && homeLifecycle.currentState == Lifecycle.State.RESUMED &&
+            !editingCards && !searchVisible
+        try {
+            if (viewModel.playSession(request, ::isCurrent) && isCurrent()) openRecentPlayer()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            if (isCurrent()) AppNoticeCenter.post(error.message ?: "最近播放暂时无法恢复", failure = true)
+        } finally {
+            if (recentPlaybackRequest === request) recentPlaybackRequest = null
+        }
+    }
     val radarArtworkPreparation = rememberHomeRadarArtworkPreparation(
         snapshot = neteaseRadarMosaic,
         accountSession = accountViewModel.neteaseSession,
@@ -599,7 +619,7 @@ fun HomeScreen(
                         HomeRecentPlaybackCard(entries = recents.take(4), modifier = Modifier.progressivePageItem(),
                             marqueeAllowed = onHome && isPageActive && !retiring && !lifted && !editingCards,
                             onArtworkSettled = if (onHome) onArtworkSettled else { _ -> }) { session ->
-                            if (canOpen() && viewModel.playSession(session)) onOpenPlayer()
+                            if (canOpen() && acceptsRecentPlayback) recentPlaybackRequest = session
                         }
                     }
                 }

@@ -5,6 +5,17 @@ import org.junit.Test
 import kotlin.random.Random
 
 class FrostedBackdropPropertiesTest {
+    @Test fun sharedSceneUsesQuarterPixelsWhileKeepingTheSameVisibleBlurSupport() {
+        val native = checkNotNull(frostedBufferPlan(1080f, 2400f, 60f))
+        val shared = checkNotNull(sharedFrostedBufferPlan(1080f, 2400f, 60f))
+        assertEquals(native.width, shared.width * 2)
+        assertEquals(native.height, shared.height * 2)
+        assertEquals(native.inset, shared.inset * 2)
+        assertEquals(native.width.toLong() * native.height, shared.width.toLong() * shared.height * 4)
+        assertNull(sharedFrostedBufferPlan(Float.MAX_VALUE, 2400f, 60f))
+        assertNull(sharedFrostedBufferPlan(1080f, Float.NaN, 60f))
+    }
+
     @Test fun arbitraryGeometryNeverAllocatesAnInvalidOrOversizedFilterTarget() {
         val random = Random(10001)
         val edges = listOf(0f, -1f, Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY,
@@ -32,6 +43,7 @@ class FrostedBackdropPropertiesTest {
         repeat(5_000) {
             val consumerInset = random.nextInt(1, 200).toFloat()
             val sourceInset = random.nextInt(1, 200).toFloat()
+            val rasterScale = SharedFrostedRasterScale
             val tx = random.nextDouble(-3000.0, 3000.0).toFloat()
             val ty = random.nextDouble(-3000.0, 3000.0).toFloat()
             val sourceX = random.nextFloat() * 1080
@@ -40,8 +52,8 @@ class FrostedBackdropPropertiesTest {
             assertTrue(canShareFrostedBlur(mapping.xx, mapping.xy, mapping.yx, mapping.yy))
             // A source texel includes its own margin. Undo it before the same live
             // mapping, then undo the consumer margin: the visible position is unchanged.
-            val sharedX = (sourceX + sourceInset - sourceInset) + mapping.tx - consumerInset
-            val sharedY = (sourceY + sourceInset - sourceInset) + mapping.ty - consumerInset
+            val sharedX = (sourceX * rasterScale + sourceInset - sourceInset) / rasterScale + mapping.tx - consumerInset
+            val sharedY = (sourceY * rasterScale + sourceInset - sourceInset) / rasterScale + mapping.ty - consumerInset
             assertEquals((sourceX + tx).toDouble(), sharedX.toDouble(), .001)
             assertEquals((sourceY + ty).toDouble(), sharedY.toDouble(), .001)
             assertFalse(canShareFrostedBlur(random.nextDouble(1.01, 3.0).toFloat(), 0f, 0f, 1f))
