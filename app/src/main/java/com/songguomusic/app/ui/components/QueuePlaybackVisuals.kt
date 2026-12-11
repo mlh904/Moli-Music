@@ -25,7 +25,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.songguomusic.app.ui.motion.LocalSongMotion
 import com.songguomusic.app.ui.motion.LocalDecorativeMotionAllowed
-import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor

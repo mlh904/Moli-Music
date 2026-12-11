@@ -68,28 +68,6 @@ internal enum class ArchiveListeningMetric(val label: String, val unit: String) 
     }
 }
 
-/** Covered zeroes and unread days stay distinct when the independent curve read moves. */
-private data class ArchiveCurveCache(
-    val days: Map<LocalDate, MusicArchiveCalendarDay> = emptyMap(),
-    val coveredDays: Set<LocalDate> = emptySet(),
-) {
-    fun merge(window: Pair<LocalDate, LocalDate>, payload: List<MusicArchiveCalendarDay>,
-        firstDay: LocalDate, today: LocalDate): ArchiveCurveCache {
-        val from = maxOf(window.first, firstDay)
-        val through = minOf(window.second, today)
-        val nextDays = days.toMutableMap()
-        val nextCovered = coveredDays.toMutableSet()
-        var value = from
-        while (value <= through) {
-            nextDays.remove(value)
-            nextCovered.add(value)
-            value = value.plusDays(1)
-        }
-        payload.forEach { if (it.date in from..through) nextDays[it.date] = it }
-        return ArchiveCurveCache(nextDays, nextCovered)
-    }
-}
-
 private data class ArchiveCurveViewport(
     val dates: List<LocalDate> = emptyList(),
     val maximumMinutes: Float = 0f,
@@ -129,7 +107,7 @@ internal fun ArchiveListeningCurve(
     val requestedWeek = startOfWeek(weekStart).coerceIn(firstWeek, lastWeek)
     val list = rememberLazyListState(initialFirstVisibleItemIndex =
         ChronoUnit.WEEKS.between(firstWeek, requestedWeek).toInt().coerceIn(0, weekCount - 1))
-    var cache by remember(includeShortListening, excludedSources) { mutableStateOf(ArchiveCurveCache()) }
+    var cache by remember(includeShortListening, excludedSources) { mutableStateOf(ArchiveCalendarCache<MusicArchiveCalendarDay>()) }
     val currentCache by rememberUpdatedState(cache)
     val currentActive by rememberUpdatedState(active)
     val currentOnRequest by rememberUpdatedState(onRequestMonth)
@@ -138,9 +116,9 @@ internal fun ArchiveListeningCurve(
         val target = value.coerceIn(firstMonth, lastMonth)
         if (pendingMonth != target) { pendingMonth = target; currentOnRequest(target) }
     }
-    LaunchedEffect(snapshotMonth, days, includeShortListening, excludedSources) {
+    LaunchedEffect(snapshotMonth, days, includeShortListening, excludedSources, firstWeek, today) {
         val window = archiveListeningSnapshotWindow(snapshotMonth, today) ?: return@LaunchedEffect
-        cache = cache.merge(window, days, firstWeek, today)
+        cache = cache.merge(window, days, firstWeek, today) { it.date }
     }
     var selectedDateText by rememberSaveable { mutableStateOf(date.toString()) }
     var hostDateText by rememberSaveable { mutableStateOf(date.toString()) }
@@ -167,7 +145,7 @@ internal fun ArchiveListeningCurve(
                         if (right > info.viewportStartOffset && left < info.viewportEndOffset && value <= today) {
                             add(value)
                             if (value !in cache.coveredDays) unread = true
-                            cache.days[value]?.let { record ->
+                            cache.entries[value]?.let { record ->
                                 val minutes = ArchiveListeningMetric.MINUTES.value(record)
                                 val songs = ArchiveListeningMetric.SONGS.value(record)
                                 if (minutes > maxMinutes) maxMinutes = minutes
@@ -299,7 +277,7 @@ internal fun ArchiveListeningCurve(
                     val samples = remember(week, today, cache) {
                         List(11) { dayIndex ->
                             val value = week.plusDays(dayIndex.toLong() - 2)
-                            val day = cache.days[value]
+                            val day = cache.entries[value]
                             ArchiveCurveSample(value, value in cache.coveredDays,
                                 day?.let(ArchiveListeningMetric.MINUTES::value) ?: 0f,
                                 day?.let(ArchiveListeningMetric.SONGS::value) ?: 0f)
@@ -332,7 +310,7 @@ private val ARCHIVE_CURVE_DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.
 private fun ArchiveCurveReadingHeader(
     readDateState: State<LocalDate?>,
     viewportState: State<ArchiveCurveViewport>,
-    cache: ArchiveCurveCache,
+    cache: ArchiveCalendarCache<MusicArchiveCalendarDay>,
     metric: ArchiveListeningMetric,
     today: LocalDate,
     active: Boolean,
@@ -344,7 +322,7 @@ private fun ArchiveCurveReadingHeader(
     val readDate = readDateState.value
     val unread = viewportState.value.unread
     val hasReading = readDate != null && readDate in cache.coveredDays
-    val selectedValue = readDate?.let(cache.days::get)?.let(metric::value) ?: 0f
+    val selectedValue = readDate?.let(cache.entries::get)?.let(metric::value) ?: 0f
     val dateLabel = readDate?.let {
         (if (it.year != today.year) "${it.year}年" else "") + it.format(ARCHIVE_CURVE_DATE_FORMATTER)
     } ?: "每日聆听"

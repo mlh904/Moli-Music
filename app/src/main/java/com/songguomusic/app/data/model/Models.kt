@@ -184,12 +184,4 @@ data class LyricDocument(
         return lo
     }
 
-    /** 当前行的演唱进度（0..1，用于卡拉OK渐变） */
-    fun progressAt(index: Int, ms: Long): Float {
-        if (index < 0 || index >= lines.size) return 0f
-        val start = lines[index].timeMs
-        val end = lines.getOrNull(index + 1)?.timeMs ?: (start + 4000)
-        if (end <= start) return 1f
-        return ((ms - start).toFloat() / (end - start).toFloat()).coerceIn(0f, 1f)
-    }
 }

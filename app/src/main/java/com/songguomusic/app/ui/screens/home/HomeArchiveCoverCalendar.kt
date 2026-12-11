@@ -212,28 +212,6 @@ private fun homeArchiveCoverPrefetchWindow(month: YearMonth?, today: LocalDate):
         minOf(last.plusDays((7 - last.dayOfWeek.value).toLong()), today)
 }
 
-/** Empty covered days and unread days remain different, even after another month is loaded. */
-private data class HomeArchiveCoverCache(
-    val covers: Map<LocalDate, MusicArchiveCalendarCover> = emptyMap(),
-    val coveredDays: Set<LocalDate> = emptySet(),
-) {
-    fun merge(window: Pair<LocalDate, LocalDate>, payload: List<MusicArchiveCalendarCover>,
-        first: LocalDate, today: LocalDate): HomeArchiveCoverCache {
-        val from = maxOf(window.first, first)
-        val through = minOf(window.second, today)
-        val nextCovers = covers.toMutableMap()
-        val nextDays = coveredDays.toMutableSet()
-        var value = from
-        while (value <= through) {
-            nextCovers.remove(value)
-            nextDays.add(value)
-            value = value.plusDays(1)
-        }
-        payload.forEach { if (it.date in from..through) nextCovers[it.date] = it }
-        return HomeArchiveCoverCache(nextCovers, nextDays)
-    }
-}
-
 /** The archive month and week presentation, with the month endpoint reserved for the Home card. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -374,11 +352,11 @@ internal fun HomeArchiveCoverCalendar(
         if (target != pendingMonth) { pendingMonth = target; currentOnBrowse(target) }
     }
     val rootArchiveCalendar = registerArchiveReadiness && LocalRootArchiveRetentionSlot.current != null
-    var cache by remember(includeShortListening, excludedSources) { mutableStateOf(HomeArchiveCoverCache()) }
+    var cache by remember(includeShortListening, excludedSources) { mutableStateOf(ArchiveCalendarCache<MusicArchiveCalendarCover>()) }
     val currentCache by rememberUpdatedState(cache)
-    LaunchedEffect(snapshotMonth, covers, includeShortListening, excludedSources) {
+    LaunchedEffect(snapshotMonth, covers, includeShortListening, excludedSources, firstWeek, today) {
         val window = homeArchiveCoverPrefetchWindow(snapshotMonth, today) ?: return@LaunchedEffect
-        cache = cache.merge(window, covers, firstWeek, today)
+        cache = cache.merge(window, covers, firstWeek, today) { it.date }
     }
     val selectedWeek = homeArchiveWeekStart(date)
     var heldWeek by remember { mutableStateOf(selectedWeek) }
@@ -938,7 +916,7 @@ internal fun homeWallHeaderScaleSpec(motion: SongMotionScheme): FiniteAnimationS
 
 @Composable
 private fun HomeArchiveWeekColumn(
-    week: LocalDate, today: LocalDate, selectedDate: LocalDate?, cache: HomeArchiveCoverCache,
+    week: LocalDate, today: LocalDate, selectedDate: LocalDate?, cache: ArchiveCalendarCache<MusicArchiveCalendarCover>,
     heatSide: Float, decodeSide: Float, itemPitch: Int, rowPitch: Float, headerHeight: Float, gridHeight: Float,
     movingCoversOwnSource: Boolean, artworkOwner: State<Boolean>?, wallAlpha: () -> Float,
     batchBlankBackgrounds: Boolean,
@@ -950,7 +928,7 @@ private fun HomeArchiveWeekColumn(
     val dates = remember(week) { List(7) { week.plusDays(it.toLong()) } }
     val blankRows = if (batchBlankBackgrounds) dates.indices.fold(0) { rows, row ->
         val value = dates[row]
-        if (value != selectedDate && cache.covers[value]?.reference == null) rows or (1 shl row) else rows
+        if (value != selectedDate && cache.entries[value]?.reference == null) rows or (1 shl row) else rows
     } else 0
     val blankBackgrounds = if (blankRows == 0) Modifier else {
         val ink = MaterialTheme.colorScheme.onSurface
@@ -982,7 +960,7 @@ private fun HomeArchiveWeekColumn(
             modifier = Modifier.graphicsLayer { alpha = wallAlpha() })
         dates.forEachIndexed { row, value ->
             key(value) {
-                val reference = cache.covers[value]?.reference
+                val reference = cache.entries[value]?.reference
                 // Read shared artwork readiness only when this row is transferring its cover ownership.
                 val hidden = movingCoversOwnSource && (
                     reference == null || value > today || reference.metadata.coverUri.isNullOrBlank() ||
@@ -1058,7 +1036,7 @@ private class HomeArchiveFlowExit(
     val firstWeek: LocalDate,
     val today: LocalDate,
     val date: LocalDate,
-    val cache: HomeArchiveCoverCache,
+    val cache: ArchiveCalendarCache<MusicArchiveCalendarCover>,
     val rows: List<HomeArchiveFlowRowRange>,
 )
 
@@ -1069,7 +1047,7 @@ private class HomeArchiveFlowExitSlot {
 /** Every date has a place on the day track, including weeks travelling out of the viewport. */
 @Composable
 private fun HomeArchiveFlowCovers(
-    swipe: ArchiveWeekSwipeState, today: LocalDate, date: LocalDate, cache: HomeArchiveCoverCache,
+    swipe: ArchiveWeekSwipeState, today: LocalDate, date: LocalDate, cache: ArchiveCalendarCache<MusicArchiveCalendarCover>,
     wall: LazyListState, firstWeek: LocalDate, weekCount: Int, progress: () -> Float,
     horizontalProgress: (Float) -> Float, monthOwnsCovers: State<Boolean>,
     width: Float, labelWidth: Float, headerHeight: Float, itemPitch: Int, rowPitch: Float, heatSide: Float,
@@ -1178,7 +1156,7 @@ private fun HomeArchiveFlowCovers(
             for (index in retained ?: liveRange) {
                 val week = rowFirstWeek.plusWeeks(index.toLong())
                 val value = week.plusDays(row.toLong())
-                val reference = rowCache.covers[value]?.reference
+                val reference = rowCache.entries[value]?.reference
                 val decorate = fromExit == null && showDateDetails && (decorationIndices?.get(row)?.contains(index) != false) &&
                     (retained == null || index in liveRange)
                 // Keep the original artwork range, including dates whose details stay outside the clip.
@@ -1218,7 +1196,7 @@ private fun HomeArchiveFlowCovers(
 
 @Composable
 private fun HomeArchiveWeekOverlay(
-    swipe: ArchiveWeekSwipeState, today: LocalDate, date: LocalDate, cache: HomeArchiveCoverCache,
+    swipe: ArchiveWeekSwipeState, today: LocalDate, date: LocalDate, cache: ArchiveCalendarCache<MusicArchiveCalendarCover>,
     wall: LazyListState, firstWeek: LocalDate, progress: () -> Float, horizontalProgress: (Float) -> Float, ownsSource: Boolean,
     expanded: Boolean, active: Boolean, allExpanded: Boolean,
     labelWidth: Float, headerHeight: Float, itemPitch: Int, rowPitch: Float, heatSide: Float,
@@ -1249,7 +1227,7 @@ private fun HomeArchiveWeekOverlay(
                         onDispose { swipe.detachNativeCover(index, value, token) }
                     }
                 }
-                val reference = cache.covers[value]?.reference
+                val reference = cache.entries[value]?.reference
                 val interactive = active && expanded && ownsInput
                 val selectedDay = value == date
                 val canReplay = interactive && allExpanded && selectedDay && value <= today && canPlayDay

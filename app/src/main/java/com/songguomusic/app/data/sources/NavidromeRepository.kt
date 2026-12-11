@@ -10,7 +10,6 @@ import javax.inject.Singleton
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import com.songguomusic.app.data.model.NavidromeStreamQuality
 import com.songguomusic.app.data.prefs.SettingsRepository
 import com.songguomusic.app.data.cache.PlaylistSongDiskCache
 import com.songguomusic.app.data.cache.NavidromeRecommendationSnapshot

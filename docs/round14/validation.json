@@ -1,0 +1,147 @@
+{
+  "baseCommit": "b19c1e0599f62f2102e671d5152055bd1cfab9ee",
+  "recordedAtUtc": "2026-12-11T08:45:33.459467+00:00",
+  "worktreeOnly": true,
+  "committed": false,
+  "staged": false,
+  "pushed": false,
+  "sandboxApkBuild": false,
+  "package": "com.songguomusic.app",
+  "versionName": "1.2.0",
+  "versionCode": 29,
+  "signingConfigChanged": false,
+  "standardOfflineGradle": {
+    "command": "./gradlew compileDebugKotlin testDebugUnitTest compileDebugAndroidTestKotlin --offline --console=plain -g .codex-work/cache/gradle-user",
+    "exitCode": 1,
+    "status": "blocked before build startup",
+    "reason": "FileLockContentionHandler: Could not determine a usable wildcard IP for this machine",
+    "log": ".codex-work/round14-validation/gradle-check.log"
+  },
+  "escalatedDependencyReport": {
+    "executed": false,
+    "reason": "Automatic approval review failed: HTTP 404 codex-auto-review model unavailable; not a determination that the action was unsafe",
+    "resolvedTransitiveDependencyCount": "未测得"
+  },
+  "offlineCachedCompilation": {
+    "mainKotlinSources": 413,
+    "cachedRoomGeneratedKotlinSources": 6,
+    "jvmTestSources": 38,
+    "androidTestSources": 5,
+    "mainAndJvmCompileExitCode": 0,
+    "androidTestCompileExitCode": 0,
+    "oldAppKotlinClassesUsed": false,
+    "sourceDigestsMatchFinalWorktree": true,
+    "kspRerun": false,
+    "standardGradleCompilePassed": false,
+    "limitations": "Not Gradle/AGP/KSP build. Uses cached generated Java/R/Room code and resolved dependencies. No APK. Android tests compiled only. PluginManagementViewModel constructor injection changed: factory generation requires external standard Gradle/KSP build.",
+    "evidence": ".codex-work/round14-validation/compilation.json"
+  },
+  "offlineJUnit": {
+    "ignored": 0,
+    "failures": [],
+    "assumptionSkips": [],
+    "testDurationMs": 2081,
+    "blockedEnvironmentCases": [
+      "httpErrorIsReportedEvenIfBodySaysOk(com.songguomusic.app.data.sources.NavidromeProtocolTest): Operation not permitted",
+      "protocolPerformsRealGetWithFreshSalt(com.songguomusic.app.data.sources.NavidromeProtocolTest): Operation not permitted"
+    ],
+    "testsRun": 131,
+    "passed": 129,
+    "runner": "All current main Kotlin + JVM tests compiled against cached dependencies + JUnitCore; not Gradle; no APK generated"
+  },
+  "checks": {
+    "gitDiffCheck": "passed",
+    "resourceAndManifestXmlSyntaxFiles": 39,
+    "pythonScriptSyntax": "passed",
+    "preservedFiles": 11,
+    "baselineApkUnchanged": true
+  },
+  "inventory": {
+    "definition": "Same physical-line/path rules before/after; new untracked paths included in projected total only. Exact definition and path list in inventory-final.json.",
+    "beforeApp": {
+      "physicalLines": 164853,
+      "files": 569
+    },
+    "afterAppIncludingNewImplementation": {
+      "physicalLines": 163890,
+      "files": 568
+    },
+    "appNetLinesRemoved": 963,
+    "appNetLinesRemovedPercent": 0.584157,
+    "beforeWholeTracked": {
+      "physicalLines": 175948,
+      "files": 654
+    },
+    "afterOriginalTrackedPathsPresent": {
+      "physicalLines": 174949,
+      "files": 652
+    },
+    "afterProjectedIncludingNewFiles": {
+      "physicalLines": 175766,
+      "files": 662
+    },
+    "projectedWholeNetLinesRemovedPercent": 0.10344,
+    "beforeDefaultDependencyDeclarations": 44,
+    "afterDefaultDependencyDeclarations": 44,
+    "beforeConditionalTracingDeclarations": 1,
+    "afterConditionalTracingDeclarations": 1,
+    "resourcesRemoved": 0,
+    "dependenciesRemoved": 0
+  },
+  "device": {
+    "status": "未测得",
+    "reason": "SDK adb cannot install smartsocket listener: Operation not permitted; no device test run",
+    "home": {
+      "clickToFullyStableMs": "未测得",
+      "averageFrameMs": "未测得",
+      "maximumFrameMs": "未测得"
+    },
+    "library": {
+      "clickToFullyStableMs": "未测得",
+      "averageFrameMs": "未测得",
+      "maximumFrameMs": "未测得"
+    },
+    "archive": {
+      "clickToFullyStableMs": "未测得",
+      "averageFrameMs": "未测得",
+      "maximumFrameMs": "未测得"
+    },
+    "settings": {
+      "clickToFullyStableMs": "未测得",
+      "averageFrameMs": "未测得",
+      "maximumFrameMs": "未测得"
+    },
+    "glassPixelComparison": "未测得",
+    "drawerFullSequence": "未测得",
+    "configuredSlideMillis": 220,
+    "configuredDurationIsMeasuredLatency": false
+  },
+  "apk": {
+    "before": {
+      "path": "/data/workspace/Moli-Music/app/build/outputs/apk/debug/app-debug.apk",
+      "recordedAtUtc": "2026-12-11T08:30:46.606112+00:00",
+      "sizeBytes": 46872195,
+      "sizeMiB": 44.70080852508545,
+      "mtimeUtc": "2026-12-11T07:46:48.358101+00:00",
+      "sha256": "d985a71a5d989e6c063de38193ec6349bf26d8f3e30a6d5664152a5f47ae5d3f",
+      "packageLine": "package: name='com.songguomusic.app' versionCode='29' versionName='1.2.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'",
+      "provenance": "现有 APK；mtime 与 /tmp/moli-round13-build.log 的外部第十三轮成功构建相符。未嵌入源码 commit，无法仅由 APK 完全证明源提交。未在本轮重建。",
+      "externalRound13BuildLogSha256": "97243d285aca062a317d3309becf7084ffa11e8566ab6e228bb27a1dda44c889"
+    },
+    "after": {
+      "sizeBytes": "待外部终端补测",
+      "sizeMiB": "待外部终端补测",
+      "sha256": "待外部终端补测",
+      "mtimeUtc": "待外部终端补测",
+      "reductionPercent": "待外部终端补测",
+      "packageVersionSignature": "待外部终端补测"
+    }
+  },
+  "localCommit": "待外部终端编 APK 核对后本地提交",
+  "suggestedCommitMessage": "第十四轮：清理无入口插件旧页与死成员，后台合并日历缓存",
+  "evidenceDirectories": [
+    "docs/round14/",
+    ".codex-work/round14-validation/",
+    ".codex-work/round14-cleanup/"
+  ]
+}

@@ -17,7 +17,6 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.unit.dp
 
 /** Only text slots change; cursor, selection, icons, borders and containers are native values. */
 internal fun songTextFieldColors(colors: TextFieldColors, custom: Color): TextFieldColors {

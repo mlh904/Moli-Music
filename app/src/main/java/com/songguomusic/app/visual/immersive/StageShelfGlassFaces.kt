@@ -50,7 +50,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.Backdrop
 import com.songguomusic.app.ui.components.CoverBackdrop
 import com.songguomusic.app.ui.components.LocalGlassBackgroundBackdrop

@@ -11,7 +11,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import okhttp3.Call
 import okhttp3.Callback
-import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -46,14 +45,6 @@ class CatalogHttp @Inject constructor(client: OkHttpClient, private val json: Js
         headers: Map<String, String> = emptyMap(),
     ): JsonObject = decode(execute(request(url, referer, headers)
         .post(payload.toString().toRequestBody("application/json; charset=utf-8".toMediaType())).build()))
-
-    suspend fun postForm(
-        url: String,
-        fields: Map<String, String>,
-        referer: String? = null,
-        headers: Map<String, String> = emptyMap(),
-    ): JsonObject = decode(execute(request(url, referer, headers)
-        .post(FormBody.Builder().apply { fields.forEach { (key, value) -> add(key, value) } }.build()).build()))
 
     private fun request(url: String, referer: String?, headers: Map<String, String>): Request.Builder =
         Request.Builder().url(url).apply {

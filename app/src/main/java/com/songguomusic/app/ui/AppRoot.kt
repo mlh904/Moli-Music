@@ -14,7 +14,6 @@ import com.songguomusic.app.ui.components.*
 import com.songguomusic.app.ui.components.chrome.*
 import com.songguomusic.app.ui.screens.mine.HomeAccountsPopup
 import com.songguomusic.app.ui.screens.mine.HomeAccountsSourceKey
-import com.songguomusic.app.ui.screens.home.NeteaseRecommendationCollection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.songguomusic.app.ui.motion.rememberQueueReturnTransition
 import com.songguomusic.app.ui.motion.*

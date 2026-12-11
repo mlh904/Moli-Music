@@ -6,9 +6,11 @@ import com.songguomusic.app.data.musicarchive.MusicArchiveDay
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -93,7 +95,8 @@ internal class HomeListeningMonthCache {
             val start = index++
             while (index < pending.size && pending[index] == pending[index - 1].plusMonths(1)) index++
             val days = try {
-                read(pending[start], pending[index - 1]).groupBy { YearMonth.from(it.date) }
+                val payload = read(pending[start], pending[index - 1])
+                withContext(Dispatchers.Default) { payload.groupBy { YearMonth.from(it.date) } }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -105,15 +108,22 @@ internal class HomeListeningMonthCache {
             }
         }
         if (loaded.isEmpty()) return
+        val next = LinkedHashMap(cache)
         for ((month, entry) in loaded) {
-            cache.remove(month)
-            cache[month] = entry
+            next.remove(month)
+            next[month] = entry
         }
-        while (cache.size > 12) {
-            val oldest = cache.keys.first { it !in months }
-            cache.remove(oldest)
+        while (next.size > 12) {
+            val oldest = next.keys.first { it !in months }
+            next.remove(oldest)
         }
-        publish(HomeListeningDays(cache.mapValues { it.value.days }))
+        // Capture the bounded month map before leaving Main; workers never read mutable cache.
+        val snapshot = next.mapValues { it.value.days }
+        val projection = withContext(Dispatchers.Default) { HomeListeningDays(snapshot) }
+        // A cancelled filter/window request must not mark an unpublished projection as loaded.
+        cache.clear()
+        cache.putAll(next)
+        publish(projection)
     }
 }
 

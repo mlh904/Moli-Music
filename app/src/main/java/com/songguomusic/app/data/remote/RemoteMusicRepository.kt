@@ -60,12 +60,6 @@ class RemoteMusicRepository @Inject constructor(
         val observedSong: Song? = null,
     )
 
-    data class QueuePlaybackResolution(
-        val songs: List<Song>,
-        val startIndex: Int = 0,
-        val message: String? = null,
-    )
-
     suspend fun searchSongs(
         query: String,
         limit: Int = 20,
