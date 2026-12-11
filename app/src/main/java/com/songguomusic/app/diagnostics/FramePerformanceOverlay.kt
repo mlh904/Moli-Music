@@ -27,7 +27,7 @@ internal fun FramePerformanceOverlay(modifier: Modifier = Modifier) {
         } else {
             val rate = if (sample.refreshRateHz > 0f) String.format(Locale.ROOT, "%.1f Hz", sample.refreshRateHz)
                 else "刷新率未知"
-            Text("$rate · 平均 %.2f ms".format(Locale.ROOT, sample.averageFrameMillis),
+            Text("屏幕 $rate · 平均 %.2f ms".format(Locale.ROOT, sample.averageFrameMillis),
                 color = Color.White, style = MaterialTheme.typography.labelSmall)
             Text("最大 %.2f ms · 超预算 %.1f%%".format(Locale.ROOT, sample.maximumFrameMillis, sample.overBudgetPercent),
                 color = Color.White, style = MaterialTheme.typography.labelSmall)

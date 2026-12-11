@@ -64,13 +64,19 @@ internal object FrostedGlassOptics {
  * - 只有位置/尺寸/映射真的变了才重新录制，没有每帧监听、没有 AGSL 折射着色器、没有像素回读。
  * - 没有可取样背景或系统不支持模糊时退回半透明底色 + 细边，仍然不是不透明黑。
  */
-internal fun Modifier.frostedGlass(shape: Shape, backdrop: CoverBackdrop? = null): Modifier = composed {
+internal fun Modifier.frostedGlass(
+    shape: Shape,
+    backdrop: CoverBackdrop? = null,
+    darkInk: Boolean? = null,
+): Modifier = composed {
     val source = backdrop ?: LocalGlassBackgroundBackdrop.current ?: LocalCoverBackdrop.current
-    val darkInk = LocalGlassDarkInk.current
+    // A surface with fixed white foreground can retain dark glass independently
+    // of the theme. Unspecified callers keep their existing theme appearance.
+    val surfaceDarkInk = darkInk ?: LocalGlassDarkInk.current
     if (source == null || Build.VERSION.SDK_INT < 31 ||
         com.songguomusic.app.diagnostics.RenderAblation.omits(
             com.songguomusic.app.diagnostics.RenderAblation.Factor.BLUR)) {
-        return@composed Modifier.frostedTintOnly(shape, darkInk)
+        return@composed Modifier.frostedTintOnly(shape, surfaceDarkInk)
     }
     val density = LocalDensity.current.density
     val layer = rememberGraphicsLayer()
@@ -140,7 +146,7 @@ internal fun Modifier.frostedGlass(shape: Shape, backdrop: CoverBackdrop? = null
                     layer.record(size = IntSize(1, 1)) { }
                 }
             }
-            drawOutline(outline, frostedTint(darkInk))
+            drawOutline(outline, frostedTint(surfaceDarkInk))
             drawRect(FrostedGlassOptics.grain, alpha = FrostedGlassOptics.GrainAlpha)
             drawOutline(outline, Color.White.copy(alpha = FrostedGlassOptics.RimAlpha), style = Stroke(1f))
             drawContent()

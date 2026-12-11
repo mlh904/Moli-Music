@@ -1,0 +1,65 @@
+{
+  "ignored": 0,
+  "failures": [],
+  "assumptionSkips": [],
+  "testDurationMs": 1404,
+  "blockedEnvironmentCases": [
+    "httpErrorIsReportedEvenIfBodySaysOk(com.songguomusic.app.data.sources.NavidromeProtocolTest): Operation not permitted",
+    "protocolPerformsRealGetWithFreshSalt(com.songguomusic.app.data.sources.NavidromeProtocolTest): Operation not permitted"
+  ],
+  "testsRun": 116,
+  "passed": 114,
+  "runner": "Cached Kotlin/Compose compilation + JUnitCore; not Gradle; no APK generated",
+  "baseline": "cf0ece32b7a5f2eadbd4e52f811633ed686477da",
+  "compilation": {
+    "kotlinComposeMainSourceFiles": 19,
+    "jvmTestSourceFiles": 33,
+    "androidTestSourceFiles": 4,
+    "mainAndJvmCompileExit": 0,
+    "androidCompileExit": 0,
+    "fullGradleBuild": false,
+    "apkGenerated": false,
+    "staleSourceClassFilesRemovedFromCompileClasspath": 200
+  },
+  "resourceXmlSyntax": {
+    "files": 38,
+    "passed": true
+  },
+  "gitDiffCheck": true,
+  "mlhScriptBashSyntax": true,
+  "deviceTestsExecuted": false,
+  "performanceBeforeUserVideo": {
+    "refreshRateHz": 60,
+    "averageFrameMillisRange": [
+      26,
+      31
+    ],
+    "maximumFrameMillis": 354.43,
+    "overBudgetPercentRange": [
+      89,
+      94
+    ]
+  },
+  "performanceBeforeIndependentlyMeasured": "未测得",
+  "performanceAfter": {
+    "averageFrameMillis": "未测得",
+    "maximumFrameMillis": "未测得",
+    "overBudgetPercent": "未测得"
+  },
+  "crashFixture": {
+    "bytes": 12684,
+    "lines": 139,
+    "sha256": "1898549237ccb7a9b2224bb98b7b0a803b4c81399288f4c69f81c255a92f39b1"
+  },
+  "apk": {
+    "builtThisRound": false,
+    "bytes": null,
+    "sha256": null,
+    "packageVersionSignatureVerified": false
+  },
+  "log": "/tmp/moli-round12-codex.log",
+  "initialHarnessProblems": [
+    "Missing baseline main classes in cached runtime classpath",
+    "Old two-argument overload exposed by cached project classpath; compile classpath filtered by recompiled source files before final complete compile and JUnit run"
+  ]
+}

@@ -376,9 +376,11 @@ internal fun MiniPlayer(
         shadowElevation = 0.dp,
     ) {
         Box {
-            if (referenceChrome && Build.VERSION.SDK_INT >= 31) {
+            if (referenceChrome && (Build.VERSION.SDK_INT >= 31 ||
+                    LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC)) {
                 // A drawing-only sibling: material never changes glyph or pointer ownership.
-                Box(Modifier.matchParentSize().songChromePlaybackMaterial(shape, archiveConsumer = ArchiveRimConsumer.Mini))
+                Box(Modifier.matchParentSize().songChromePlaybackMaterial(shape,
+                    archiveConsumer = ArchiveRimConsumer.Mini, frostedDarkInk = false))
             } else MiniPlayerGlassBackground(shape,
                 cornerRadiusDp = if (referenceChrome) 27f else glassParameters?.cornerRadiusDp ?: 26f,
                 cornerSmoothing = glassParameters?.cornerSmoothing ?: .8125f,

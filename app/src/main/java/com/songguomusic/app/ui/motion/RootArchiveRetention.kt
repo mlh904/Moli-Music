@@ -167,7 +167,8 @@ internal class RootArchiveRetentionSlot(
         val visible = pager.layoutInfo.visiblePagesInfo
         val first = visible.firstOrNull()?.index ?: return false
         val last = visible.lastOrNull()?.index ?: return false
-        return archive in (first - RootPagerBeyondViewportPageCount)..(last + RootPagerBeyondViewportPageCount)
+        val preparedRadius = pager.layoutInfo.beyondViewportPageCount
+        return archive in (first - preparedRadius)..(last + preparedRadius)
     }
 
     // Keep the Pager slot and its layout observer; retire the expensive composition explicitly.

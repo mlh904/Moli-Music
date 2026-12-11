@@ -93,21 +93,20 @@ internal fun rootPagerTapDistance(
     return (offsetDistanceInPages.toDouble() * stride.toDouble()).toFloat().takeIf { it.isFinite() }
 }
 
-/** A dock command keeps the actual viewport moving across the entire distance. */
+/** A tab command replaces the viewport immediately; drag/release physics use their own path. */
 @OptIn(ExperimentalFoundationApi::class)
 internal suspend fun moveRootPagerToTab(
     pager: PagerState,
     targetPage: Int,
-    motion: SongMotionScheme,
 ) {
     if (targetPage !in 0 until pager.pageCount) return
-    if (!motion.spatialMotionEnabled || com.songguomusic.app.diagnostics.RenderAblation.omits(
-            com.songguomusic.app.diagnostics.RenderAblation.Factor.PAGER)) {
-        pager.scrollToPage(targetPage)
-        return
-    }
     withRootPagerUserScrollOwnership(pager) {
-        moveRootPagerWithinScroll(pager, targetPage, motion)
+        // Use the existing UserInput mutation so a trailing fling cannot replace this tap.
+        // Snapping inside it also avoids painting intervening pages during a distant tab jump.
+        with(pager) {
+            updateCurrentPage(targetPage, 0f)
+            updateTargetPage(targetPage)
+        }
     }
 }
 

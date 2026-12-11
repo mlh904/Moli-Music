@@ -1,7 +1,6 @@
 package com.songguomusic.app.ui.components
 
 import android.net.Uri
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -66,7 +64,7 @@ internal fun MusicSourceMark(
     val mark = if (transparentBackground) transparentMusicSourceResource(selection)
     else null
     when {
-        mark != null -> Image(painterResource(mark), contentDescription, modifier)
+        mark != null -> MusicSourceResourceImage(mark, contentDescription, modifier, tint)
         platform != null -> PlatformLogo(platform, modifier, contentDescription)
         selection?.startsWith("plugin:") == true ->
             SoftLiquidIcon(SoftLiquidGlyph.LIBRARY, tint, contentDescription, modifier)
@@ -118,9 +116,11 @@ internal fun MusicSourceAccountMark(
         val avatarSize = if (fillsDock) Modifier.fillMaxSize().padding(3.dp)
             else Modifier.align(Alignment.TopStart).size(39.dp)
         if (local) {
-            // The local account shows the app's own M mark, the same artwork as the launcher icon.
-            Image(painterResource(R.mipmap.ic_launcher), contentDescription = null,
-                modifier = avatarSize.clip(CircleShape).testTag("${testTagPrefix}_avatar"))
+            // On API 26+ this is adaptive-icon XML, not vector XML. Use Android's
+            // drawable decoder and retain the launcher's M artwork, with a safe fallback.
+            MusicSourceResourceImage(R.mipmap.ic_launcher, contentDescription = null,
+                modifier = avatarSize.clip(CircleShape).testTag("${testTagPrefix}_avatar"),
+                fallbackTint = tint, allowAdaptiveIcon = true)
         } else if (avatar != null) key(selection, avatar) {
             ArtworkImage(
                 avatar,
@@ -150,8 +150,8 @@ internal fun PlaybackMusicSourceMark(song: Song, modifier: Modifier = Modifier) 
     val actualProvider = song.platformData["pluginActualSource"]?.takeIf(String::isNotBlank)
         ?.takeIf { song.source == MusicSource.PLUGIN }
     when {
-        actualProvider.equals("YouTube Music", ignoreCase = true) -> Image(
-            painterResource(R.drawable.youtube_music_source_mark), actualProvider, modifier,
+        actualProvider.equals("YouTube Music", ignoreCase = true) -> MusicSourceResourceImage(
+            R.drawable.youtube_music_source_mark, actualProvider, modifier,
         )
         actualProvider != null -> {
             val platform = MusicSource.entries.firstOrNull { it.displayName.equals(actualProvider, ignoreCase = true) }

@@ -5,15 +5,35 @@ import org.junit.Test
 import kotlin.random.Random
 
 class DisplayRefreshPropertiesTest {
-    @Test fun windowRequestsHighestSupportedRateAtItsCurrentResolution() {
+    @Test fun systemSelectedRateIsPreservedEvenWhenFasterModesExist() {
         val random=Random(9014)
         repeat(1000) {
             val rate=listOf(60f,90f,120f).random(random)
             val current=DisplayRefreshMode(1,1080,2400,rate)
             val modes=listOf(current,DisplayRefreshMode(2,1080,2400,120f),DisplayRefreshMode(3,1440,3200,144f)).shuffled(random)
-            assertEquals(120f,selectDisplayRefreshMode(current,modes).refreshRate)
-            assertEquals(1080,selectDisplayRefreshMode(current,modes).width)
-            assertEquals(2400,selectDisplayRefreshMode(current,modes).height)
+            assertEquals(current,selectDisplayRefreshMode(current,modes))
+        }
+    }
+
+    @Test fun invalidCurrentRateFallsBackOnlyToAValidModeAtTheSameResolution() {
+        val current = DisplayRefreshMode(1,1080,2400,Float.NaN)
+        val fallback = DisplayRefreshMode(4,1080,2400,60f)
+        assertEquals(fallback,selectDisplayRefreshMode(current,listOf(
+            DisplayRefreshMode(2,1440,3200,120f),
+            DisplayRefreshMode(3,1080,2400,Float.POSITIVE_INFINITY),
+            fallback,
+        )))
+    }
+
+    @Test fun appReported60HzOverridesAPhysical120HzModeForNumericVotes() {
+        val physical = DisplayRefreshMode(1,1080,2400,120f)
+        assertEquals(physical.copy(refreshRate = 60f),selectDisplayRefreshMode(
+            physical,listOf(physical),reportedRefreshRate = 60f,
+        ))
+        for (invalid in listOf(0f,-1f,Float.NaN,Float.POSITIVE_INFINITY)) {
+            assertEquals(physical,selectDisplayRefreshMode(
+                physical,listOf(physical),reportedRefreshRate = invalid,
+            ))
         }
     }
 

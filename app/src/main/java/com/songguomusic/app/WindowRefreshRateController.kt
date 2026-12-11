@@ -37,16 +37,19 @@ internal data class DisplayRefreshMode(
 internal fun selectDisplayRefreshMode(
     current: DisplayRefreshMode,
     supportedModes: List<DisplayRefreshMode>,
+    reportedRefreshRate: Float = current.refreshRate,
 ): DisplayRefreshMode {
-    // Request the fastest mode at this resolution. The OS still applies its thermal,
-    // battery and user policy; a 60 Hz display can only offer its 60 Hz mode here.
-    val fastest = supportedModes.asSequence()
-        .filter { it.width == current.width && it.height == current.height }
-        .filter { it.refreshRate.isFinite() && it.refreshRate > 0f }
-        .maxByOrNull { it.refreshRate }
-        ?: return current
-    // Retain an equally fast current mode so display callbacks do not churn mode IDs.
-    return if (current.refreshRate.isFinite() && current.refreshRate >= fastest.refreshRate) current else fastest
+    // Follow the system/user-selected mode. Asking for 120 Hz cannot repair a
+    // 26–31 ms frame on a 60 Hz display, and must not override power policy.
+    // ARR/app overrides may report 60 Hz while the panel's physical mode is 120 Hz.
+    // Use the same application rate as FrameMetrics diagnostics for numeric votes.
+    if (reportedRefreshRate.isFinite() && reportedRefreshRate > 0f)
+        return current.copy(refreshRate = reportedRefreshRate)
+    if (current.refreshRate.isFinite() && current.refreshRate > 0f) return current
+    return supportedModes.firstOrNull {
+        it.width == current.width && it.height == current.height &&
+            it.refreshRate.isFinite() && it.refreshRate > 0f
+    } ?: current
 }
 
 private fun Display.systemRefreshMode(): DisplayRefreshMode {
@@ -56,6 +59,7 @@ private fun Display.systemRefreshMode(): DisplayRefreshMode {
         supportedModes.map { mode ->
             DisplayRefreshMode(mode.modeId, mode.physicalWidth, mode.physicalHeight, mode.refreshRate)
         },
+        reportedRefreshRate = refreshRate,
     )
 }
 
@@ -93,7 +97,7 @@ internal fun requestMotionHighRefreshRate(view: View, token: Any, active: Boolea
     if (Build.VERSION.SDK_INT >= 35) MotionRefreshRateRequests.update(view, token, active)
 }
 
-/** Request the display's highest supported rate for this window; system policy has final say. */
+/** Windows and drawing Views follow the system-selected rate without pinning a faster mode. */
 internal class WindowRefreshRateController private constructor(
     private val window: Window?,
     private val decor: View,
@@ -116,7 +120,6 @@ internal class WindowRefreshRateController private constructor(
     private var originalWindowRate = 0f
     private var originalWindowMode = 0
     private var appliedWindowRate = 0f
-    private var appliedWindowMode = 0
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) = refresh()
         override fun onDisplayRemoved(displayId: Int) = refresh()
@@ -171,8 +174,8 @@ internal class WindowRefreshRateController private constructor(
         }
         val attributes = windowAttributes()
         if (attributes != null && appliedWindowRate > 0f &&
-            abs(attributes.preferredRefreshRate - appliedWindowRate) < .01f &&
-            attributes.preferredDisplayModeId == appliedWindowMode) {
+            abs(attributes.preferredRefreshRate) < .01f &&
+            attributes.preferredDisplayModeId == 0) {
             attributes.preferredRefreshRate = originalWindowRate
             attributes.preferredDisplayModeId = originalWindowMode
             applyWindowAttributes(attributes)
@@ -193,7 +196,6 @@ internal class WindowRefreshRateController private constructor(
         }
         originalViewRates.clear()
         appliedWindowRate = 0f
-        appliedWindowMode = 0
         displayId = Display.INVALID_DISPLAY
     }
 
@@ -216,14 +218,10 @@ internal class WindowRefreshRateController private constructor(
         val selected = display.systemRefreshMode()
         if (!selected.refreshRate.isFinite() || selected.refreshRate <= 0f) return
         appliedWindowRate = selected.refreshRate
-        appliedWindowMode = selected.id
         val attributes = windowAttributes() ?: return
-        if (abs(attributes.preferredRefreshRate - selected.refreshRate) >= .01f ||
-            attributes.preferredDisplayModeId != selected.id) {
-            // A nonzero mode ID takes precedence over preferredRefreshRate on older
-            // Android. Both requests must agree, and keep the current resolution.
-            attributes.preferredRefreshRate = selected.refreshRate
-            attributes.preferredDisplayModeId = selected.id
+        if (attributes.preferredRefreshRate != 0f || attributes.preferredDisplayModeId != 0) {
+            attributes.preferredRefreshRate = 0f
+            attributes.preferredDisplayModeId = 0
             applyWindowAttributes(attributes)
         }
     }
@@ -242,16 +240,16 @@ internal class WindowRefreshRateController private constructor(
         // propagate to Compose, WebView or TextureView children added later.
         val previous = view.requestedFrameRate
         val moving = movingParent || MotionRefreshRateRequests.owns(view)
-        val requested = if (moving) View.REQUESTED_FRAME_RATE_CATEGORY_HIGH else appliedWindowRate
+        val requested = appliedWindowRate
         val renderer = view as? RendererWebView
-        val webViewRate = renderer?.let { if (moving) 0f else appliedWindowRate }
+        val webViewRate = renderer?.let { appliedWindowRate }
         val rates = originalViewRates.getOrPut(view) {
             ViewRateOverride(previous, renderer?.highRefreshRateOverride, requested, webViewRate)
         }
         rates.appliedRate = requested
         rates.appliedWebViewRate = webViewRate
         if (view is RendererWebView) {
-            // Chromium's own High vote stays a category for this motion lease.
+            // Motion uses the same numeric system rate, including WebView children.
             view.highRefreshRateOverride = webViewRate ?: 0f
         }
         if (!previous.isFinite() || abs(previous - requested) >= .01f) {

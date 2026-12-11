@@ -114,10 +114,18 @@ internal fun Modifier.songChromeNavigationBody(
     thickness: () -> Float = { 1f },
     accountFusion: (() -> AccountCardFusion?)? = null,
     archiveConsumer: ArchiveRimConsumer? = null,
+    frostedDarkInk: Boolean? = null,
 ): Modifier = then(
     if (Build.VERSION.SDK_INT >= 31) Modifier.songChromePlaybackMaterial(
         shape, thickness = thickness, accountFusion = accountFusion, archiveConsumer = archiveConsumer,
-    ) else Modifier.clearLiquidGlass(shape, role = GlassRenderRole.CONTROL)
+        frostedDarkInk = frostedDarkInk,
+    ) else if (frostedDarkInk != null) Modifier.composed {
+        // Older systems keep the same tint-only BASIC fallback with the root
+        // dock's explicit ink. Other materials and default callers stay as before.
+        if (LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC)
+            Modifier.frostedGlass(shape, darkInk = frostedDarkInk)
+        else Modifier.clearLiquidGlass(shape, role = GlassRenderRole.CONTROL)
+    } else Modifier.clearLiquidGlass(shape, role = GlassRenderRole.CONTROL)
 )
 
 private val NavigationCapsule = RoundedCornerShape(percent = 50)
@@ -200,6 +208,9 @@ internal fun SongChromeNavigationLens(
         modifier = modifier,
         trailingSettings = trailingSettings,
         itemTestTag = { "chrome_tab_${destinations[it].name.lowercase()}" },
+        // Only the bottom navigation shell has fixed dark frosted glass. Local
+        // tab rows, the selection lens and the account button retain their look.
+        frostedBackgroundDarkInk = false,
     )
 }
 
@@ -223,6 +234,7 @@ internal fun SongChromeNavigationLens(
     itemTestTag: (Int) -> String = { "chrome_tab_$it" },
     itemContent: (@Composable (Int, Color) -> Unit)? = null,
     followPageSelection: Boolean = false,
+    frostedBackgroundDarkInk: Boolean? = null,
 ) {
     require(items.isNotEmpty() && selectedIndex in items.indices)
     val policy = LocalSongMotion.current
@@ -450,7 +462,8 @@ internal fun SongChromeNavigationLens(
                         layout(width, height) { surface.place(-sideApron, -verticalApron) }
                     }
                     .songChromeNavigationBody(NavigationCapsule, thickness = thickness,
-                        accountFusion = { outerContour }, archiveConsumer = ArchiveRimConsumer.Dock))
+                        accountFusion = { outerContour }, archiveConsumer = ArchiveRimConsumer.Dock,
+                        frostedDarkInk = frostedBackgroundDarkInk))
             } else {
                 val outerGlassRebound = if (followPageSelection && elastic) Modifier.graphicsLayer {
                     val expanded = 1f - chromeSmoothPhase(currentCollapse(), .12f, .84f)
@@ -466,7 +479,8 @@ internal fun SongChromeNavigationLens(
                 } else Modifier
                 Box(Modifier.fillMaxSize().then(outerGlassRebound)
                     .songChromeNavigationBody(NavigationCapsule, thickness = thickness,
-                        archiveConsumer = ArchiveRimConsumer.Dock).clip(NavigationCapsule))
+                        archiveConsumer = ArchiveRimConsumer.Dock,
+                        frostedDarkInk = frostedBackgroundDarkInk).clip(NavigationCapsule))
             }
 
             NavigationItems(selectedIndex, items, itemTestTag, itemContent, collapse, verticalCollapse, compact, enabled, expandedWidthPx,

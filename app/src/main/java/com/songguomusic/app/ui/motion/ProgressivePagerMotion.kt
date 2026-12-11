@@ -402,6 +402,7 @@ internal fun ProgressivePagerPage(
     page: Int,
     allowDeferredMount: Boolean,
     hasHorizontalTouch: () -> Boolean,
+    preparedRadius: Int = RootPagerBeyondViewportPageCount,
     content: @Composable () -> Unit,
 ) {
     var prepared by remember(pager, page) {
@@ -409,9 +410,10 @@ internal fun ProgressivePagerPage(
         val startsAtEdge = settledPage == SongChromeDestination.Home.ordinal ||
             settledPage == SongChromeDestination.Settings.ordinal
         mutableStateOf(!allowDeferredMount || !startsAtEdge || !hasHorizontalTouch() ||
-            abs(page - settledPage) <= RootPagerBeyondViewportPageCount)
+            abs(page - settledPage) <= preparedRadius)
     }
-    val needsBody = if (prepared || !allowDeferredMount) true else {
+    val needsBody = if (prepared || !allowDeferredMount ||
+        abs(page - pager.settledPage) <= preparedRadius) true else {
         val nearOrOnPath by remember(pager, page) {
             derivedStateOf {
                 val settled = pager.settledPage

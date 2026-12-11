@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
@@ -17,7 +16,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.songguomusic.app.R
 import com.songguomusic.app.data.model.MusicSource
@@ -83,10 +81,9 @@ fun PlatformLogo(
             modifier = modifier.clip(CircleShape).background(Color(0xFF315A4A)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                painter = painterResource(style.iconRes),
+            MusicSourceResourceImage(
+                resourceId = style.iconRes,
                 contentDescription = contentDescription,
-                tint = Color.Unspecified,
                 modifier = Modifier.fillMaxSize().padding(3.dp),
             )
         }

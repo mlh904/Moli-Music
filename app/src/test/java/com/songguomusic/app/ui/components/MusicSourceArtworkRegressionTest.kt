@@ -1,0 +1,109 @@
+package com.songguomusic.app.ui.components
+
+import androidx.compose.ui.graphics.vector.PathParser
+import com.songguomusic.app.data.model.MusicSource
+import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
+import org.junit.Assert.*
+import org.junit.Test
+import org.w3c.dom.Element
+
+class MusicSourceArtworkRegressionTest {
+    private val sourceRoot = File("src").takeIf(File::isDirectory) ?: File("app/src")
+    private val resources = File(sourceRoot, "main/res")
+
+    @Test fun reportedApi36CrashIsTheLocalAdaptiveLauncherRatherThanNavidrome() {
+        val report = File(sourceRoot, "test/resources/crashes/moli-r11-crash.txt").readText()
+        assertTrue(report.contains("HUAWEI PLA-AL10"))
+        assertTrue(report.contains("Android: 16 (API 36)"))
+        assertTrue(report.contains("Last operation: 抽屉展开"))
+        assertTrue(report.contains("loadVectorResource(PainterResources.android.kt:95)"))
+        assertTrue(report.contains("MusicSourceAccountMark-3f6hBDE(MusicSourceMark.kt:122)"))
+        assertTrue(report.contains("MusicSourceSwitcher.kt:578"))
+
+        // Every supported API (minSdk 26) can select this anydpi-v26 launcher XML.
+        val launcher = xml("mipmap-anydpi-v26/ic_launcher.xml")
+        assertEquals("adaptive-icon", launcher.tagName)
+        assertFalse(isMusicSourceVectorRoot(launcher.tagName))
+        val navidrome = xml("drawable/navidrome_music_source_mark.xml")
+        assertEquals("vector", navidrome.tagName)
+        assertTrue(isMusicSourceVectorRoot(navidrome.tagName))
+    }
+
+    @Test fun reportedExceptionFallsBackInsteadOfEscapingFromTheImageLoader() {
+        val report = File(sourceRoot, "test/resources/crashes/moli-r11-crash.txt").readText()
+        val frames = Regex("\\tat (.+)\\(([^:()]+):(\\d+)\\)").findAll(report).map { match ->
+            val location = match.groupValues[1]
+            StackTraceElement(location.substringBeforeLast('.'), location.substringAfterLast('.'),
+                match.groupValues[2], match.groupValues[3].toInt())
+        }.toList()
+        assertTrue(frames.size > 100)
+        val reportedCrash = IllegalArgumentException().apply { stackTrace = frames.toTypedArray() }
+        assertNull(loadMusicSourceArtworkOrNull<String>(1) { throw reportedCrash })
+    }
+
+    @Test fun zeroAndNegativeIdsNeverReachTheResourceLoader() {
+        for (id in listOf(0, -1, Int.MIN_VALUE)) {
+            assertNull(loadMusicSourceArtworkOrNull<String>(id) { error("invalid ID reached Android resources") })
+        }
+    }
+
+    @Test fun missingMalformedAndUnsupportedResourcesSelectFallbackWhileValidArtworkSurvives() {
+        for (failure in listOf(IllegalArgumentException("malformed vector"),
+            IllegalStateException("resource missing"), UnsupportedOperationException("not a drawable"))) {
+            assertNull(loadMusicSourceArtworkOrNull<String>(1) { throw failure })
+        }
+        for (root in listOf(null, "", "adaptive-icon", "selector", "layer-list", "shape")) {
+            assertNull(loadMusicSourceArtworkOrNull(1) { "image".takeIf { isMusicSourceVectorRoot(root) } })
+        }
+        assertEquals("image", loadMusicSourceArtworkOrNull(1) { "image" })
+    }
+
+    @Test fun everyBuiltinTransparentMarkHasANonzeroVectorResourceAndParseablePaths() {
+        val names = mapOf(
+            MusicSource.NETEASE to "netease_cloud_music_logo",
+            MusicSource.KUGOU to "kugou_music_mark",
+            MusicSource.QQ to "qq_music_mark",
+            MusicSource.QISHUI to "qishui_music_mark",
+            MusicSource.SPOTIFY to "spotify_music_logo",
+            MusicSource.NAVIDROME to "navidrome_music_source_mark",
+            MusicSource.LOCAL to "local_music_source_mark",
+        )
+        assertEquals(MusicSource.entries.toSet() - MusicSource.PLUGIN, names.keys)
+        for ((source, name) in names) {
+            val id = transparentMusicSourceResource(musicSourceMarkSelection(source))
+            assertNotNull("$source must have a mark", id)
+            assertTrue("$source resource ID must be nonzero", requireNotNull(id) > 0)
+            val variants = resources.listFiles().orEmpty().filter { it.name.startsWith("drawable") }
+                .map { File(it, "$name.xml") }.filter(File::isFile)
+            assertTrue("$source XML resource missing", variants.isNotEmpty())
+            variants.forEach(::assertValidVector)
+        }
+        assertEquals(transparentMusicSourceResource("builtin:NETEASE"), transparentMusicSourceResource("plugin:netease"))
+        assertNull(transparentMusicSourceResource("plugin:unknown"))
+        assertNull(transparentMusicSourceResource("builtin:INVALID"))
+    }
+
+    @Test fun allXmlPlatformLogosAndPlaybackYouTubeMarkAreValidVectors() {
+        for (name in listOf("local_music_source_logo", "youtube_music_source_mark")) {
+            assertValidVector(File(resources, "drawable/$name.xml"))
+        }
+    }
+
+    private fun xml(relative: String): Element =
+        DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(resources, relative)).documentElement
+
+    private fun assertValidVector(file: File) {
+        val vector = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).documentElement
+        assertTrue("${file.name} must be vector XML", isMusicSourceVectorRoot(vector.tagName))
+        for (attribute in listOf("viewportWidth", "viewportHeight")) {
+            assertTrue("${file.name} $attribute", vector.getAttribute("android:$attribute").toFloat() > 0f)
+        }
+        val paths = vector.getElementsByTagName("path")
+        assertTrue("${file.name} must contain artwork", paths.length > 0)
+        for (index in 0 until paths.length) {
+            val path = (paths.item(index) as Element).getAttribute("android:pathData")
+            assertTrue("${file.name} path $index", PathParser().parsePathString(path).toNodes().isNotEmpty())
+        }
+    }
+}

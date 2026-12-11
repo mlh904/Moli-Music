@@ -376,12 +376,13 @@ internal fun Modifier.songChromePlaybackMaterial(
     refractionScale: Float = 1f,
     refractionScaleAtPose: (() -> Float)? = null,
     archiveConsumer: ArchiveRimConsumer? = null,
+    frostedDarkInk: Boolean? = null,
 ): Modifier = composed {
     val environment = LocalChromeMaterial.current
     val source = environment?.source
     if (LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC) {
         // 毛玻璃：底栏/播放栏与卡片一样是半透明磨砂，不做折射。
-        return@composed Modifier.frostedGlass(shape, LocalChromeFrostedSource.current)
+        return@composed Modifier.frostedGlass(shape, LocalChromeFrostedSource.current, darkInk = frostedDarkInk)
     }
     if (Build.VERSION.SDK_INT < 31 || environment == null || source == null) return@composed this
     val appearance = if (environment.appearancePolicy == ChromeAppearancePolicy.AdaptiveChrome)
