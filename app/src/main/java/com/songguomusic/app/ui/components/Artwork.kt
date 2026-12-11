@@ -122,6 +122,7 @@ import com.songguomusic.app.util.ArtworkDisplaySourceUriKey
 import com.songguomusic.app.util.artworkDisplayIdentity
 import com.songguomusic.app.util.artworkDiffusionImageRequest
 import com.songguomusic.app.util.artworkRequestPlan
+import com.songguomusic.app.util.subsonicArtworkIdentity
 import kotlin.math.roundToInt
 import coil3.request.crossfade
 import coil3.request.allowHardware
@@ -567,6 +568,7 @@ private fun cachedPlayerArtworkBitmap(loader: ImageLoader, uri: Uri): Bitmap? {
     val memory = loader.memoryCache ?: return null
     val urls = buildSet {
         add(uri.toString())
+        subsonicArtworkIdentity(uri.toString())?.let { add(it) }
         for (side in listOf(160, 300, 480, 600)) add(artworkRequestPlan(uri.toString(), side).download)
     }
     val bitmap = memory.keys.asSequence().filter { it.key in urls }
@@ -583,7 +585,7 @@ private suspend fun cachedPlayerArtworkPreview(context: Context, loader: ImageLo
     val onDisk = withContext(Dispatchers.IO) {
         val cache = loader.diskCache ?: return@withContext false
         runCatching {
-            cache.openSnapshot(plan.download)?.use { true }
+            cache.openSnapshot(subsonicArtworkIdentity(plan.download) ?: plan.download)?.use { true }
                 ?: (plan.resized && cache.openSnapshot(plan.original)?.use { true } == true)
         }.getOrDefault(false)
     }

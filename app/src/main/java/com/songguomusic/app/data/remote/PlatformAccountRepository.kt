@@ -36,6 +36,7 @@ import com.songguomusic.app.data.plugins.PluginAppRepository
 import com.songguomusic.app.data.plugins.PluginAppSource
 import com.songguomusic.app.data.model.PlaybackQuality
 import com.songguomusic.app.data.model.Song
+import com.songguomusic.app.data.sources.navidromePlaylistArtwork
 import com.songguomusic.app.util.KeyedRequestLanes
 import com.songguomusic.app.util.RecentAccessIndex
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -1819,6 +1820,17 @@ class PlatformAccountRepository @Inject constructor(
         val server = navidrome.activeId()
         val owner = navidrome.owner(server)
         var cached = playlistDiskCache.readNavidromeCatalog(owner)
+        val retainedRows = cached?.value.orEmpty().associateBy(PlatformPlaylist::id)
+        fun singleArtwork(rows: List<PlatformPlaylist>): List<PlatformPlaylist> {
+            val snapshots = navidromeSnapshots.value
+            return rows.map { row ->
+                val songs = snapshots[row.id]?.takeIf { it.accountId == owner }?.value?.second
+                navidromePlaylistArtwork(row, songs, retainedRows[row.id])
+            }
+        }
+        // Old disk catalogues may contain the server's four-cover composite. Only a cover
+        // resolved from actual first-song data may survive into the original row/entry UI.
+        cached = cached?.let { it.copy(value = singleArtwork(it.value)) }
         fun publish(rows: List<PlatformPlaylist>) {
             playlistCache.update { it + (MusicSource.NAVIDROME to rows) }
             playlistCacheLoadedAt.update { it + (MusicSource.NAVIDROME to (cached?.updatedAtMs ?: System.currentTimeMillis())) }
@@ -1832,7 +1844,7 @@ class PlatformAccountRepository @Inject constructor(
             }
             return snapshot.value
         }
-        val rows = navidrome.platformPlaylists(server)
+        val rows = singleArtwork(navidrome.platformPlaylists(server))
         val currentOwner = navidrome.owner(server)
         check(currentOwner == owner) { "音乐源账号已切换，请重新读取" }
         val updatedAt = System.currentTimeMillis()
@@ -2185,17 +2197,29 @@ class PlatformAccountRepository @Inject constructor(
     ): Pair<PlatformPlaylist, List<Song>> {
         val (server, remote) = navidrome.playlistIdentity(playlist.id)
         val owner = navidrome.owner(server)
-        var cached = navidromeSnapshots.value[playlist.id]?.takeIf { it.accountId == owner }?.value
+        var cached = navidromeSnapshots.value[playlist.id]?.takeIf { it.accountId == owner }?.value?.let {
+            navidromePlaylistArtwork(it.first, it.second) to it.second
+        }
         var loadedAt = navidromeSnapshotTimes[playlist.id]
+        suspend fun publish(value: Pair<PlatformPlaylist, List<Song>>, updatedAt: Long) {
+            check(navidrome.owner(server) == owner) { "音乐源账号已切换，请重新读取" }
+            navidromeSnapshotTimes[playlist.id] = updatedAt
+            navidromeSnapshots.update { it + (playlist.id to PlaylistSongsSnapshot(owner, value)) }
+            playlistCache.update { all ->
+                val rows = all[MusicSource.NAVIDROME] ?: return@update all
+                all + (MusicSource.NAVIDROME to rows.map { row ->
+                    if (row.id == playlist.id) navidromePlaylistArtwork(row, value.second) else row
+                })
+            }
+        }
         if (cached == null) {
             val disk = playlistDiskCache.readSnapshot(MusicSource.NAVIDROME, owner, playlist.id)
             if (disk != null && disk.value.matches(MusicSource.NAVIDROME, playlist.id)) {
-                val metadata = disk.value.platformMeta ?: playlist.copy(trackCount = disk.value.songs.size,
-                    artworkUrl = playlist.artworkUrl.ifBlank { disk.value.songs.firstOrNull()?.remoteArtworkUrl.orEmpty() })
+                val metadata = navidromePlaylistArtwork(
+                    disk.value.platformMeta ?: playlist.copy(trackCount = disk.value.songs.size), disk.value.songs)
                 cached = metadata to disk.value.songs
                 loadedAt = disk.updatedAtMs
-                navidromeSnapshotTimes[playlist.id] = disk.updatedAtMs
-                navidromeSnapshots.update { it + (playlist.id to PlaylistSongsSnapshot(owner, cached)) }
+                publish(checkNotNull(cached), disk.updatedAtMs)
             }
         }
         if (!forceRefresh && cached != null) {
@@ -2216,11 +2240,9 @@ class PlatformAccountRepository @Inject constructor(
                 "__radar__" -> navidrome.radarPlaylist(server)
                 else -> navidrome.playlist(server, remote)
             }
-            val result = playlist.copy(trackCount = songs.size,
-                artworkUrl = playlist.artworkUrl.ifBlank { songs.firstOrNull()?.remoteArtworkUrl.orEmpty() }) to songs
+            val result = navidromePlaylistArtwork(playlist.copy(trackCount = songs.size), songs) to songs
             val updatedAt = System.currentTimeMillis()
-            navidromeSnapshots.update { it + (playlist.id to PlaylistSongsSnapshot(owner, result)) }
-            navidromeSnapshotTimes[playlist.id] = updatedAt
+            publish(result, updatedAt)
             playlistDiskCache.write(MusicSource.NAVIDROME, owner, playlist.id, songs, updatedAt, platformMeta = result.first)
             result
         } catch (error: Exception) {

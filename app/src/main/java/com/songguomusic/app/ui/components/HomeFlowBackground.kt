@@ -27,6 +27,7 @@ import androidx.palette.graphics.Palette
 import com.songguomusic.app.ui.motion.LocalDecorativeMotionAllowed
 import com.songguomusic.app.ui.motion.LocalSongMotion
 import com.songguomusic.app.util.loadArtworkBitmap
+import com.songguomusic.app.util.subsonicArtworkIdentity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -109,7 +110,10 @@ internal fun HomeFlowBackgroundSurface(
     var target by remember { mutableStateOf(scene.colors) }
     // A new non-null cover keeps the currently painted group while Coil/Palette prepare it.
     val fallbackKey = if (artworkUri == null) fallbackColor else Color.Unspecified
-    LaunchedEffect(context, artworkUri, fallbackKey) {
+    val artworkKey = remember(artworkUri) {
+        artworkUri?.toString()?.let { subsonicArtworkIdentity(it) ?: it }
+    }
+    LaunchedEffect(context, artworkKey, fallbackKey) {
         val prepared = if (artworkUri == null) null else withContext(Dispatchers.IO) {
             try {
                 loadArtworkBitmap(context.applicationContext, artworkUri, 96)?.let { bitmap ->

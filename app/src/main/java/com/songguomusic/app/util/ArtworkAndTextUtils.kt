@@ -83,9 +83,11 @@ private val squareArtworkParam = Regex("param=([0-9]+)y([0-9]+)")
 /**
  * A display key, never a download URL or a cache alias. Netease's public artwork may
  * change CDN shard during disk-to-network refresh while retaining the exact image path.
- * Keep that already-displayed request. Signed/unknown URLs retain their full identity.
+ * Keep that already-displayed request. Navidrome covers share Coil's authenticated resource
+ * identity; other signed/unknown URLs retain their full identity.
  */
 internal fun artworkDisplayIdentity(source: String): String {
+    subsonicArtworkIdentity(source)?.let { return it }
     val uri = try { URI(source) } catch (_: URISyntaxException) { return source }
     if (uri.scheme != "https" || uri.rawUserInfo != null || (uri.port != -1 && uri.port != 443) ||
         uri.rawFragment != null || !neteaseArtworkHost.matches(uri.host.orEmpty())
@@ -106,6 +108,8 @@ internal fun artworkDisplayIdentity(source: String): String {
  * list thumbnails (160px), collage tiles (300px) and larger covers of the exact same artwork.
  */
 internal fun artworkMemoryMatchIdentity(source: String): String {
+    // Already-hashed Coil keys pass through unchanged, so URL and memory entries compare equal.
+    subsonicArtworkIdentity(source)?.let { return it }
     val uri = try { URI(source) } catch (_: URISyntaxException) { return source }
     if (uri.scheme != "https" || uri.rawUserInfo != null || (uri.port != -1 && uri.port != 443) ||
         uri.rawFragment != null

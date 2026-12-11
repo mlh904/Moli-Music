@@ -146,7 +146,12 @@ internal fun recentPlaylistSession(
             stored.songs.indices.all { index -> stored.songs[index].stableKey == recent.songs[index].stableKey }
     }?.playlistKey
     val playlistKey = recent.playlistKey ?: currentKey
-    val artwork = recent.playlistArtworkUrl ?: playlistKey?.let(cachedArtwork)
+    val artwork = if (playlistKey?.startsWith("NAVIDROME:") == true) {
+        // A pre-upgrade recent session may retain the server's playlist composite. Reuse its
+        // embedded first-song snapshot, so the recent card agrees with the single-cover detail.
+        recent.songs.firstOrNull()?.takeIf { it.source == MusicSource.NAVIDROME }
+            ?.remoteArtworkUrl?.takeIf(String::isNotBlank)
+    } else recent.playlistArtworkUrl ?: playlistKey?.let(cachedArtwork)
     return recent.copy(playlistKey = playlistKey, playlistArtworkUrl = artwork)
 }
 
@@ -370,7 +375,8 @@ class HomeViewModel @Inject constructor(
                 }
                 val playlistCover = session.playlistArtworkUrl?.takeIf(String::isNotBlank)
                 val representative = if (playlistCover != null) null else {
-                    val index = session.index.coerceIn(0, (session.songIds.size - 1).coerceAtLeast(0))
+                    val index = if (session.playlistKey?.startsWith("NAVIDROME:") == true) 0
+                        else session.index.coerceIn(0, (session.songIds.size - 1).coerceAtLeast(0))
                     session.songs.getOrNull(index) ?: session.songIds.getOrNull(index)
                         ?.takeIf { canRestoreRecentFromLocalIds(session.playlistKey) }?.let(byId::get)
                 }

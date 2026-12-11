@@ -35,4 +35,38 @@ class SubsonicResourceCacheKeyTest {
             assertNotEquals(key,subsonicResourceCacheKey(url.replace("id=$id","id=other-$id")))
         }
     }
+
+    @Test fun displayedNavidromeCoverReusesCoilMemoryAndDerivedArtworkIdentity() {
+        val cover = resource.replace("stream.view", "getCoverArt.view") + "&size=300"
+        val rotated = cover.replace("first", "second").replace("salt-one", "salt-two")
+        val coilKey = checkNotNull(subsonicResourceCacheKey(cover))
+        assertEquals(coilKey, artworkDisplayIdentity(cover))
+        assertEquals(coilKey, artworkDisplayIdentity(rotated))
+        assertEquals(artworkMemoryMatchIdentity(coilKey), artworkMemoryMatchIdentity(rotated))
+        val encodedPath = cover.replace("getCoverArt.view", "%67etCoverArt.view")
+        assertEquals(subsonicResourceCacheKey(encodedPath), artworkDisplayIdentity(encodedPath))
+        assertFalse(artworkDisplayIdentity(cover).contains("example.invalid"))
+    }
+
+    @Test fun displayedNavidromeCoverKeepsServerAccountCoverAndSizeSeparate() {
+        val cover = resource.replace("stream.view", "getCoverArt.view") + "&size=300"
+        val identity = artworkDisplayIdentity(cover)
+        listOf(cover.replace("example.invalid", "other.invalid"),
+            cover.replace("u=test", "u=other"), cover.replace("id=song", "id=other"),
+            cover.replace("size=300", "size=600"), cover.replace("/rest/", "/other/rest/")).forEach {
+            assertNotEquals(identity, artworkDisplayIdentity(it))
+            assertNotEquals(artworkMemoryMatchIdentity(cover), artworkMemoryMatchIdentity(it))
+        }
+    }
+
+    @Test fun streamAndUnknownSignedImageUrlsKeepTheirOriginalDisplayIdentity() {
+        val signed = "https://example.invalid/image.jpg?id=song&u=test&t=first&s=salt-one"
+        val missingAuth = "https://example.invalid/rest/getCoverArt.view?id=song&u=test"
+        listOf(resource, signed, missingAuth).forEach {
+            assertNull(subsonicArtworkIdentity(it))
+            assertEquals(it, artworkDisplayIdentity(it))
+            assertEquals(it, artworkMemoryMatchIdentity(it))
+        }
+        assertNotNull(subsonicResourceCacheKey(resource))
+    }
 }

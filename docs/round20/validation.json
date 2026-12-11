@@ -1,0 +1,76 @@
+{
+  "baselineCommit": "1e0f4e12cc45e1ed3fa3b4ac0ace54c4fdcd321d",
+  "originalCommit": "ac051fc9d06412c5238e444256f8c22f0ab0aefd",
+  "offlineCommand": "python3 docs/round20/offline-check.py",
+  "compilation": {
+    "mainSources": 415,
+    "cachedGeneratedRoomKotlinSources": 6,
+    "jvmTestSources": 40,
+    "androidTestSources": 2,
+    "oldAppKotlinClassesUsed": false,
+    "limitations": "Not Gradle/AGP/KSP build. Uses cached generated Java/R/Room code and resolved dependencies. No APK. Android tests compiled only.",
+    "mainAndJvmCompileExitCode": 0,
+    "androidTestCompileExitCode": 0,
+    "junitExitCode": 1,
+    "sourcesChangedDuringValidation": []
+  },
+  "compiledSourceManifestSha256": "ff971e7a95eafa8d3db58f6c4c8065005d1e9dda2faae83d936a197f2e8399c0",
+  "currentSourcesStillMatchCompiledSnapshot": true,
+  "junit": {
+    "ignored": 0,
+    "failures": [
+      "standardSubsonicPingArtistsAndSongDoNotNeedExtensionDiscovery(com.songguomusic.app.data.sources.NavidromeLocalHttpTest): Operation not permitted",
+      "actualHttpAndSubsonicFailuresNeverBecomeSuccessfulConnections(com.songguomusic.app.data.sources.NavidromeLocalHttpTest): Operation not permitted",
+      "cancellingActualPendingHttpRemainsCoroutineCancellation(com.songguomusic.app.data.sources.NavidromeLocalHttpTest): Operation not permitted"
+    ],
+    "assumptionSkips": [],
+    "testDurationMs": 1532,
+    "testsRun": 179,
+    "passed": 176,
+    "failed": 3,
+    "runner": "Current main/test Kotlin + JUnitCore; cached dependencies/generated code; no Gradle or APK"
+  },
+  "newTests": {
+    "singlePlaylistCoverAndLegacySnapshots": 7,
+    "navidromeArtworkIdentity": 3,
+    "onlineAndLocalLibraryProjection": 2,
+    "total": 12,
+    "passed": 12
+  },
+  "gradleTasks": [
+    {
+      "command": "GRADLE_USER_HOME=.codex-work/cache/gradle-user ./gradlew testDebugUnitTest --offline --no-daemon",
+      "exitCode": 1,
+      "log": "gradle-test.log"
+    },
+    {
+      "command": "GRADLE_USER_HOME=.codex-work/cache/gradle-user ./gradlew compileDebugKotlin compileDebugAndroidTestKotlin --offline --no-daemon",
+      "exitCode": 1,
+      "log": "gradle-compile.log"
+    }
+  ],
+  "environmentBlockers": {
+    "gradle": "Could not determine a usable wildcard IP for this machine",
+    "httpTests": "ServerSocket bind: Operation not permitted",
+    "primaryRepositoryCommit": "git add: .git/index.lock: Read-only file system"
+  },
+  "staticAudit": {
+    "file": "source-audit.json",
+    "sha256": "4360691b3ff7850c8ded348f6b84e3ae3da9366ad18c9fb3f03f16968b2b4aca",
+    "requiredStaticChecksPassed": true
+  },
+  "apk": {
+    "builtInSandbox": false,
+    "sizeBytes": null,
+    "sha256": null,
+    "signerVerified": false,
+    "status": "外层 mlh 终端待编后核对"
+  },
+  "device": {
+    "postChangeFrameLog": null,
+    "averageUnder11_1MsVerified": false,
+    "pageTransitionsWithout50MsFramesVerified": false,
+    "whiteFlashAndGlassVerified": false
+  },
+  "limitations": "Not Gradle/AGP/KSP build. Uses cached generated Java/R/Room code and resolved dependencies. No APK. Android tests compiled only."
+}

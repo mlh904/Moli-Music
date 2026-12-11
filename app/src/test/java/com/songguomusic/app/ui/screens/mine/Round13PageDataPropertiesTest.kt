@@ -4,6 +4,7 @@ import com.songguomusic.app.data.db.PlaylistEntity
 import com.songguomusic.app.data.model.LibraryCategory
 import com.songguomusic.app.data.model.LibraryVisit
 import com.songguomusic.app.data.model.MusicSource
+import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.data.remote.AccountScopedCatalog
 import com.songguomusic.app.data.remote.PlatformPlaylist
 import com.songguomusic.app.data.remote.PlatformSession
@@ -82,5 +83,38 @@ class Round13PageDataPropertiesTest {
             PlatformPlaylist(MusicSource.QQ, "shared-id", "B private playlist", 4, owned = true),
         ))))
         assertEquals(listOf("B private playlist"), flowOf(current).projectLibraryPlaylists().first().visible.map { it.name })
+    }
+
+    @Test fun selectedOnlineAlbumAndArtistCatalogsNeverReadTheLocalSongLibrary() = runBlocking {
+        val unreadLocalSongs = object : AbstractList<Song>() {
+            override val size: Int get() = error("An online source must not inspect local songs")
+            override fun get(index: Int): Song = error("An online source must not traverse local songs")
+        }
+        for (selected in listOf(MusicSource.NAVIDROME, MusicSource.QQ)) {
+            for (category in listOf(LibraryCategory.ALBUMS, LibraryCategory.ARTISTS)) {
+                val online = if (category == LibraryCategory.ALBUMS) {
+                    com.songguomusic.app.data.model.CatalogAlbum(selected, "remote", "Online album").libraryItem()
+                } else com.songguomusic.app.data.model.CatalogArtist(selected, "remote", "Online artist").libraryItem()
+                val source = input(category).copy(
+                    scope = LibraryPlaylistProjectionScope("builtin:${selected.name}", category, mapOf(selected to "account"), null),
+                    effectiveSource = selected, localSongs = unreadLocalSongs,
+                    collectionKey = "online-$category",
+                    collectionState = LibraryCollectionState("online-$category", listOf(online)),
+                )
+                assertEquals(listOf(online.stableKey), flowOf(source).projectLibraryPlaylists().first().visibleKeys)
+            }
+        }
+    }
+
+    @Test fun localAndCombinedAlbumAndArtistCatalogsStillIncludeLocalSongs() = runBlocking {
+        val local = Song(1, "Track", "Artist", "Album", 9, 180_000, null, 1, 1)
+        for (selected in listOf(MusicSource.LOCAL, null)) {
+            for (category in listOf(LibraryCategory.ALBUMS, LibraryCategory.ARTISTS)) {
+                val source = input(category).copy(effectiveSource = selected, localSongs = listOf(local))
+                val result = flowOf(source).projectLibraryPlaylists().first()
+                assertEquals(listOf(if (category == LibraryCategory.ALBUMS) "Album" else "Artist"), result.visible.map { it.name })
+                assertTrue(result.visible.all { it.source == MusicSource.LOCAL })
+            }
+        }
     }
 }

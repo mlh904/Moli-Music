@@ -210,10 +210,11 @@ private class LegacyArtworkCacheInterceptor(
             is coil3.Uri -> data.toString()
             else -> null
         }
-        if (url != null && request.allowsLegacyImport()) {
+        val resourceKey = url?.let(::subsonicResourceCacheKey)
+        val navidromeCover = resourceKey != null && subsonicArtworkIdentity(checkNotNull(url)) != null
+        if (url != null && !navidromeCover && request.allowsLegacyImport()) {
             importer.importIfAbsent(request.diskCacheKey ?: url)
         }
-        val resourceKey = url?.let(::subsonicResourceCacheKey)
         val stableRequest = if (resourceKey == null) request else request.newBuilder()
             .diskCacheKey(request.diskCacheKey ?: resourceKey)
             .memoryCacheKey(resourceKey).build()
@@ -237,17 +238,20 @@ private class ArtworkRequestInterceptor(
         val side = if (width != null && height != null) maxOf(width, height) else null
         val plan = artworkRequestPlan(artwork.uri.toString(), side)
         val resourceKey = subsonicResourceCacheKey(plan.download)
+        val navidromeCover = resourceKey != null && subsonicArtworkIdentity(plan.download) != null
+        val cacheIdentity = if (navidromeCover) checkNotNull(resourceKey) else plan.download
         val request = chain.request.newBuilder().data(plan.download).apply {
             if (resourceKey != null) { diskCacheKey(resourceKey); memoryCacheKey(resourceKey) }
         }.build()
         val loader = imageLoader()
         // Zero-IO memory fast path: when Coil already holds this resized/original key in memory,
         // skip the request gate and disk probes completely.
-        if (request.memoryCachePolicy.readEnabled && memoryCacheContains(loader, plan.download)) {
+        if (request.memoryCachePolicy.readEnabled && memoryCacheContains(loader, cacheIdentity)) {
             return chain.withRequest(request).proceed()
         }
-        return gate.withRequest(plan.download) {
-            if (request.allowsLegacyImport()) {
+        return gate.withRequest(cacheIdentity) {
+            // Navidrome was added after Coil 2; its rotating signed URLs have no legacy entry.
+            if (!navidromeCover && request.allowsLegacyImport()) {
                 importer.importIfAbsent(plan.download)
             }
             if (plan.resized) {

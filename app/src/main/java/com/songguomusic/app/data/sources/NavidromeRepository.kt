@@ -26,7 +26,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
-internal data class NavidromePlaylist(val id: String, val name: String, val count: Int, val coverUrl: String?)
+internal data class NavidromePlaylist(val id: String, val name: String, val count: Int)
 internal data class NavidromeArtist(val id: String, val name: String, val coverUrl: String?)
 internal data class NavidromeAlbum(val id: String, val name: String, val artist: String, val coverUrl: String?)
 internal data class NavidromeSearch(val artists: List<NavidromeArtist>, val albums: List<NavidromeAlbum>, val songs: List<Song>)
@@ -170,8 +170,7 @@ class NavidromeRepository @Inject internal constructor(
     internal suspend fun playlists(sourceId: String): List<NavidromePlaylist> = withContext(Dispatchers.IO) {
         val session = session(sourceId)
         navidromePlaylistRecords { endpoint, params -> session.get(endpoint, params) }.map {
-            NavidromePlaylist(it.text("id"), it.text("name"), it.text("songCount").toIntOrNull() ?: 0,
-                session.cover(it.optional("coverArt")))
+            NavidromePlaylist(it.text("id"), it.text("name"), it.text("songCount").toIntOrNull() ?: 0)
         }
     }
     internal suspend fun playlist(sourceId: String, id: String): List<Song> = withContext(Dispatchers.IO) {
@@ -277,11 +276,12 @@ class NavidromeRepository @Inject internal constructor(
     internal suspend fun platformPlaylists(server: String): List<com.songguomusic.app.data.remote.PlatformPlaylist> = withContext(Dispatchers.IO) {
         val rows = playlists(server).map {
             com.songguomusic.app.data.remote.PlatformPlaylist(MusicSource.NAVIDROME, playlistKey(server, it.id),
-                it.name, it.count, artworkUrl = it.coverUrl.orEmpty(), platformData = mapOf("dataSourceId" to server))
+                it.name, it.count, platformData = mapOf("dataSourceId" to server))
         }
         // Match the original catalog path: list metadata only. Loading every playlist and all
         // favorites just to discover a cover amplified parsing, image requests and UI updates.
-        // Servers without catalog coverArt use the ordinary placeholder until detail is opened.
+        // A server playlist coverArt can be a four-cover composite. Until detail supplies the
+        // first song, keep the original placeholder instead of bringing that composite on screen.
         rows + com.songguomusic.app.data.remote.PlatformPlaylist(MusicSource.NAVIDROME, playlistKey(server, "__starred__"),
             "我喜欢的音乐", writable = false, owned = false, favorite = true,
             platformData = mapOf("dataSourceId" to server))

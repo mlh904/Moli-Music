@@ -185,7 +185,7 @@ private val artworkPalettes = SuspendingLruCache<String, Palette>(32, 10 * 60_00
 
 /** Share analysis across MiniPlayer, Now Playing and glass cards; never retain full bitmaps. */
 suspend fun loadArtworkPalette(context: Context, uri: Uri): Palette? = withContext(Dispatchers.IO) {
-    artworkPalettes.getOrLoad(uri.toString()) {
+    artworkPalettes.getOrLoad(subsonicArtworkIdentity(uri.toString()) ?: uri.toString()) {
         withReadOnlyArtworkBitmap(context.applicationContext, uri, PALETTE_SAMPLE_SIZE) { bitmap ->
             Palette.from(bitmap).generate()
         }
@@ -263,7 +263,7 @@ suspend fun loadArtworkBitmap(
 
 /** One source of truth for artwork hue across the stage, home cards and playback surfaces. */
 suspend fun loadArtworkStageTint(context: Context, uri: Uri): Int? = withContext(Dispatchers.IO) {
-    artworkStageTints.getOrLoad(uri.toString()) {
+    artworkStageTints.getOrLoad(subsonicArtworkIdentity(uri.toString()) ?: uri.toString()) {
         withReadOnlyArtworkBitmap(context.applicationContext, uri, PALETTE_SAMPLE_SIZE) { bitmap ->
             stageArtworkTint(bitmap)
         }
