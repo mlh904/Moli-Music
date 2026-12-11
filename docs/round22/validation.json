@@ -1,0 +1,91 @@
+{
+  "round": 22,
+  "model": {
+    "provider": "workbuddy",
+    "id": "cn:step-5",
+    "displayName": "Step-5",
+    "reasoningEffort": "max",
+    "configurationChanged": false
+  },
+  "baselineCommit": "cd57a6567f607d60054f1de0aa6e0384537e175f",
+  "scope": "Operation logging only; no rendering, glass, animation, pager, mosaic, Navidrome loading, dependency, version or build config changes.",
+  "offlineCommand": "python3 .codex-work/round22/offline-check.py",
+  "compilation": {
+    "mainSources": 416,
+    "cachedGeneratedRoomKotlinSources": 6,
+    "jvmTestSources": 44,
+    "androidTestSources": 2,
+    "oldAppKotlinClassesUsed": false,
+    "mainAndJvmCompileExitCode": 0,
+    "androidTestCompileExitCode": 0,
+    "junitExitCode": 1,
+    "sourcesChangedDuringValidation": [],
+    "limitations": "Not Gradle/AGP/KSP build. Uses cached generated Java/R/Room code and resolved dependencies. No APK. Android tests compiled only."
+  },
+  "compiledSourceManifestSha256": "9fd08a818bc1e2b377889bdbca29f8227a95c730a087e97c6f31edc91cbcec0d",
+  "currentSourcesStillMatchCompiledSnapshot": true,
+  "junit": {
+    "ignored": 0,
+    "failures": [
+      "standardSubsonicPingArtistsAndSongDoNotNeedExtensionDiscovery(com.songguomusic.app.data.sources.NavidromeLocalHttpTest): Operation not permitted",
+      "actualHttpAndSubsonicFailuresNeverBecomeSuccessfulConnections(com.songguomusic.app.data.sources.NavidromeLocalHttpTest): Operation not permitted",
+      "cancellingActualPendingHttpRemainsCoroutineCancellation(com.songguomusic.app.data.sources.NavidromeLocalHttpTest): Operation not permitted"
+    ],
+    "assumptionSkips": [],
+    "testDurationMs": 1563,
+    "testsRun": 203,
+    "passed": 200,
+    "failed": 3,
+    "runner": "Current main/test Kotlin + JUnitCore; cached dependencies/generated code; no Gradle or APK"
+  },
+  "newTests": {
+    "operationLog": 9,
+    "passed": 9,
+    "operationLogTestsTotal": 28,
+    "operationLogIsolated": {
+      "testsRun": 28,
+      "passed": 28,
+      "failed": 0
+    },
+    "operationLogRepeatedRuns": {
+      "runs": 20,
+      "testsPerRun": 28,
+      "failures": 0
+    }
+  },
+  "environmentBlockers": {
+    "gradle": "Could not determine a usable wildcard IP for this machine (before tasks; not an Android build pass)",
+    "httpTests": "Existing NavidromeLocalHttpTest: ServerSocket.bind Operation not permitted (3 tests, not skipped)",
+    "apk": "Not built in Codex by instruction; size, SHA256, identity, signature and overwrite install await outer mlh build."
+  },
+  "gradleTasks": [
+    {
+      "command": "GRADLE_USER_HOME=.codex-work/cache/gradle-user ./gradlew compileDebugKotlin compileDebugAndroidTestKotlin --offline --no-daemon",
+      "exitCode": 1,
+      "log": "docs/round22/gradle-compile.log"
+    },
+    {
+      "command": "GRADLE_USER_HOME=.codex-work/cache/gradle-user ./gradlew testDebugUnitTest --offline --no-daemon",
+      "exitCode": 1,
+      "log": "docs/round22/gradle-test.log"
+    }
+  ],
+  "packageIdentity": {
+    "applicationId": "com.songguomusic.app",
+    "versionName": "1.2.0",
+    "versionCode": 29,
+    "debugSigningConfigUnchanged": true,
+    "r8AndResourceShrinkingUnchanged": true
+  },
+  "apkBuiltInCodex": false,
+  "apkSizeBytes": null,
+  "apkSha256": null,
+  "apkIdentityAndSignatureVerified": false,
+  "performanceFixClaimed": false,
+  "example": {
+    "file": "docs/round22/example.txt",
+    "sha256": "817dba839cc50b6e851a35676a0f167c285a596454867b2ae09d2ae94b8d6eb0",
+    "readmeBlockMatchesFormatterOutput": true,
+    "source": "Offline two-frame JVM formatter example, not device data"
+  }
+}

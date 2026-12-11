@@ -79,8 +79,24 @@ internal fun OperationLogHost(navController: NavHostController, pagerState: Page
         } else {
             val worker = HandlerThread("moli-operation-log").apply { start() }
             val listener = Window.OnFrameMetricsAvailableListener { _, metrics, dropped ->
-                session.frame(metrics.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP),
-                    metrics.getMetric(FrameMetrics.TOTAL_DURATION), dropped)
+                session.frame(
+                    vsyncNanos = metrics.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP),
+                    totalDurationNanos = metrics.getMetric(FrameMetrics.TOTAL_DURATION),
+                    droppedReports = dropped,
+                    animationDurationNanos = metrics.getMetric(FrameMetrics.ANIMATION_DURATION),
+                    commandIssueDurationNanos = metrics.getMetric(FrameMetrics.COMMAND_ISSUE_DURATION),
+                    drawDurationNanos = metrics.getMetric(FrameMetrics.DRAW_DURATION),
+                    gpuDurationNanos = metrics.getMetric(FrameMetrics.GPU_DURATION),
+                    inputHandlingDurationNanos = metrics.getMetric(FrameMetrics.INPUT_HANDLING_DURATION),
+                    layoutMeasureDurationNanos = metrics.getMetric(FrameMetrics.LAYOUT_MEASURE_DURATION),
+                    swapBuffersDurationNanos = metrics.getMetric(FrameMetrics.SWAP_BUFFERS_DURATION),
+                    syncDurationNanos = metrics.getMetric(FrameMetrics.SYNC_DURATION),
+                    unknownDelayDurationNanos = metrics.getMetric(FrameMetrics.UNKNOWN_DELAY_DURATION),
+                    firstDrawFrame = metrics.getMetric(FrameMetrics.FIRST_DRAW_FRAME).toInt(),
+                    vsyncTimestampNanos = metrics.getMetric(FrameMetrics.VSYNC_TIMESTAMP),
+                    deadlineNanos = metrics.getMetric(FrameMetrics.DEADLINE),
+                    frameTimelineVsyncId = metrics.getMetric(FrameMetrics.FRAME_TIMELINE_VSYNC_ID),
+                )
             }
             window.addOnFrameMetricsAvailableListener(listener, Handler(worker.looper))
             val original = window.callback

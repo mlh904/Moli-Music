@@ -130,13 +130,13 @@ internal fun OperationLogSettingsCard() {
             Column(Modifier.weight(1f)) {
                 Text("操作日志", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.height(4.dp))
-                Text(if (enabled) "正在记录切页、手势与帧耗时" else "默认关闭；打开后开始一份新日志",
+                Text(if (enabled) "正在记录切页、手势、帧耗时与各阶段耗时" else "默认关闭；打开后开始一份新日志",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.width(10.dp))
             GlassSwitch(enabled, onCheckedChange = null, enabled = !busy, interactionSource = interaction, settingsStyle = true)
         }
-        Text("只记录页面名称和时间，不记录账号、服务器或歌曲内容。保存或分享会先停止记录。",
+        Text("只记录固定页面名称、时间和系统帧阶段，不记录账号、服务器、歌曲内容或地址，也不会上传。保存或分享会先停止记录。",
             Modifier.padding(horizontal = 18.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
