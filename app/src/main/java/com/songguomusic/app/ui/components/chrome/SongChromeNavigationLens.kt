@@ -531,7 +531,7 @@ internal fun SongChromeNavigationLens(
                     surfaceOpacityScale = glassOpacityScale,
                     thickness = { .63f + .88f * motion.pressProgress.coerceIn(0f, 1f) +
                         .10f * abs(tanh(motion.velocity / 5f)) })
-            else if (frosted) Modifier.frostedGlass(NavigationCapsule)
+            else if (frosted) Modifier.frostedGlass(NavigationCapsule, retainPageMapping = false)
             else Modifier.clip(NavigationCapsule)
                 .background(selectionTint)
             Box(Modifier.fillMaxSize().testTag("chrome_navigation_lens")

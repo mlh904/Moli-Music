@@ -117,4 +117,42 @@ class Round14CalendarProjectionTest {
         assertEquals(0, displayed.songCount(today.minusDays(1)))
         assertNull(displayed.songCount(today.minusMonths(1)))
     }
+
+    @Test fun remountedCalendarCanPeekCompletedProjectionWithoutAnotherRead() = runBlocking {
+        val snapshot = HomeListeningDaysSnapshot()
+        val filter = ListeningWallFilter(false, emptySet())
+        val change = ListeningWallChange(filter)
+        var reads = 0
+        var displayed = snapshot.peek(today, filter)
+        assertTrue(displayed.coveredMonths.isEmpty())
+        HomeListeningMonthCache().refresh(listOf(YearMonth.from(today)), today, change,
+            read = { _, _ -> reads++; listOf(day(today, 7)) }, publish = {
+                displayed = it
+                snapshot.publish(today, filter, it)
+            })
+        repeat(10) { assertSame(displayed, snapshot.peek(today, filter)) }
+        assertEquals(7, snapshot.peek(today, filter).songCount(today))
+        assertEquals("Peeking a remounted hidden page must not start another read", 1, reads)
+        assertTrue(snapshot.peek(today.plusDays(1), filter).coveredMonths.isEmpty())
+        assertTrue(snapshot.peek(today, ListeningWallFilter(true, setOf("QQ"))).coveredMonths.isEmpty())
+    }
+
+    @Test fun cancelledReplacementKeepsThePreviouslyCompletedProjection() = runBlocking {
+        val snapshot = HomeListeningDaysSnapshot()
+        val filter = ListeningWallFilter(false, emptySet())
+        val previous = HomeListeningDays(mapOf(YearMonth.from(today) to listOf(day(today, 3))))
+        snapshot.publish(today, filter, previous)
+        val entered = CompletableDeferred<Unit>()
+        val pending = launch {
+            HomeListeningMonthCache().refresh(listOf(YearMonth.from(today)), today, ListeningWallChange(filter),
+                read = { _, _ -> entered.complete(Unit); kotlinx.coroutines.awaitCancellation() },
+                publish = { snapshot.publish(today, filter, it) })
+        }
+        entered.await()
+        pending.cancelAndJoin()
+        assertSame(previous, snapshot.peek(today, filter))
+        val cleared = HomeListeningDays()
+        snapshot.publish(today, filter, cleared)
+        assertSame("An explicitly emptied filter projection must replace the old snapshot", cleared, snapshot.peek(today))
+    }
 }

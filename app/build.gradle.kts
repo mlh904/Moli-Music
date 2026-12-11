@@ -63,6 +63,15 @@ val spotifyClientId = localProperties.getProperty("spotify.clientId", "")
 // Open-source distribution: never embed private playback account credentials by default.
 val embedPlaybackAccounts = providers.gradleProperty("song.embedPlaybackAccounts").map(String::toBoolean).getOrElse(false)
 
+// Round 17: the outer R8 build passes; device/dynamic-path acceptance is still pending.
+// Plain assembleDebug keeps the existing development certificate/package/version.
+val experimentalDebugShrink = providers.gradleProperty("song.debugShrink")
+    .map(String::toBoolean).getOrElse(false)
+
+// Lossless ZIP compaction is independent of shrinking and retains every decoded entry.
+val compactDebugApk = providers.gradleProperty("song.compactDebugApk")
+    .map(String::toBoolean).getOrElse(true)
+
 val privatePlaybackAssets = tasks.register("preparePrivatePlaybackAssets") {
 
     val destination = layout.buildDirectory.dir("generated/privatePlaybackAssets")
@@ -172,6 +181,17 @@ android {
 
     buildTypes {
 
+        debug {
+            isMinifyEnabled = experimentalDebugShrink
+            isShrinkResources = experimentalDebugShrink
+            if (experimentalDebugShrink) {
+                proguardFiles(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    "proguard-rules.pro"
+                )
+            }
+        }
+
         release {
 
             isMinifyEnabled = true
@@ -270,6 +290,52 @@ android {
 
     }
 
+}
+
+
+
+// Debug's fast DEFLATE level and incremental Zipflinger free records otherwise
+// hide the size savings. Keep AGP's signer/manifest/native packaging policy,
+// then compact, align and re-sign using that same Debug configuration. Force a
+// CLEAN package execution so AGP never reuses caches from the rewritten ZIP;
+// Kotlin, resources and R8 retain their ordinary incremental/up-to-date checks.
+if (compactDebugApk) {
+    val compactScript = rootProject.layout.projectDirectory.file("tools/compact_debug_apk.py")
+    val compactSdk = androidComponents.sdkComponents.sdkDirectory
+    val compactApk = layout.buildDirectory.file("outputs/apk/debug/app-debug.apk")
+    val compactSigning = android.signingConfigs.getByName("debug")
+    val compactStore = compactSigning.storeFile
+    val compactAlias = compactSigning.keyAlias
+    val compactStorePassword = compactSigning.storePassword
+    val compactKeyPassword = compactSigning.keyPassword ?: compactStorePassword
+    val compactMapping = layout.buildDirectory.dir("outputs/mapping/debug")
+    val compactExec = providers
+    tasks.matching { it.name == "packageDebug" }.configureEach {
+        inputs.file(compactScript)
+        inputs.property("song.compactDebugApk", true)
+        outputs.upToDateWhen { false }
+        doLast {
+            requireNotNull(compactStore) { "Debug keystore is required for ZIP compaction" }
+            requireNotNull(compactAlias) { "Debug key alias is required for ZIP compaction" }
+            requireNotNull(compactStorePassword) { "Debug store password is required" }
+            requireNotNull(compactKeyPassword) { "Debug key password is required" }
+            val execution = compactExec.exec {
+                isIgnoreExitValue = true
+                commandLine("python3", compactScript.asFile.absolutePath,
+                    "--apk", compactApk.get().asFile.absolutePath,
+                    "--sdk", compactSdk.get().asFile.absolutePath,
+                    "--keystore", compactStore.absolutePath, "--alias", compactAlias)
+                if (experimentalDebugShrink) {
+                    args("--shrink-enabled", "--mapping-dir", compactMapping.get().asFile.absolutePath)
+                }
+                environment("MOLI_APK_STORE_PASSWORD", compactStorePassword)
+                environment("MOLI_APK_KEY_PASSWORD", compactKeyPassword)
+            }
+            logger.lifecycle(execution.standardOutput.asText.get())
+            logger.lifecycle(execution.standardError.asText.get())
+            execution.result.get().assertNormalExitValue()
+        }
+    }
 }
 
 

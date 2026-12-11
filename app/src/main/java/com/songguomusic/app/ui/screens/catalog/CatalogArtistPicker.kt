@@ -146,7 +146,7 @@ internal fun CatalogArtistPickerDialog(
                     TextButton(onClick = onRetry) { Text("重试") }
                 }
                 else -> LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
-                    items(state.artists, key = CatalogArtist::stableKey) { artist ->
+                    items(state.artists, key = CatalogArtist::stableKey, contentType = { "catalog_artist_choice" }) { artist ->
                         Row(Modifier.fillMaxWidth().catalogEntrySource(artist.stableKey)
                             .clickable(role = Role.Button, onClickLabel = "查看歌手${artist.name}",
                                 onClick = if (pageHandoff == null) glassCommittedAction { onArtist(artist) }

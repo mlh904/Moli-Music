@@ -7,6 +7,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ShaderBrush
@@ -23,6 +24,8 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import com.kyant.backdrop.Backdrop
+import com.songguomusic.app.ui.motion.LocalPagerForegroundAlpha
+import com.songguomusic.app.ui.motion.drawPagerForeground
 
 /**
  * 毛玻璃（BASIC 材质）的光学参数。
@@ -70,6 +73,7 @@ internal fun Modifier.frostedGlass(
     shape: Shape,
     backdrop: CoverBackdrop? = null,
     darkInk: Boolean? = null,
+    retainPageMapping: Boolean = true,
 ): Modifier = composed {
     val source = backdrop ?: LocalGlassBackgroundBackdrop.current ?: LocalCoverBackdrop.current
     // A surface with fixed white foreground can retain dark glass independently
@@ -82,6 +86,9 @@ internal fun Modifier.frostedGlass(
     }
     val density = LocalDensity.current.density
     val mappingCache = remember { MenuBackdropMappingCache() }
+    val retainedMapping = remember { RetainedGlassMapping() }
+    val visualWorkAllowed = com.songguomusic.app.ui.motion.LocalPagerVisualWorkAllowed.current
+    val foregroundAlpha = LocalPagerForegroundAlpha.current
     val geometry = remember { GlassGeometryObservation() }
     val blurRadiusPx = FrostedGlassOptics.BlurDp * density
     val shared = LocalSharedFrostedBackdrop.current?.takeIf { it.source === source }
@@ -96,15 +103,19 @@ internal fun Modifier.frostedGlass(
         // for the scale/shear fallback, and let drawWithCache release it with its cache.
         var localLayer: GraphicsLayer? = null
         val commands = DemoGlassCommands()
+        val foregroundPaint = Paint()
         onDrawWithContent {
-            // Ancestor motion changes coordinates without relaying out this draw node.
-            reveal?.invoke()
-            transformObserver?.invoke()
-            val sourceGeometry = source.geometrySignal
-            val consumerGeometry = geometry.basis
-            val mapping = if (buffer != null && source.contentSignal > 0L && sourceGeometry != null &&
-                consumerGeometry != null && !source.layer.isReleased) {
-                mappingCache.read(source.coordinates, geometry.coordinates, inset.toFloat())
+            val mapping = if (buffer != null && !source.layer.isReleased) retainedMapping.resolve(
+                source.layer, source.layer.size, IntSize(size.width.toInt(), size.height.toInt()),
+                visualWorkAllowed(), padding = inset, preferRetained = retainPageMapping,
+            ) {
+                // Read live geometry only when recording is allowed, or when this lens has no
+                // prepared map yet. Paused page glass keeps its material through placement gaps.
+                reveal?.invoke()
+                transformObserver?.invoke()
+                if (source.contentSignal > 0L && source.geometrySignal != null && geometry.basis != null)
+                    mappingCache.read(source.coordinates, geometry.coordinates, inset.toFloat())
+                else null
             } else null
             val sharedPlan = if (mapping != null &&
                 canShareFrostedBlur(mapping.xx, mapping.xy, mapping.yx, mapping.yy)) shared?.prepare(this) else null
@@ -159,18 +170,23 @@ internal fun Modifier.frostedGlass(
             drawOutline(outline, frostedTint(surfaceDarkInk))
             drawRect(FrostedGlassOptics.grain, alpha = FrostedGlassOptics.GrainAlpha)
             drawOutline(outline, Color.White.copy(alpha = FrostedGlassOptics.RimAlpha), style = Stroke(1f))
-            drawContent()
+            drawPagerForeground(foregroundAlpha, foregroundPaint)
         }
     }
 }
 
 /** 没有可取样背景、或系统不支持模糊时的毛玻璃：半透明底色 + 细边。 */
-internal fun Modifier.frostedTintOnly(shape: Shape, darkInk: Boolean): Modifier = clip(shape).drawWithCache {
-    val outline = shape.createOutline(size, layoutDirection, this)
-    onDrawBehind {
-        drawOutline(outline, frostedTint(darkInk))
-        drawRect(FrostedGlassOptics.grain, alpha = FrostedGlassOptics.GrainAlpha)
-        drawOutline(outline, Color.White.copy(alpha = FrostedGlassOptics.RimAlpha), style = Stroke(1f))
+internal fun Modifier.frostedTintOnly(shape: Shape, darkInk: Boolean): Modifier = composed {
+    val foregroundAlpha = LocalPagerForegroundAlpha.current
+    clip(shape).drawWithCache {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val foregroundPaint = Paint()
+        onDrawWithContent {
+            drawOutline(outline, frostedTint(darkInk))
+            drawRect(FrostedGlassOptics.grain, alpha = FrostedGlassOptics.GrainAlpha)
+            drawOutline(outline, Color.White.copy(alpha = FrostedGlassOptics.RimAlpha), style = Stroke(1f))
+            drawPagerForeground(foregroundAlpha, foregroundPaint)
+        }
     }
 }
 

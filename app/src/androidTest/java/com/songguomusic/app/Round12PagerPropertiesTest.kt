@@ -26,6 +26,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.songguomusic.app.ui.motion.ProgressivePagerPage
 import com.songguomusic.app.ui.motion.SongMotionScheme
 import com.songguomusic.app.ui.motion.moveRootPagerToTab
+import com.songguomusic.app.ui.motion.RootPagerPagePreparation
 import com.songguomusic.app.ui.motion.RootPagerBeyondViewportPageCount
 import com.songguomusic.app.ui.motion.rememberRootPageDataWorkPage
 import java.util.Collections
@@ -52,6 +53,7 @@ class Round12PagerPropertiesTest {
         val colors = listOf(Color.Red, Color.Green, Color.Blue, Color.Yellow)
         lateinit var pager: PagerState
         lateinit var dataWorkPage: State<Int>
+        val preparation = RootPagerPagePreparation()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 activity.setContent {
@@ -59,16 +61,18 @@ class Round12PagerPropertiesTest {
                         val state = rememberPagerState { 4 }
                         val refreshPage = rememberRootPageDataWorkPage(state)
                         SideEffect { pager = state; dataWorkPage = refreshPage }
-                        HorizontalPager(state = state, beyondViewportPageCount = RootPagerBeyondViewportPageCount,
+                        HorizontalPager(state = state, beyondViewportPageCount = preparation.radius,
                             modifier = Modifier.fillMaxSize().drawWithContent {
                                 if (observe.get()) frames.add(state.currentPage to state.currentPageOffsetFraction)
                                 if (observe.get() && state.isScrollInProgress && refreshPage.value == state.targetPage)
                                     targetWorkStartedDuringTravel.set(true)
                                 drawContent()
                             }) { page ->
-                            ProgressivePagerPage(state, page, allowDeferredMount = true) {
+                            ProgressivePagerPage(state, page) {
                                 DisposableEffect(page) {
-                                    if (observe.get() && state.isScrollInProgress) bodyMountedDuringTravel.set(true)
+                                    if (observe.get() && state.isScrollInProgress &&
+                                        kotlin.math.abs(state.currentPageOffsetFraction) > .001f)
+                                        bodyMountedDuringTravel.set(true)
                                     mounted.incrementAndGet(page)
                                     onDispose { mounted.decrementAndGet(page) }
                                 }
@@ -92,7 +96,7 @@ class Round12PagerPropertiesTest {
                     observe.set(true)
                     activity.lifecycleScope.launch {
                         try {
-                            moveRootPagerToTab(pager, target, SongMotionScheme())
+                            moveRootPagerToTab(pager, target, SongMotionScheme(), preparation)
                             assertEquals(target, pager.currentPage)
                             assertEquals(target, pager.settledPage)
                             assertEquals(target, pager.targetPage)
@@ -121,7 +125,7 @@ class Round12PagerPropertiesTest {
                     painted.any { kotlin.math.abs(it.second) > .001f })
                 assertEquals("The final frame must be fully aligned", target to 0f, painted.last())
                 assertFalse("Target refresh must wait for travel to finish", targetWorkStartedDuringTravel.get())
-                assertFalse("New neighbours must wait for travel to finish", bodyMountedDuringTravel.get())
+                assertFalse("Dock path must prepare real bodies before travel", bodyMountedDuringTravel.get())
                 val refreshDeadline = SystemClock.uptimeMillis() + 3_000
                 var refreshPage = -1
                 do {

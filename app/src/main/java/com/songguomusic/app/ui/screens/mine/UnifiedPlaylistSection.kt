@@ -17,6 +17,7 @@ import com.songguomusic.app.ui.motion.recordSurfaceVisual
 import com.songguomusic.app.ui.motion.rememberSurfaceVisual
 import com.songguomusic.app.ui.motion.surfaceControlSource
 import com.songguomusic.app.ui.motion.surfaceReturnTarget
+import com.songguomusic.app.ui.motion.rootPagerForeground
 
 import android.net.Uri
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -268,7 +269,7 @@ internal fun UnifiedPlaylistRow(
             PlaylistArtwork(item, pageSourceKey?.takeUnless { it == LibraryCardSourceKey }?.let(::playlistArtworkSourceKey),
                 sourceEnabled = isPageActive && !dragging)
             androidx.compose.foundation.layout.Column(
-                modifier = Modifier.weight(1f).padding(start = 12.dp, end = 12.dp),
+                modifier = Modifier.weight(1f).padding(start = 12.dp, end = 12.dp).rootPagerForeground(),
             ) {
                 Text(
                     item.name,
@@ -298,7 +299,7 @@ internal fun UnifiedPlaylistRow(
                 ?.takeIf { item.source == MusicSource.PLUGIN }
             CatalogCollectionSourceMark(
                 source = item.source,
-                modifier = Modifier.testTag("library_row_source_mark"),
+                modifier = Modifier.testTag("library_row_source_mark").rootPagerForeground(),
                 selection = musicSourceMarkSelection(item.source, plugin?.platformData?.get("pluginId")),
                 label = plugin?.platformData?.get("pluginName")?.takeIf(String::isNotBlank) ?: item.source.displayName,
             )
@@ -340,6 +341,7 @@ internal fun UnifiedPlaylistRow(
                 Icon(
                     Icons.Filled.ChevronRight,
                     contentDescription = "打开${item.name}",
+                    modifier = Modifier.rootPagerForeground(),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
@@ -369,14 +371,14 @@ private fun PlaylistArtwork(item: UnifiedPlaylistUiModel, artworkKey: String?, s
                 cornerRadius = corner, artworkOnly = true, artworkUri = uri)
         ArtworkImage(
             uri = uri,
-            modifier = Modifier.size(MusicListRowMetrics.ArtworkSize).then(source),
+            modifier = Modifier.size(MusicListRowMetrics.ArtworkSize).then(source).rootPagerForeground(),
             cornerRadius = if (artworkKey == null) corner else 0.dp,
             fallbackSeed = item.stableKey,
             onLoadSuccess = if (artworkKey == null) null else ({ realArtworkReady = true }),
         )
         return
     }
-    PlaylistPlaceholderArtwork(item.stableKey, Modifier.size(MusicListRowMetrics.ArtworkSize),
+    PlaylistPlaceholderArtwork(item.stableKey, Modifier.size(MusicListRowMetrics.ArtworkSize).rootPagerForeground(),
         localLibrary = item.destination == PlaylistDestination.LocalLibrary)
 }
 

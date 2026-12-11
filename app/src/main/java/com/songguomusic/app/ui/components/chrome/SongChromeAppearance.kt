@@ -40,6 +40,9 @@ import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import com.kyant.backdrop.Backdrop
+import com.songguomusic.app.ui.motion.LocalPagerVisualWorkAllowed
+import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
+import androidx.compose.ui.node.currentValueOf
 
 internal enum class ChromeAppearancePolicy { AdaptiveChrome, FixedAppearance }
 
@@ -160,7 +163,7 @@ private data class GlassAppearanceElement(
 private class GlassAppearanceNode(
     private var appearance: ChromeAppearance,
     private var opticalSize: (() -> Size)?,
-) : Modifier.Node(), DrawModifierNode, GlobalPositionAwareModifierNode {
+) : Modifier.Node(), DrawModifierNode, GlobalPositionAwareModifierNode, CompositionLocalConsumerModifierNode {
     private var coordinates: LayoutCoordinates? = null
     private var previousOrigin = Offset.Unspecified
     private var previousLayoutSize = IntSize.Zero
@@ -213,6 +216,9 @@ private class GlassAppearanceNode(
         // may redraw consumers but does not tick/reset the scene clock.
         val revision = appearance.sceneClock?.revision ?: 0L
         drawContent()
+        // Reuse the completed appearance while the page source is travelling; the
+        // native draw cadence and the dock's independent movement remain untouched.
+        if (appearance.ready && !currentValueOf(LocalPagerVisualWorkAllowed)()) return
         val filtered = prefilter ?: return
         val input = scene ?: return
         val output = palette ?: return

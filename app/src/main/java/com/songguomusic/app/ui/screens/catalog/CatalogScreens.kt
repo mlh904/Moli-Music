@@ -128,7 +128,7 @@ internal fun CatalogAlbumArtistLine(
         LazyRow(modifier = if (centered) Modifier.fillMaxWidth() else Modifier,
             horizontalArrangement = if (centered) Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
                 else Arrangement.spacedBy(10.dp)) {
-            items(distinctArtists, key = CatalogArtist::stableKey) { artist ->
+            items(distinctArtists, key = CatalogArtist::stableKey, contentType = { "catalog_artist_link" }) { artist ->
                 Row(
                     Modifier.widthIn(max = lineWidth).heightIn(min = if (compact) 18.dp else 28.dp)
                         .catalogEntrySource(artist.stableKey)
@@ -142,7 +142,7 @@ internal fun CatalogAlbumArtistLine(
                 }
             }
             if (metadataSource != null) {
-                item("album-source-metadata") {
+                item("album-source-metadata", contentType = "catalog_source_metadata") {
                     CatalogSourceMetadata(metadataSource, metadataLabel.orEmpty(), Modifier.widthIn(max = lineWidth))
                 }
             }
@@ -419,7 +419,7 @@ internal fun CatalogAlbumSection(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(if (grid) 18.dp else 0.dp),
         ) {
-            items(ordered, key = CatalogAlbum::stableKey) { album ->
+            items(ordered, key = CatalogAlbum::stableKey, contentType = { "catalog_album" }) { album ->
                 val artworkUrl by rememberUpdatedState(album.artworkUrl)
                 val artwork = remember(album.stableKey) {
                     movableContentOf<Modifier, Dp> { modifier, cornerRadius ->

@@ -1,0 +1,91 @@
+{
+  "r8": "R8 9.3.16 (build 65eb2ed58d2ac1dbce414b51a8ea877c3ce5f68a from go/r8bot (luci-r8-custom-ci-archive-0-ib6e))",
+  "cachedAppClassesSha256": "1ad2d9f497c8c83a6f76764a23f7ab87f26b15f248003aee1a7140b5bffb610a",
+  "programClassCount": 23,
+  "selectedClasses": [
+    "com/songguomusic/app/data/plugins/PluginSetting.class",
+    "com/songguomusic/app/ui/screens/home/DailyCdSceneView$Bridge$onPresented$1$1.class",
+    "com/songguomusic/app/data/plugins/PluginSetting$$serializer.class",
+    "com/songguomusic/app/data/plugins/PluginPermissions$Companion.class",
+    "com/songguomusic/app/data/plugins/PluginManifest$$serializer.class",
+    "com/songguomusic/app/data/plugins/PluginNavigation.class",
+    "com/songguomusic/app/data/plugins/PluginManifest.class",
+    "com/songguomusic/app/visual/emily/EmilySceneView$Bridge.class",
+    "com/songguomusic/app/data/plugins/PluginPermissions.class",
+    "com/songguomusic/app/ui/screens/home/DailyCdSceneView$Bridge.class",
+    "com/songguomusic/app/data/plugins/PluginPermissions$$serializer.class",
+    "com/songguomusic/app/data/plugins/PluginNavigation$Companion.class",
+    "com/songguomusic/app/data/plugins/PluginManifest$Companion.class",
+    "com/songguomusic/app/data/plugins/MusicPluginRuntime$Bridge$post$1.class",
+    "com/songguomusic/app/data/plugins/InstalledMusicPlugin.class",
+    "com/songguomusic/app/data/plugins/PluginNavigation$$serializer.class",
+    "com/songguomusic/app/data/plugins/MusicPluginRuntime$Bridge$post$1$job$1.class",
+    "com/songguomusic/app/visual/emily/EmilySceneView$Bridge$onPresentationReady$1$2.class",
+    "com/songguomusic/app/data/plugins/InstalledMusicPlugin$$serializer.class",
+    "com/songguomusic/app/data/plugins/InstalledMusicPlugin$Companion.class",
+    "com/songguomusic/app/data/plugins/MusicPluginRuntime$Bridge.class",
+    "com/songguomusic/app/data/remote/QishuiPassportWebRuntime$bridge$1.class",
+    "com/songguomusic/app/data/plugins/PluginSetting$Companion.class"
+  ],
+  "bridgeResults": [
+    {
+      "originalClass": "com.songguomusic.app.data.plugins.MusicPluginRuntime$Bridge",
+      "shrunkClass": "com.songguomusic.app.data.plugins.c",
+      "jsMethodsPreserved": [
+        "config",
+        "sync",
+        "post"
+      ],
+      "javascriptInterfaceAnnotationCountPreserved": true
+    },
+    {
+      "originalClass": "com.songguomusic.app.ui.screens.home.DailyCdSceneView$Bridge",
+      "shrunkClass": "com.songguomusic.app.ui.screens.home.b",
+      "jsMethodsPreserved": [
+        "onReady",
+        "onPresented",
+        "onError"
+      ],
+      "javascriptInterfaceAnnotationCountPreserved": true
+    },
+    {
+      "originalClass": "com.songguomusic.app.visual.emily.EmilySceneView$Bridge",
+      "shrunkClass": "com.songguomusic.app.visual.emily.b",
+      "jsMethodsPreserved": [
+        "benchmarkSetLayerPolicy",
+        "benchmarkSetDiagnostics",
+        "benchmarkRequestSnapshot",
+        "benchmarkSnapshot",
+        "ownsParkedDrawingBuffer",
+        "onReady",
+        "onState",
+        "onPresentationReady",
+        "lifecycleState",
+        "onError",
+        "drainPcm",
+        "useTextPcm",
+        "pcmWireState",
+        "monotonicMs",
+        "mediaReadState",
+        "visualDiagnostics"
+      ],
+      "javascriptInterfaceAnnotationCountPreserved": true
+    },
+    {
+      "originalClass": "com.songguomusic.app.data.remote.QishuiPassportWebRuntime$bridge$1",
+      "shrunkClass": "com.songguomusic.app.data.remote.a",
+      "jsMethodsPreserved": [
+        "onResult",
+        "onError"
+      ],
+      "javascriptInterfaceAnnotationCountPreserved": true
+    }
+  ],
+  "serializedPluginRoundTrip": "R8 后插件清单/设置/导航/权限/动态 main/缓存 round trip：通过",
+  "proguardRulesChanged": false,
+  "fullApplicationR8Verified": false,
+  "resourceShrinkingVerified": false,
+  "apkBuilt": false,
+  "deviceValidation": "未测得",
+  "limitations": "仅缓存的插件模型/四类桥 classfile 独立探针；未重新运行 AGP、KSP 或全应用 R8，不是实际压缩后 APK 功能验收。"
+}

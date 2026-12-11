@@ -1,0 +1,130 @@
+{
+  "recordedAtUtc": "2026-12-11T13:00:56.225542+00:00",
+  "tool": "tools/compact_debug_apk.py",
+  "toolSha256": "1a4a19dfdfdd6644a43495946ff7c91add30db025e9ff23b3753e0e4764e936d",
+  "buildScriptSha256": "6bf0b2370874e90c9e1515097cf538dd6295950fe8eef5161e79996ad5553f12",
+  "assembleDebugRunInSandbox": false,
+  "externalOriginalApksUnchanged": true,
+  "repackedCopiesSignedInSandbox": true,
+  "normal": {
+    "source": "/tmp/moli-round17-normal-repack-check.apk",
+    "sourceBytes": 34847680,
+    "sourceSha256": "e021d759ff382756f6a7cce475bb4e5b45309c945bedc4dd347a7ea674df5786",
+    "sourcePayloadBytes": 32028447,
+    "entryCount": 442,
+    "decodedContentAndMethodsEqual": true,
+    "decodedContentAggregateSha256": "6d62a08e92c8a1874d23317cdf26228f267eb419a238f2c0cb10d688e455c2dd",
+    "alignedUnsignedZipBytes": 29166750,
+    "recompressedPayloadBytes": 29026513,
+    "nativeAlignmentBytes": 16384,
+    "otherStoredAlignmentBytes": 4,
+    "deflateLevel": 9,
+    "identityBefore": {
+      "package": {
+        "name": "com.songguomusic.app",
+        "versionName": "1.2.0",
+        "versionCode": "29"
+      },
+      "debuggable": true,
+      "certificateSha256": "2612029d65f3b3004982f045a709fca6be740d31fa5e4a799c57ad37780213af",
+      "signatureSchemes": [
+        "v2"
+      ]
+    },
+    "shrinkingEnabledByGradle": false,
+    "r8MappingSha256": {},
+    "probeOnly": false,
+    "deviceValidation": "未测得",
+    "signedApkProduced": true,
+    "finalBytes": 29174562,
+    "finalSha256": "6b1a37ebb8bc4fc7007a786f1fb08795d1fdf683778743cb94e9741cadcf0559",
+    "signatureAndIdentityVerified": true,
+    "bytesRemoved": 5673118,
+    "relativeToBaselineBytesRemoved": 3033504,
+    "relativeToBaselineReductionPercent": 9.418461,
+    "artifactKind": "Existing outer APK copy repacked/re-signed for tool integration check; not an APK assembled with the new Gradle hook"
+  },
+  "shrink": {
+    "source": "/tmp/moli-round17-shrink-repack-check.apk",
+    "sourceBytes": 32201168,
+    "sourceSha256": "b0c8a01e908613083c0e81152f489d58fc048d05df483d8c62f11309c333d74a",
+    "sourcePayloadBytes": 18926514,
+    "entryCount": 361,
+    "decodedContentAndMethodsEqual": true,
+    "decodedContentAggregateSha256": "bca7b351731914055a40b6c66613cc5c60b9bd8e256b2dd508df75b3f548e3cd",
+    "alignedUnsignedZipBytes": 17523740,
+    "recompressedPayloadBytes": 17400122,
+    "nativeAlignmentBytes": 16384,
+    "otherStoredAlignmentBytes": 4,
+    "deflateLevel": 9,
+    "identityBefore": {
+      "package": {
+        "name": "com.songguomusic.app",
+        "versionName": "1.2.0",
+        "versionCode": "29"
+      },
+      "debuggable": true,
+      "certificateSha256": "2612029d65f3b3004982f045a709fca6be740d31fa5e4a799c57ad37780213af",
+      "signatureSchemes": [
+        "v2"
+      ]
+    },
+    "shrinkingEnabledByGradle": true,
+    "r8MappingSha256": {
+      "mapping.prt": "ea817f5e63f1f093f3c3a58027e71f1c83eda0d0f648c96f8e346b6169151cd1"
+    },
+    "probeOnly": false,
+    "deviceValidation": "未测得",
+    "signedApkProduced": true,
+    "finalBytes": 17530914,
+    "finalSha256": "880f06d757665101dece9422e0a9cdbc6bf0fecc684975963b559a3e32c33493",
+    "signatureAndIdentityVerified": true,
+    "bytesRemoved": 14670254,
+    "relativeToBaselineBytesRemoved": 14677152,
+    "relativeToBaselineReductionPercent": 45.569802,
+    "artifactKind": "Existing outer APK copy repacked/re-signed for tool integration check; not an APK assembled with the new Gradle hook"
+  },
+  "wrongCertificateRejection": {
+    "exitCode": 1,
+    "wrongCertificateRejected": true,
+    "originalApkUnchanged": true,
+    "originalSha256": "e021d759ff382756f6a7cce475bb4e5b45309c945bedc4dd347a7ea674df5786",
+    "temporaryWorkDirsCleaned": true
+  },
+  "gradleHookStaticKotlinCompile": {
+    "sourceBuildScript": "app/build.gradle.kts",
+    "sourceBuildScriptSha256": "6bf0b2370874e90c9e1515097cf538dd6295950fe8eef5161e79996ad5553f12",
+    "extractedHookSha256": "6b99562101d16780a6babeaa91ab7609c63e8bc19023295054f8773c966c58e3",
+    "kotlinVersion": "2.4.0",
+    "gradleVersion": "9.7.1",
+    "agpVersion": "9.3.2",
+    "exitCode": 0,
+    "containsIsIgnoreExitValue": true,
+    "containsStandardError": true,
+    "containsMappingArgs": true,
+    "notFullGradleBuild": true
+  },
+  "newGradleHookExecuted": false,
+  "gradleHelpExitCode": 1,
+  "gradleHelpError": "startup: Could not determine a usable wildcard IP for this machine",
+  "deviceValidation": "未测得",
+  "logs": {
+    "normal-repack-apk.log": "ee173c0ba64f45e847195b683b1ec656ecea53bb3b360918e22820d1ebabada6",
+    "shrink-repack-apk.log": "16341a51e9761ada7e6582debde25962382f9ba6df03225668c376b774f2044b"
+  },
+  "modeMismatchRejectedBothDirections": [
+    {
+      "apkMode": "normal",
+      "expectedOppositeMode": true,
+      "exitCode": 1,
+      "rejected": true
+    },
+    {
+      "apkMode": "shrink",
+      "expectedOppositeMode": true,
+      "exitCode": 1,
+      "rejected": true
+    }
+  ],
+  "finalVerifierSha256": "1d00f3d2a34b89c3d9aad1a20b2ef351dfa74e6db06d2a88348f506e54d4f000"
+}

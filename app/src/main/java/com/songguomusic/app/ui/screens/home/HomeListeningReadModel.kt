@@ -63,6 +63,23 @@ internal class HomeListeningCoverPages {
     }
 }
 
+/** A VM-owned completed projection can seed a remounted page without starting any work. */
+internal class HomeListeningDaysSnapshot {
+    private val empty = HomeListeningDays()
+    private var today: LocalDate? = null
+    private var filter: ListeningWallFilter? = null
+    private var value = empty
+
+    fun peek(today: LocalDate, knownFilter: ListeningWallFilter? = null): HomeListeningDays =
+        value.takeIf { this.today == today && (knownFilter == null || filter == knownFilter) } ?: empty
+
+    fun publish(today: LocalDate, filter: ListeningWallFilter, value: HomeListeningDays) {
+        this.today = today
+        this.filter = filter
+        this.value = value
+    }
+}
+
 internal class HomeListeningMonthCache {
     private data class Month(
         val change: ListeningWallChange,

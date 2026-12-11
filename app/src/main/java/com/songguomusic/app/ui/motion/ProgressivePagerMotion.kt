@@ -12,6 +12,8 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -32,7 +34,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -107,7 +108,11 @@ internal fun RetainRootLibraryForSettingsReturn(
 
 /** The native Pager alone owns page travel; child cards never run another trailing spring. */
 @Composable
-internal fun ProgressivePagerMotion(pager: PagerState, content: @Composable () -> Unit) {
+internal fun ProgressivePagerMotion(
+    pager: PagerState,
+    visualWorkAllowed: () -> Boolean,
+    content: @Composable () -> Unit,
+) {
     val inheritedTransformObserver = LocalGlassTransformObserver.current
     val inheritedDecorativeAllowed = LocalDecorativeMotionAllowed.current
     val transformObserver: () -> Unit = remember(pager, inheritedTransformObserver) {
@@ -119,7 +124,6 @@ internal fun ProgressivePagerMotion(pager: PagerState, content: @Composable () -
             Unit
         }
     }
-    val visualWorkAllowed = remember(pager) { { !pager.isScrollInProgress } }
     CompositionLocalProvider(LocalGlassTransformObserver provides transformObserver,
         LocalPagerVisualWorkAllowed provides visualWorkAllowed,
         LocalDecorativeMotionAllowed provides (inheritedDecorativeAllowed && !pager.isScrollInProgress)) {
@@ -400,35 +404,31 @@ internal fun rememberSongPagerNestedScrollConnection(
     }
 }
 
-/** Keep prepared bodies. New neighbours mount only after native movement has fully stopped. */
+/** Keep real cached bodies visible, including a neighbour first exposed during a gesture. */
 @Composable
 internal fun ProgressivePagerPage(
     pager: PagerState,
     page: Int,
-    allowDeferredMount: Boolean,
     content: @Composable () -> Unit,
 ) {
-    var prepared by remember(pager, page) {
-        mutableStateOf(!allowDeferredMount || !pager.isScrollInProgress)
-    }
-    if (prepared || !allowDeferredMount) {
-        content()
-    } else {
-        // Prepare the new settled neighbor offscreen once hand tracking and snapping have ended.
-        LaunchedEffect(pager, page) {
-            snapshotFlow { !pager.isScrollInProgress }
-                .collectLatest { atRest ->
-                    if (atRest && awaitRootPagerIdleFrames(
-                        stillIdle = { !pager.isScrollInProgress }, awaitFrame = { withFrameNanos {} },
-                    )) {
-                        prepared = true
-                    }
-                }
+    val motion = LocalSongMotion.current
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+    val shift = with(LocalDensity.current) { 12.dp.toPx() } * direction
+    val foregroundAlpha = remember(pager, page, motion) {
+        {
+            if (motion.spatialMotionEnabled)
+                rootPagerPageAlpha((page - pager.currentPage) - pager.currentPageOffsetFraction)
+            else 1f
         }
-        Box(Modifier.fillMaxSize())
+    }
+    CompositionLocalProvider(LocalPagerForegroundAlpha provides foregroundAlpha) {
+    Box(Modifier.fillMaxSize().clipToBounds()) {
+        Box(Modifier.fillMaxSize().graphicsLayer {
+            val offset = (page - pager.currentPage) - pager.currentPageOffsetFraction
+            // Move toward the shared edge so clipping never opens a transparent seam.
+            // Optical bodies keep alpha=1; only their business foreground reads the fade.
+            translationX = if (motion.spatialMotionEnabled) -offset.coerceIn(-1f, 1f) * shift else 0f
+        }) { content() }
+    }
     }
 }
-
-/** Existing page call sites stay compatible; the Pager now carries their complete geometry. */
-@Suppress("UNUSED_PARAMETER")
-internal fun Modifier.progressivePageItem(sharedAnchor: Float? = null): Modifier = this

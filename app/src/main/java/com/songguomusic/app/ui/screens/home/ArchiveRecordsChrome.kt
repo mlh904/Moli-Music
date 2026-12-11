@@ -56,6 +56,7 @@ import com.songguomusic.app.ui.motion.LocalSongMotion
 import com.songguomusic.app.ui.motion.ReferenceCardMorphGeometry
 import com.songguomusic.app.ui.motion.elasticSearchSurfaceAt
 import com.songguomusic.app.ui.motion.referenceCardSmoothPhase
+import com.songguomusic.app.ui.motion.rootPagerForeground
 import com.songguomusic.app.ui.screens.playlist.NavigationSearchCapsuleGlyphs
 import com.songguomusic.app.ui.screens.playlist.navigationSearchCapsuleTextAlpha
 import com.songguomusic.app.ui.theme.SongText as Text
@@ -193,6 +194,7 @@ internal fun ArchiveRecordsHeader(
                         Text(
                             "时光藏馆",
                             Modifier
+                                .rootPagerForeground()
                                 .graphicsLayer {
                                     // The old title yields on the same spring and fades as the
                                     // field text appears. A closing overshoot nudges it past rest.

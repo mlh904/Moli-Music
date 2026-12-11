@@ -101,6 +101,7 @@ internal class HomeListeningWallViewModel @Inject constructor(
     private var replayJob: Job? = null
     private val dayPages = HomeListeningCoverPages()
     private val completedMonth = HomeListeningCoverReferences<List<MusicArchiveCalendarCover>>()
+    internal val calendarDaysSnapshot = HomeListeningDaysSnapshot()
     val dailyHeartHistory = dailyHearts.history
     val skipDayReplayPrompt = settings.skipListeningDayReplayPrompt.catch { failure ->
         if (failure is IOException) emit(false) else throw failure
@@ -236,7 +237,9 @@ internal fun rememberHomeListeningDays(
     active: Boolean,
 ): State<HomeListeningDays> {
     val changeSource = LocalRootListeningCoverReader.current ?: viewModel
-    val result = remember(viewModel) { mutableStateOf(HomeListeningDays()) }
+    val result = remember(viewModel, today) {
+        mutableStateOf(viewModel.calendarDaysSnapshot.peek(today, changeSource.changes.replayCache.lastOrNull()?.filter))
+    }
     val cache = remember(viewModel) { HomeListeningMonthCache() }
     LaunchedEffect(viewModel, changeSource, today, readCurve, active) {
         if (!active) return@LaunchedEffect
@@ -253,7 +256,10 @@ internal fun rememberHomeListeningDays(
             .collectLatest { (change, months) ->
                 cache.refresh(months, today, change,
                     read = { first, last -> viewModel.calendarDays(first, last, today, change.filter) },
-                    publish = { result.value = it })
+                    publish = {
+                        viewModel.calendarDaysSnapshot.publish(today, change.filter, it)
+                        result.value = it
+                    })
             }
     }
     return result

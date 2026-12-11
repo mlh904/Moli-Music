@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntSize
 import com.kyant.backdrop.Backdrop
 import com.songguomusic.app.ui.glass.*
+import com.songguomusic.app.ui.motion.drawPagerForeground
 import kotlin.math.ceil
 
 @Composable
@@ -585,6 +586,7 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
         PersonalizationGlassAppearance.project(readingParameters, materialMode)
     }
     val source = LocalGlassBackgroundBackdrop.current
+    val foregroundAlpha = com.songguomusic.app.ui.motion.LocalPagerForegroundAlpha.current
     val visualWorkAllowed = com.songguomusic.app.ui.motion.LocalPagerVisualWorkAllowed.current
     val reveal = LocalGlassReveal.current
     val requestedRasterScale = LocalDemoGlassRasterScale.current
@@ -624,6 +626,7 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
     val consumerView = LocalView.current
     val lastRecordedExternalSignal = remember { longArrayOf(Long.MIN_VALUE) }
     val mappingCache = remember { MenuBackdropMappingCache() }
+    val retainedMapping = remember { RetainedGlassMapping() }
     val geometryObservation = remember { GlassGeometryObservation() }
     Modifier.observeGlassGeometry(geometryObservation)
         .then(if (backgroundCoverageCandidate) Modifier else Modifier.clip(lensShape)).drawWithCache {
@@ -701,6 +704,7 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
             is Outline.Rounded -> Path().apply { addRoundRect(outline.roundRect) }
             is Outline.Rectangle -> Path().apply { addRect(outline.rect) }
         } else null
+        val foregroundPaint = Paint()
         fun DrawScope.replayPreparedLens() {
             if (rasterScale == 1f) {
                 withTransform({ translate(-inset.toFloat(), -inset.toFloat()) }) { drawLayer(layer) }
@@ -716,14 +720,15 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
             }
         }
         onDrawWithContent {
+            val allowVisualUpdates = visualWorkAllowed()
             // Page-local glass travels in the same native parent as its source. Replaying
             // a valid prepared lens avoids per-pixel geometry sampling and re-recording.
             // Coverage-only carriers retain their original signed-field/Path fallback.
-            if (!backgroundCoverageCandidate && !visualWorkAllowed() && p.opacity > 0f &&
+            if (!backgroundCoverageCandidate && !allowVisualUpdates && p.opacity > 0f &&
                 source != null && !source.layer.isReleased && layer.size == buffer &&
                 recording.canReplay(source.layer, buffer, inset, rasterScale)) {
                 replayPreparedLens()
-                drawContent()
+                drawPagerForeground(foregroundAlpha, foregroundPaint)
                 return@onDrawWithContent
             }
             // Parent RenderNode transforms can change without invalidating this child's draw.
@@ -731,13 +736,16 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
             val opticalProgress = reveal?.invoke() ?: 1f
             transformObserver?.invoke()
             // These states invalidate the consumer when real scrolling/artwork/background pixels change.
-            val sourceSignal = source?.contentSignal
             val externalSignal = externalDrawSignal.value
-            val sourceGeometry = source?.geometrySignal
-            val consumerSignal = geometryObservation.basis
-            val liveMapping = mappingCache.read(source?.coordinates, geometryObservation.coordinates, originalInset.toFloat())
-            val mapping = if (sourceSignal != null && externalSignal >= 0 && sourceGeometry != null &&
-                consumerSignal != null) liveMapping else null
+            val mapping = if (source != null && !source.layer.isReleased) retainedMapping.resolve(
+                source.layer, source.layer.size, IntSize(size.width.toInt(), size.height.toInt()),
+                allowVisualUpdates, padding = originalInset,
+            ) {
+                if (source.contentSignal > 0L && externalSignal >= 0 && source.geometrySignal != null &&
+                    geometryObservation.basis != null)
+                    mappingCache.read(source.coordinates, geometryObservation.coordinates, originalInset.toFloat())
+                else null
+            } else null
             val preferredScale = if (mapping != null && liveReducedAllowed()) reducedRasterScale else 1f
             // A failed reduced request stays on full raster until a real request/cache
             // invalidation changes; never retry a failed full/reduced pair every frame.
@@ -775,7 +783,7 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
                     // Reuse the prepared page lens during travel. A first/lost/reshaped layer
                     // still records once so graphics-memory recovery never removes its glass.
                     val reusable = layer.size == buffer && recording.canReplay(sourceLayer, buffer, inset, rasterScale)
-                    if (!reusable || visualWorkAllowed() && (
+                    if (!reusable || allowVisualUpdates && (
                         recording.needsRecording(sourceLayer, buffer, inset, mapping, stable, rasterScale) || changedExternalDraw)) {
                         // GraphicsLayer retains and replays this block if Android discards its display
                         // list. Capture only the live child and this mapping, never the current draw scope.
@@ -882,7 +890,7 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
                     lastRecordedExternalSignal[0] = Long.MIN_VALUE
                     if (recording.forget()) layer.record(size = buffer) { }
                 }
-                drawContent()
+                drawPagerForeground(foregroundAlpha, foregroundPaint)
             } finally {
                 if (clipBackgroundFallback) fallbackCanvas.restore()
             }

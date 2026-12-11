@@ -114,6 +114,7 @@ import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.data.repository.FAVORITES_PLAYLIST_ID
 import com.songguomusic.app.ui.components.ArtworkImage
+import com.songguomusic.app.ui.components.MusicListRowMetrics
 import com.songguomusic.app.ui.components.CatalogCollectionSourceMark
 import com.songguomusic.app.ui.components.LiquidGlassDropdownMenu
 import com.songguomusic.app.ui.components.LocalLiquidGlassColor
@@ -801,15 +802,16 @@ internal fun RemotePlaylistDetailScaffold(
     onRemoveSongFromCurrent: (Song) -> Unit,
 ) {
     val prewarmContext = LocalContext.current.applicationContext
+    val prewarmSidePx = with(LocalDensity.current) { MusicListRowMetrics.ArtworkSize.roundToPx() }.coerceIn(1, 512)
     val prewarmKeys = remember(songs) { songs.take(16).map { it.albumArtUri } }
-    LaunchedEffect(prewarmKeys) {
+    LaunchedEffect(prewarmContext, prewarmKeys, prewarmSidePx) {
         if (prewarmKeys.isEmpty()) return@LaunchedEffect
         val loader = prewarmContext.imageLoader
         prewarmKeys.distinct().forEach { uri ->
             loader.enqueue(
                 ImageRequest.Builder(prewarmContext)
                     .data(ArtworkRequest(uri))
-                    .size(160)
+                    .size(prewarmSidePx)
                     .scale(Scale.FILL)
                     .precision(Precision.INEXACT)
                     .crossfade(false)

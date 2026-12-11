@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.songguomusic.app.ui.components.GlassIconButton
 import com.songguomusic.app.ui.components.PageHeaderMetrics
+import com.songguomusic.app.ui.motion.rootPagerForeground
 import com.songguomusic.app.ui.theme.SongText as Text
 import kotlin.math.sin
 
@@ -79,7 +80,7 @@ internal fun SettingsNavigationHeader(
         Box(Modifier.weight(1f).heightIn(min = 40.dp), contentAlignment = Alignment.CenterStart) {
             Text(
                 text = category?.title?.takeIf { detail } ?: "设置",
-                modifier = Modifier.testTag("settings_header_title").graphicsLayer {
+                modifier = Modifier.testTag("settings_header_title").rootPagerForeground().graphicsLayer {
                     val pose = settingsHeadingPose(latestProgress())
                     transformOrigin = TransformOrigin(0f, .5f)
                     scaleX = pose.scaleX

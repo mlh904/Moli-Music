@@ -1,6 +1,5 @@
 package com.songguomusic.app.ui.screens.mine
 
-import com.songguomusic.app.ui.motion.progressivePageItem
 import com.songguomusic.app.ui.motion.SettingsCardSourceKey
 import com.songguomusic.app.ui.motion.surfaceReturnTarget
 
@@ -399,7 +398,7 @@ fun MineScreen(
             ),
             header = {
                 item(key = "playlist-header") {
-                    Box(Modifier.progressivePageItem().testTag(
+                    Box(Modifier.testTag(
                         if (visiblePlaylists.isNotEmpty() || !libraryContentLoading) "library_content_ready"
                         else "library_content_loading",
                     )) {
@@ -428,7 +427,7 @@ fun MineScreen(
                 }
                 if (hasLibraryMessages) {
                     item(key = PlaylistGroupHeaderKey) {
-                        Column(Modifier.progressivePageItem(sharedAnchor = .78f).fillMaxWidth().padding(vertical = 8.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                             libraryMessages.forEach { message ->
                                 Text(message, style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -440,7 +439,7 @@ fun MineScreen(
                 if (visiblePlaylists.isEmpty()) {
                     item(key = PlaylistGroupEmptyKey) {
                         UnifiedPlaylistEmptyState(
-                            modifier = Modifier.progressivePageItem(sharedAnchor = .78f),
+                            modifier = Modifier,
                             palette = listeningPalette,
                             connectedHeader = hasLibraryMessages,
                             groupedSurface = true,
@@ -467,7 +466,7 @@ fun MineScreen(
             },
         ) { playlist, index, lifted ->
             UnifiedPlaylistRow(
-                modifier = Modifier.progressivePageItem(sharedAnchor = .78f),
+                modifier = Modifier,
                 item = playlist,
                 index = index,
                 itemCount = visiblePlaylists.size,

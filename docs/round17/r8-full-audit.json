@@ -1,0 +1,2763 @@
+{
+  "audit_kind": "read-only static paired APK and full-app R8-output audit",
+  "device_execution": "未测得",
+  "recommend_default_debug_shrink": false,
+  "recommendation": "Keep song.debugShrink=false by default; retain explicit opt-in for device regression validation. Static passes do not establish runtime equivalence.",
+  "apk": [
+    {
+      "path": "/tmp/moli-round17-normal.apk",
+      "bytes": 34847680,
+      "sha256": "e021d759ff382756f6a7cce475bb4e5b45309c945bedc4dd347a7ea674df5786",
+      "dex": [
+        {
+          "entry": "classes.dex",
+          "bytes": 19184392,
+          "sha256": "1be66ed015921387a73bbe0b896a3ebb34d221b05b592c69e00fc69d2b6aea6b",
+          "defined_classes": 9331
+        },
+        {
+          "entry": "classes10.dex",
+          "bytes": 5936,
+          "sha256": "f3041cfc628ba681c0639e7d545579d82566ef2cdfeccec482d67feed7833a85",
+          "defined_classes": 5
+        },
+        {
+          "entry": "classes11.dex",
+          "bytes": 1411944,
+          "sha256": "500d50b9f2d98df6a1d1470e499e3c8542f64491fa3e6712e94c39466cda3ef4",
+          "defined_classes": 634
+        },
+        {
+          "entry": "classes12.dex",
+          "bytes": 816232,
+          "sha256": "020b463cbf712affbde91f3456e24a5d15bac26977635bfd859065b7841db5c6",
+          "defined_classes": 310
+        },
+        {
+          "entry": "classes13.dex",
+          "bytes": 12996,
+          "sha256": "1e13e9e20f5f80f901ded3dd44a2ea2f248b0e61ab834d3a86ed7d8f52e229bf",
+          "defined_classes": 11
+        },
+        {
+          "entry": "classes14.dex",
+          "bytes": 765952,
+          "sha256": "cc0768c5054acb90e9a6a882083d4971bcb76b14670de82af5a6b61add6517c9",
+          "defined_classes": 346
+        },
+        {
+          "entry": "classes15.dex",
+          "bytes": 56676,
+          "sha256": "bcfc67229ed52ad43ac233fa15510ff2ea5f6fce3e9b7358cbf33b8aedea4fa7",
+          "defined_classes": 13
+        },
+        {
+          "entry": "classes16.dex",
+          "bytes": 1804820,
+          "sha256": "29c1e7c34968c050bd8c80972d7d7dfff8e4b725664d12c59734deaf8b4df899",
+          "defined_classes": 856
+        },
+        {
+          "entry": "classes17.dex",
+          "bytes": 4931464,
+          "sha256": "5dad2044984b3ac1c8ccb87a3c207e8eac425f92ecc97fce9f4ca1c845aec5d2",
+          "defined_classes": 2313
+        },
+        {
+          "entry": "classes18.dex",
+          "bytes": 119660,
+          "sha256": "dd1f12bfda939ab1bc61251d0f5d9cdf7355284c65884c623eb79aae256a2f66",
+          "defined_classes": 761
+        },
+        {
+          "entry": "classes19.dex",
+          "bytes": 11540848,
+          "sha256": "cd28fd7deeef96aed6b1e1b8332644b44a5edc8e42d2bb33cfa4c7eb60b89269",
+          "defined_classes": 7556
+        },
+        {
+          "entry": "classes2.dex",
+          "bytes": 104860,
+          "sha256": "47a5d279ea435f8fe90c76b7f11c3afa484acc6bb5b821c86b1dcff27ce1612c",
+          "defined_classes": 272
+        },
+        {
+          "entry": "classes20.dex",
+          "bytes": 12594700,
+          "sha256": "fa46e9fa45b762394c1c5d84e7c7bf0794a4cab023a80cbdb07cedb2b2c673af",
+          "defined_classes": 8571
+        },
+        {
+          "entry": "classes21.dex",
+          "bytes": 2189348,
+          "sha256": "713672a0623ba31c4da50c9b6575969bdf308d1b05141bc6564432c11ada222f",
+          "defined_classes": 1141
+        },
+        {
+          "entry": "classes3.dex",
+          "bytes": 1015092,
+          "sha256": "5d2b2722689731deed3aa4b90681888499735f3ce909c212a8675cd33bdb2302",
+          "defined_classes": 487
+        },
+        {
+          "entry": "classes4.dex",
+          "bytes": 31816,
+          "sha256": "fc746c7b3d80267300977099df1def58db7043c2eacf60ace2c36445e4747582",
+          "defined_classes": 78
+        },
+        {
+          "entry": "classes5.dex",
+          "bytes": 3992780,
+          "sha256": "273cd8417f9fbcc58f094312d87185bf5bbe800a166b673c43ccfea6be4b32de",
+          "defined_classes": 1782
+        },
+        {
+          "entry": "classes6.dex",
+          "bytes": 2859664,
+          "sha256": "9fbc33c6195848d21f710d7c5d64e967be7198e8ca7a8af5402fa8ff582a9404",
+          "defined_classes": 1550
+        },
+        {
+          "entry": "classes7.dex",
+          "bytes": 1218384,
+          "sha256": "fb962114a914bf694177ec88895c934fc68e2d62306ba13d4c8360bf2e9269b8",
+          "defined_classes": 573
+        },
+        {
+          "entry": "classes8.dex",
+          "bytes": 557036,
+          "sha256": "b448cac06e12bc7fc6bcfb8fb215d2401ea3ab06a236f3975214920da1bd52a9",
+          "defined_classes": 299
+        },
+        {
+          "entry": "classes9.dex",
+          "bytes": 6553088,
+          "sha256": "37660935ee327fb0bb60e9b447ed34a08ca55785fb99bd5f73cd58c66f861938",
+          "defined_classes": 2880
+        }
+      ]
+    },
+    {
+      "path": "/tmp/moli-round17-shrink.apk",
+      "bytes": 32201168,
+      "sha256": "b0c8a01e908613083c0e81152f489d58fc048d05df483d8c62f11309c333d74a",
+      "dex": [
+        {
+          "entry": "classes.dex",
+          "bytes": 12731312,
+          "sha256": "c9d1b886107af4f37d0ff1ac1757939dcfbfb81c6e0a93f3354b8ce53aa2c723",
+          "defined_classes": 10459
+        },
+        {
+          "entry": "classes2.dex",
+          "bytes": 19075580,
+          "sha256": "7a6fce4a9b00c58f64b321f108b5901fde4a6458569e95162fc754c12f7a33fe",
+          "defined_classes": 11727
+        },
+        {
+          "entry": "classes3.dex",
+          "bytes": 3907092,
+          "sha256": "62e98a66c9cf94a71ea0a475e0bc4aabfcb32b1c1eba88d6c1ad5d4354a95834",
+          "defined_classes": 3090
+        }
+      ]
+    }
+  ],
+  "defined_classes": {
+    "normal": 39769,
+    "shrink": 25276
+  },
+  "r8_outputs": [
+    {
+      "path": "app/build/outputs/mapping/debug/configuration.txt",
+      "bytes": 98726,
+      "sha256": "c2ebbd0fed188ebeaa62e7c6af839f152fd44ca8d0d9301fc07e48204b015e87"
+    },
+    {
+      "path": "app/build/outputs/mapping/debug/resources.txt",
+      "bytes": 56005,
+      "sha256": "06f336ec01b7dffc8254b57902597541c549173ab6126a84bbfcdf9bddf23320"
+    },
+    {
+      "path": "app/build/outputs/mapping/debug/seeds.txt",
+      "bytes": 1100012,
+      "sha256": "d0e5271f5370dea3de79163342e2e54dea4056936dacd3736ed89d2a9117f3a2"
+    },
+    {
+      "path": "app/build/outputs/mapping/debug/usage.txt",
+      "bytes": 4463427,
+      "sha256": "a42360259f63467a84241eae6d7815076a5a4a028eab890545ac2b41a3e48219"
+    },
+    {
+      "path": "app/build/outputs/mapping/debug/mapping.prt",
+      "bytes": 17440969,
+      "sha256": "ea817f5e63f1f093f3c3a58027e71f1c83eda0d0f648c96f8e346b6169151cd1"
+    }
+  ],
+  "mapping_class_count": 25335,
+  "live_class_renames": {},
+  "debug_log_rule": {
+    "applies_to_shrink_debug": true,
+    "methods": [
+      "android.util.Log.v",
+      "android.util.Log.d"
+    ],
+    "effect": "Existing shared rules permit removal of verbose/debug logging in opt-in shrink Debug as well as release."
+  },
+  "all_static_checks_passed": true,
+  "checks": [
+    {
+      "name": "all_normal_apk_javascript_interfaces_retained",
+      "passed": true,
+      "methods": [
+        {
+          "class": "Lcom/songguomusic/app/data/plugins/MusicPluginRuntime$Bridge;",
+          "target_class": "Lcom/songguomusic/app/data/plugins/MusicPluginRuntime$Bridge;",
+          "method": "config",
+          "descriptor": "()Ljava/lang/String;",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/plugins/MusicPluginRuntime$Bridge;",
+          "target_class": "Lcom/songguomusic/app/data/plugins/MusicPluginRuntime$Bridge;",
+          "method": "post",
+          "descriptor": "(Ljava/lang/String;)V",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/plugins/MusicPluginRuntime$Bridge;",
+          "target_class": "Lcom/songguomusic/app/data/plugins/MusicPluginRuntime$Bridge;",
+          "method": "sync",
+          "descriptor": "(Ljava/lang/String;)Ljava/lang/String;",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/ui/screens/home/DailyCdSceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/ui/screens/home/DailyCdSceneView$Bridge;",
+          "method": "onError",
+          "descriptor": "(Ljava/lang/String;)V",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/ui/screens/home/DailyCdSceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/ui/screens/home/DailyCdSceneView$Bridge;",
+          "method": "onPresented",
+          "descriptor": "(J)V",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/ui/screens/home/DailyCdSceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/ui/screens/home/DailyCdSceneView$Bridge;",
+          "method": "onReady",
+          "descriptor": "()V",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/remote/QishuiPassportWebRuntime$bridge$1;",
+          "target_class": "Lcom/songguomusic/app/data/remote/QishuiPassportWebRuntime$bridge$1;",
+          "method": "onError",
+          "descriptor": "(Ljava/lang/String;Ljava/lang/String;)V",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/remote/QishuiPassportWebRuntime$bridge$1;",
+          "target_class": "Lcom/songguomusic/app/data/remote/QishuiPassportWebRuntime$bridge$1;",
+          "method": "onResult",
+          "descriptor": "(Ljava/lang/String;Ljava/lang/String;)V",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "benchmarkRequestSnapshot",
+          "descriptor": "()J",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "benchmarkSetDiagnostics",
+          "descriptor": "(ZZ)J",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "benchmarkSetLayerPolicy",
+          "descriptor": "(Ljava/lang/String;)J",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "benchmarkSnapshot",
+          "descriptor": "()Ljava/lang/String;",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "drainPcm",
+          "descriptor": "()Ljava/lang/String;",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "lifecycleState",
+          "descriptor": "()Ljava/lang/String;",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "mediaReadState",
+          "descriptor": "()Ljava/lang/String;",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "monotonicMs",
+          "descriptor": "()D",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "onError",
+          "descriptor": "(Ljava/lang/String;)V",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "onPresentationReady",
+          "descriptor": "(Ljava/lang/String;J)V",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "onReady",
+          "descriptor": "()V",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "onState",
+          "descriptor": "(Ljava/lang/String;)V",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "ownsParkedDrawingBuffer",
+          "descriptor": "(Ljava/lang/String;)Z",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "pcmWireState",
+          "descriptor": "()Ljava/lang/String;",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "useTextPcm",
+          "descriptor": "()V",
+          "public_name_signature_annotation_preserved": true
+        },
+        {
+          "class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "target_class": "Lcom/songguomusic/app/visual/emily/EmilySceneView$Bridge;",
+          "method": "visualDiagnostics",
+          "descriptor": "()Ljava/lang/String;",
+          "public_name_signature_annotation_preserved": true
+        }
+      ]
+    },
+    {
+      "name": "app_serializable_and_generated_serializers_retained",
+      "passed": true,
+      "serializable_count": 98,
+      "serializer_count": 92,
+      "serializable_classes": [
+        "Lcom/songguomusic/app/data/backup/BackupRow;",
+        "Lcom/songguomusic/app/data/backup/BackupValue;",
+        "Lcom/songguomusic/app/data/backup/LocalBackup;",
+        "Lcom/songguomusic/app/data/cache/FavoriteSnapshot;",
+        "Lcom/songguomusic/app/data/cache/MetadataFilePayload;",
+        "Lcom/songguomusic/app/data/cache/NavidromeRecommendationSnapshot;",
+        "Lcom/songguomusic/app/data/cache/PlaylistSongSnapshot;",
+        "Lcom/songguomusic/app/data/listening/ListeningLegacyDay;",
+        "Lcom/songguomusic/app/data/listening/ListeningRecordBackup;",
+        "Lcom/songguomusic/app/data/listening/ListeningRecordState;",
+        "Lcom/songguomusic/app/data/listening/ListeningStoredEvent;",
+        "Lcom/songguomusic/app/data/listening/ListeningTrackMetadata;",
+        "Lcom/songguomusic/app/data/listening/PortableSegment;",
+        "Lcom/songguomusic/app/data/listening/PortableSnapshot;",
+        "Lcom/songguomusic/app/data/listening/PortableTime;",
+        "Lcom/songguomusic/app/data/listening/PortableUncertainty;",
+        "Lcom/songguomusic/app/data/model/CatalogAlbum;",
+        "Lcom/songguomusic/app/data/model/CatalogAlbumDetail;",
+        "Lcom/songguomusic/app/data/model/CatalogArtist;",
+        "Lcom/songguomusic/app/data/model/CatalogArtistDetail;",
+        "Lcom/songguomusic/app/data/model/CatalogPage;",
+        "Lcom/songguomusic/app/data/model/LibraryVisit;",
+        "Lcom/songguomusic/app/data/model/MusicSource;",
+        "Lcom/songguomusic/app/data/model/PlaybackQuality;",
+        "Lcom/songguomusic/app/data/model/Song;",
+        "Lcom/songguomusic/app/data/musicarchive/MusicArchiveBackup;",
+        "Lcom/songguomusic/app/data/musicarchive/MusicArchiveMemory;",
+        "Lcom/songguomusic/app/data/musicarchive/MusicArchiveTrackReference;",
+        "Lcom/songguomusic/app/data/plugins/InstalledMusicPlugin;",
+        "Lcom/songguomusic/app/data/plugins/PluginCollectionRecipe;",
+        "Lcom/songguomusic/app/data/plugins/PluginManifest;",
+        "Lcom/songguomusic/app/data/plugins/PluginNavigation;",
+        "Lcom/songguomusic/app/data/plugins/PluginPermissions;",
+        "Lcom/songguomusic/app/data/plugins/PluginSetting;",
+        "Lcom/songguomusic/app/data/plugins/PluginSnapshotKey;",
+        "Lcom/songguomusic/app/data/plugins/PluginStoredSnapshot;",
+        "Lcom/songguomusic/app/data/prefs/PlaybackStartupSnapshot;",
+        "Lcom/songguomusic/app/data/prefs/RecentSession;",
+        "Lcom/songguomusic/app/data/prefs/StoredDailyHearts;",
+        "Lcom/songguomusic/app/data/prefs/StoredListeningDay;",
+        "Lcom/songguomusic/app/data/remote/CachedDailySongsPayload;",
+        "Lcom/songguomusic/app/data/remote/CachedPlatformDailyPayload;",
+        "Lcom/songguomusic/app/data/remote/CachedPrivateRadarPayload;",
+        "Lcom/songguomusic/app/data/remote/LrclibTrack;",
+        "Lcom/songguomusic/app/data/remote/NeteaseAccount;",
+        "Lcom/songguomusic/app/data/remote/NeteaseAccountResponse;",
+        "Lcom/songguomusic/app/data/remote/NeteaseAlbum;",
+        "Lcom/songguomusic/app/data/remote/NeteaseArtist;",
+        "Lcom/songguomusic/app/data/remote/NeteaseAudioFile;",
+        "Lcom/songguomusic/app/data/remote/NeteaseCreatePlaylistResponse;",
+        "Lcom/songguomusic/app/data/remote/NeteaseDailySongsData;",
+        "Lcom/songguomusic/app/data/remote/NeteaseDailySongsResponse;",
+        "Lcom/songguomusic/app/data/remote/NeteaseFreeTrialInfo;",
+        "Lcom/songguomusic/app/data/remote/NeteaseLikedSongsResponse;",
+        "Lcom/songguomusic/app/data/remote/NeteaseLrc;",
+        "Lcom/songguomusic/app/data/remote/NeteaseLyricResponse;",
+        "Lcom/songguomusic/app/data/remote/NeteaseMutationResponse;",
+        "Lcom/songguomusic/app/data/remote/NeteasePlaybackData;",
+        "Lcom/songguomusic/app/data/remote/NeteasePlaybackResponse;",
+        "Lcom/songguomusic/app/data/remote/NeteasePlaylist;",
+        "Lcom/songguomusic/app/data/remote/NeteasePlaylistCreator;",
+        "Lcom/songguomusic/app/data/remote/NeteasePlaylistDetailResponse;",
+        "Lcom/songguomusic/app/data/remote/NeteasePrivilege;",
+        "Lcom/songguomusic/app/data/remote/NeteaseProfile;",
+        "Lcom/songguomusic/app/data/remote/NeteaseQrCheckResponse;",
+        "Lcom/songguomusic/app/data/remote/NeteaseQrKeyResponse;",
+        "Lcom/songguomusic/app/data/remote/NeteaseQualityCatalogResponse;",
+        "Lcom/songguomusic/app/data/remote/NeteaseSearchResponse;",
+        "Lcom/songguomusic/app/data/remote/NeteaseSearchResult;",
+        "Lcom/songguomusic/app/data/remote/NeteaseSessionProfile;",
+        "Lcom/songguomusic/app/data/remote/NeteaseSong;",
+        "Lcom/songguomusic/app/data/remote/NeteaseSongDetailResponse;",
+        "Lcom/songguomusic/app/data/remote/NeteaseTrack;",
+        "Lcom/songguomusic/app/data/remote/NeteaseTrackId;",
+        "Lcom/songguomusic/app/data/remote/NeteaseUserPlaylistsResponse;",
+        "Lcom/songguomusic/app/data/remote/NeteaseVipInfoData;",
+        "Lcom/songguomusic/app/data/remote/NeteaseVipInfoResponse;",
+        "Lcom/songguomusic/app/data/remote/NeteaseVipProduct;",
+        "Lcom/songguomusic/app/data/remote/PlatformPlaylist;",
+        "Lcom/songguomusic/app/data/remote/PrivatePlaybackEntry;",
+        "Lcom/songguomusic/app/data/remote/PrivatePlaybackPayload;",
+        "Lcom/songguomusic/app/data/remote/RemotePlaylist;",
+        "Lcom/songguomusic/app/data/remote/catalog/CatalogMetadataChange;",
+        "Lcom/songguomusic/app/data/remote/catalog/CatalogMetadataKind;",
+        "Lcom/songguomusic/app/data/remote/catalog/CatalogMetadataPayload;",
+        "Lcom/songguomusic/app/data/repository/LyricsCachePayload;",
+        "Lcom/songguomusic/app/data/repository/LyricsDiskEntry;",
+        "Lcom/songguomusic/app/data/sources/MusicDataSource;",
+        "Lcom/songguomusic/app/data/sources/MusicSourceCredentials;",
+        "Lcom/songguomusic/app/ui/glass/GlassAppearance;",
+        "Lcom/songguomusic/app/ui/glass/GlassComponent;",
+        "Lcom/songguomusic/app/ui/glass/GlassConfiguration;",
+        "Lcom/songguomusic/app/ui/glass/GlassMaterial;",
+        "Lcom/songguomusic/app/ui/glass/GlassNamedPreset;",
+        "Lcom/songguomusic/app/ui/glass/GlassParameters;",
+        "Lcom/songguomusic/app/ui/glass/GlassTuningDocument;",
+        "Lcom/songguomusic/app/ui/screens/catalog/CatalogSongRequest;",
+        "Lcom/songguomusic/app/update/UpdateManifest;"
+      ],
+      "missing_serializable": [],
+      "missing_serializers": [],
+      "checked_original_method_count": 3000,
+      "missing_methods": [],
+      "serializer_entrypoint_count": 98,
+      "missing_serializer_entrypoints": []
+    },
+    {
+      "name": "room_database_and_generated_impl_constructors_retained",
+      "passed": true,
+      "classes": [
+        "Lcom/songguomusic/app/data/db/AppDatabase;",
+        "Lcom/songguomusic/app/data/db/AppDatabase_Impl;",
+        "Lcom/songguomusic/app/data/db/FavoriteDao_Impl;",
+        "Lcom/songguomusic/app/data/db/PlaylistDao_Impl;",
+        "Lcom/songguomusic/app/data/db/RecentDao_Impl;",
+        "Lcom/songguomusic/app/data/listening/ListeningRecordDao_Impl;",
+        "Lcom/songguomusic/app/data/musicarchive/MusicArchiveDao_Impl;"
+      ],
+      "missing": []
+    },
+    {
+      "name": "retrofit_app_method_signature_and_annotation_types_retained",
+      "passed": true,
+      "method_count": 13,
+      "methods": [
+        {
+          "class": "Lcom/songguomusic/app/data/remote/LrclibApi;",
+          "method": "get",
+          "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+          "http_annotations": [
+            "Lretrofit2/http/GET;"
+          ],
+          "signature_and_annotation_types_preserved": true,
+          "http_parameter_and_generic_signature_values": {
+            "Ldalvik/annotation/Signature;": {
+              "type": "Ldalvik/annotation/Signature;",
+              "elements": {
+                "value": {
+                  "kind": 28,
+                  "value": [
+                    {
+                      "kind": 23,
+                      "value": "("
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "I"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lkotlin/coroutines/Continuation<"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "-"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lcom/songguomusic/app/data/remote/LrclibTrack;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": ">;)"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/Object;"
+                    }
+                  ]
+                }
+              }
+            },
+            "Lretrofit2/http/GET;": {
+              "type": "Lretrofit2/http/GET;",
+              "elements": {
+                "value": {
+                  "kind": 23,
+                  "value": "api/get"
+                }
+              }
+            }
+          },
+          "parameter_values": [
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "track_name"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "artist_name"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "album_name"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "duration"
+                  }
+                }
+              }
+            },
+            {}
+          ]
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/remote/LrclibApi;",
+          "method": "search",
+          "descriptor": "(Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+          "http_annotations": [
+            "Lretrofit2/http/GET;"
+          ],
+          "signature_and_annotation_types_preserved": true,
+          "http_parameter_and_generic_signature_values": {
+            "Ldalvik/annotation/Signature;": {
+              "type": "Ldalvik/annotation/Signature;",
+              "elements": {
+                "value": {
+                  "kind": 28,
+                  "value": [
+                    {
+                      "kind": 23,
+                      "value": "("
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lkotlin/coroutines/Continuation<"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "-"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/util/List<"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lcom/songguomusic/app/data/remote/LrclibTrack;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": ">;>;)"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/Object;"
+                    }
+                  ]
+                }
+              }
+            },
+            "Lretrofit2/http/GET;": {
+              "type": "Lretrofit2/http/GET;",
+              "elements": {
+                "value": {
+                  "kind": 23,
+                  "value": "api/search"
+                }
+              }
+            }
+          },
+          "parameter_values": [
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "track_name"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "artist_name"
+                  }
+                }
+              }
+            },
+            {}
+          ]
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/remote/MusicSourceApi;",
+          "method": "account",
+          "descriptor": "(Ljava/lang/String;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+          "http_annotations": [
+            "Lretrofit2/http/GET;"
+          ],
+          "signature_and_annotation_types_preserved": true,
+          "http_parameter_and_generic_signature_values": {
+            "Ldalvik/annotation/Signature;": {
+              "type": "Ldalvik/annotation/Signature;",
+              "elements": {
+                "value": {
+                  "kind": 28,
+                  "value": [
+                    {
+                      "kind": 23,
+                      "value": "("
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "J"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lkotlin/coroutines/Continuation<"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "-"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lcom/songguomusic/app/data/remote/NeteaseAccountResponse;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": ">;)"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/Object;"
+                    }
+                  ]
+                }
+              }
+            },
+            "Lretrofit2/http/GET;": {
+              "type": "Lretrofit2/http/GET;",
+              "elements": {
+                "value": {
+                  "kind": 23,
+                  "value": "api/nuser/account/get"
+                }
+              }
+            }
+          },
+          "parameter_values": [
+            {
+              "Lretrofit2/http/Header;": {
+                "type": "Lretrofit2/http/Header;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "Cookie"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "timestamp"
+                  }
+                }
+              }
+            },
+            {}
+          ]
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/remote/MusicSourceApi;",
+          "method": "dailyRecommendedSongs",
+          "descriptor": "(JLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+          "http_annotations": [
+            "Lretrofit2/http/FormUrlEncoded;",
+            "Lretrofit2/http/POST;"
+          ],
+          "signature_and_annotation_types_preserved": true,
+          "http_parameter_and_generic_signature_values": {
+            "Ldalvik/annotation/Signature;": {
+              "type": "Ldalvik/annotation/Signature;",
+              "elements": {
+                "value": {
+                  "kind": 28,
+                  "value": [
+                    {
+                      "kind": 23,
+                      "value": "(J"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lkotlin/coroutines/Continuation<"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "-"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lcom/songguomusic/app/data/remote/NeteaseDailySongsResponse;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": ">;)"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/Object;"
+                    }
+                  ]
+                }
+              }
+            },
+            "Lretrofit2/http/FormUrlEncoded;": {
+              "type": "Lretrofit2/http/FormUrlEncoded;",
+              "elements": {}
+            },
+            "Lretrofit2/http/POST;": {
+              "type": "Lretrofit2/http/POST;",
+              "elements": {
+                "value": {
+                  "kind": 23,
+                  "value": "api/v3/discovery/recommend/songs"
+                }
+              }
+            }
+          },
+          "parameter_values": [
+            {
+              "Lretrofit2/http/Field;": {
+                "type": "Lretrofit2/http/Field;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "timestamp"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Header;": {
+                "type": "Lretrofit2/http/Header;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "Cookie"
+                  }
+                }
+              }
+            },
+            {}
+          ]
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/remote/MusicSourceApi;",
+          "method": "likedSongs",
+          "descriptor": "(JLjava/lang/String;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+          "http_annotations": [
+            "Lretrofit2/http/GET;"
+          ],
+          "signature_and_annotation_types_preserved": true,
+          "http_parameter_and_generic_signature_values": {
+            "Ldalvik/annotation/Signature;": {
+              "type": "Ldalvik/annotation/Signature;",
+              "elements": {
+                "value": {
+                  "kind": 28,
+                  "value": [
+                    {
+                      "kind": 23,
+                      "value": "(J"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "J"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lkotlin/coroutines/Continuation<"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "-"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lcom/songguomusic/app/data/remote/NeteaseLikedSongsResponse;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": ">;)"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/Object;"
+                    }
+                  ]
+                }
+              }
+            },
+            "Lretrofit2/http/GET;": {
+              "type": "Lretrofit2/http/GET;",
+              "elements": {
+                "value": {
+                  "kind": 23,
+                  "value": "api/song/like/get"
+                }
+              }
+            }
+          },
+          "parameter_values": [
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "uid"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Header;": {
+                "type": "Lretrofit2/http/Header;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "Cookie"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "timestamp"
+                  }
+                }
+              }
+            },
+            {}
+          ]
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/remote/MusicSourceApi;",
+          "method": "lyric",
+          "descriptor": "(JLkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+          "http_annotations": [
+            "Lretrofit2/http/GET;"
+          ],
+          "signature_and_annotation_types_preserved": true,
+          "http_parameter_and_generic_signature_values": {
+            "Ldalvik/annotation/Signature;": {
+              "type": "Ldalvik/annotation/Signature;",
+              "elements": {
+                "value": {
+                  "kind": 28,
+                  "value": [
+                    {
+                      "kind": 23,
+                      "value": "(J"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lkotlin/coroutines/Continuation<"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "-"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lcom/songguomusic/app/data/remote/NeteaseLyricResponse;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": ">;)"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/Object;"
+                    }
+                  ]
+                }
+              }
+            },
+            "Lretrofit2/http/GET;": {
+              "type": "Lretrofit2/http/GET;",
+              "elements": {
+                "value": {
+                  "kind": 23,
+                  "value": "api/song/lyric?lv=-1&kv=-1&tv=-1"
+                }
+              }
+            }
+          },
+          "parameter_values": [
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "id"
+                  }
+                }
+              }
+            },
+            {}
+          ]
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/remote/MusicSourceApi;",
+          "method": "lyricV1",
+          "descriptor": "(JLkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+          "http_annotations": [
+            "Lretrofit2/http/GET;"
+          ],
+          "signature_and_annotation_types_preserved": true,
+          "http_parameter_and_generic_signature_values": {
+            "Ldalvik/annotation/Signature;": {
+              "type": "Ldalvik/annotation/Signature;",
+              "elements": {
+                "value": {
+                  "kind": 28,
+                  "value": [
+                    {
+                      "kind": 23,
+                      "value": "(J"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lkotlin/coroutines/Continuation<"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "-"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lcom/songguomusic/app/data/remote/NeteaseLyricResponse;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": ">;)"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/Object;"
+                    }
+                  ]
+                }
+              }
+            },
+            "Lretrofit2/http/GET;": {
+              "type": "Lretrofit2/http/GET;",
+              "elements": {
+                "value": {
+                  "kind": 23,
+                  "value": "api/song/lyric/v1?cp=false&lv=0&tv=0&rv=0&kv=0&yv=0&ytv=0&yrv=0"
+                }
+              }
+            }
+          },
+          "parameter_values": [
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "id"
+                  }
+                }
+              }
+            },
+            {}
+          ]
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/remote/MusicSourceApi;",
+          "method": "playbackUrl",
+          "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+          "http_annotations": [
+            "Lretrofit2/http/FormUrlEncoded;",
+            "Lretrofit2/http/POST;"
+          ],
+          "signature_and_annotation_types_preserved": true,
+          "http_parameter_and_generic_signature_values": {
+            "Ldalvik/annotation/Signature;": {
+              "type": "Ldalvik/annotation/Signature;",
+              "elements": {
+                "value": {
+                  "kind": 28,
+                  "value": [
+                    {
+                      "kind": 23,
+                      "value": "("
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lkotlin/coroutines/Continuation<"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "-"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lcom/songguomusic/app/data/remote/NeteasePlaybackResponse;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": ">;)"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/Object;"
+                    }
+                  ]
+                }
+              }
+            },
+            "Lretrofit2/http/FormUrlEncoded;": {
+              "type": "Lretrofit2/http/FormUrlEncoded;",
+              "elements": {}
+            },
+            "Lretrofit2/http/POST;": {
+              "type": "Lretrofit2/http/POST;",
+              "elements": {
+                "value": {
+                  "kind": 23,
+                  "value": "api/song/enhance/player/url/v1"
+                }
+              }
+            }
+          },
+          "parameter_values": [
+            {
+              "Lretrofit2/http/Field;": {
+                "type": "Lretrofit2/http/Field;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "ids"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Field;": {
+                "type": "Lretrofit2/http/Field;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "level"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Field;": {
+                "type": "Lretrofit2/http/Field;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "encodeType"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Field;": {
+                "type": "Lretrofit2/http/Field;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "immerseType"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Header;": {
+                "type": "Lretrofit2/http/Header;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "Cookie"
+                  }
+                }
+              }
+            },
+            {}
+          ]
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/remote/MusicSourceApi;",
+          "method": "playlistDetail",
+          "descriptor": "(JIILjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+          "http_annotations": [
+            "Lretrofit2/http/GET;"
+          ],
+          "signature_and_annotation_types_preserved": true,
+          "http_parameter_and_generic_signature_values": {
+            "Ldalvik/annotation/Signature;": {
+              "type": "Ldalvik/annotation/Signature;",
+              "elements": {
+                "value": {
+                  "kind": 28,
+                  "value": [
+                    {
+                      "kind": 23,
+                      "value": "(JII"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lkotlin/coroutines/Continuation<"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "-"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lcom/songguomusic/app/data/remote/NeteasePlaylistDetailResponse;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": ">;)"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/Object;"
+                    }
+                  ]
+                }
+              }
+            },
+            "Lretrofit2/http/GET;": {
+              "type": "Lretrofit2/http/GET;",
+              "elements": {
+                "value": {
+                  "kind": 23,
+                  "value": "api/v6/playlist/detail"
+                }
+              }
+            }
+          },
+          "parameter_values": [
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "id"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "n"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "s"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Header;": {
+                "type": "Lretrofit2/http/Header;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "Cookie"
+                  }
+                }
+              }
+            },
+            {}
+          ]
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/remote/MusicSourceApi;",
+          "method": "search",
+          "descriptor": "(Ljava/lang/String;IIILkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+          "http_annotations": [
+            "Lretrofit2/http/GET;"
+          ],
+          "signature_and_annotation_types_preserved": true,
+          "http_parameter_and_generic_signature_values": {
+            "Ldalvik/annotation/Signature;": {
+              "type": "Ldalvik/annotation/Signature;",
+              "elements": {
+                "value": {
+                  "kind": 28,
+                  "value": [
+                    {
+                      "kind": 23,
+                      "value": "("
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "III"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lkotlin/coroutines/Continuation<"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "-"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lcom/songguomusic/app/data/remote/NeteaseSearchResponse;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": ">;)"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/Object;"
+                    }
+                  ]
+                }
+              }
+            },
+            "Lretrofit2/http/GET;": {
+              "type": "Lretrofit2/http/GET;",
+              "elements": {
+                "value": {
+                  "kind": 23,
+                  "value": "api/search/get/web"
+                }
+              }
+            }
+          },
+          "parameter_values": [
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "s"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "type"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "limit"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "offset"
+                  }
+                }
+              }
+            },
+            {}
+          ]
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/remote/MusicSourceApi;",
+          "method": "songDetails",
+          "descriptor": "(Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+          "http_annotations": [
+            "Lretrofit2/http/GET;"
+          ],
+          "signature_and_annotation_types_preserved": true,
+          "http_parameter_and_generic_signature_values": {
+            "Ldalvik/annotation/Signature;": {
+              "type": "Ldalvik/annotation/Signature;",
+              "elements": {
+                "value": {
+                  "kind": 28,
+                  "value": [
+                    {
+                      "kind": 23,
+                      "value": "("
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lkotlin/coroutines/Continuation<"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "-"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lcom/songguomusic/app/data/remote/NeteaseSongDetailResponse;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": ">;)"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/Object;"
+                    }
+                  ]
+                }
+              }
+            },
+            "Lretrofit2/http/GET;": {
+              "type": "Lretrofit2/http/GET;",
+              "elements": {
+                "value": {
+                  "kind": 23,
+                  "value": "api/v3/song/detail"
+                }
+              }
+            }
+          },
+          "parameter_values": [
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "c"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Header;": {
+                "type": "Lretrofit2/http/Header;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "Cookie"
+                  }
+                }
+              }
+            },
+            {}
+          ]
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/remote/MusicSourceApi;",
+          "method": "songQualityCatalog",
+          "descriptor": "(JLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+          "http_annotations": [
+            "Lretrofit2/http/GET;"
+          ],
+          "signature_and_annotation_types_preserved": true,
+          "http_parameter_and_generic_signature_values": {
+            "Ldalvik/annotation/Signature;": {
+              "type": "Ldalvik/annotation/Signature;",
+              "elements": {
+                "value": {
+                  "kind": 28,
+                  "value": [
+                    {
+                      "kind": 23,
+                      "value": "(J"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lkotlin/coroutines/Continuation<"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "-"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lcom/songguomusic/app/data/remote/NeteaseQualityCatalogResponse;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": ">;)"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/Object;"
+                    }
+                  ]
+                }
+              }
+            },
+            "Lretrofit2/http/GET;": {
+              "type": "Lretrofit2/http/GET;",
+              "elements": {
+                "value": {
+                  "kind": 23,
+                  "value": "api/song/music/detail/get"
+                }
+              }
+            }
+          },
+          "parameter_values": [
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "songId"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Header;": {
+                "type": "Lretrofit2/http/Header;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "Cookie"
+                  }
+                }
+              }
+            },
+            {}
+          ]
+        },
+        {
+          "class": "Lcom/songguomusic/app/data/remote/MusicSourceApi;",
+          "method": "userPlaylists",
+          "descriptor": "(JIILjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+          "http_annotations": [
+            "Lretrofit2/http/GET;"
+          ],
+          "signature_and_annotation_types_preserved": true,
+          "http_parameter_and_generic_signature_values": {
+            "Ldalvik/annotation/Signature;": {
+              "type": "Ldalvik/annotation/Signature;",
+              "elements": {
+                "value": {
+                  "kind": 28,
+                  "value": [
+                    {
+                      "kind": 23,
+                      "value": "(JII"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/String;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lkotlin/coroutines/Continuation<"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "-"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Lcom/songguomusic/app/data/remote/NeteaseUserPlaylistsResponse;"
+                    },
+                    {
+                      "kind": 23,
+                      "value": ">;)"
+                    },
+                    {
+                      "kind": 23,
+                      "value": "Ljava/lang/Object;"
+                    }
+                  ]
+                }
+              }
+            },
+            "Lretrofit2/http/GET;": {
+              "type": "Lretrofit2/http/GET;",
+              "elements": {
+                "value": {
+                  "kind": 23,
+                  "value": "api/user/playlist"
+                }
+              }
+            }
+          },
+          "parameter_values": [
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "uid"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "limit"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Query;": {
+                "type": "Lretrofit2/http/Query;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "offset"
+                  }
+                }
+              }
+            },
+            {
+              "Lretrofit2/http/Header;": {
+                "type": "Lretrofit2/http/Header;",
+                "elements": {
+                  "value": {
+                    "kind": 23,
+                    "value": "Cookie"
+                  }
+                }
+              }
+            },
+            {}
+          ]
+        }
+      ],
+      "scope": "Checks HTTP and parameter annotation types, values and placement, method descriptor and generic Signature values; does not prove server responses."
+    },
+    {
+      "name": "manifest_identity_components_and_startup_metadata_retained",
+      "passed": true,
+      "manifest": {
+        "package": "com.songguomusic.app",
+        "versionCode": "29",
+        "versionName": "1.2.0",
+        "debuggable": "true",
+        "appComponentFactory": "androidx.core.app.CoreComponentFactory",
+        "components": [
+          {
+            "tag": "application",
+            "name": "com.songguomusic.app.SongguoMusicApp",
+            "exported": null,
+            "process": null,
+            "authorities": null,
+            "metadata": []
+          },
+          {
+            "tag": "activity",
+            "name": "com.songguomusic.app.MainActivity",
+            "exported": "true",
+            "process": null,
+            "authorities": null,
+            "metadata": []
+          },
+          {
+            "tag": "activity",
+            "name": "com.songguomusic.app.ui.screens.plugins.PluginSignInActivity",
+            "exported": "false",
+            "process": ":plugin_login",
+            "authorities": null,
+            "metadata": []
+          },
+          {
+            "tag": "provider",
+            "name": "com.songguomusic.app.update.UpdateFileProvider",
+            "exported": "false",
+            "process": null,
+            "authorities": "com.songguomusic.app.updates",
+            "metadata": [
+              {
+                "{http://schemas.android.com/apk/res/android}name": "android.support.FILE_PROVIDER_PATHS",
+                "{http://schemas.android.com/apk/res/android}resource": "@ref/0x7f0e0004"
+              }
+            ]
+          },
+          {
+            "tag": "provider",
+            "name": "com.songguomusic.app.diagnostics.CrashReportFileProvider",
+            "exported": "false",
+            "process": null,
+            "authorities": "com.songguomusic.app.crash-reports",
+            "metadata": [
+              {
+                "{http://schemas.android.com/apk/res/android}name": "android.support.FILE_PROVIDER_PATHS",
+                "{http://schemas.android.com/apk/res/android}resource": "@ref/0x7f0e0000"
+              }
+            ]
+          },
+          {
+            "tag": "service",
+            "name": "com.songguomusic.app.player.PlaybackService",
+            "exported": "true",
+            "process": null,
+            "authorities": null,
+            "metadata": []
+          },
+          {
+            "tag": "activity",
+            "name": "androidx.media3.session.BluetoothValidationActivity",
+            "exported": "true",
+            "process": null,
+            "authorities": null,
+            "metadata": []
+          },
+          {
+            "tag": "provider",
+            "name": "androidx.startup.InitializationProvider",
+            "exported": "false",
+            "process": null,
+            "authorities": "com.songguomusic.app.androidx-startup",
+            "metadata": [
+              {
+                "{http://schemas.android.com/apk/res/android}name": "androidx.emoji2.text.EmojiCompatInitializer",
+                "{http://schemas.android.com/apk/res/android}value": "androidx.startup"
+              },
+              {
+                "{http://schemas.android.com/apk/res/android}name": "androidx.lifecycle.ProcessLifecycleInitializer",
+                "{http://schemas.android.com/apk/res/android}value": "androidx.startup"
+              },
+              {
+                "{http://schemas.android.com/apk/res/android}name": "androidx.profileinstaller.ProfileInstallerInitializer",
+                "{http://schemas.android.com/apk/res/android}value": "androidx.startup"
+              },
+              {
+                "{http://schemas.android.com/apk/res/android}name": "okhttp3.internal.platform.PlatformInitializer",
+                "{http://schemas.android.com/apk/res/android}value": "androidx.startup"
+              }
+            ]
+          },
+          {
+            "tag": "service",
+            "name": "androidx.room.MultiInstanceInvalidationService",
+            "exported": "false",
+            "process": null,
+            "authorities": null,
+            "metadata": []
+          },
+          {
+            "tag": "receiver",
+            "name": "androidx.profileinstaller.ProfileInstallReceiver",
+            "exported": "true",
+            "process": null,
+            "authorities": null,
+            "metadata": []
+          }
+        ]
+      },
+      "missing_component_classes": [],
+      "decoded_manifest_exactly_equal": true,
+      "scope": "Complete decoded XML equality, including intent filters and resource IDs; component and AppComponentFactory definitions also checked in DEX."
+    },
+    {
+      "name": "startup_initializer_classes_present",
+      "passed": true,
+      "classes": [
+        "androidx.emoji2.text.EmojiCompatInitializer",
+        "androidx.lifecycle.ProcessLifecycleInitializer",
+        "androidx.profileinstaller.ProfileInstallerInitializer",
+        "okhttp3.internal.platform.PlatformInitializer"
+      ],
+      "missing": []
+    },
+    {
+      "name": "launcher_config_provider_theme_soft_liquid_source_notification_resources_present",
+      "passed": true,
+      "required_resources": [
+        "drawable/ic_notification_app_mark",
+        "drawable/ic_notification_favorite_filled",
+        "drawable/ic_notification_favorite_outline",
+        "drawable/kugou_music_app_icon",
+        "drawable/kugou_music_logo",
+        "drawable/kugou_music_mark",
+        "drawable/local_music_source_logo",
+        "drawable/local_music_source_mark",
+        "drawable/netease_cloud_music_logo",
+        "drawable/netease_music_app_icon",
+        "drawable/qishui_music_app_icon",
+        "drawable/qishui_music_mark",
+        "drawable/qq_music_app_icon",
+        "drawable/qq_music_mark",
+        "drawable/soft_liquid_album",
+        "drawable/soft_liquid_appearance",
+        "drawable/soft_liquid_backup_restore",
+        "drawable/soft_liquid_cache",
+        "drawable/soft_liquid_comment",
+        "drawable/soft_liquid_favorite",
+        "drawable/soft_liquid_home",
+        "drawable/soft_liquid_immersive",
+        "drawable/soft_liquid_library",
+        "drawable/soft_liquid_listening_archive",
+        "drawable/soft_liquid_loop_all",
+        "drawable/soft_liquid_next",
+        "drawable/soft_liquid_pause",
+        "drawable/soft_liquid_play",
+        "drawable/soft_liquid_playback_search",
+        "drawable/soft_liquid_previous",
+        "drawable/soft_liquid_queue",
+        "drawable/soft_liquid_repeat_one",
+        "drawable/soft_liquid_sequential",
+        "drawable/soft_liquid_settings",
+        "drawable/soft_liquid_shuffle",
+        "drawable/soft_liquid_statement",
+        "drawable/soft_liquid_timer",
+        "drawable/soft_liquid_update_download",
+        "drawable/soft_liquid_user",
+        "mipmap/ic_launcher",
+        "mipmap/ic_launcher_background",
+        "mipmap/ic_launcher_foreground",
+        "mipmap/ic_launcher_round",
+        "style/Theme.SongguoMusic",
+        "xml/crash_report_paths",
+        "xml/data_extraction_rules",
+        "xml/full_backup_content",
+        "xml/network_security_config",
+        "xml/update_file_paths"
+      ],
+      "missing": [],
+      "normal_named_resource_count": 634,
+      "shrink_named_resource_count": 385,
+      "removed_named_resources": [
+        "anim/fragment_fast_out_extra_slow_in",
+        "animator/fragment_close_enter",
+        "animator/fragment_close_exit",
+        "animator/fragment_fade_enter",
+        "animator/fragment_fade_exit",
+        "animator/fragment_open_enter",
+        "animator/fragment_open_exit",
+        "attr/action",
+        "attr/activityAction",
+        "attr/activityName",
+        "attr/alwaysExpand",
+        "attr/animationBackgroundColor",
+        "attr/argType",
+        "attr/clearTop",
+        "attr/data",
+        "attr/dataPattern",
+        "attr/destination",
+        "attr/dragRangeMaxRatio",
+        "attr/dragRangeMinRatio",
+        "attr/embeddingDividerColor",
+        "attr/embeddingDividerType",
+        "attr/embeddingDividerWidthDp",
+        "attr/enterAnim",
+        "attr/exitAnim",
+        "attr/finishPrimaryWithPlaceholder",
+        "attr/finishPrimaryWithSecondary",
+        "attr/finishSecondaryWithPrimary",
+        "attr/graph",
+        "attr/isDraggingToFullscreenAllowed",
+        "attr/launchSingleTop",
+        "attr/mimeType",
+        "attr/navGraph",
+        "attr/nestedScrollViewStyle",
+        "attr/nullable",
+        "attr/placeholderActivityName",
+        "attr/popEnterAnim",
+        "attr/popExitAnim",
+        "attr/popUpTo",
+        "attr/popUpToInclusive",
+        "attr/popUpToSaveState",
+        "attr/primaryActivityName",
+        "attr/queryPatterns",
+        "attr/restoreState",
+        "attr/route",
+        "attr/secondaryActivityAction",
+        "attr/secondaryActivityName",
+        "attr/shortcutMatchRequired",
+        "attr/splitChangeAnimation",
+        "attr/splitCloseAnimation",
+        "attr/splitLayoutDirection",
+        "attr/splitMaxAspectRatioInLandscape",
+        "attr/splitMaxAspectRatioInPortrait",
+        "attr/splitMinHeightDp",
+        "attr/splitMinSmallestWidthDp",
+        "attr/splitMinWidthDp",
+        "attr/splitOpenAnimation",
+        "attr/splitRatio",
+        "attr/startDestination",
+        "attr/stickyPlaceholder",
+        "attr/tag",
+        "attr/targetPackage",
+        "attr/uri",
+        "color/androidx_core_ripple_material_light",
+        "color/androidx_core_secondary_text_default_material_light",
+        "color/call_notification_answer_color",
+        "color/call_notification_decline_color",
+        "color/notification_action_color_filter",
+        "color/notification_icon_bg_color",
+        "color/notification_material_background_media_default_color",
+        "color/primary_text_default_material_dark",
+        "color/secondary_text_default_material_dark",
+        "color/vector_tint_color",
+        "color/vector_tint_theme_color",
+        "dimen/compat_button_inset_horizontal_material",
+        "dimen/compat_button_inset_vertical_material",
+        "dimen/compat_button_padding_horizontal_material",
+        "dimen/compat_button_padding_vertical_material",
+        "dimen/compat_control_corner_material",
+        "dimen/notification_action_icon_size",
+        "dimen/notification_action_text_size",
+        "dimen/notification_big_circle_margin",
+        "dimen/notification_content_margin_start",
+        "dimen/notification_large_icon_height",
+        "dimen/notification_large_icon_width",
+        "dimen/notification_main_column_padding_top",
+        "dimen/notification_media_narrow_margin",
+        "dimen/notification_right_icon_size",
+        "dimen/notification_right_side_padding_top",
+        "dimen/notification_small_icon_background_padding",
+        "dimen/notification_small_icon_size_as_large",
+        "dimen/notification_subtext_size",
+        "dimen/notification_top_pad",
+        "dimen/notification_top_pad_large_text",
+        "drawable/ic_call_answer",
+        "drawable/ic_call_answer_low",
+        "drawable/ic_call_answer_video",
+        "drawable/ic_call_answer_video_low",
+        "drawable/ic_call_decline",
+        "drawable/ic_call_decline_low",
+        "drawable/media_session_service_notification_ic_music_note",
+        "drawable/notification_action_background",
+        "drawable/notification_bg",
+        "drawable/notification_bg_low",
+        "drawable/notification_bg_low_normal",
+        "drawable/notification_bg_low_pressed",
+        "drawable/notification_bg_normal",
+        "drawable/notification_bg_normal_pressed",
+        "drawable/notification_icon_background",
+        "drawable/notification_oversize_large_icon_bg",
+        "drawable/notification_template_icon_bg",
+        "drawable/notification_template_icon_low_bg",
+        "drawable/notification_tile_bg",
+        "drawable/notify_panel_notification_icon_bg",
+        "integer/cancel_button_image_alpha",
+        "integer/m3c_window_layout_in_display_cutout_mode",
+        "integer/status_bar_notification_info_maxnum",
+        "layout/custom_dialog",
+        "layout/ime_base_split_test_activity",
+        "layout/ime_secondary_split_test_activity",
+        "layout/media3_notification_media_action",
+        "layout/media3_notification_template_big_media",
+        "layout/media3_notification_template_big_media_custom",
+        "layout/media3_notification_template_big_media_narrow",
+        "layout/media3_notification_template_big_media_narrow_custom",
+        "layout/media3_notification_template_lines_media",
+        "layout/media3_notification_template_media",
+        "layout/media3_notification_template_media_custom",
+        "layout/notification_action",
+        "layout/notification_action_tombstone",
+        "layout/notification_media_action",
+        "layout/notification_media_cancel_action",
+        "layout/notification_template_big_media",
+        "layout/notification_template_big_media_custom",
+        "layout/notification_template_big_media_narrow",
+        "layout/notification_template_big_media_narrow_custom",
+        "layout/notification_template_custom_big",
+        "layout/notification_template_icon_group",
+        "layout/notification_template_lines_media",
+        "layout/notification_template_media",
+        "layout/notification_template_media_custom",
+        "layout/notification_template_part_chronometer",
+        "layout/notification_template_part_time",
+        "string/call_notification_answer_action",
+        "string/call_notification_answer_video_action",
+        "string/call_notification_decline_action",
+        "string/call_notification_hang_up_action",
+        "string/call_notification_incoming_text",
+        "string/call_notification_ongoing_text",
+        "string/call_notification_screening_text",
+        "string/close_drawer",
+        "string/close_sheet",
+        "string/dropdown_menu",
+        "string/exo_download_completed",
+        "string/exo_download_description",
+        "string/exo_download_downloading",
+        "string/exo_download_failed",
+        "string/exo_download_notification_channel_name",
+        "string/exo_download_paused",
+        "string/exo_download_paused_for_network",
+        "string/exo_download_paused_for_wifi",
+        "string/exo_download_removing",
+        "string/m3c_bottom_sheet_collapse_description",
+        "string/m3c_bottom_sheet_dismiss_description",
+        "string/m3c_bottom_sheet_drag_handle_description",
+        "string/m3c_bottom_sheet_expand_description",
+        "string/m3c_bottom_sheet_pane_title",
+        "string/m3c_date_input_headline",
+        "string/m3c_date_input_headline_description",
+        "string/m3c_date_input_invalid_for_pattern",
+        "string/m3c_date_input_invalid_not_allowed",
+        "string/m3c_date_input_invalid_year_range",
+        "string/m3c_date_input_label",
+        "string/m3c_date_input_no_input_description",
+        "string/m3c_date_input_title",
+        "string/m3c_date_picker_headline",
+        "string/m3c_date_picker_headline_description",
+        "string/m3c_date_picker_navigate_to_year_description",
+        "string/m3c_date_picker_no_selection_description",
+        "string/m3c_date_picker_scroll_to_earlier_years",
+        "string/m3c_date_picker_scroll_to_later_years",
+        "string/m3c_date_picker_switch_to_calendar_mode",
+        "string/m3c_date_picker_switch_to_day_selection",
+        "string/m3c_date_picker_switch_to_input_mode",
+        "string/m3c_date_picker_switch_to_next_month",
+        "string/m3c_date_picker_switch_to_previous_month",
+        "string/m3c_date_picker_switch_to_year_selection",
+        "string/m3c_date_picker_title",
+        "string/m3c_date_picker_today_description",
+        "string/m3c_date_picker_year_picker_pane_title",
+        "string/m3c_date_range_input_invalid_range_input",
+        "string/m3c_date_range_input_title",
+        "string/m3c_date_range_picker_day_in_range",
+        "string/m3c_date_range_picker_end_headline",
+        "string/m3c_date_range_picker_scroll_to_next_month",
+        "string/m3c_date_range_picker_scroll_to_previous_month",
+        "string/m3c_date_range_picker_start_headline",
+        "string/m3c_date_range_picker_title",
+        "string/m3c_dropdown_menu_collapsed",
+        "string/m3c_dropdown_menu_expanded",
+        "string/m3c_dropdown_menu_toggle",
+        "string/m3c_floating_toolbar_collapse",
+        "string/m3c_floating_toolbar_expand",
+        "string/m3c_search_bar_search",
+        "string/m3c_snackbar_dismiss",
+        "string/m3c_snackbar_pane_title",
+        "string/m3c_suggestions_available",
+        "string/m3c_time_input_dialog_title",
+        "string/m3c_time_picker_am",
+        "string/m3c_time_picker_dialog_title",
+        "string/m3c_time_picker_hour",
+        "string/m3c_time_picker_hour_24h_suffix",
+        "string/m3c_time_picker_hour_selection",
+        "string/m3c_time_picker_hour_suffix",
+        "string/m3c_time_picker_hour_text_field",
+        "string/m3c_time_picker_minute",
+        "string/m3c_time_picker_minute_selection",
+        "string/m3c_time_picker_minute_suffix",
+        "string/m3c_time_picker_minute_text_field",
+        "string/m3c_time_picker_period_toggle_description",
+        "string/m3c_time_picker_pm",
+        "string/m3c_time_picker_toggle_keyboard",
+        "string/m3c_time_picker_toggle_touch",
+        "string/m3c_tooltip_long_press_label",
+        "string/m3c_tooltip_pane_description",
+        "string/m3c_wide_navigation_rail_close_rail",
+        "string/m3c_wide_navigation_rail_pane_title",
+        "string/media3_controls_seek_back_description",
+        "string/media3_controls_seek_forward_description",
+        "string/navigation_menu",
+        "string/range_end",
+        "string/range_start",
+        "string/snackbar_pane_title",
+        "string/status_bar_notification_info_overflow",
+        "string/tooltip_description",
+        "string/tooltip_label",
+        "style/EdgeToEdgeFloatingDialogTheme",
+        "style/EdgeToEdgeFloatingDialogWindowTheme",
+        "style/TextAppearance.Compat.Notification",
+        "style/TextAppearance.Compat.Notification.Info",
+        "style/TextAppearance.Compat.Notification.Info.Media",
+        "style/TextAppearance.Compat.Notification.Line2",
+        "style/TextAppearance.Compat.Notification.Line2.Media",
+        "style/TextAppearance.Compat.Notification.Media",
+        "style/TextAppearance.Compat.Notification.Time",
+        "style/TextAppearance.Compat.Notification.Time.Media",
+        "style/TextAppearance.Compat.Notification.Title",
+        "style/TextAppearance.Compat.Notification.Title.Media",
+        "style/Widget.Compat.NotificationActionContainer",
+        "style/Widget.Compat.NotificationActionText"
+      ]
+    },
+    {
+      "name": "every_project_source_resource_name_present_in_both_apks",
+      "passed": true,
+      "source_name_count": 111,
+      "source_names": [
+        "color/background_dark",
+        "color/background_light",
+        "color/window_background",
+        "drawable/ic_notification_app_mark",
+        "drawable/ic_notification_favorite_filled",
+        "drawable/ic_notification_favorite_outline",
+        "drawable/ic_play_next_add",
+        "drawable/immersive_plugin_mark",
+        "drawable/kugou_music_app_icon",
+        "drawable/kugou_music_logo",
+        "drawable/kugou_music_mark",
+        "drawable/local_music_source_logo",
+        "drawable/local_music_source_mark",
+        "drawable/navidrome_music_source_mark",
+        "drawable/netease_cloud_music_logo",
+        "drawable/netease_music_app_icon",
+        "drawable/qishui_music_app_icon",
+        "drawable/qishui_music_mark",
+        "drawable/qq_music_app_icon",
+        "drawable/qq_music_mark",
+        "drawable/soft_liquid_album",
+        "drawable/soft_liquid_appearance",
+        "drawable/soft_liquid_backup_restore",
+        "drawable/soft_liquid_cache",
+        "drawable/soft_liquid_comment",
+        "drawable/soft_liquid_favorite",
+        "drawable/soft_liquid_home",
+        "drawable/soft_liquid_immersive",
+        "drawable/soft_liquid_library",
+        "drawable/soft_liquid_listening_archive",
+        "drawable/soft_liquid_loop_all",
+        "drawable/soft_liquid_next",
+        "drawable/soft_liquid_pause",
+        "drawable/soft_liquid_play",
+        "drawable/soft_liquid_playback_search",
+        "drawable/soft_liquid_previous",
+        "drawable/soft_liquid_queue",
+        "drawable/soft_liquid_repeat_one",
+        "drawable/soft_liquid_sequential",
+        "drawable/soft_liquid_settings",
+        "drawable/soft_liquid_shuffle",
+        "drawable/soft_liquid_statement",
+        "drawable/soft_liquid_timer",
+        "drawable/soft_liquid_update_download",
+        "drawable/soft_liquid_user",
+        "drawable/spotify_music_logo",
+        "drawable/youtube_music_source_mark",
+        "id/daily_cd_scene_retainer",
+        "id/emily_scene_retainer",
+        "mipmap/ic_launcher",
+        "mipmap/ic_launcher_background",
+        "mipmap/ic_launcher_foreground",
+        "mipmap/ic_launcher_round",
+        "string/add_to_playlist",
+        "string/app_name",
+        "string/back",
+        "string/create_and_add",
+        "string/delete",
+        "string/empty_favorites",
+        "string/empty_playlist",
+        "string/favorite",
+        "string/favorites_only",
+        "string/lyrics_font_decrease",
+        "string/lyrics_font_decrease_glyph",
+        "string/lyrics_font_increase",
+        "string/lyrics_font_increase_glyph",
+        "string/lyrics_font_size",
+        "string/lyrics_loading",
+        "string/lyrics_settings",
+        "string/lyrics_timing",
+        "string/lyrics_timing_decrease",
+        "string/lyrics_timing_fast_compact",
+        "string/lyrics_timing_increase",
+        "string/lyrics_timing_reset",
+        "string/lyrics_timing_slow_compact",
+        "string/lyrics_timing_zero_compact",
+        "string/lyrics_translation_disable",
+        "string/lyrics_translation_enable",
+        "string/minus_symbol",
+        "string/my_favorites",
+        "string/new_playlist",
+        "string/no_lyrics",
+        "string/no_lyrics_hint",
+        "string/no_music_found",
+        "string/permission_desc",
+        "string/permission_grant",
+        "string/permission_title",
+        "string/play_all",
+        "string/play_mode",
+        "string/playing_from",
+        "string/playlist_count",
+        "string/playlist_name_hint",
+        "string/plus_symbol",
+        "string/queue_title",
+        "string/refresh",
+        "string/refresh_playlist",
+        "string/remove_favorite",
+        "string/remove_from_playlist",
+        "string/reset",
+        "string/select_playlist",
+        "string/shuffle_all",
+        "string/tab_albums",
+        "string/tab_artists",
+        "string/tab_library",
+        "string/tab_songs",
+        "style/Theme.SongguoMusic",
+        "xml/crash_report_paths",
+        "xml/data_extraction_rules",
+        "xml/full_backup_content",
+        "xml/network_security_config",
+        "xml/update_file_paths"
+      ],
+      "missing_normal": [],
+      "missing_shrink": []
+    },
+    {
+      "name": "all_assets_byte_identical",
+      "passed": true,
+      "entry_count": 51,
+      "bytes": 2976248,
+      "changed_or_missing": [],
+      "entries": [
+        {
+          "path": "assets/PublicSuffixDatabase.list",
+          "sha256": "c75ab827afd7ffff59a51b14729c25dbfc3b45237eb40ccf02bec7b7d44304a4"
+        },
+        {
+          "path": "assets/daily_cd/index.html",
+          "sha256": "1a8692cf7f7a39d035544fb023fe964fd02754761f38e7c1c742762b27a3bd3c"
+        },
+        {
+          "path": "assets/daily_cd/model.glb",
+          "sha256": "79ea02094b1d0f0369309045e5189bc15596b459e53e0c525b4127c6110ded1f"
+        },
+        {
+          "path": "assets/daily_cd/renderer.js",
+          "sha256": "1337b11bd2e4ea518f5786bd02c6dae711e57122860efd2495557fe2ef975a9a"
+        },
+        {
+          "path": "assets/emily/audio.js",
+          "sha256": "cd4d4e85a7c08d5839d38dd327b730e1ad04c86bea09c8857723cbd81f807105"
+        },
+        {
+          "path": "assets/emily/base.js",
+          "sha256": "aea3f44021a49a234b688bfc7922fb2a8121832f3a7436ea9acf79db171dce1d"
+        },
+        {
+          "path": "assets/emily/beatmap.js",
+          "sha256": "6106979ba75949d822c70469950a809c47a0dc3e2733d97d63f7111485fc7a07"
+        },
+        {
+          "path": "assets/emily/camera.js",
+          "sha256": "f7aa718caa1e9f36166fb421eae78ca6cc66d4c0b4824d9963350c61a0672308"
+        },
+        {
+          "path": "assets/emily/gesture.js",
+          "sha256": "fc050a36fc0d6e8c516fbfdb03366d821ab4b7e5406c6ef77accc90ff178f2c6"
+        },
+        {
+          "path": "assets/emily/index.html",
+          "sha256": "00545f0383f51b08dbfee70bc2bf08951381bb5c59776e0a68c22098562df016"
+        },
+        {
+          "path": "assets/emily/licenses/DEMO-NOTICE.md",
+          "sha256": "f15af6fba3d7b0894ab18bcb4788da16c3c4c30152e6ac91e7a7891837cec96e"
+        },
+        {
+          "path": "assets/emily/licenses/GPL-3.0-only.txt",
+          "sha256": "c4d8bfbb3a560aebaa544ad5e7b34513f9f3322d15d8860622f8065702b48c58"
+        },
+        {
+          "path": "assets/emily/licenses/SONG-ADAPTATION-NOTICE.md",
+          "sha256": "54410dc1324193ea478f70b7742265f39396595ab450db31a64b2bf3ca6e555d"
+        },
+        {
+          "path": "assets/emily/licenses/UPSTREAM-NOTICE.md",
+          "sha256": "a45d07bcb985513bf59389708e13910f9ea80d57af402c9b8d6c30368d664e60"
+        },
+        {
+          "path": "assets/emily/licenses/androidx-webkit-LICENSE-APACHE-2.0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0"
+        },
+        {
+          "path": "assets/emily/licenses/music-tempo-LICENSE-MIT.txt",
+          "sha256": "74b5c2717b3ad10603d6609dcbab705ddd37968be33533351a1cbf9995241065"
+        },
+        {
+          "path": "assets/emily/licenses/three-LICENSE-MIT.txt",
+          "sha256": "7dddf7c5b8fd10ee654db8857d75d104b5557889aa5a91fc4ca545ea7c07062f"
+        },
+        {
+          "path": "assets/emily/lyrics.js",
+          "sha256": "0c2df6e522bee62057f45fa3f650b8262a38df1aa79bc6db6f20ca8b76f5914d"
+        },
+        {
+          "path": "assets/emily/render.js",
+          "sha256": "413f4fa21f928e2a222f69eb465e102751d36cfb4a64ab26841d664eb6965a7f"
+        },
+        {
+          "path": "assets/emily/shaders.js",
+          "sha256": "8ddb8c21593bb9bd59e6273d6a251f051c622abc10186182d2429cfd869c0edf"
+        },
+        {
+          "path": "assets/emily/song-clock.js",
+          "sha256": "ae9c97cee4a1517a0d0a2b3e05df73912a5502cf1e372ffe0876c47c6c47ad14"
+        },
+        {
+          "path": "assets/emily/song-cover-flow.js",
+          "sha256": "b0f6f1393c5b94abeb930fffc695f3a160d5c61e8a9bd47465d013aa99ce3abb"
+        },
+        {
+          "path": "assets/emily/song-layout.js",
+          "sha256": "fda7475137562762f217f2f7108ba6a55bcebb8832d1a78798e24c5b99986d61"
+        },
+        {
+          "path": "assets/emily/song-pose.js",
+          "sha256": "4f00bfb0451b6abc13497e76fd0d011dfd35f22907b57cc4f7b6f5b8afacfa08"
+        },
+        {
+          "path": "assets/emily/song-rhythm.js",
+          "sha256": "91b883307aaad9f61cd02e0bd861c16b2c47eddb7fc8fdefefda573c06be1d83"
+        },
+        {
+          "path": "assets/emily/song-runtime.js",
+          "sha256": "0864ef47fd2abdb49e49b1fee7abc78974263520e8285062378f7792c2d56b3b"
+        },
+        {
+          "path": "assets/emily/stage-motion.js",
+          "sha256": "627aa31793959ec7d1ff69a0b3b1de3d814f183266c768438687bce38cebf04c"
+        },
+        {
+          "path": "assets/emily/transition.js",
+          "sha256": "c07e7147d98d70191c879a9cf64e15c64a906f7625ebe8ef9451d9acc9d7399e"
+        },
+        {
+          "path": "assets/emily/upstream-defaults.json",
+          "sha256": "fae96dcfb54c36bc7032a647dc491fce7d34a090dd9a39656bee3b7a8631fc2c"
+        },
+        {
+          "path": "assets/emily/vendor/music-tempo.LICENCE",
+          "sha256": "74b5c2717b3ad10603d6609dcbab705ddd37968be33533351a1cbf9995241065"
+        },
+        {
+          "path": "assets/emily/vendor/music-tempo.min.js",
+          "sha256": "3366ce9e2d8d527e5c8fbaa0d6c061efb76f37d13fa78ca33b782e99f4af9498"
+        },
+        {
+          "path": "assets/emily/vendor/three.LICENSE",
+          "sha256": "7dddf7c5b8fd10ee654db8857d75d104b5557889aa5a91fc4ca545ea7c07062f"
+        },
+        {
+          "path": "assets/emily/vendor/three.r128.min.js",
+          "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+        },
+        {
+          "path": "assets/licenses/Apache-2.0-Backdrop-Shapes.txt",
+          "sha256": "484c025e1d3a2932bdc49c40c51aa745004008966dc44b820fba1c19f83b6077"
+        },
+        {
+          "path": "assets/licenses/Glass-HQ-liquid-glass-MIT.txt",
+          "sha256": "824ad877e50458670134b1030b14714f7c48da0e74222d0fb44b0cafb69639c1"
+        },
+        {
+          "path": "assets/licenses/Glass-Island-1.4-SONG-chrome-Apache-2.0.txt",
+          "sha256": "536a3ac7363c9adfccb51edfddb02cf9f33717f4b30a30d6cedad34da2ed9814"
+        },
+        {
+          "path": "assets/licenses/LiquidGlassDemo-MIT.txt",
+          "sha256": "da42a563faf2439d56b7b14261a96e94dc55bacdc05c8a706966261a5aff9122"
+        },
+        {
+          "path": "assets/licenses/Lisse-MIT.txt",
+          "sha256": "d2aae7357b679a9d5c1e913712b36d109402e19fe99c95abacaff5d4b7dc87fc"
+        },
+        {
+          "path": "assets/licenses/androidx-kotlin-foundation-NOTICE.txt",
+          "sha256": "2feb084a87abed7bf5505552592715455c1c921df80843ab35a9d7422795ce63"
+        },
+        {
+          "path": "assets/licenses/coil-3.6.3-LICENSE-Apache-2.0.txt",
+          "sha256": "d44a18f12b0f5a494ddc3ba0e980ae8b0936d938c611a518e80f2f1405098893"
+        },
+        {
+          "path": "assets/licenses/coil-3.6.3-NOTICE.txt",
+          "sha256": "d87e733eab18ca281110cd3453d9bcd38f73b05119bf4bf7bc34ea3e5b362794"
+        },
+        {
+          "path": "assets/licenses/datastore-protobuf-LICENSE-BSD-3-Clause.txt",
+          "sha256": "a01b712fbb30f80b86851468b6fa58e80eab68f69f325e88bbc7ddf47cf1b063"
+        },
+        {
+          "path": "assets/licenses/material-icons-NOTICE.txt",
+          "sha256": "d65631b24ab78485816cc7a532206d6fb295f78944f942d0f696c9ce0a4e55ba"
+        },
+        {
+          "path": "assets/licenses/media3-LICENSE-APACHE-2.0.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        {
+          "path": "assets/licenses/network-LICENSE-APACHE-2.0.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        {
+          "path": "assets/licenses/network-LICENSE-MPL-2.0.txt",
+          "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"
+        },
+        {
+          "path": "assets/licenses/network-NOTICE.txt",
+          "sha256": "846892ced6977932661df6c46d563ee804556fb7706cb2ba32288fd2176e0d88"
+        },
+        {
+          "path": "assets/licenses/protobuf-v36.1-LICENSE.txt",
+          "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+        },
+        {
+          "path": "assets/music_plugins_runtime/host.js",
+          "sha256": "fc0ae5576370303a1a94834cf1f965d224b984ebff26dde5bc72e149c7b64b18"
+        },
+        {
+          "path": "assets/qishui_auth/security_host.html",
+          "sha256": "37720751d427328dc585c4603949a508ccc4d3a09c66e62d3edfed164dc1c6e4"
+        },
+        {
+          "path": "assets/qishui_auth/security_seed.html",
+          "sha256": "535fc4360c3f7c44af1992f74fd95a7217aba684cbeac30da1952013673a80fd"
+        }
+      ]
+    },
+    {
+      "name": "native_libraries_byte_identical",
+      "passed": true,
+      "entry_count": 8,
+      "bytes": 67480,
+      "changed_or_missing": [],
+      "entries": [
+        {
+          "path": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "sha256": "41e9a793c43a0f4fddb19e33f346bace464f30f888ba7b9eaf96294ea115bfb6"
+        },
+        {
+          "path": "lib/arm64-v8a/libdatastore_shared_counter.so",
+          "sha256": "11bd2537cc881528f7a249a74e42b87ff779ef99617b7cb93146ae9c1866a2d6"
+        },
+        {
+          "path": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+          "sha256": "41399eba6fc2a60f6f14642375c1824f3cf25eb8fec7397d753730a3ceda3e2b"
+        },
+        {
+          "path": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+          "sha256": "59a012cc84a626d52786eb91d12c94fc0be3088dc3bf3ca3ef2b1f4c63e7ef46"
+        },
+        {
+          "path": "lib/x86/libandroidx.graphics.path.so",
+          "sha256": "eb0570b41fd3bff25d8204a967c03bd7550719e768b791f680cc40cbe35f29af"
+        },
+        {
+          "path": "lib/x86/libdatastore_shared_counter.so",
+          "sha256": "0c89f3452dc26e63d5cb0ca583857ff05a8c00584f89c3fe3ced94461f14e87e"
+        },
+        {
+          "path": "lib/x86_64/libandroidx.graphics.path.so",
+          "sha256": "4e56c996f13670e70082658de7880c4020eabf4f25e43387f88ed78a713fc9f0"
+        },
+        {
+          "path": "lib/x86_64/libdatastore_shared_counter.so",
+          "sha256": "e52c438933dd5b7347199cedd14d4c2fb552d300e190282405d5f022dc4d73d9"
+        }
+      ]
+    },
+    {
+      "name": "opencc_dictionary_and_nlp_data_byte_identical",
+      "passed": true,
+      "entry_count": 9,
+      "bytes": 1200563,
+      "changed_or_missing": [],
+      "entries": [
+        {
+          "path": "data/dictionary/STCharacters.txt",
+          "sha256": "5fbd658fd5eec29cb75734c71b3edb0e310ede381bd9c6b88cdb13a0a01cbd6b"
+        },
+        {
+          "path": "data/dictionary/STPhrases.txt",
+          "sha256": "c078fa045618a993ab2e88073489f997c4bbb0ac531cb6a3a2b8684fe772d98c"
+        },
+        {
+          "path": "data/dictionary/TSCharacters.txt",
+          "sha256": "395d48c468a0ff8103c36d3bb2291bc78a069dde40a740102fedd7d7c4c2079f"
+        },
+        {
+          "path": "data/dictionary/TSPhrases.txt",
+          "sha256": "6ae7c6d6d919189e30186ce2d2dd68e4f2cc26ff9c0a998606cf74152b8e4f80"
+        },
+        {
+          "path": "data/dictionary/TWPhrases.txt",
+          "sha256": "e0a4e8da1dd52f407de05957b774cfaea0c729244a6a05520d661e9d1a4c7b53"
+        },
+        {
+          "path": "data/dictionary/TWVariants.txt",
+          "sha256": "d8f270c33ffcf3f2b6cee24628692e1898704112bde204d0494c6888379f3bb6"
+        },
+        {
+          "path": "data/dictionary/sc.txt",
+          "sha256": "96fdcf7f3f03288f19dbe15e84c91d5e248a506c1ff715d775498f038567e330"
+        },
+        {
+          "path": "data/dictionary/tc.txt",
+          "sha256": "b4f030fb202d2b00ea8980168e85ccfdabaadfabb1568b42ed95676621d0eb39"
+        },
+        {
+          "path": "nlp/chinese_ts_char.txt",
+          "sha256": "5fd8c75b1d091f165a5380b23a8fcff1f254d8fab07c1682be61b7f3270c1b28"
+        }
+      ]
+    },
+    {
+      "name": "java_service_descriptors_byte_identical",
+      "passed": true,
+      "entry_count": 3,
+      "bytes": 176,
+      "changed_or_missing": [],
+      "entries": [
+        {
+          "path": "META-INF/services/coil3.util.FetcherServiceLoaderTarget",
+          "sha256": "dd84d1ee7c9f773064d94ce156ffe20e6570c5b8872287a3d8bf444aa9a6402e"
+        },
+        {
+          "path": "META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler",
+          "sha256": "3129b8edf6db07de6f8ff47695e2177c8bba4eed2962d3085c719e5acbb58a33"
+        },
+        {
+          "path": "META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory",
+          "sha256": "a1ea77ea8f93f419256b6e66f29713f950d8d6e90442b608d880a48003b5eb72"
+        }
+      ]
+    },
+    {
+      "name": "all_common_compiled_resource_files_byte_identical",
+      "passed": true,
+      "entry_count": 174,
+      "changed": [],
+      "removed_library_resource_files": [
+        "res/anim-v21/fragment_fast_out_extra_slow_in.xml",
+        "res/animator/fragment_close_enter.xml",
+        "res/animator/fragment_close_exit.xml",
+        "res/animator/fragment_fade_enter.xml",
+        "res/animator/fragment_fade_exit.xml",
+        "res/animator/fragment_open_enter.xml",
+        "res/animator/fragment_open_exit.xml",
+        "res/color/vector_tint_color.xml",
+        "res/color/vector_tint_theme_color.xml",
+        "res/drawable-hdpi-v4/notification_bg_low_normal.9.png",
+        "res/drawable-hdpi-v4/notification_bg_low_pressed.9.png",
+        "res/drawable-hdpi-v4/notification_bg_normal.9.png",
+        "res/drawable-hdpi-v4/notification_bg_normal_pressed.9.png",
+        "res/drawable-hdpi-v4/notification_oversize_large_icon_bg.png",
+        "res/drawable-hdpi-v4/notify_panel_notification_icon_bg.png",
+        "res/drawable-mdpi-v4/notification_bg_low_normal.9.png",
+        "res/drawable-mdpi-v4/notification_bg_low_pressed.9.png",
+        "res/drawable-mdpi-v4/notification_bg_normal.9.png",
+        "res/drawable-mdpi-v4/notification_bg_normal_pressed.9.png",
+        "res/drawable-mdpi-v4/notify_panel_notification_icon_bg.png",
+        "res/drawable-xhdpi-v4/notification_bg_low_normal.9.png",
+        "res/drawable-xhdpi-v4/notification_bg_low_pressed.9.png",
+        "res/drawable-xhdpi-v4/notification_bg_normal.9.png",
+        "res/drawable-xhdpi-v4/notification_bg_normal_pressed.9.png",
+        "res/drawable-xhdpi-v4/notify_panel_notification_icon_bg.png",
+        "res/drawable/ic_call_answer.xml",
+        "res/drawable/ic_call_answer_low.xml",
+        "res/drawable/ic_call_answer_video.xml",
+        "res/drawable/ic_call_answer_video_low.xml",
+        "res/drawable/ic_call_decline.xml",
+        "res/drawable/ic_call_decline_low.xml",
+        "res/drawable/media_session_service_notification_ic_music_note.xml",
+        "res/drawable/notification_action_background.xml",
+        "res/drawable/notification_bg.xml",
+        "res/drawable/notification_bg_low.xml",
+        "res/drawable/notification_icon_background.xml",
+        "res/drawable/notification_tile_bg.xml",
+        "res/layout/custom_dialog.xml",
+        "res/layout/ime_base_split_test_activity.xml",
+        "res/layout/ime_secondary_split_test_activity.xml",
+        "res/layout/media3_notification_media_action.xml",
+        "res/layout/media3_notification_template_big_media.xml",
+        "res/layout/media3_notification_template_big_media_custom.xml",
+        "res/layout/media3_notification_template_big_media_narrow.xml",
+        "res/layout/media3_notification_template_big_media_narrow_custom.xml",
+        "res/layout/media3_notification_template_lines_media.xml",
+        "res/layout/media3_notification_template_media.xml",
+        "res/layout/media3_notification_template_media_custom.xml",
+        "res/layout/notification_action.xml",
+        "res/layout/notification_action_tombstone.xml",
+        "res/layout/notification_media_action.xml",
+        "res/layout/notification_media_cancel_action.xml",
+        "res/layout/notification_template_big_media.xml",
+        "res/layout/notification_template_big_media_custom.xml",
+        "res/layout/notification_template_big_media_narrow.xml",
+        "res/layout/notification_template_big_media_narrow_custom.xml",
+        "res/layout/notification_template_custom_big.xml",
+        "res/layout/notification_template_icon_group.xml",
+        "res/layout/notification_template_lines_media.xml",
+        "res/layout/notification_template_media.xml",
+        "res/layout/notification_template_media_custom.xml",
+        "res/layout/notification_template_part_chronometer.xml",
+        "res/layout/notification_template_part_time.xml"
+      ]
+    },
+    {
+      "name": "opencc_and_glass_library_classes_retained",
+      "passed": true,
+      "prefixes": {
+        "Lcom/github/houbb/opencc4j/": {
+          "normal_count": 37,
+          "missing": []
+        },
+        "Lcom/github/houbb/heaven/": {
+          "normal_count": 232,
+          "missing": []
+        },
+        "Lcom/kyant/backdrop/": {
+          "normal_count": 81,
+          "missing": []
+        },
+        "Lcom/kyant/shapes/": {
+          "normal_count": 21,
+          "missing": []
+        }
+      }
+    },
+    {
+      "name": "seeds_cover_critical_classes_and_js_methods_usage_removes_none_whole",
+      "passed": true,
+      "critical_class_count": 201,
+      "missing_seed_classes": [],
+      "missing_js_method_seeds": [],
+      "completely_removed_critical_classes": [],
+      "usage_whole_removed_class_count": 11604,
+      "interpretation": "A usage.txt class header ending ':' lists removed members, not removal of the whole class. DEX definitions remain the primary retention evidence."
+    },
+    {
+      "name": "resource_shrinker_report_marks_every_project_resource_reachable",
+      "passed": true,
+      "source_name_count": 111,
+      "missing_reachability": []
+    },
+    {
+      "name": "merged_r8_configuration_contains_project_and_retrofit_consumer_rules",
+      "passed": true,
+      "missing_markers": []
+    }
+  ],
+  "limits": [
+    "No APK build, signing, install, launch, login, playback, Room database open/migration, JSON round trip, WebView callback, shader run, crash export, or device frame measurement was performed by this script.",
+    "Retained class/method/annotation/resource presence and paired byte identity prove artifact retention only, not dynamic behavior or absence of optimizer bugs.",
+    "Mapping/usage/seeds describe optimizer decisions; an absent usage class is not automatically a functional regression because inlining and dead-code elimination are expected."
+  ]
+}

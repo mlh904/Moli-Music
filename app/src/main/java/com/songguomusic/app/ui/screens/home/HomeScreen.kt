@@ -1,7 +1,6 @@
 package com.songguomusic.app.ui.screens.home
 
 import com.songguomusic.app.ui.glass.GlassRenderRole
-import com.songguomusic.app.ui.motion.progressivePageItem
 import com.songguomusic.app.ui.motion.ListeningCardSourceKey
 import com.songguomusic.app.ui.motion.dailyCardSourceKey
 import com.songguomusic.app.ui.motion.playlistCardSourceKey
@@ -530,7 +529,7 @@ fun HomeScreen(
                     val visual = content.recommendations.getValue(provider)
                     RecommendationStrip(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = PageCardMetrics.HorizontalPadding)
-                            .progressivePageItem().testTag("home_motion_recommendation_${provider.name}")
+                            .testTag("home_motion_recommendation_${provider.name}")
                             .then(if (liveRadar) Modifier.onGloballyPositioned(radarArtworkPreparation::placeCard) else Modifier),
                         visual = visual,
                         clickEnabled = onHome && !lifted && !retiring && !editingCards,
@@ -566,7 +565,7 @@ fun HomeScreen(
                 module == HomeModule.WEEKLY_LISTENING -> {
                     val date = listeningDate.value
                     HomeListeningWall(
-                        modifier = Modifier.progressivePageItem().cacheHomeCardRaster().testTag("home_motion_weekly"),
+                        modifier = Modifier.cacheHomeCardRaster().testTag("home_motion_weekly"),
                         today = today,
                         date = date,
                         songsOnDate = listeningDays.songCount(date),
@@ -601,7 +600,7 @@ fun HomeScreen(
                         onBrowseMonth = { curveMonth.value = it },
                     )
                 }
-                module == HomeModule.IMMERSIVE -> Box(Modifier.progressivePageItem()) {
+                module == HomeModule.IMMERSIVE -> Box(Modifier) {
                     AnimatedImmersiveEntryCard(
                         colorState = animatedPlaybackColorState,
                         enabled = onHome && isPageActive && !retiring && !editingCards,
@@ -616,7 +615,7 @@ fun HomeScreen(
                             HomeRecommendationMessage("最近播放")
                         }
                     } else {
-                        HomeRecentPlaybackCard(entries = recents.take(4), modifier = Modifier.progressivePageItem(),
+                        HomeRecentPlaybackCard(entries = recents.take(4), modifier = Modifier,
                             marqueeAllowed = onHome && isPageActive && !retiring && !lifted && !editingCards,
                             onArtworkSettled = if (onHome) onArtworkSettled else { _ -> }) { session ->
                             if (canOpen() && acceptsRecentPlayback) recentPlaybackRequest = session
@@ -854,7 +853,7 @@ private fun PluginHomeState.matches(source: PluginAppSource): Boolean =
 @Composable
 private fun HomeRecommendationMessage(message: String) {
     Text(message, style = MaterialTheme.typography.bodyMedium, color = ClearGlassSecondaryInk,
-        modifier = Modifier.fillMaxWidth().progressivePageItem()
+        modifier = Modifier.fillMaxWidth()
             .clearLiquidGlass(RoundedCornerShape(16.dp), role = GlassRenderRole.CONTENT)
             .padding(18.dp))
 }
@@ -873,7 +872,7 @@ private fun HomeListeningCurveModuleCard(
 ) {
     val palette = animateListeningCardPalette(targetPalette, animate = animatePalette)
     Box(
-        Modifier.progressivePageItem().fillMaxWidth()
+        Modifier.fillMaxWidth()
             .padding(horizontal = PageCardMetrics.HorizontalPadding)
             .tintedGlassCard(
                 tintedGlassSurfaceColors(palette.backgroundColors),
@@ -1000,7 +999,7 @@ private fun PluginHomeRecommendations(
                 playPending = playingId == playlist.id,
                 onPlay = { onPlay(card) },
                 onClick = { onOpenPlaylist(playlist) },
-                modifier = Modifier.progressivePageItem().testTag("home_plugin_recommendation_${playlist.id}"),
+                modifier = Modifier.testTag("home_plugin_recommendation_${playlist.id}"),
             )
         }
     }
