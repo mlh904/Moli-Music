@@ -182,7 +182,7 @@ fun deriveBarColor(colors: List<Color>): Color {
 internal fun MiniPlayer(
     song: Song?,
     isPlaying: Boolean,
-    isFavorite: Boolean,
+    isFavorite: Boolean?,
     barColor: Color,
     progressProvider: () -> Float,
     onClick: () -> Unit,
@@ -376,11 +376,9 @@ internal fun MiniPlayer(
         shadowElevation = 0.dp,
     ) {
         Box {
-            if (referenceChrome && (Build.VERSION.SDK_INT >= 31 ||
-                    LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC)) {
+            if (referenceChrome && Build.VERSION.SDK_INT >= 31) {
                 // A drawing-only sibling: material never changes glyph or pointer ownership.
-                Box(Modifier.matchParentSize().songChromePlaybackMaterial(shape,
-                    archiveConsumer = ArchiveRimConsumer.Mini, frostedDarkInk = false))
+                Box(Modifier.matchParentSize().songChromePlaybackMaterial(shape, archiveConsumer = ArchiveRimConsumer.Mini))
             } else MiniPlayerGlassBackground(shape,
                 cornerRadiusDp = if (referenceChrome) 27f else glassParameters?.cornerRadiusDp ?: 26f,
                 cornerSmoothing = glassParameters?.cornerSmoothing ?: .8125f,

@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.Backdrop
 import com.songguomusic.app.ui.motion.LocalSongMotion
-import com.songguomusic.app.ui.motion.LocalPagerVisualWorkAllowed
 import com.songguomusic.app.ui.motion.LocalSurfaceSource
 import com.songguomusic.app.ui.glass.GlassRenderRole
 
@@ -92,7 +91,6 @@ internal class CoverBackdrop(val layer: GraphicsLayer, val allowHalfFilterSampli
 /** Isolate the producer display list; notify independent windows when its pixels change. */
 internal fun Modifier.captureGlassBackdrop(backdrop: CoverBackdrop): Modifier = composed {
     val view = LocalView.current
-    val visualWorkAllowed = LocalPagerVisualWorkAllowed.current
     SideEffect { backdrop.ownerView = view }
     val geometryObservation = remember(backdrop) {
         GlassGeometryObservation { coordinates, basis ->
@@ -103,15 +101,6 @@ internal fun Modifier.captureGlassBackdrop(backdrop: CoverBackdrop): Modifier = 
     }
     Modifier.graphicsLayer()
     .observeGlassGeometry(geometryObservation).drawWithContent {
-        // Background-only page producers already have a usable display list. During a root
-        // swipe, replay it without publishing new blur inputs. Full body/chrome producers
-        // keep their live geometry and foreground; the dock is outside this page-local gate.
-        if (backdrop.backgroundOnly && !visualWorkAllowed() && backdrop.contentSignal > 0L &&
-            !backdrop.layer.isReleased && backdrop.layer.size.width == size.width.toInt() &&
-            backdrop.layer.size.height == size.height.toInt()) {
-            drawLayer(backdrop.layer)
-            return@drawWithContent
-        }
         // Compose 1.12's DrawScope.record restores the originating draw node and canvas
         // during a lost-display-list replay, even when a glass consumer triggers it.
         // Suppressing that legal replay would publish an empty background for a frame.

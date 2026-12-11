@@ -98,7 +98,7 @@ internal fun ListeningStoredEvent.toHistoryEntry(query: ListeningHistoryQuery): 
         is com.songguomusic.app.player.listening.TrackIdentity.Local -> "LOCAL"
     }
     if (query.source != null && source != query.source &&
-        !(query.source == "PLUGIN" && source.startsWith("PLUGIN:"))) return null
+        !(query.source in setOf("PLUGIN", "NAVIDROME") && source.startsWith("${query.source}:"))) return null
     val matchingSegments = snapshot.segments.filter { segment ->
         val date = LocalDate.parse(segment.date)
         (query.from == null || !date.isBefore(query.from)) && (query.to == null || !date.isAfter(query.to))

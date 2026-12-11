@@ -1,6 +1,7 @@
 package com.songguomusic.app.ui.screens.home
 
 import com.songguomusic.app.ui.glass.GlassRenderRole
+import com.songguomusic.app.ui.motion.progressivePageItem
 import com.songguomusic.app.ui.motion.ListeningCardSourceKey
 import com.songguomusic.app.ui.motion.dailyCardSourceKey
 import com.songguomusic.app.ui.motion.playlistCardSourceKey
@@ -107,6 +108,7 @@ import androidx.lifecycle.Lifecycle
 import com.songguomusic.app.data.prefs.RecommendationProvider
 import com.songguomusic.app.data.prefs.HomeModule
 import com.songguomusic.app.data.prefs.RecentSession
+import com.songguomusic.app.ui.components.AppNoticeCenter
 import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.plugins.PluginAppSource
@@ -149,7 +151,6 @@ fun HomeScreen(
     onSearchVisibilityChanged: (Boolean) -> Unit = {},
     isPageActive: Boolean = true,
     isBackdropExposed: Boolean = isPageActive,
-    dataWorkActive: Boolean = isPageActive,
     onOpenImmersive: () -> Unit = {},
     onOpenMusicLibrary: () -> Unit = {},
     accountViewModel: MineViewModel = hiltViewModel(),
@@ -160,17 +161,17 @@ fun HomeScreen(
     browseBottomPadding: (() -> Dp)? = null,
 ) {
     val pluginSurfaceOwner = remember(viewModel) { Any() }
-    LifecycleResumeEffect(viewModel, dataWorkActive) {
-        // Root admits background refresh after the page transition has settled. A sampled
-        // underlay can continue drawing its held cards without starting another data load.
-        viewModel.setPluginHomeSurfaceActive(pluginSurfaceOwner, dataWorkActive)
+    LifecycleResumeEffect(viewModel, isPageActive, isBackdropExposed) {
+        // A visible sampled underlay is still a real display consumer even after
+        // input ownership moves to an overlay. Each Root projection owns its lease.
+        viewModel.setPluginHomeSurfaceActive(pluginSurfaceOwner, isPageActive || isBackdropExposed)
         onPauseOrDispose {
             viewModel.setPluginHomeSurfaceActive(pluginSurfaceOwner, false)
         }
     }
     val readiness by viewModel.contentReadiness.collectAsStateWithLifecycle()
     val browsingSource by viewModel.browsingSource.collectAsStateWithLifecycle()
-    val neteaseHomeActive = dataWorkActive && browsingSource?.let { it.key == null || it.key == "builtin:NETEASE" } == true
+    val neteaseHomeActive = isPageActive && browsingSource?.let { it.key == null || it.key == "builtin:NETEASE" } == true
     LifecycleResumeEffect(viewModel, neteaseHomeActive) {
         if (neteaseHomeActive) viewModel.recheckNeteaseRecommendations()
         onPauseOrDispose { }
@@ -362,7 +363,7 @@ fun HomeScreen(
     val readsCurve = homeModuleOrder?.contains(HomeModule.LISTENING_CURVE) == true
     val listeningDays by rememberHomeListeningDays(
         listeningWallViewModel, today, listeningDate, curveMonth, readCurve = readsCurve,
-        active = dataWorkActive && !searchVisible && (readsCurve || homeModuleOrder?.contains(HomeModule.WEEKLY_LISTENING) == true),
+        active = isPageActive && !searchVisible && (readsCurve || homeModuleOrder?.contains(HomeModule.WEEKLY_LISTENING) == true),
     )
     val dailyHeartHistory by viewModel.dailyHeartHistory.collectAsStateWithLifecycle()
     var editingCards by remember { mutableStateOf(false) }
@@ -399,7 +400,9 @@ fun HomeScreen(
     val visibleBottomInset = with(density) { contentBottomPadding.toPx() }
     var homeInWindow by remember { mutableStateOf(Rect.Zero) }
     val availableModules = displayedContent.availableModules()
-    val hiddenModules = homeModuleOrder?.let { order -> HomeModule.entries.filterNot(order::contains) }.orEmpty()
+    val hiddenModules = homeModuleOrder?.let { order ->
+        displayedContent.source.configurableHomeModules().filterNot(order::contains)
+    }.orEmpty()
     val visibleModules = homeModuleOrder.orEmpty().filter { it in availableModules }
     val moduleHeights = remember(displayedContent.source) { mutableStateMapOf<HomeModule, Int>() }
     var unscrolledModuleTop by remember(displayedContent.source) { mutableFloatStateOf(Float.NaN) }
@@ -441,6 +444,7 @@ fun HomeScreen(
     }
     fun restoreModule(module: HomeModule, origin: Rect?, dropY: Float?): Boolean {
         if (!isPageActive || !editingCards || !trayOpen || module !in hiddenModules ||
+            displayedContent.source != viewModel.browsingSource.value ||
             returningCard != null || committingDrop != null) return false
         val preview = liveTrayDrop?.takeIf { dropY != null && it.key == module.id }
         val index = preview?.index ?: dropY?.let {
@@ -489,29 +493,38 @@ fun HomeScreen(
     }
     val homeLifecycle = LocalLifecycleOwner.current.lifecycle
     val homeLifecycleState by homeLifecycle.currentStateAsState()
-    val acceptsRecentPlayback = isPageActive && !editingCards && !searchVisible && homeLifecycleState == Lifecycle.State.RESUMED
-    var recentPlaybackRequest by remember(acceptsRecentPlayback, browsingSource) { mutableStateOf<RecentSession?>(null) }
+    val acceptsHomePlayback = isPageActive && !editingCards && !searchVisible && homeLifecycleState == Lifecycle.State.RESUMED
+    var playbackRequest by remember(acceptsHomePlayback, browsingSource) { mutableStateOf<HomePlaybackRequest?>(null) }
     val openRecentPlayer by rememberUpdatedState(onOpenPlayer)
-    LaunchedEffect(recentPlaybackRequest, acceptsRecentPlayback, browsingSource) {
-        val request = recentPlaybackRequest ?: return@LaunchedEffect
-        if (!acceptsRecentPlayback) return@LaunchedEffect
-        fun isCurrent() = recentPlaybackRequest === request && homeLifecycle.currentState == Lifecycle.State.RESUMED &&
+    LaunchedEffect(playbackRequest, acceptsHomePlayback, browsingSource) {
+        val request = playbackRequest ?: return@LaunchedEffect
+        if (!acceptsHomePlayback) return@LaunchedEffect
+        fun isCurrent() = playbackRequest === request && homeLifecycle.currentState == Lifecycle.State.RESUMED &&
             !editingCards && !searchVisible
         try {
-            if (viewModel.playSession(request, ::isCurrent) && isCurrent()) openRecentPlayer()
+            when (request) {
+                is HomePlaybackRequest.Recent -> {
+                    if (!viewModel.playSession(request.session, ::isCurrent) || !isCurrent()) return@LaunchedEffect
+                    openRecentPlayer()
+                }
+                is HomePlaybackRequest.PluginRecommendation -> viewModel.playPluginRecommendation(request.card)
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            if (isCurrent()) AppNoticeCenter.post(error.message ?: "最近播放暂时无法恢复", failure = true)
+            if (isCurrent()) {
+                val reason = if (request is HomePlaybackRequest.Recent) "最近播放暂时无法恢复" else "此推荐暂时无法播放"
+                AppNoticeCenter.post(error.message ?: reason, failure = true)
+            }
         } finally {
-            if (recentPlaybackRequest === request) recentPlaybackRequest = null
+            if (playbackRequest === request) playbackRequest = null
         }
     }
     val radarArtworkPreparation = rememberHomeRadarArtworkPreparation(
         snapshot = neteaseRadarMosaic,
         accountSession = accountViewModel.neteaseSession,
         scrollState = homeScrollState,
-        enabled = dataWorkActive && contentReady && !searchVisible && !pluginSelected && neteaseLoggedIn &&
+        enabled = isPageActive && contentReady && !searchVisible && !pluginSelected && neteaseLoggedIn &&
             (selectedBuiltin == null || selectedBuiltin == MusicSource.NETEASE.name) &&
             homeModuleOrder?.contains(HomeModule.NETEASE_RADAR) == true &&
             com.songguomusic.app.ui.motion.LocalDecorativeMotionAllowed.current,
@@ -529,13 +542,12 @@ fun HomeScreen(
                     val visual = content.recommendations.getValue(provider)
                     RecommendationStrip(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = PageCardMetrics.HorizontalPadding)
-                            .testTag("home_motion_recommendation_${provider.name}")
+                            .progressivePageItem().testTag("home_motion_recommendation_${provider.name}")
                             .then(if (liveRadar) Modifier.onGloballyPositioned(radarArtworkPreparation::placeCard) else Modifier),
                         visual = visual,
                         clickEnabled = onHome && !lifted && !retiring && !editingCards,
                         onArtworkSettled = if (onHome) onArtworkSettled else { _ -> },
                         onClick = {
-                            // A failed Navidrome strip reloads in place instead of opening an empty page.
                             if (visual.retryable) viewModel.retryNavidromeRecommendations()
                             else if (canOpen()) onOpenDaily(visual.musicSource, visual.collection, navidromeSource?.id)
                         },
@@ -552,7 +564,9 @@ fun HomeScreen(
                                 playingId = pluginRecommendationPlaying.takeIf { onHome && !retiring },
                                 accentState = animatedPlaybackColorState,
                                 clickEnabled = onHome && !editingCards && !retiring,
-                                onPlay = { card -> if (canOpen()) viewModel.playPluginRecommendation(card) },
+                                onPlay = { card ->
+                                    if (canOpen() && acceptsHomePlayback) playbackRequest = HomePlaybackRequest.PluginRecommendation(card)
+                                },
                                 onOpenPlaylist = { playlist ->
                                     if (canOpen() && viewModel.activePluginSource.value == plugin) onOpenPluginPlaylist(playlist)
                                 },
@@ -565,7 +579,7 @@ fun HomeScreen(
                 module == HomeModule.WEEKLY_LISTENING -> {
                     val date = listeningDate.value
                     HomeListeningWall(
-                        modifier = Modifier.cacheHomeCardRaster().testTag("home_motion_weekly"),
+                        modifier = Modifier.progressivePageItem().cacheHomeCardRaster().testTag("home_motion_weekly"),
                         today = today,
                         date = date,
                         songsOnDate = listeningDays.songCount(date),
@@ -600,7 +614,7 @@ fun HomeScreen(
                         onBrowseMonth = { curveMonth.value = it },
                     )
                 }
-                module == HomeModule.IMMERSIVE -> Box(Modifier) {
+                module == HomeModule.IMMERSIVE -> Box(Modifier.progressivePageItem()) {
                     AnimatedImmersiveEntryCard(
                         colorState = animatedPlaybackColorState,
                         enabled = onHome && isPageActive && !retiring && !editingCards,
@@ -615,10 +629,10 @@ fun HomeScreen(
                             HomeRecommendationMessage("最近播放")
                         }
                     } else {
-                        HomeRecentPlaybackCard(entries = recents.take(4), modifier = Modifier,
+                        HomeRecentPlaybackCard(entries = recents.take(4), modifier = Modifier.progressivePageItem(),
                             marqueeAllowed = onHome && isPageActive && !retiring && !lifted && !editingCards,
                             onArtworkSettled = if (onHome) onArtworkSettled else { _ -> }) { session ->
-                            if (canOpen() && acceptsRecentPlayback) recentPlaybackRequest = session
+                            if (canOpen() && acceptsHomePlayback) playbackRequest = HomePlaybackRequest.Recent(session)
                         }
                     }
                 }
@@ -683,14 +697,10 @@ fun HomeScreen(
                         trayDrag?.takeIf { trayOpen && it.canDrop && it.module in modules }?.pointerInWindow?.y ?: dragPointerY
                 }, homeInWindow, contentBottomPadding)
                 val dropPreview = if (editThisSource) committingDrop ?: liveTrayDrop else null
-                val recommendationMessage = when {
-                    content.source?.key?.startsWith("plugin:") == true ->
-                        "此音源暂不可用，可在音源列表查看状态".takeIf { content.plugin == null && content.pluginResolved }
-                    content.source == null || content.recommendations.isNotEmpty() -> null
-                    content.source.key == "builtin:LOCAL" -> "本地音乐可在音乐库查看"
-                    content.source.key == "builtin:QISHUI" -> "此音源暂未提供首页推荐，可在音乐库查看已接入的内容"
-                    else -> "登录音乐账号后，这里会显示对应音源的每日推荐"
-                }
+                val recommendationMessage = content.source.homeRecommendationMessage(
+                    hasRecommendations = content.recommendations.isNotEmpty(),
+                    pluginUnavailable = content.plugin == null && content.pluginResolved,
+                )
                 Column(
                     modifier = Modifier.fillMaxWidth()
                         .testTag(if (!retiring && contentReady) "home_content_ready" else "home_content_loading")
@@ -790,7 +800,7 @@ fun HomeScreen(
                 interactive = editingCards && !trayOpen,
             )
         }
-        if (trayOpen && isPageActive) {
+        if (trayOpen && isPageActive) key(displayedContent.source) {
             val storedContent = displayedContent.copy(recommendations = allRecommendationCards)
             HomeModuleTrayHost(
                 choices = hiddenModules,
@@ -828,6 +838,11 @@ private fun dailyStatus(count: Int?): String = when {
 private val recommendationCardHeight = 92.dp
 private val recommendationCardSpacing = 12.dp
 
+private sealed interface HomePlaybackRequest {
+    data class Recent(val session: RecentSession) : HomePlaybackRequest
+    data class PluginRecommendation(val card: PluginHomeCard) : HomePlaybackRequest
+}
+
 private data class HomeSourcePresentation(
     val source: HomeBrowsingSource?,
     val recommendations: Map<RecommendationProvider, RecommendationVisual>,
@@ -837,7 +852,28 @@ private data class HomeSourcePresentation(
     val pluginResolved: Boolean,
 )
 
-private fun HomeSourcePresentation.availableModules(): List<HomeModule> = HomeModule.entries.filter { module ->
+private val homeModulesWithoutRecommendations = HomeModule.entries.filter {
+    it.recommendationProvider == null && it != HomeModule.PLUGIN_RECOMMENDATIONS
+}
+
+private val HomeBrowsingSource?.supportsHomeRecommendations: Boolean
+    get() = this != null && key != "builtin:LOCAL" && key != "builtin:QISHUI"
+
+internal fun HomeBrowsingSource?.configurableHomeModules(): List<HomeModule> =
+    if (supportsHomeRecommendations) HomeModule.entries else homeModulesWithoutRecommendations
+
+internal fun HomeBrowsingSource?.homeRecommendationMessage(
+    hasRecommendations: Boolean,
+    pluginUnavailable: Boolean,
+): String? = when {
+    this?.key == "builtin:QISHUI" && !hasRecommendations -> "此音源暂未提供首页推荐，可在音乐库查看已接入的内容"
+    !supportsHomeRecommendations -> null
+    this?.key?.startsWith("plugin:") == true -> "此音源暂不可用，可在音源列表查看状态".takeIf { pluginUnavailable }
+    hasRecommendations -> null
+    else -> "登录音乐账号后，这里会显示对应音源的每日推荐"
+}
+
+private fun HomeSourcePresentation.availableModules(): List<HomeModule> = source.configurableHomeModules().filter { module ->
     module.recommendationProvider?.let(recommendations::containsKey) ?: when (module) {
         HomeModule.PLUGIN_RECOMMENDATIONS -> plugin != null
         HomeModule.WEEKLY_LISTENING, HomeModule.LISTENING_CURVE -> true
@@ -853,7 +889,7 @@ private fun PluginHomeState.matches(source: PluginAppSource): Boolean =
 @Composable
 private fun HomeRecommendationMessage(message: String) {
     Text(message, style = MaterialTheme.typography.bodyMedium, color = ClearGlassSecondaryInk,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().progressivePageItem()
             .clearLiquidGlass(RoundedCornerShape(16.dp), role = GlassRenderRole.CONTENT)
             .padding(18.dp))
 }
@@ -872,7 +908,7 @@ private fun HomeListeningCurveModuleCard(
 ) {
     val palette = animateListeningCardPalette(targetPalette, animate = animatePalette)
     Box(
-        Modifier.fillMaxWidth()
+        Modifier.progressivePageItem().fillMaxWidth()
             .padding(horizontal = PageCardMetrics.HorizontalPadding)
             .tintedGlassCard(
                 tintedGlassSurfaceColors(palette.backgroundColors),
@@ -999,7 +1035,7 @@ private fun PluginHomeRecommendations(
                 playPending = playingId == playlist.id,
                 onPlay = { onPlay(card) },
                 onClick = { onOpenPlaylist(playlist) },
-                modifier = Modifier.testTag("home_plugin_recommendation_${playlist.id}"),
+                modifier = Modifier.progressivePageItem().testTag("home_plugin_recommendation_${playlist.id}"),
             )
         }
     }
@@ -1013,11 +1049,10 @@ internal data class RecommendationVisual(
     val status: String,
     val songs: List<Song> = emptyList(),
     val mosaicIdentity: RecommendationMosaicIdentity? = null,
-    val title: String = "每日推荐",
+    val title: String = DAILY_RECOMMENDATION_TITLE,
     val source: MusicSource? = null,
     val artworkUrl: String? = null,
     val returnKey: String? = null,
-    /** True when the last load failed; the strip reloads in place instead of opening its page. */
     val retryable: Boolean = false,
 ) {
     val musicSource: MusicSource get() = source ?: when (provider) {
@@ -1109,10 +1144,12 @@ internal fun RecommendationStrip(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                         )
-                    } else if (visual.musicSource == MusicSource.NETEASE) {
+                    } else if (visual.musicSource == MusicSource.NETEASE || visual.musicSource == MusicSource.QQ) {
+                        val mark = if (visual.musicSource == MusicSource.QQ) R.drawable.qq_music_mark
+                            else R.drawable.netease_cloud_music_logo
                         Icon(
-                            painter = painterResource(R.drawable.netease_cloud_music_logo),
-                            contentDescription = "网易云音乐图标",
+                            painter = painterResource(mark),
+                            contentDescription = "${visual.name}图标",
                             tint = Color.Unspecified,
                             modifier = Modifier.size(36.dp),
                         )
@@ -1204,8 +1241,6 @@ internal fun RecommendationStrip(
 
 @Composable
 private fun RecommendationCoverMosaic(songs: List<Song>, onArtworkSettled: (android.net.Uri?) -> Unit) {
-    if (com.songguomusic.app.diagnostics.RenderAblation.omits(
-            com.songguomusic.app.diagnostics.RenderAblation.Factor.MOSAIC)) return
     val context = LocalContext.current.applicationContext
     val density = LocalDensity.current.density
     val identity = LocalRecommendationMosaicIdentity.current
@@ -1221,9 +1256,6 @@ private fun RecommendationCoverMosaic(songs: List<Song>, onArtworkSettled: (andr
         var cacheFile by remember(cacheKey) { mutableStateOf<File?>(null) }
         var checked by remember(cacheKey) { mutableStateOf(cacheKey == null) }
         var failedCachedImage by remember(cacheKey) { mutableStateOf(false) }
-        var presentation by remember(cacheKey) { mutableStateOf(MosaicPresentation(cacheKey)) }
-        var tilesStarted by remember(cacheKey) { mutableStateOf(cacheKey == null) }
-        var tilesFullyVisible by remember(cacheKey) { mutableStateOf(false) }
         val settled = remember(cacheKey, members) { mutableSetOf<String>() }
         var allTilesSettled by remember(cacheKey, members) { mutableStateOf(false) }
         LaunchedEffect(cacheKey) {
@@ -1234,15 +1266,14 @@ private fun RecommendationCoverMosaic(songs: List<Song>, onArtworkSettled: (andr
             } catch (_: Exception) {
                 cacheFile = null
             }
-            tilesStarted = cacheFile == null
             checked = true
         }
-        if (cacheKey != null && checked && allTilesSettled && tilesFullyVisible && cacheFile == null && !failedCachedImage) {
+        if (cacheKey != null && checked && allTilesSettled && cacheFile == null && !failedCachedImage) {
             LaunchedEffect(cacheKey) {
                 try {
-                    // Decode the new single image over the live tiles. Only a successful
-                    // painter for this identity releases their individual image consumers.
-                    cacheFile = RecommendationMosaicCache.create(context, cacheKey, songs, width, height)
+                    // Keep the already-visible tiles for this composition. The durable image
+                    // is used on recreation, avoiding another asynchronous decode/blank swap.
+                    RecommendationMosaicCache.create(context, cacheKey, songs, width, height)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
@@ -1261,39 +1292,26 @@ private fun RecommendationCoverMosaic(songs: List<Song>, onArtworkSettled: (andr
                 }
             }
         }
-        if (checked && tilesStarted && presentation.showTiles) {
-            RecommendationCoverTiles(songs, onFullyVisible = { tilesFullyVisible = true }) { uri ->
+        if (cacheFile != null && !failedCachedImage) {
+            AsyncImage(model = remember(cacheFile) {
+                ImageRequest.Builder(context).data(cacheFile).crossfade(false).build()
+            }, contentDescription = null, contentScale = ContentScale.FillBounds,
+                modifier = Modifier.fillMaxSize(),
+                onSuccess = { members.forEach { (_, uri) -> settledCallback(android.net.Uri.parse(uri)) } },
+                onError = { failedCachedImage = true; cacheFile = null })
+        } else if (checked) {
+            RecommendationCoverTiles(songs) { uri ->
                 settledCallback(uri)
                 if (cacheKey != null && uri != null && settled.add(uri.toString()) && settled.size == uniqueMemberCount) {
                     allTilesSettled = true
                 }
             }
         }
-        if (cacheFile != null && !failedCachedImage) {
-            AsyncImage(model = remember(cacheFile) {
-                ImageRequest.Builder(context).data(cacheFile).crossfade(false).build()
-            }, contentDescription = null, contentScale = ContentScale.FillBounds,
-                modifier = Modifier.fillMaxSize(),
-                onSuccess = {
-                    if (cacheKey != null) presentation = presentation.decoded(cacheKey)
-                    members.forEach { (_, uri) -> settledCallback(android.net.Uri.parse(uri)) }
-                },
-                onError = {
-                    if (cacheKey != null) presentation = presentation.failed(cacheKey)
-                    failedCachedImage = true
-                    cacheFile = null
-                    tilesStarted = true
-                })
-        }
     }
 }
 
 @Composable
-private fun RecommendationCoverTiles(
-    songs: List<Song>,
-    onFullyVisible: () -> Unit = {},
-    onArtworkSettled: (android.net.Uri?) -> Unit,
-) {
+private fun RecommendationCoverTiles(songs: List<Song>, onArtworkSettled: (android.net.Uri?) -> Unit) {
     val rowCount = 3
     val columnCount = recommendationMosaicColumnCount(songs.size, rowCount)
     val rows = remember(songs, columnCount) {
@@ -1313,11 +1331,6 @@ private fun RecommendationCoverTiles(
         animationSpec = LocalSongMotion.current.fade(),
         label = "recommendationCoverTilesFade",
     )
-    val fullyVisible by rememberUpdatedState(onFullyVisible)
-    LaunchedEffect(songs) {
-        snapshotFlow { groupAlpha.value }.first { it == 1f }
-        fullyVisible()
-    }
     Column(Modifier.fillMaxSize().graphicsLayer { alpha = groupAlpha.value }) {
         repeat(rowCount) { row ->
             Row(Modifier.fillMaxWidth().weight(1f)) {

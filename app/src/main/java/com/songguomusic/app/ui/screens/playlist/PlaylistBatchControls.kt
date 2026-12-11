@@ -101,6 +101,16 @@ internal fun rememberPlaylistBatchSelection(songs: List<Song>, resetKey: Any?): 
 }
 
 @Composable
+internal fun PlaylistActionBar(content: @Composable BoxWithConstraintsScope.() -> Unit) {
+    val inset = PageCardMetrics.HorizontalPadding - PageHeaderMetrics.ButtonSurfaceInset
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().padding(horizontal = inset, vertical = 10.dp)
+            .height(52.dp).testTag("playlist_action_bar"),
+        content = content,
+    )
+}
+
+@Composable
 internal fun PlaylistBatchBar(
     selection: PlaylistBatchSelection, visibleSongs: List<Pair<Int, Song>>, countLabel: String,
     canPlay: Boolean, onPlayAll: () -> Unit, busy: Boolean = false,
@@ -124,7 +134,6 @@ internal fun PlaylistBatchBar(
     val nearOpen by remember { derivedStateOf { progress.value >= .93f } }
     val nearClosed by remember { derivedStateOf { progress.value <= .1f } }
     val showBatchControls by remember { derivedStateOf { progress.value > .12f } }
-    val actionInset = PageCardMetrics.HorizontalPadding - PageHeaderMetrics.ButtonSurfaceInset
     val touchSize = PageHeaderMetrics.TouchSize
     val actionCount = if (canRemove) 3 else 2
     val density = LocalDensity.current
@@ -138,8 +147,7 @@ internal fun PlaylistBatchBar(
         LocalDemoGlassBatchSharedRoleProgram provides shareActionRoleProgram,
         LocalLayoutDirection provides LayoutDirection.Ltr,
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = actionInset, vertical = 10.dp)
-            .height(52.dp).testTag("playlist_action_bar")) {
+        PlaylistActionBar {
             val capsuleWidth = (touchSize * actionCount)
                 .coerceAtMost((maxWidth - touchSize).coerceAtLeast(touchSize))
             val slotWidth = capsuleWidth / actionCount
@@ -311,4 +319,3 @@ internal fun RowScope.PlaylistPlayAllControl(
         Text(countLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
-

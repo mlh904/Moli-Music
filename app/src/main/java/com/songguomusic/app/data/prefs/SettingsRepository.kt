@@ -75,9 +75,7 @@ class SettingsRepository internal constructor(
         val AUTO_ADAPT_QUALITY_BY_NETWORK = booleanPreferencesKey("auto_adapt_quality_by_network_v1")
         val NEIGHBOR_PREFETCH_COUNT = intPreferencesKey("neighbor_prefetch_count_v1")
         val PLAYBACK_CACHE_ENABLED = booleanPreferencesKey("playback_cache_enabled")
-        val IMAGE_CACHE_CAPACITY_MB = intPreferencesKey("image_cache_capacity_mb_v1")
         val AUDIO_CACHE_CAPACITY_MB = intPreferencesKey("audio_cache_capacity_mb_v1")
-        val IMAGE_REQUEST_CONCURRENCY = intPreferencesKey("image_request_concurrency_v1")
         val PLAYBACK_TRANSITION = stringPreferencesKey("playback_transition_v1")
         val IMMERSIVE_SHELF_OPEN = booleanPreferencesKey("immersive_shelf_open")
         val SHOW_LYRICS_TRANSLATION = booleanPreferencesKey("show_lyrics_translation")
@@ -93,7 +91,6 @@ class SettingsRepository internal constructor(
         val ARCHIVE_INCLUDE_SHORT_PREVIEWS = booleanPreferencesKey("archive_include_short_previews")
         val SKIP_LISTENING_DAY_REPLAY_PROMPT = booleanPreferencesKey("skip_listening_day_replay_prompt_v1")
         val LISTENING_CALENDAR_EXCLUDED_SOURCES = stringPreferencesKey("listening_calendar_excluded_sources_v1")
-        val PLAYER_MENU_MATERIAL_MODE = stringPreferencesKey("player_menu_material_mode_v1")
         val LAST_UPDATE_CHECK_MS = longPreferencesKey("last_update_check_ms")
         val GLASS_TUNING_DOCUMENT = stringPreferencesKey("liquid_glass_configuration_v1")
         val ANIMATION_SPEED = stringPreferencesKey("animation_speed_v1")
@@ -104,7 +101,6 @@ class SettingsRepository internal constructor(
         val HOME_BACKGROUND_CROP = stringPreferencesKey("home_background_crop_v1")
         val APP_STATEMENT_ACKNOWLEDGED = booleanPreferencesKey("app_statement_acknowledged_v1")
         val SEEN_ONBOARDING_SCENES = stringPreferencesKey("seen_onboarding_scenes_v1")
-        val FRAME_PERFORMANCE_DIAGNOSTICS = booleanPreferencesKey("frame_performance_diagnostics_v1")
     }
 
     val playbackInterruptionSettings: Flow<PlaybackInterruptionSettings> = store.data.map {
@@ -116,7 +112,6 @@ class SettingsRepository internal constructor(
     val playbackTransition: Flow<PlaybackTransition> = store.data.map {
         runCatching { PlaybackTransition.valueOf(it[Keys.PLAYBACK_TRANSITION].orEmpty()) }.getOrDefault(PlaybackTransition.SEAMLESS)
     }.distinctUntilChanged()
-    suspend fun setPlaybackTransition(value: PlaybackTransition) { store.edit { it[Keys.PLAYBACK_TRANSITION] = value.name } }
 
     val neighborPrefetchCount: Flow<Int> = store.data.map { preferences ->
         ((preferences.asMap()[Keys.NEIGHBOR_PREFETCH_COUNT] as? Int) ?: DEFAULT_NEIGHBOR_PREFETCH_COUNT)
@@ -152,14 +147,6 @@ class SettingsRepository internal constructor(
         store.edit { it.remove(Keys.SEEN_ONBOARDING_SCENES) }
     }
 
-    val framePerformanceDiagnosticsEnabled: Flow<Boolean> = store.data.map {
-        it[Keys.FRAME_PERFORMANCE_DIAGNOSTICS] ?: false
-    }.distinctUntilChanged()
-
-    suspend fun setFramePerformanceDiagnosticsEnabled(enabled: Boolean) {
-        store.edit { it[Keys.FRAME_PERFORMANCE_DIAGNOSTICS] = enabled }
-    }
-
     val autoAdaptQualityByNetwork: Flow<Boolean> = store.data.map { preferences ->
         preferences[Keys.AUTO_ADAPT_QUALITY_BY_NETWORK] ?: true
     }.distinctUntilChanged()
@@ -172,13 +159,7 @@ class SettingsRepository internal constructor(
         store.edit { it[Keys.NEIGHBOR_PREFETCH_COUNT] = value.coerceIn(0, MAX_NEIGHBOR_PREFETCH_COUNT) }
     }
     val playbackCacheEnabled: Flow<Boolean> = store.data.map { it[Keys.PLAYBACK_CACHE_ENABLED] ?: true }.distinctUntilChanged()
-    suspend fun setPlaybackCacheEnabled(value: Boolean) { store.edit { it[Keys.PLAYBACK_CACHE_ENABLED] = value } }
-    val imageCacheCapacityMb: Flow<Int> = store.data.map { (it[Keys.IMAGE_CACHE_CAPACITY_MB] ?: 1024).coerceIn(512, 4096) }
     val audioCacheCapacityMb: Flow<Int> = store.data.map { (it[Keys.AUDIO_CACHE_CAPACITY_MB] ?: 1024).coerceIn(512, 4096) }
-    val imageRequestConcurrency: Flow<Int> = store.data.map { (it[Keys.IMAGE_REQUEST_CONCURRENCY] ?: 4).coerceIn(2, 12) }
-    suspend fun setImageCacheCapacityMb(value: Int) { store.edit { it[Keys.IMAGE_CACHE_CAPACITY_MB] = value.coerceIn(512, 4096) } }
-    suspend fun setAudioCacheCapacityMb(value: Int) { store.edit { it[Keys.AUDIO_CACHE_CAPACITY_MB] = value.coerceIn(512, 4096) } }
-    suspend fun setImageRequestConcurrency(value: Int) { store.edit { it[Keys.IMAGE_REQUEST_CONCURRENCY] = value.coerceIn(2, 12) } }
 
     val navidromeWifiQuality: Flow<NavidromeStreamQuality> = store.data.map {
         NavidromeStreamQuality.fromStored(it[Keys.NAVIDROME_WIFI_QUALITY])
@@ -362,17 +343,8 @@ class SettingsRepository internal constructor(
         (asMap()[Keys.LISTENING_CALENDAR_EXCLUDED_SOURCES] as? String)
             .orEmpty().split('|').filter { it == "LOCAL" || isOnlineListeningSource(it) }.toSet()
 
-    /** Shared glass appearance; stored choices survive process restarts. */
-    suspend fun setPlayerMenuMaterialMode(value: PlayerMenuMaterialMode) {
-        store.edit { it[Keys.PLAYER_MENU_MATERIAL_MODE] = value.name }
-    }
-    val playerMenuMaterialMode: Flow<PlayerMenuMaterialMode> = store.data.map { preferences ->
-        when (val stored = preferences.asMap()[Keys.PLAYER_MENU_MATERIAL_MODE]) {
-            null -> PlayerMenuMaterialMode.DEFAULT
-            is String -> PlayerMenuMaterialMode.fromStored(stored)
-            else -> PlayerMenuMaterialMode.BASIC
-        }
-    }
+    /** Retired global material choices are ignored; always use the upstream default. */
+    val playerMenuMaterialMode: Flow<PlayerMenuMaterialMode> = flowOf(PlayerMenuMaterialMode.DEFAULT)
 
     /** 歌词繁体转简体始终启用；旧版本保存的关闭状态不再生效。 */
     val simplifyLyrics: Flow<Boolean> = flowOf(true)

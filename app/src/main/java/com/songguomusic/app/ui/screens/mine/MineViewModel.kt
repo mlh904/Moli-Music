@@ -125,7 +125,8 @@ class MineViewModel @Inject constructor(
 
     val localPlaylistSongCounts: StateFlow<Map<Long, Int>> = playlistRepository.playlistSongCounts
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
-    val localSongCount = MutableStateFlow(musicRepository.cachedSongs()?.size ?: 0)
+    internal val localSongs = MutableStateFlow(musicRepository.cachedSongs().orEmpty())
+    val localSongCount = MutableStateFlow(localSongs.value.size)
 
     val neteaseSession: StateFlow<NeteaseSession?> = neteaseAccountRepository.session
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -754,7 +755,15 @@ class MineViewModel @Inject constructor(
     }
 
     fun refreshLocalSongCount(): Job = viewModelScope.launch {
-        localSongCount.value = runCatching { musicRepository.loadSongs().size }.getOrDefault(0)
+        try {
+            val songs = musicRepository.loadSongs()
+            localSongs.value = songs
+            localSongCount.value = songs.size
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Keep the last readable local directory when a refresh fails.
+        }
     }
 
     fun logoutNetease() {

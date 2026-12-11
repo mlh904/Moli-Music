@@ -94,12 +94,11 @@ class Round9DataPropertiesTest {
     @Test fun artistsAlwaysUseId3AndPreserveEveryServerId() = runBlocking {
         val random=Random(9005)
         repeat(300) {
-            val folder=if(random.nextBoolean()) null else "folder-${random.nextLong()}"
             val groups=List(random.nextInt(8)) { group -> List(random.nextInt(12)) { "艺人.$group/${random.nextLong()}" } }
             var calls=0
-            val output=navidromeArtistRecords(folder) { endpoint,params ->
+            val output=navidromeArtistRecords { endpoint,params ->
                 calls++; assertEquals("getArtists",endpoint)
-                assertEquals(folder?.let { mapOf("musicFolderId" to it) }.orEmpty(),params)
+                assertTrue(params.isEmpty())
                 buildJsonObject { put("artists",buildJsonObject { put("index",JsonArray(groups.map { ids ->
                     buildJsonObject { put("artist",JsonArray(ids.map { id -> buildJsonObject { put("id",id); put("name","名字") } })) }
                 })) }) }

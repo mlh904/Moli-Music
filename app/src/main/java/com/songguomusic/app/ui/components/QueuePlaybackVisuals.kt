@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.songguomusic.app.ui.motion.LocalSongMotion
 import com.songguomusic.app.ui.motion.LocalDecorativeMotionAllowed
+import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
@@ -65,6 +66,7 @@ internal fun rememberQueuePlaybackPhase(animate: Boolean, songKey: String?): Sta
             // This is decorative motion rather than audio timing, so its clock follows App speed.
             var previous = withFrameNanos { it }
             while (true) {
+                delay(16L)
                 withFrameNanos { now ->
                     val seconds = ((now - previous) / 1_000_000_000f).coerceIn(0f, .1f)
                     phase.floatValue = (phase.floatValue + seconds /

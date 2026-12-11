@@ -535,7 +535,7 @@ class SearchViewModel @Inject constructor(
 
     private suspend fun searchSongPage(text: String, offset: Int, scope: SearchSourceScope): CatalogPage<Song> {
         if (scope.source == MusicSource.NAVIDROME)
-            return songSearchPage(navidrome.search3(checkNotNull(scope.dataSourceId), null, text, offset, SEARCH_PAGE_SIZE).songs,
+            return songSearchPage(navidrome.search3(checkNotNull(scope.dataSourceId), text, offset, SEARCH_PAGE_SIZE).songs,
                 offset, scope)
         val plugin = scope.plugin
         if (plugin == null) {

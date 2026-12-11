@@ -1,5 +1,6 @@
 package com.songguomusic.app.ui.screens.settings
 
+import com.songguomusic.app.ui.components.LocalGlassDarkInk
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -87,8 +88,6 @@ import com.songguomusic.app.ui.components.GlassInPlaceBackGesture
 import com.songguomusic.app.ui.components.LocalSettingsDetailStyle
 import com.songguomusic.app.ui.components.clearLiquidGlass
 import com.songguomusic.app.ui.components.settingsDetailSurface
-import com.songguomusic.app.ui.components.SettingsReferenceGlassInk
-import com.songguomusic.app.ui.components.SettingsReferenceGlassSecondaryInk
 import com.songguomusic.app.ui.components.SettingsReferenceGlassBackground
 import com.songguomusic.app.ui.components.GlassMaterialTheme
 import com.songguomusic.app.ui.components.LocalGlassPanelMotion
@@ -109,12 +108,6 @@ import com.songguomusic.app.update.UpdateViewModel
 import com.songguomusic.app.data.listening.ListeningRecordRepository
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.model.NavidromeStreamQuality
-import com.songguomusic.app.util.ArtworkCacheStats
-import com.songguomusic.app.util.artworkCacheStats
-import com.songguomusic.app.util.clearArtworkCache
-import com.songguomusic.app.player.AudioCacheStats
-import com.songguomusic.app.player.audioCacheStats
-import com.songguomusic.app.player.clearAudioCache
 import com.songguomusic.app.data.plugins.MusicPluginRepository
 import com.songguomusic.app.data.prefs.SettingsRepository
 import com.songguomusic.app.data.prefs.AnimationSpeed
@@ -122,7 +115,6 @@ import com.songguomusic.app.data.prefs.DEFAULT_NEIGHBOR_PREFETCH_COUNT
 import com.songguomusic.app.data.prefs.FontColorPreference
 import com.songguomusic.app.data.prefs.MAX_NEIGHBOR_PREFETCH_COUNT
 import com.songguomusic.app.data.prefs.PlaybackInterruptionSettings
-import com.songguomusic.app.data.prefs.PlaybackTransition
 import com.songguomusic.app.data.remote.PrivatePlaybackAccounts
 import com.songguomusic.app.ui.screens.home.ListeningCardPalette
 import com.songguomusic.app.ui.screens.home.animateListeningCardPalette
@@ -163,13 +155,6 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setAnimationSpeed(speed) }
     }
 
-    val framePerformanceDiagnosticsEnabled = settingsRepository.framePerformanceDiagnosticsEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), false)
-
-    fun setFramePerformanceDiagnosticsEnabled(enabled: Boolean) {
-        viewModelScope.launch { settingsRepository.setFramePerformanceDiagnosticsEnabled(enabled) }
-    }
-
     val fontColor: StateFlow<FontColorPreference?> = settingsRepository.fontColor
         .map<FontColorPreference, FontColorPreference?> { it }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), null)
@@ -194,9 +179,6 @@ class SettingsViewModel @Inject constructor(
     fun setAllowConcurrentPlayback(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setAllowConcurrentPlayback(enabled) }
     }
-    val playbackTransition = settingsRepository.playbackTransition.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), PlaybackTransition.SEAMLESS)
-    fun setPlaybackTransition(value: PlaybackTransition) { viewModelScope.launch { settingsRepository.setPlaybackTransition(value) } }
-
     val neighborPrefetchCount: StateFlow<Int> = settingsRepository.neighborPrefetchCount
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), DEFAULT_NEIGHBOR_PREFETCH_COUNT)
 
@@ -210,16 +192,6 @@ class SettingsViewModel @Inject constructor(
     fun setAutoAdaptQualityByNetwork(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setAutoAdaptQualityByNetwork(enabled) }
     }
-    val playbackCacheEnabled = settingsRepository.playbackCacheEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), true)
-    fun setPlaybackCacheEnabled(value: Boolean) { viewModelScope.launch { settingsRepository.setPlaybackCacheEnabled(value) } }
-    val materialMode = settingsRepository.playerMenuMaterialMode.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), com.songguomusic.app.ui.components.PlayerMenuMaterialMode.DEFAULT)
-    fun setMaterialMode(value: com.songguomusic.app.ui.components.PlayerMenuMaterialMode) { viewModelScope.launch { settingsRepository.setPlayerMenuMaterialMode(value) } }
-    val imageCacheCapacityMb = settingsRepository.imageCacheCapacityMb.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), 1024)
-    val audioCacheCapacityMb = settingsRepository.audioCacheCapacityMb.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), 1024)
-    val imageRequestConcurrency = settingsRepository.imageRequestConcurrency.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), 4)
-    fun setImageCacheCapacityMb(value: Int) { viewModelScope.launch { settingsRepository.setImageCacheCapacityMb(value) } }
-    fun setAudioCacheCapacityMb(value: Int) { viewModelScope.launch { settingsRepository.setAudioCacheCapacityMb(value) } }
-    fun setImageRequestConcurrency(value: Int) { viewModelScope.launch { settingsRepository.setImageRequestConcurrency(value) } }
     val navidromeWifiQuality = settingsRepository.navidromeWifiQuality
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), NavidromeStreamQuality.ORIGINAL)
     val navidromeMobileQuality = settingsRepository.navidromeMobileQuality
@@ -281,7 +253,6 @@ class SettingsViewModel @Inject constructor(
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 internal fun SettingsScreen(
     updateViewModel: UpdateViewModel,
-    musicSourcesRequest: Int = 0,
     playbackGlassColor: Color = Color(0xFF33573E),
     viewModel: SettingsViewModel = hiltViewModel(),
     onDismiss: () -> Unit,
@@ -296,9 +267,9 @@ internal fun SettingsScreen(
     contentBottomPadding: Dp = 176.dp,
     onScrollAtTopChanged: (Boolean) -> Unit = {},
     topLevelOverviewIdle: MutableState<State<Boolean>?>? = null,
+    musicSourcesRequest: Int = 0,
 ) {
     val context = LocalContext.current
-    val framePerformanceDiagnosticsEnabled by viewModel.framePerformanceDiagnosticsEnabled.collectAsStateWithLifecycle()
     val rootCardSlot = LocalRootCardSlotBridge.current.takeUnless { topLevelPage }
     val rootCardInteractive = if (topLevelPage) pageActive else rootCardSlot?.active != false
     // Reuse the live ViewRoot instead of starting a second renderer for each opening.
@@ -317,9 +288,6 @@ internal fun SettingsScreen(
     val glassShape = RoundedCornerShape(22.dp)
     val updateButtonContainerColor = palette.accent.copy(alpha = 0.14f)
     val updateButtonBorderColor = palette.accentMuted.copy(alpha = 0.50f)
-    // These labels are captured outside the Dialog, so match its material explicitly.
-    val downloadsInk = SettingsReferenceGlassInk
-    val downloadsMuted = SettingsReferenceGlassSecondaryInk
 
     val expansion = rememberSettingsCategoryExpansion()
     var handledMusicSourcesRequest by remember { mutableStateOf(0) }
@@ -332,36 +300,16 @@ internal fun SettingsScreen(
     val category = expansion.category
     val musicSourcesViewModel: MusicDataSourcesViewModel = hiltViewModel(key = "settings-music-data-sources")
     val musicSourcesState by musicSourcesViewModel.state.collectAsStateWithLifecycle()
-    val navidromeBrowser: NavidromeBrowserViewModel = hiltViewModel(key = "settings-navidrome-browser")
-    val browsingSource = musicSourcesState.browsingSource
-    val musicSourcesOwnBack = category == SettingsCategory.MUSIC_SOURCES &&
-        (musicSourcesState.draft != null || browsingSource != null)
-    val pluginOwnsBack = musicSourcesOwnBack
+    val pluginOwnsBack = category == SettingsCategory.MUSIC_SOURCES && musicSourcesState.draft != null
     val navigateSettingsBack = {
-        when {
-            musicSourcesOwnBack -> {
-                if (browsingSource == null || !navidromeBrowser.back()) {
-                    navidromeBrowser.close()
-                    musicSourcesViewModel.back()
-                }
-            }
-            else -> expansion.close()
-        }
+        if (pluginOwnsBack) musicSourcesViewModel.back() else expansion.close()
     }
     LaunchedEffect(category, pageActive) {
-        if (category != SettingsCategory.MUSIC_SOURCES || !pageActive) {
-            musicSourcesViewModel.back()
-            navidromeBrowser.close()
-        }
-    }
-    LaunchedEffect(browsingSource?.id) {
-        if (browsingSource != null) navidromeBrowser.open(browsingSource.id, browsingSource.name)
-        else navidromeBrowser.close()
+        if (category != SettingsCategory.MUSIC_SOURCES || !pageActive) musicSourcesViewModel.back()
     }
     val appearancePrepared = rememberSettingsCategoryVisited(category == SettingsCategory.APPEARANCE)
     val listeningPrepared = rememberSettingsCategoryVisited(category == SettingsCategory.LISTENING)
     val backupPrepared = rememberSettingsCategoryVisited(category == SettingsCategory.BACKUP)
-    val updatesPrepared = rememberSettingsCategoryVisited(category == SettingsCategory.UPDATES)
     var readyCategory by remember { mutableStateOf<SettingsCategory?>(null) }
     val categoryListScroll = remember { ScrollState(0) }
     if (topLevelPage && topLevelOverviewIdle != null) {
@@ -460,28 +408,21 @@ internal fun SettingsScreen(
             CompositionLocalProvider(LocalSettingsDetailStyle provides true) {
             key(selectedCategory) {
         val scroll = rememberScrollState()
-        LaunchedEffect(browsingSource?.id) {
-            if (selectedCategory == SettingsCategory.MUSIC_SOURCES) scroll.scrollTo(0)
-        }
-        SettingsScrollAtTop(scroll, topLevelPage && pageActive, onScrollAtTopChanged)
+        SettingsScrollAtTop(scroll, topLevelPage && pageActive && selectedCategory != SettingsCategory.MUSIC_SOURCES,
+            onScrollAtTopChanged)
         Box(Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }) {
-        Column(
+        if (selectedCategory == SettingsCategory.MUSIC_SOURCES) {
+            Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(vertical = 8.dp)) {
+                MusicDataSourcesSection(musicSourcesViewModel, updateButtonContainerColor, updateButtonBorderColor,
+                    interactive = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
+            }
+        } else Column(
             modifier = Modifier.fillMaxWidth()
                 .then(if (topLevelPage) Modifier else Modifier.heightIn(max = 540.dp))
                 .verticalScroll(scroll)
                 .testTag("settings_scroll_${selectedCategory.name}")
                 .padding(vertical = 8.dp),
         ) {
-            settingsSection(selectedCategory, "glass-appearance", 12.dp) {
-                val mode by viewModel.materialMode.collectAsStateWithLifecycle()
-                Column(Modifier.padding(horizontal = 18.dp)) {
-                    SettingsOptionSegments("界面材质", listOf("LIGHT_REFRACTION" to "玻璃", "BASIC" to "毛玻璃"),
-                        if (mode == com.songguomusic.app.ui.components.PlayerMenuMaterialMode.LIGHT_REFRACTION) "LIGHT_REFRACTION" else "BASIC",
-                        descriptions = listOf("实时液态玻璃折射。", "磨砂玻璃：背景模糊后透出，只在画面变化时更新，更省电。"),
-                        onSelect = { viewModel.setMaterialMode(com.songguomusic.app.ui.components.PlayerMenuMaterialMode.valueOf(it)) },
-                        tag = "settings_glass_appearance")
-                }
-            }
             settingsSection(selectedCategory, "home-background", 12.dp) {
                 homeBackgroundContent()
             }
@@ -494,16 +435,13 @@ internal fun SettingsScreen(
             settingsSection(selectedCategory, "private-playback", 12.dp) {
                 val privatePlaybackEnabled by viewModel.privatePlaybackEnabled.collectAsStateWithLifecycle()
                 PlaybackSettingSwitch(
-                    title = "神奇的 Moli Music 之力",
+                    title = "神奇的松果之力",
                     checked = privatePlaybackEnabled && viewModel.privatePlaybackSources.isNotEmpty(),
                     tag = "settings_private_playback_account",
                     palette = palette,
                     onChange = viewModel::setPrivatePlaybackEnabled,
                     enabled = viewModel.privatePlaybackSources.isNotEmpty(),
                 )
-            }
-            settingsSection(selectedCategory, "cache-settings", 12.dp) {
-                CacheSettingsContent(viewModel, palette, rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
             }
             if (selectedCategory == SettingsCategory.PLAYBACK) {
                 val playbackSettings by viewModel.playbackInterruptionSettings.collectAsStateWithLifecycle()
@@ -521,12 +459,12 @@ internal fun SettingsScreen(
                 settingsSection(selectedCategory, "navidrome-wifi-quality", 12.dp) {
                     val quality by viewModel.navidromeWifiQuality.collectAsStateWithLifecycle()
                     NavidromeQualitySetting("Wi-Fi 音质", quality, viewModel::setNavidromeWifiQuality,
-                        rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
+                        enabled = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
                 }
                 settingsSection(selectedCategory, "navidrome-mobile-quality", 12.dp) {
                     val quality by viewModel.navidromeMobileQuality.collectAsStateWithLifecycle()
                     NavidromeQualitySetting("移动网络音质", quality, viewModel::setNavidromeMobileQuality,
-                        rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
+                        enabled = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
                 }
                 settingsSection(selectedCategory, "resume-after-interruption", 12.dp) {
                     PlaybackSettingSwitch(
@@ -553,11 +491,6 @@ internal fun SettingsScreen(
                         onSelect = viewModel::setNeighborPrefetchCount,
                         enabled = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category,
                     )
-                }
-                settingsSection(selectedCategory, "playback-transition", 12.dp) {
-                    val transition by viewModel.playbackTransition.collectAsStateWithLifecycle()
-                    PlaybackTransitionSetting(transition, viewModel::setPlaybackTransition,
-                        rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
                 }
             }
             settingsSection(selectedCategory, "background-playback", 24.dp) {
@@ -642,22 +575,6 @@ internal fun SettingsScreen(
                     }
                 }
             }
-            settingsSection(selectedCategory, "frame-performance", 12.dp) {
-                FrameDiagnosticsSection(
-                    enabled = framePerformanceDiagnosticsEnabled,
-                    onEnabledChange = viewModel::setFramePerformanceDiagnosticsEnabled,
-                    palette = palette,
-                    settingEnabled = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category,
-                )
-            }
-            settingsSection(selectedCategory, "music-data-sources", 0.dp) {
-                if (browsingSource != null) {
-                    NavidromeBrowserSection(navidromeBrowser, updateButtonContainerColor, updateButtonBorderColor,
-                        interactive = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category,
-                        onBack = navigateSettingsBack)
-                } else MusicDataSourcesSection(musicSourcesViewModel, updateButtonContainerColor, updateButtonBorderColor,
-                    interactive = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
-            }
             settingsSection(selectedCategory, "app-statement", 0.dp) {
                 AppStatementSettingsContent(
                     glassShape = glassShape,
@@ -726,7 +643,7 @@ private fun SettingsTopLevelFrame(
         }
     }
     CompositionLocalProvider(LocalRootCardSlotBridge provides null, LocalGlassPanelMotion provides null,
-        LocalPlaybackGlassOptics provides false) {
+        LocalGlassDarkInk provides true, LocalPlaybackGlassOptics provides false) {
         GlassMaterialTheme(colorScheme = SettingsReferenceGlassColorScheme) {
             val cardShape = rememberDemoGlassShape(26f, .8125f)
             Box(Modifier.fillMaxSize().testTag("settings_page")) {
@@ -852,189 +769,6 @@ private fun NeighborPrefetchSetting(count: Int, onSelect: (Int) -> Unit, enabled
     }
 }
 
-@Composable
-private fun NavidromeQualitySetting(
-    title: String,
-    quality: NavidromeStreamQuality,
-    onSelect: (NavidromeStreamQuality) -> Unit,
-    enabled: Boolean,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    val visual = rememberSurfaceVisual(recordOnDemand = true)
-    val sourceKey = remember { "settings-navidrome-quality:${java.util.UUID.randomUUID()}" }
-    SideEffect { visual.foreground = visual }
-    LaunchedEffect(enabled) { if (!enabled) expanded = false }
-    Box(Modifier.fillMaxWidth().settingsDetailSurface(RoundedCornerShape(22.dp))) {
-        Row(Modifier.fillMaxWidth().armSurfaceVisualOnTouch(visual)
-            .clickable(enabled = enabled, role = Role.Button) { expanded = true }
-            .padding(start = 18.dp, end = 10.dp, top = 13.dp, bottom = 13.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-            Text(navidromeQualityLabel(quality),
-                Modifier.testTag("settings_navidrome_quality_value_${title.hashCode()}"),
-                style = MaterialTheme.typography.bodyMedium)
-            Box(Modifier.size(36.dp).surfaceControlSource(visual, listOf(sourceKey), 18.dp, embeddedIcon = true),
-                contentAlignment = Alignment.Center) {
-                SettingsChoiceChevrons(visual, MaterialTheme.colorScheme.onSurface.copy(alpha = .64f))
-            }
-        }
-        LiquidGlassDropdownMenu(expanded = enabled && expanded, onDismissRequest = { expanded = false },
-            modifier = Modifier.width(170.dp), returnTargetKey = sourceKey, ownerInline = true,
-            songRowFluidMorph = true, anchorToReturnTarget = true,
-            paneTitle = title, alignToAnchorEnd = true, anchorOpensDown = true) {
-            val requestExit = LocalGlassMenuExit.current
-            Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp).selectableGroup()) {
-                NavidromeStreamQuality.entries.forEach { option ->
-                    Row(Modifier.fillMaxWidth().height(SettingsChoiceHeight).selectable(
-                        selected = option == quality, role = Role.RadioButton, onClick = {
-                            val select = { onSelect(option); expanded = false }
-                            if (requestExit == null) select() else requestExit(select)
-                        }).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(navidromeQualityLabel(option), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        if (option == quality) Icon(Icons.Filled.Check, contentDescription = null)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PlaybackTransitionSetting(value: PlaybackTransition, onSelect: (PlaybackTransition) -> Unit, enabled: Boolean) {
-    SettingsOptionSegments(
-        title = "播放过渡",
-        choices = listOf("FADE" to "淡入淡出", "SEAMLESS" to "无缝切换"),
-        selected = value.name,
-        descriptions = listOf("歌曲结尾渐弱，下一首开头渐强。", "跳过曲目中的无声片段，连续播放。"),
-        enabled = enabled,
-        onSelect = { selected -> onSelect(PlaybackTransition.valueOf(selected)) },
-        tag = "settings_playback_transition",
-    )
-}
-
-@Composable
-private fun CacheSettingsContent(viewModel: SettingsViewModel, palette: ListeningCardPalette, enabled: Boolean) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    // Both figures walk the disk (Coil's directory tree and the audio cache index), so they
-    // are read off the UI thread; an empty cache reports after the first background read.
-    var stats by remember { mutableStateOf<ArtworkCacheStats?>(null) }
-    var audio by remember { mutableStateOf<AudioCacheStats?>(null) }
-    val imageCapacity by viewModel.imageCacheCapacityMb.collectAsStateWithLifecycle()
-    val audioCapacity by viewModel.audioCacheCapacityMb.collectAsStateWithLifecycle()
-    val concurrency by viewModel.imageRequestConcurrency.collectAsStateWithLifecycle()
-    val cacheEnabled by viewModel.playbackCacheEnabled.collectAsStateWithLifecycle()
-    LaunchedEffect(context) {
-        while (true) {
-            val (nextStats, nextAudio) = readCacheStats(context)
-            stats = nextStats
-            audio = nextAudio
-            kotlinx.coroutines.delay(CacheStatsPollIntervalMs)
-        }
-    }
-    val refresh = {
-        scope.launch {
-            val (nextStats, nextAudio) = readCacheStats(context)
-            stats = nextStats
-            audio = nextAudio
-        }
-    }
-    val cacheOptions = listOf("512" to "512MB", "1024" to "1GB", "2048" to "2GB", "4096" to "4GB")
-    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.fillMaxWidth().clearLiquidGlass(RoundedCornerShape(22.dp)).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("图片缓存", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(stats?.let { "${it.count} 张 · ${formatCacheBytes(it.bytes)} 已缓存" } ?: "正在统计…",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            SettingsOptionSegments("最大容量", cacheOptions, imageCapacity.toString(), enabled = enabled,
-                onSelect = { viewModel.setImageCacheCapacityMb(it.toInt()) }, tag = "settings_image_cache_capacity")
-            SettingsOptionSegments("最大并发请求", listOf("2" to "2", "4" to "4", "8" to "8", "12" to "12"),
-                concurrency.toString(), enabled = enabled,
-                onSelect = { viewModel.setImageRequestConcurrency(it.toInt()) }, tag = "settings_image_cache_concurrency")
-            Text("手动设置的封面单独保存，不受清除图片缓存影响。",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            SettingsCacheAction("清除图片缓存", enabled) {
-                scope.launch { withContext(Dispatchers.IO) { clearArtworkCache(context) }; refresh() }
-            }
-        }
-        Column(Modifier.fillMaxWidth().clearLiquidGlass(RoundedCornerShape(22.dp)).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("音频缓存", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(audio?.let { "${formatCacheBytes(it.bytes)} 已缓存" } ?: "正在统计…",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            SettingsOptionSegments("最大容量", cacheOptions, audioCapacity.toString(), enabled = enabled,
-                onSelect = { viewModel.setAudioCacheCapacityMb(it.toInt()) }, tag = "settings_audio_cache_capacity")
-            PlaybackSettingSwitch("关闭播放缓存", "关闭后不读取或写入音频缓存。", !cacheEnabled,
-                "settings_disable_playback_cache", palette, { viewModel.setPlaybackCacheEnabled(!it) }, enabled)
-            SettingsCacheAction("清除音频缓存", enabled) {
-                scope.launch { withContext(Dispatchers.IO) { clearAudioCache(context) }; refresh() }
-            }
-        }
-    }
-}
-
-/** Both readings touch the file system; callers keep them off the UI thread. */
-private suspend fun readCacheStats(context: Context): Pair<ArtworkCacheStats, AudioCacheStats> =
-    readCacheStatsOffMainThread { artworkCacheStats(context) to audioCacheStats(context) }
-
-private const val CacheStatsPollIntervalMs = 5_000L
-
-@Composable
-private fun SettingsOptionSegments(
-    title: String,
-    choices: List<Pair<String, String>>,
-    selected: String,
-    descriptions: List<String> = emptyList(),
-    enabled: Boolean = true,
-    onSelect: (String) -> Unit,
-    tag: String,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f))
-            .selectableGroup().testTag(tag), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            choices.forEach { (key, label) ->
-                val chosen = key == selected
-                Box(Modifier.weight(1f).padding(3.dp).clip(RoundedCornerShape(11.dp))
-                    .then(if (chosen) Modifier.clearLiquidGlass(RoundedCornerShape(11.dp)) else Modifier)
-                    .selectable(selected = chosen, enabled = enabled, role = Role.RadioButton,
-                        onClick = { onSelect(key) }).heightIn(min = 38.dp).padding(horizontal = 3.dp),
-                    contentAlignment = Alignment.Center) {
-                    Text(label, maxLines = 1, style = MaterialTheme.typography.labelMedium,
-                        fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (chosen) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-        if (descriptions.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                descriptions.forEachIndexed { index, description ->
-                    Text(description, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SettingsCacheAction(title: String, enabled: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-        .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-        .heightIn(min = 46.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
-            color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-private fun formatCacheBytes(bytes: Long): String = when {
-    bytes >= 1024L * 1024L -> "%.2f MB".format(bytes / 1024.0 / 1024.0)
-    bytes >= 1024L -> "%.1f KB".format(bytes / 1024.0)
-    else -> "$bytes B"
-}
-
 private fun neighborPrefetchLabel(count: Int): String = if (count == 0) "关闭" else "$count 首"
 
 @Composable
@@ -1101,5 +835,52 @@ internal fun PlaybackSettingSwitch(
                 uncheckedTrackColor = palette.comparisonTrack,
                 uncheckedBorderColor = palette.accentMuted.copy(alpha = .72f),
             ))
+    }
+}
+
+@Composable
+private fun NavidromeQualitySetting(
+    title: String,
+    quality: NavidromeStreamQuality,
+    onSelect: (NavidromeStreamQuality) -> Unit,
+    enabled: Boolean,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val visual = rememberSurfaceVisual(recordOnDemand = true)
+    val sourceKey = remember { "settings-navidrome-quality:${java.util.UUID.randomUUID()}" }
+    SideEffect { visual.foreground = visual }
+    LaunchedEffect(enabled) { if (!enabled) expanded = false }
+    Box(Modifier.fillMaxWidth().settingsDetailSurface(RoundedCornerShape(22.dp))) {
+        Row(Modifier.fillMaxWidth().armSurfaceVisualOnTouch(visual)
+            .clickable(enabled = enabled, role = Role.Button) { expanded = true }
+            .padding(start = 18.dp, end = 10.dp, top = 13.dp, bottom = 13.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(navidromeQualityLabel(quality),
+                Modifier.testTag("settings_navidrome_quality_value_${title.hashCode()}"),
+                style = MaterialTheme.typography.bodyMedium)
+            Box(Modifier.size(36.dp).surfaceControlSource(visual, listOf(sourceKey), 18.dp, embeddedIcon = true),
+                contentAlignment = Alignment.Center) {
+                SettingsChoiceChevrons(visual, MaterialTheme.colorScheme.onSurface.copy(alpha = .64f))
+            }
+        }
+        LiquidGlassDropdownMenu(expanded = enabled && expanded, onDismissRequest = { expanded = false },
+            modifier = Modifier.width(170.dp), returnTargetKey = sourceKey, ownerInline = true,
+            songRowFluidMorph = true, anchorToReturnTarget = true,
+            paneTitle = title, alignToAnchorEnd = true, anchorOpensDown = true) {
+            val requestExit = LocalGlassMenuExit.current
+            Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp).selectableGroup()) {
+                NavidromeStreamQuality.entries.forEach { option ->
+                    Row(Modifier.fillMaxWidth().height(SettingsChoiceHeight).selectable(
+                        selected = option == quality, role = Role.RadioButton, onClick = {
+                            val select = { onSelect(option); expanded = false }
+                            if (requestExit == null) select() else requestExit(select)
+                        }).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(navidromeQualityLabel(option), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        if (option == quality) Icon(Icons.Filled.Check, contentDescription = null)
+                    }
+                }
+            }
+        }
     }
 }

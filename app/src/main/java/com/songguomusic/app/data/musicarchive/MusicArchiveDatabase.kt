@@ -60,11 +60,13 @@ data class MusicArchiveTrackDayRow(val date: String, val listenedMs: Long, val e
 
 private const val TRACK_AFTER_KIND_SQL = "substr(e.trackKey,instr(e.trackKey,':')+1)"
 
-/** The event table must use alias e. Plugin IDs are case-sensitive and have no colon. */
+/** The event table must use alias e. Instance IDs are case-sensitive and have no colon. */
 internal const val LISTENING_EVENT_SOURCE_SQL = """CASE
     WHEN e.trackKey GLOB 'LOCAL:*' THEN 'LOCAL'
     WHEN $TRACK_AFTER_KIND_SQL GLOB 'PLUGIN:*' THEN
         substr($TRACK_AFTER_KIND_SQL,1,6+instr(substr($TRACK_AFTER_KIND_SQL,8),':'))
+    WHEN $TRACK_AFTER_KIND_SQL GLOB 'NAVIDROME:*' THEN
+        substr($TRACK_AFTER_KIND_SQL,1,9+instr(substr($TRACK_AFTER_KIND_SQL,11),':'))
     ELSE substr($TRACK_AFTER_KIND_SQL,1,instr($TRACK_AFTER_KIND_SQL,':')-1)
     END"""
 

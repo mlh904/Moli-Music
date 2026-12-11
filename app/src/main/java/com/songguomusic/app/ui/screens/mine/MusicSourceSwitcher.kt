@@ -15,7 +15,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -27,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -45,7 +45,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -83,10 +82,9 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.songguomusic.app.data.model.MusicSource
-import com.songguomusic.app.data.plugins.InstalledMusicPlugin
-import com.songguomusic.app.data.plugins.PluginLoginRequest
 import com.songguomusic.app.diagnostics.AppCrashDiagnostics
 import com.songguomusic.app.diagnostics.CrashOperation
+import com.songguomusic.app.data.plugins.PluginLoginRequest
 import com.songguomusic.app.ui.components.GlassIconButton
 import com.songguomusic.app.ui.components.LocalOnboardingAnchors
 import com.songguomusic.app.ui.components.LocalRootCardSlotBridge
@@ -103,20 +101,13 @@ import com.songguomusic.app.ui.screens.plugins.PluginManagementViewModel
 import com.songguomusic.app.ui.theme.SongText as Text
 
 private val SourceCardSwipeThreshold = 42.dp
+private val SourceLogoutButtonSize = 44.dp
+private val SourceCheckSize = 18.dp
 
 private class SourceCardListPull {
     var pointerDown = false
     var distance = 0f
 }
-
-private data class SignedInSourceAccount(
-    val selection: String,
-    val sourceName: String,
-    val nickname: String,
-    val avatarUrl: String,
-    val builtin: MusicAccountUiModel? = null,
-    val plugin: InstalledMusicPlugin? = null,
-)
 
 /** Both lists use the root account glass and its original source handoff. */
 @Composable
@@ -152,77 +143,62 @@ internal fun MusicSourceSwitcher(
             viewModel.pluginAccount(plugin.manifest.id)?.let { plugin.manifest.id to it }
         }.toMap()
     }
-    val signedInRows = remember(accounts, plugins, pluginAccounts) {
-        buildList {
-            for (account in accounts.filter { it.loggedIn }) {
-                val name = account.source.displayName
-                add(SignedInSourceAccount("builtin:${account.source.name}", name,
-                    account.nickname.ifBlank { name }, account.avatarUrl, builtin = account))
-            }
-            for (plugin in plugins) {
-                val account = pluginAccounts[plugin.manifest.id] ?: continue
-                val name = plugin.manifest.name
-                add(SignedInSourceAccount("plugin:${plugin.manifest.id}", name,
-                    account.nickname.ifBlank { name }, account.avatarUrl, plugin = plugin))
-            }
-        }
+    var complete by rememberSaveable { mutableStateOf(loginRequestKey != null) }
+    var enteredFullFromQuick by rememberSaveable { mutableStateOf(false) }
+    val rows = remember(accounts, plugins, pluginAccounts, complete, sources) {
+        sourceSwitcherRows(accounts, plugins, pluginAccounts, expanded = complete, sources = sources)
     }
-    val signedOutAccounts = remember(accounts) { accounts.filterNot(MusicAccountUiModel::loggedIn) }
-    val otherPlugins = remember(plugins, pluginAccounts) {
-        plugins.filter { it.enabled && it.manifest.id !in pluginAccounts }
-    }
-    var headerHeight by remember { mutableIntStateOf(0) }
-    var listPresentation by rememberSaveable {
-        mutableStateOf(if (loginRequestKey != null) SourceListPresentation.FULL_FIXED else SourceListPresentation.QUICK)
-    }
-    val complete = sourceListIsComplete(listPresentation, signedInRows.size)
     val onboardingAnchors = LocalOnboardingAnchors.current
     DisposableEffect(onboardingAnchors, complete, enabled) {
         onboardingAnchors.accountSheetExpanded.value = enabled && complete
         onDispose { onboardingAnchors.accountSheetExpanded.value = false }
     }
-    val canReturnToQuick = listPresentation == SourceListPresentation.FULL_RETURNABLE && signedInRows.isNotEmpty()
+    val canReturnToQuick = enteredFullFromQuick && complete
     val card = LocalRootCardSlotBridge.current
     val density = LocalDensity.current
     val motion = LocalSongMotion.current
     val busy = state.loading || state.openingPluginId != null || pluginState.loading || pluginState.operation != null
     val canCancel = state.openingPluginId != null || pluginState.loading || pluginState.operation != null
-    val canExpand = sourceListCanExpand(listPresentation, signedInRows.size, enabled, canCancel)
-    val canFold = sourceListCanFold(listPresentation, signedInRows.size, enabled, canCancel)
+    val canExpand = enabled && !complete && !canCancel
+    val canFold = enabled && complete && canReturnToQuick && !canCancel
     val showHint = (!complete || canReturnToQuick) && !canCancel
     val quickScroll = rememberLazyListState()
-    // A new full-list visit starts at the top without invalidating a detached list.
-    val fullScroll = key(complete) { rememberLazyListState() }
+    val fullScroll = rememberLazyListState()
     var armedLogout by remember { mutableStateOf<String?>(null) }
     var movingLogout by remember { mutableStateOf<String?>(null) }
     var swipeProgress by remember { mutableFloatStateOf(0f) }
-    val currentSelectionFinished by rememberUpdatedState(onSourceSelected)
-    fun selectBuiltin(source: MusicSource, operation: CrashOperation = CrashOperation.DRAWER_SOURCE_SWITCH) {
-        AppCrashDiagnostics.recordOperation(operation)
+    var compactOnReopen by remember { mutableStateOf(false) }
+    val currentSelectionFinished by rememberUpdatedState {
+        compactOnReopen = true
+        onSourceSelected()
+    }
+    fun selectBuiltin(source: MusicSource) {
+        AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_SOURCE_SWITCH)
         pluginViewModel.leaveSection()
         viewModel.selectBuiltin(source)
         currentSelectionFinished()
     }
-    fun openPlugin(id: String, select: Boolean,
-        operation: CrashOperation = CrashOperation.DRAWER_SOURCE_SWITCH, onReady: () -> Unit = {}) {
-        AppCrashDiagnostics.recordOperation(operation)
+    fun openPlugin(id: String, select: Boolean, onReady: () -> Unit = {}) {
+        AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_SOURCE_SWITCH)
         pluginViewModel.leaveSection()
         viewModel.openPlugin(id, select, pluginViewModel::awaitPendingOperation, onReady)
     }
     fun startPluginLogin(id: String) {
-        listPresentation = sourceListForLogin(listPresentation)
-        openPlugin(id, select = false, operation = CrashOperation.DRAWER_LOGIN) { pluginViewModel.loginSource(id) }
+        AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_LOGIN)
+        complete = true
+        openPlugin(id, select = false) { pluginViewModel.loginSource(id) }
     }
     fun returnToQuick() {
-        if (!canFold) return
         AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_FOLD)
         armedLogout = null
-        listPresentation = SourceListPresentation.QUICK
+        complete = false
+        enteredFullFromQuick = false
     }
     fun expandFullList() {
         if (!canExpand) return
         AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_EXPAND)
-        listPresentation = expandSourceList(listPresentation)
+        enteredFullFromQuick = true
+        complete = true
     }
     fun cancelPending() {
         refreshingPrompt = null
@@ -299,7 +275,7 @@ internal fun MusicSourceSwitcher(
         onBackStateChanged(promptPage != null || armedLogout != null || canCancel || canReturnToQuick)
         if (promptPage == null && !showHint) card?.accountHeadingSize = IntSize.Zero
         val moved = movingLogout
-        if (moved != null && signedInRows.none { it.selection == moved }) {
+        if (moved != null && !rows.hasSignedIn(moved)) {
             val index = fullScroll.firstVisibleItemIndex
             val firstKey = fullScroll.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }?.key
             // The departing account keeps its row key for placement animation. Keep the
@@ -308,8 +284,11 @@ internal fun MusicSourceSwitcher(
             movingLogout = null
         }
     }
-    LaunchedEffect(signedInRows) {
-        if (signedInRows.none { it.selection == armedLogout }) armedLogout = null
+    LaunchedEffect(complete) {
+        if (!complete) fullScroll.requestScrollToItem(0)
+    }
+    LaunchedEffect(rows) {
+        if (!rows.hasSignedIn(armedLogout)) armedLogout = null
     }
     LaunchedEffect(refreshingPrompt?.token, pluginRequest?.token, busy, pluginState.loginInProgress) {
         val pending = refreshingPrompt ?: return@LaunchedEffect
@@ -325,15 +304,22 @@ internal fun MusicSourceSwitcher(
         }
     }
     LaunchedEffect(enabled) {
-        if (enabled) viewModel.initialize()
-        else if (pluginPrompt == null) {
+        if (enabled) {
+            // 切源收回途中若重新点开，仍进入新一轮紧凑卡。
+            if (compactOnReopen) {
+                returnToQuick()
+                compactOnReopen = false
+            }
+            viewModel.initialize()
+        } else if (pluginPrompt == null) {
             viewModel.cancelPendingOpen()
             pluginViewModel.leaveSection()
         }
     }
     LaunchedEffect(enabled, loginRequestKey) {
         val request = loginRequestKey?.takeIf { enabled } ?: return@LaunchedEffect
-        listPresentation = SourceListPresentation.FULL_FIXED
+        complete = true
+        enteredFullFromQuick = false
         when {
             request.startsWith("plugin:") -> startPluginLogin(request.removePrefix("plugin:"))
             request.startsWith("builtin:") -> {
@@ -368,7 +354,22 @@ internal fun MusicSourceSwitcher(
     val localResize = if (card == null)
         Modifier.animateContentSize(animationSpec = motion.spatialSpring(), alignment = Alignment.BottomEnd)
     else Modifier
-    BoxWithConstraints(modifier.fillMaxWidth().onboardingAnchor("account_sheet_card", enabled = enabled).testTag("music_source_switcher").then(localResize)
+    val firstRow = Modifier.onSizeChanged { card?.accountFirstRowHeight = it.height }
+    val localRow: @Composable (Modifier) -> Unit = { rowModifier ->
+        val localKey = SourceSwitcherRow.Local.key
+        SourceRow(
+            title = MusicSource.LOCAL.displayName,
+            modifier = rowModifier,
+            selected = state.selection == localKey,
+            enabled = enabled,
+            testTag = if (complete) "source_select_builtin_LOCAL" else "source_quick_builtin_LOCAL",
+            checkInActionSlot = true,
+            logo = { MusicSourceAccountMark(localKey, null,
+                testTagPrefix = "source_local", tint = SettingsReferenceGlassInk) },
+            onClick = { selectBuiltin(MusicSource.LOCAL) },
+        )
+    }
+    Column(modifier.fillMaxWidth().onboardingAnchor("account_sheet_card", enabled = enabled).testTag("music_source_switcher").then(localResize)
         .sourceCardSwipe(
             enabled = canExpand,
             onProgress = { swipeProgress = (-it).coerceIn(0f, 1f) },
@@ -377,10 +378,8 @@ internal fun MusicSourceSwitcher(
             sourceHaptics.performHapticFeedback(HapticFeedbackType.Confirm)
             if (swipe < 0f) latestExpand() else latestCompactDismiss()
         }) {
-        val viewportHeight = if (constraints.hasBoundedHeight) {
-            (maxHeight - with(density) { headerHeight.toDp() }).coerceIn(0.dp, 430.dp)
-        } else 430.dp
-        Column(Modifier.fillMaxWidth()) {
+        // 先给紧凑卡的本地行分配高度，标题和账号列表使用余下的安全区域。
+        Column(Modifier.fillMaxWidth().weight(1f, fill = false)) {
             Column(Modifier.fillMaxWidth()
                 .sourceCardSwipe(
                     enabled = canFold,
@@ -392,10 +391,7 @@ internal fun MusicSourceSwitcher(
                         latestFold()
                     }
                 }
-                .onSizeChanged {
-                    headerHeight = it.height
-                    card?.accountHeaderHeight = it.height
-                }) {
+                .onSizeChanged { card?.accountHeaderHeight = it.height }) {
                 if (canCancel) {
                     Box(Modifier.fillMaxWidth().padding(end = 8.dp), contentAlignment = Alignment.CenterEnd) {
                         TextButton(enabled = enabled, colors = sourceTextButtonColors(), onClick = ::cancelPending) {
@@ -404,7 +400,7 @@ internal fun MusicSourceSwitcher(
                     }
                 } else if (showHint) {
                     Box(Modifier.fillMaxWidth().onboardingAnchor("account_sheet_hint", enabled = enabled), contentAlignment = Alignment.Center) {
-                        SourceExpandHint(expanded = complete, enabled = if (complete) canFold else canExpand,
+                        SourceExpandHint(expanded = complete, enabled = enabled,
                             onClick = {
                                 sourceHaptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 if (complete) returnToQuick() else expandFullList()
@@ -435,13 +431,10 @@ internal fun MusicSourceSwitcher(
                     }
                 }
             }
-            // Each mode gets its own measurement/prefetch owner and stable list state.
-            key(complete) {
             LazyColumn(
                 state = if (complete) fullScroll else quickScroll,
-                userScrollEnabled = complete || sources.isNotEmpty(),
-                modifier = Modifier.fillMaxWidth().heightIn(max = viewportHeight)
-                    .testTag("source_account_list")
+                userScrollEnabled = complete,
+                modifier = Modifier.fillMaxWidth().heightIn(max = 430.dp)
                     .nestedScroll(topPullConnection)
                     .pointerInput(canFold, swipeThreshold) {
                         if (!canFold) return@pointerInput
@@ -475,125 +468,95 @@ internal fun MusicSourceSwitcher(
             ) {
                 val rowPlacement = motion.spatialSpring(dampingRatio = .85f, stiffness = 410f,
                     visibilityThreshold = IntOffset(1, 1))
-                val firstRow = Modifier.onSizeChanged { card?.accountFirstRowHeight = it.height }
-                // Stable row identities keep selection and account actions tied to the right source.
-                signedInRows.forEachIndexed { index, account ->
-                    item(key = account.selection, contentType = "source-account") {
-                        val builtin = account.builtin
-                        val plugin = account.plugin
-                        val pluginId = plugin?.manifest?.id
-                        val selected = state.selection == account.selection
-                        val rowEnabled = enabled && (pluginId == null || !pluginPending(pluginId))
-                        val tagPrefix = if (complete) "source_select" else "source_quick"
-                        val rowKey = account.selection.replace(':', '_')
-                        val confirmingLogout = complete && armedLogout == account.selection
-                        val refreshLabel = "刷新${account.sourceName}账号"
-                        val refreshEnabled = rowEnabled && builtin?.loading != true
-                        val avatarRefresh = if (complete) Modifier
-                            .testTag("source_refresh_avatar_$rowKey")
-                            .clickable(enabled = refreshEnabled, role = Role.Button, onClickLabel = refreshLabel, onClick = {
-                                AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_ACCOUNT_REFRESH)
-                                if (builtin != null) onRefresh(builtin.source)
-                                else if (pluginId != null) pluginViewModel.select(pluginId)
-                            })
-                            .then(if (rowEnabled && !refreshEnabled) Modifier.pointerInput(Unit) {
-                                detectTapGestures(onTap = {})
-                            } else Modifier)
-                        else Modifier
-                        SourceRow(
-                            title = account.nickname,
-                            sourceLabel = account.sourceName,
-                            modifier = Modifier
-                                .animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = rowPlacement)
-                                .then(if (index == 0) firstRow else Modifier),
-                            selected = selected,
-                            enabled = rowEnabled,
-                            testTag = "${tagPrefix}_$rowKey",
-                            reserveActionSpace = complete,
-                            confirmingLogout = confirmingLogout,
-                            logo = { MusicSourceAccountMark(account.selection, account.avatarUrl,
-                                Modifier.size(44.dp).then(avatarRefresh),
-                                contentDescription = refreshLabel.takeIf { complete },
-                                tint = SettingsReferenceGlassInk) },
-                            onClick = {
-                                if (confirmingLogout) armedLogout = null
-                                else if (builtin != null) selectBuiltin(builtin.source, CrashOperation.DRAWER_ACCOUNT_SWITCH)
-                                else if (pluginId != null) openPlugin(pluginId, select = true,
-                                    operation = CrashOperation.DRAWER_ACCOUNT_SWITCH) { currentSelectionFinished() }
-                            },
-                            actions = {
-                                if (complete && (builtin != null || plugin?.capabilities?.contains("signOut") == true)) {
-                                    SourceLogoutButton(account.sourceName, rowKey, rowEnabled, confirmingLogout,
-                                        onArm = { armedLogout = account.selection },
-                                        onConfirm = {
-                                            if (armedLogout == account.selection) {
-                                                armedLogout = null
-                                                movingLogout = account.selection
-                                                if (builtin != null) onLogout(builtin.source)
-                                                else if (pluginId != null) {
-                                                    openPlugin(pluginId, select = false, operation = CrashOperation.DRAWER_LOGOUT) {
-                                                        pluginViewModel.logoutSource(pluginId)
+                itemsIndexed(rows.items, key = { _, row -> row.key },
+                    contentType = { _, row -> if (row == SourceSwitcherRow.Divider) null else "source-account" }) { index, row ->
+                    val rowModifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = rowPlacement)
+                        .then(if (index == 0) firstRow else Modifier)
+                    when (row) {
+                        is SourceSwitcherRow.SignedIn -> {
+                            val builtin = row.builtin
+                            val plugin = row.plugin
+                            val pluginId = plugin?.manifest?.id
+                            val selected = state.selection == row.key
+                            val rowEnabled = enabled && (pluginId == null || !pluginPending(pluginId))
+                            val tagPrefix = if (complete) "source_select" else "source_quick"
+                            val rowKey = row.key.replace(':', '_')
+                            val confirmingLogout = complete && armedLogout == row.key
+                            val refreshLabel = "刷新${row.sourceName}账号"
+                            val refreshEnabled = rowEnabled && builtin?.loading != true
+                            val avatarRefresh = if (complete) Modifier
+                                .testTag("source_refresh_avatar_$rowKey")
+                                .clickable(enabled = refreshEnabled, role = Role.Button, onClickLabel = refreshLabel, onClick = {
+                                    if (builtin != null) onRefresh(builtin.source)
+                                    else if (pluginId != null) pluginViewModel.select(pluginId)
+                                })
+                                .then(if (rowEnabled && !refreshEnabled) Modifier.pointerInput(Unit) {
+                                    detectTapGestures(onTap = {})
+                                } else Modifier)
+                            else Modifier
+                            SourceRow(
+                                title = row.nickname,
+                                sourceLabel = row.sourceName,
+                                modifier = rowModifier,
+                                selected = selected,
+                                enabled = rowEnabled,
+                                testTag = "${tagPrefix}_$rowKey",
+                                reserveActionSpace = complete,
+                                confirmingLogout = confirmingLogout,
+                                logo = { MusicSourceAccountMark(row.key, row.avatarUrl,
+                                    Modifier.size(44.dp).then(avatarRefresh),
+                                    contentDescription = refreshLabel.takeIf { complete },
+                                    tint = SettingsReferenceGlassInk) },
+                                onClick = {
+                                    if (confirmingLogout) armedLogout = null
+                                    else if (builtin != null) selectBuiltin(builtin.source)
+                                    else if (pluginId != null) openPlugin(pluginId, select = true) { currentSelectionFinished() }
+                                },
+                                actions = {
+                                    if (complete && (builtin != null || plugin?.capabilities?.contains("signOut") == true)) {
+                                        SourceLogoutButton(row.sourceName, rowKey, rowEnabled, confirmingLogout,
+                                            onArm = { armedLogout = row.key },
+                                            onConfirm = {
+                                                if (armedLogout == row.key) {
+                                                    armedLogout = null
+                                                    movingLogout = row.key
+                                                    if (builtin != null) onLogout(builtin.source)
+                                                    else if (pluginId != null) {
+                                                        openPlugin(pluginId, select = false) { pluginViewModel.logoutSource(pluginId) }
                                                     }
                                                 }
-                                            }
-                                        },
-                                    )
-                                }
-                            },
-                        )
-                    }
-                }
-                sources.filter { it.protocolId == "navidrome" }.forEach { source ->
-                    item(key = "navidrome:${source.id}", contentType = "source-account") {
-                        SourceRow(title = source.name, subtitle = "Navidrome · Subsonic",
-                            selected = state.selection == "navidrome:${source.id}", enabled = enabled,
-                            testTag = "source_select_navidrome_${source.id}", reserveActionSpace = complete,
-                            logo = { MusicSourceMark("builtin:NAVIDROME", Modifier.size(44.dp)) },
+                                            },
+                                        )
+                                    }
+                                },
+                            )
+                        }
+                        is SourceSwitcherRow.Navidrome -> SourceRow(
+                            title = row.source.name,
+                            sourceLabel = "Navidrome · Subsonic",
+                            modifier = rowModifier,
+                            selected = state.selection == row.key,
+                            enabled = enabled && !busy,
+                            testTag = "source_select_navidrome_${row.source.id}",
+                            reserveActionSpace = complete,
+                            logo = { MusicSourceAccountMark("builtin:NAVIDROME", null, Modifier.size(44.dp), tint = SettingsReferenceGlassInk) },
                             onClick = {
                                 AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_SOURCE_SWITCH)
-                                viewModel.selectNavidrome(source.id)
+                                pluginViewModel.leaveSection()
+                                viewModel.selectNavidrome(row.source.id)
                                 currentSelectionFinished()
-                            })
-                    }
-                }
-                if (sources.none { it.protocolId == "navidrome" }) {
-                    item(key = "navidrome:add", contentType = "source-account") {
-                        SourceRow(title = "Navidrome", subtitle = "添加音乐数据源", selected = false,
-                            enabled = enabled, testTag = "source_add_navidrome", reserveActionSpace = complete,
-                            logo = { MusicSourceMark("builtin:NAVIDROME", Modifier.size(44.dp)) },
-                            onClick = onOpenMusicSources)
-                    }
-                }
-                if (complete) {
-                    item(key = "builtin:LOCAL", contentType = "source-account") {
-                        SourceRow(
-                            title = MusicSource.LOCAL.displayName,
-                            modifier = Modifier
-                                .animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = rowPlacement)
-                                .then(if (signedInRows.isEmpty()) firstRow else Modifier),
-                            selected = state.selection == "builtin:LOCAL",
-                            enabled = enabled,
-                            testTag = "source_select_builtin_LOCAL",
-                            reserveActionSpace = true,
-                            logo = { MusicSourceAccountMark("builtin:LOCAL", null,
-                                testTagPrefix = "source_local", tint = SettingsReferenceGlassInk) },
-                            onClick = { selectBuiltin(MusicSource.LOCAL) },
+                            },
                         )
-                    }
-                    if (signedOutAccounts.isNotEmpty() || otherPlugins.isNotEmpty()) {
-                        item(key = "source-separator") {
-                            HorizontalDivider(
-                                Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = rowPlacement)
-                                    .padding(horizontal = 18.dp).testTag("source_signed_in_separator"),
-                                color = SettingsReferenceGlassInk.copy(alpha = .12f))
-                        }
-                    }
-                    signedOutAccounts.forEach { account ->
-                        val selection = "builtin:${account.source.name}"
-                        item(key = selection, contentType = "source-account") {
+                        SourceSwitcherRow.Local -> localRow(rowModifier)
+                        SourceSwitcherRow.Divider -> HorizontalDivider(
+                            rowModifier.padding(horizontal = 18.dp).testTag("source_signed_in_separator"),
+                            color = SettingsReferenceGlassInk.copy(alpha = .12f))
+                        is SourceSwitcherRow.SignedOutBuiltin -> {
+                            val account = row.account
+                            val selection = row.key
                             SourceRow(
                                 title = account.source.displayName,
-                                modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = rowPlacement),
+                                modifier = rowModifier,
                                 subtitle = "内置音源 · 尚未登录",
                                 selected = state.selection == selection,
                                 enabled = enabled,
@@ -608,10 +571,9 @@ internal fun MusicSourceSwitcher(
                                 },
                             )
                         }
-                    }
-                    otherPlugins.forEach { plugin ->
-                        val id = plugin.manifest.id
-                        item(key = "plugin:$id", contentType = "source-account") {
+                        is SourceSwitcherRow.OtherPlugin -> {
+                            val plugin = row.plugin
+                            val id = plugin.manifest.id
                             val pending = pluginPending(id)
                             val status = when {
                                 pluginState.pluginId == id && pluginState.loginInProgress -> "正在登录"
@@ -621,13 +583,13 @@ internal fun MusicSourceSwitcher(
                             }
                             SourceRow(
                                 title = plugin.manifest.name,
-                                modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = rowPlacement),
+                                modifier = rowModifier,
                                 subtitle = "插件音源 · $status",
-                                selected = state.selection == "plugin:$id",
+                                selected = state.selection == row.key,
                                 enabled = enabled && !pending,
                                 testTag = "source_select_plugin_$id",
                                 reserveActionSpace = true,
-                                logo = { SourcePlatformArtwork("plugin:$id") },
+                                logo = { SourcePlatformArtwork(row.key) },
                                 onClick = { openPlugin(id, select = true) { currentSelectionFinished() } },
                                 actions = {
                                     if ("signIn" in plugin.capabilities) {
@@ -638,9 +600,17 @@ internal fun MusicSourceSwitcher(
                         }
                     }
                 }
-            }
+                if (complete && sources.none { it.protocolId == "navidrome" }) {
+                    item(key = "navidrome-add", contentType = "source-account") {
+                        SourceRow(title = "Navidrome", subtitle = "添加音乐数据源", selected = false,
+                            enabled = enabled && !busy, testTag = "source_add_navidrome",
+                            logo = { MusicSourceAccountMark("builtin:NAVIDROME", null, Modifier.size(44.dp), tint = SettingsReferenceGlassInk) },
+                            onClick = onOpenMusicSources)
+                    }
+                }
             }
         }
+        if (rows.pinnedLocal != null) localRow(if (rows.items.isEmpty()) firstRow else Modifier)
     }
 }
 
@@ -735,7 +705,7 @@ private fun SourceLogoutButton(
                 enabled = enabled && confirming, ink = MaterialTheme.colorScheme.error, onClick = onConfirm)
         } else {
             GlassIconButton(onClick = onArm, enabled = enabled && !confirming,
-                modifier = Modifier.size(44.dp).testTag("source_logout_$rowKey"),
+                modifier = Modifier.size(SourceLogoutButtonSize).testTag("source_logout_$rowKey"),
                 trackSource = false, elasticTap = true) {
                 Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "退出${sourceLabel}账号",
                     tint = if (enabled) SettingsReferenceGlassInk else SettingsReferenceGlassSecondaryInk,
@@ -772,6 +742,7 @@ private fun SourceRow(
     enabled: Boolean,
     testTag: String,
     reserveActionSpace: Boolean = false,
+    checkInActionSlot: Boolean = false,
     confirmingLogout: Boolean = false,
     logo: @Composable () -> Unit,
     onClick: () -> Unit,
@@ -804,22 +775,29 @@ private fun SourceRow(
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
-        if (selected || reserveActionSpace) {
+        if (!checkInActionSlot && (selected || reserveActionSpace)) {
             Box(Modifier.width(24.dp), contentAlignment = Alignment.CenterEnd) {
-                if (selected) Icon(Icons.Filled.Check, contentDescription = "当前音源",
-                    tint = SettingsReferenceGlassInk, modifier = Modifier.size(18.dp))
+                if (selected) SourceSelectionCheck(Modifier.size(SourceCheckSize))
             }
         }
-        if (reserveActionSpace) {
+        if (reserveActionSpace || (checkInActionSlot && selected)) {
             Row(
                 Modifier.width(actionWidth).testTag("${testTag}_actions"),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                actions()
+                if (checkInActionSlot && selected) {
+                    SourceSelectionCheck(Modifier.size(SourceLogoutButtonSize)
+                        .padding((SourceLogoutButtonSize - SourceCheckSize) / 2))
+                } else actions()
             }
         }
     }
+}
+
+@Composable
+private fun SourceSelectionCheck(modifier: Modifier) {
+    Icon(Icons.Filled.Check, contentDescription = "当前音源", tint = SettingsReferenceGlassInk, modifier = modifier)
 }
 
 @Composable

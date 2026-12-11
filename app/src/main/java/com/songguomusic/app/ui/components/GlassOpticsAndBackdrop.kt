@@ -120,14 +120,10 @@ internal class DemoGlassCommands {
     var recordingCount = 0
         private set
 
-    fun canReplay(layer: GraphicsLayer, size: IntSize, padding: Int, opticalRasterScale: Float): Boolean =
-        source === layer && sourceSize == layer.size && buffer == size && inset == padding &&
-            rasterScale == opticalRasterScale
-
     fun needsRecording(layer: GraphicsLayer, size: IntSize, padding: Int, mapping: MenuBackdropAffine,
         outsideColor: Color = Color.Unspecified, opticalRasterScale: Float = 1f): Boolean =
-        !canReplay(layer, size, padding, opticalRasterScale) ||
-            !mapping.visuallyMatches(affine) || marginColor != outsideColor
+        source !== layer || sourceSize != layer.size || buffer != size || inset != padding ||
+            !mapping.visuallyMatches(affine) || marginColor != outsideColor || rasterScale != opticalRasterScale
 
     fun recorded(layer: GraphicsLayer, size: IntSize, padding: Int, mapping: MenuBackdropAffine,
         outsideColor: Color = Color.Unspecified, opticalRasterScale: Float = 1f) {
@@ -750,10 +746,6 @@ internal fun ReferenceButtonCardBackground(
     restingBackdrop: CoverBackdrop? = null,
     standaloneMenuProgress: (() -> Float)? = null,
 ) {
-    if (LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC) {
-        Box(modifier.staticFrostedGlass(shape))
-        return
-    }
     if (Build.VERSION.SDK_INT < 31) {
         PlaybackGlassBackground(shape, modifier)
         return

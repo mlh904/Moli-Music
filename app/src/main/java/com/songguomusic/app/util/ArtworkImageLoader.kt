@@ -57,8 +57,6 @@ internal fun createArtworkImageLoader(
     val importer = LegacyArtworkCacheImporter(legacyCacheDirectory) { loader.diskCache }
     val memoryKeys = KnownMemoryKeyIndex()
     loader = ImageLoader.Builder(context)
-        .fetcherCoroutineContext(Dispatchers.IO)
-        .decoderCoroutineContext(Dispatchers.Default)
         .memoryCache {
             MemoryCache.Builder()
                 .maxSizePercent(context, 0.25)
@@ -71,7 +69,6 @@ internal fun createArtworkImageLoader(
         .addLastModifiedToFileCacheKey(true)
         .maxBitmapSize(Size(2560, 2560))
         .components {
-            add(PagerArtworkInterceptor())
             add(ArtworkRequestInterceptor({ loader }, importer, memoryKeys))
             add(LegacyArtworkCacheInterceptor(importer, memoryKeys))
             add(ArtworkNetworkFetcherFactory(context, client))
@@ -83,75 +80,13 @@ internal fun createArtworkImageLoader(
 
 /** Preserve the old singleton disk ownership, but never open v2's directory as v3. */
 private object SongArtworkDiskCache {
-    private var instance: AdjustableArtworkDiskCache? = null
-    private var capacityMb = 1024
+    private var instance: DiskCache? = null
 
-    @Synchronized fun get(context: Context): DiskCache = instance ?: AdjustableArtworkDiskCache(
-        File(context.cacheDir, "coil3_disk_cache").toOkioPath(), capacityMb,
-    ).also { instance = it }
-
-    @Synchronized fun configure(context: Context, valueMb: Int) {
-        capacityMb = valueMb.coerceIn(512, 4096)
-        instance?.configure(capacityMb)
-    }
-
-    @Synchronized fun clear() { instance?.clear() }
-}
-
-/** Stable Coil-facing object whose bounded LRU delegate can be resized without rebuilding Coil. */
-internal class AdjustableArtworkDiskCache(
-    private val cacheDirectory: okio.Path,
-    initialCapacityMb: Int,
-) : DiskCache {
-    @Volatile private var capacityMb = initialCapacityMb
-    @Volatile private var delegate: DiskCache = build(initialCapacityMb)
-
-    private fun build(valueMb: Int): DiskCache = DiskCache.Builder()
-        .directory(cacheDirectory)
-        .maxSizeBytes(valueMb.toLong() * 1024L * 1024L)
+    @Synchronized fun get(context: Context): DiskCache = instance ?: DiskCache.Builder()
+        .directory(File(context.cacheDir, "coil3_disk_cache").toOkioPath())
         .cleanupCoroutineContext(Dispatchers.IO)
         .build()
-
-    @Synchronized fun configure(valueMb: Int) {
-        val normalized = valueMb.coerceIn(512, 4096)
-        if (capacityMb == normalized) return
-        val old = delegate
-        old.shutdown()
-        delegate = build(normalized)
-        capacityMb = normalized
-    }
-
-    override val size: Long get() = delegate.size
-    override val maxSize: Long get() = delegate.maxSize
-    override val directory: okio.Path get() = delegate.directory
-    override val fileSystem: okio.FileSystem get() = delegate.fileSystem
-    override fun openSnapshot(key: String) = delegate.openSnapshot(key)
-    override fun openEditor(key: String) = delegate.openEditor(key)
-    override fun remove(key: String) = delegate.remove(key)
-    @Synchronized override fun clear() {
-        // Reopen a clean journal: retained Coil loaders continue using this stable wrapper.
-        delegate.clear()
-        delegate.shutdown()
-        delegate = build(capacityMb)
-    }
-    override fun shutdown() = delegate.shutdown()
-}
-
-fun configureArtworkLoading(context: Context, capacityMb: Int, maxConcurrentRequests: Int) {
-    SongArtworkDiskCache.configure(context.applicationContext, capacityMb)
-    ArtworkRequestConcurrency.configure(maxConcurrentRequests)
-}
-
-data class ArtworkCacheStats(val count: Int, val bytes: Long)
-fun artworkCacheStats(context: Context): ArtworkCacheStats {
-    val files = File(context.cacheDir, "coil3_disk_cache").walkTopDown().filter { it.isFile }.toList()
-    val entries = files.filter { it.name.endsWith(".1") }
-    return ArtworkCacheStats(entries.size, entries.sumOf { it.length() })
-}
-fun clearArtworkCache(context: Context) {
-    coil3.SingletonImageLoader.get(context).memoryCache?.clear()
-    SongArtworkDiskCache.get(context).clear()
-    File(context.cacheDir, "image_cache").deleteRecursively()
+        .also { instance = it }
 }
 
 /** Coil 2 rejected failed responses before writing them to disk. */

@@ -41,6 +41,7 @@ import com.songguomusic.app.ui.motion.LocalSongMotion
 import kotlin.math.sin
 import kotlin.random.Random
 
+private const val IMMERSIVE_ENTRY_FRAME_INTERVAL_MS = 28L
 
 /** Draw-only moonlight and staggered stars. No image decoding, GPU surface or whole-page frame updates. */
 @Composable
@@ -66,6 +67,7 @@ internal fun ImmersiveEntryCard(color: Color, active: Boolean, onClick: () -> Un
         if (active && resumed && visible && motion && windowFocused) {
             var last = withFrameNanos { it }
             while (true) {
+                delay(IMMERSIVE_ENTRY_FRAME_INTERVAL_MS)
                 withFrameNanos { now ->
                     val elapsed = now - last
                     if (elapsed > 0L) {

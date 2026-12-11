@@ -3,18 +3,6 @@ package com.songguomusic.app.ui.screens.library
 import com.songguomusic.app.data.model.Album
 import com.songguomusic.app.data.model.Artist
 import com.songguomusic.app.data.model.Song
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
-
-/** Keep MediaStore aggregation off Main, without clearing the held display during refresh. */
-internal fun Flow<List<Song>?>.projectLocalLibraryAlbums(): Flow<List<Album>> =
-    map { localLibraryAlbums(it.orEmpty()) }.flowOn(Dispatchers.Default)
-
-internal fun Flow<List<Song>?>.projectLocalLibraryArtists(): Flow<List<Artist>> =
-    map { localLibraryArtists(it.orEmpty()) }.flowOn(Dispatchers.Default)
-
 // These are the original library's grouping, first-row metadata and stable sorting rules.
 internal fun localLibraryAlbums(songs: List<Song>): List<Album> =
     songs.groupBy { it.albumId }
@@ -39,6 +27,45 @@ internal fun localAlbumSongs(songs: List<Song>, albumId: Long): List<Song> =
 internal fun localArtistSongs(songs: List<Song>, artist: String): List<Song> =
     songs.filter { it.displayArtist == artist }.sortedBy { it.title }
 
-internal fun localLibraryVisibleSongs(
-    songs: List<Song>, favoriteIds: Set<Long>, favoritesOnly: Boolean,
-): List<Song> = if (favoritesOnly) songs.filter { it.id in favoriteIds } else songs
+internal data class LocalLibraryContent(
+    val songs: List<Song>,
+    val album: com.songguomusic.app.data.model.CatalogAlbum? = null,
+    val artist: com.songguomusic.app.data.model.CatalogArtist? = null,
+)
+
+internal fun isLocalAlbumKey(key: String?) = key?.startsWith("album:LOCAL:") == true
+
+internal fun localCatalogAlbums(songs: List<Song>) = localLibraryAlbums(songs).map { album ->
+    com.songguomusic.app.data.model.CatalogAlbum(
+        source = com.songguomusic.app.data.model.MusicSource.LOCAL, id = album.albumId.toString(),
+        name = album.name, artistName = album.artist, songCount = album.songCount,
+        artworkUrl = songs.firstOrNull { it.albumId == album.albumId }?.let {
+            it.remoteArtworkUrl ?: "content://media/external/audio/albumart/${it.albumId}"
+        },
+    )
+}
+
+internal fun localCatalogArtists(songs: List<Song>) = localLibraryArtists(songs).map { artist ->
+    val tracks = localArtistSongs(songs, artist.name)
+    com.songguomusic.app.data.model.CatalogArtist(
+        source = com.songguomusic.app.data.model.MusicSource.LOCAL, id = artist.name,
+        name = artist.name, songCount = artist.songCount, albumCount = tracks.map { it.albumId }.distinct().size,
+        artworkUrl = tracks.firstOrNull()?.let {
+            it.remoteArtworkUrl ?: "content://media/external/audio/albumart/${it.albumId}"
+        },
+    )
+}
+
+internal fun localLibraryContent(songs: List<Song>, catalogKey: String?): LocalLibraryContent = when {
+    catalogKey == null -> LocalLibraryContent(songs)
+    isLocalAlbumKey(catalogKey) -> {
+        val id = catalogKey.removePrefix("album:LOCAL:")
+        LocalLibraryContent(id.toLongOrNull()?.let { localAlbumSongs(songs, it) }.orEmpty(),
+            album = localCatalogAlbums(songs).firstOrNull { it.id == id })
+    }
+    catalogKey.startsWith("artist:LOCAL:") -> {
+        val id = catalogKey.removePrefix("artist:LOCAL:")
+        LocalLibraryContent(localArtistSongs(songs, id), artist = localCatalogArtists(songs).firstOrNull { it.id == id })
+    }
+    else -> LocalLibraryContent(emptyList())
+}

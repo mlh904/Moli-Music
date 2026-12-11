@@ -60,4 +60,5 @@
     <!-- 播放页 -->
     <string name="queue_title">播放列表</string>
     <string name="playing_from">播放自</string>
+    <string name="favorite_unknown">收藏状态未知，点按核对</string>
 </resources>

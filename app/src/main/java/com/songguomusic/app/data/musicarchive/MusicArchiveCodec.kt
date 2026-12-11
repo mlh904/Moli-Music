@@ -45,9 +45,10 @@ object MusicArchiveCodec {
         when (kind) {
             "ONLINE", "FALLBACK" -> {
                 val remaining = track.trackKey.substringAfter(':')
-                val source = if (remaining.startsWith("PLUGIN:")) {
-                    "PLUGIN:${remaining.removePrefix("PLUGIN:").substringBefore(':')}"
-                } else remaining.substringBefore(':')
+                val family = remaining.substringBefore(':')
+                val source = if (family in setOf("PLUGIN", "NAVIDROME")) {
+                    "$family:${remaining.substringAfter(':').substringBefore(':')}"
+                } else family
                 require(isOnlineListeningSource(source) && remaining.removePrefix("$source:").isNotBlank() &&
                     remaining.startsWith("$source:")) { "歌曲原来源不完整" }
                 require(track.accountScopeKey == "GUEST:$source" || track.accountScopeKey == "UNRESOLVED:$source" ||

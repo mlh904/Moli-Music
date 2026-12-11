@@ -196,4 +196,5 @@ class ListeningHistoryReplay @Inject constructor(
     private fun missingLocal() = HistoryResourceResolution(message = "找不到原本地音频文件，请确认文件仍在这台设备上", failure = HistoryResourceFailure.MISSING_LOCAL)
 }
 
-private fun ListeningHistoryEntry.toReplayTrack() = HistoryReplayTrack(eventId, snapshot.context.trackIdentity, metadata, snapshot.durationForRuleMs)
+private fun ListeningHistoryEntry.toReplayTrack() = HistoryReplayTrack(eventId, snapshot.context.trackIdentity,
+    metadata, snapshot.durationForRuleMs, snapshot.context.accountScope)

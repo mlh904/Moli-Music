@@ -12,7 +12,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Shape
@@ -34,17 +33,10 @@ import com.songguomusic.app.ui.components.CoverBackdrop
 import com.songguomusic.app.ui.components.GlassGeometryObservation
 import com.songguomusic.app.ui.components.observeGlassGeometry
 import com.songguomusic.app.ui.components.LocalGlassTransformObserver
-import com.songguomusic.app.ui.components.LocalLiquidGlassMaterialMode
-import com.songguomusic.app.ui.components.PersonalizationGlassAppearance
-import com.songguomusic.app.ui.components.PlayerMenuMaterialMode
-import com.songguomusic.app.ui.components.frostedGlass
 import com.songguomusic.app.ui.components.MenuBackdropAffine
 import com.songguomusic.app.ui.components.MenuBackdropBasis
 import com.songguomusic.app.ui.components.MenuBackdropMappingCache
-import com.songguomusic.app.ui.components.RetainedGlassMapping
 import com.songguomusic.app.ui.components.rememberDemoExternalDrawSignal
-import com.songguomusic.app.ui.motion.LocalPagerVisualWorkAllowed
-import java.util.WeakHashMap
 
 internal enum class SongChromeQuality { Balanced, High, Efficient }
 
@@ -67,9 +59,8 @@ private class ChromeMappedSource(
     private val observeTransform: (() -> Unit)?,
     private val clock: ChromeSceneClock?,
     private val sceneRevision: State<Long>?,
-    private val sourceUpdatesAllowed: () -> Boolean,
-    private val archiveRimSampling: () -> RootArchiveSelectedRim? = { null },
-    private val reuseReadyMapping: () -> Boolean = { false },
+    private val archiveRimSampling: RootArchiveSelectedRim? = null,
+    reuseReadyMapping: Boolean = false,
 ) : Backdrop, ChromeReadySource {
     /** Lives only inside one synchronous eligibility check and drawContent call. */
     private class DrawMapping {
@@ -85,15 +76,12 @@ private class ChromeMappedSource(
         var consumerSize = IntSize.Zero
     }
 
-    // Eligibility changes while this same source travels. Keep its identity and retained
-    // maps; the switch controls only the synchronous ready-check/draw arithmetic cache.
-    private val drawMapping = DrawMapping()
+    private val drawMapping = if (reuseReadyMapping) DrawMapping() else null
     private val mapping = MenuBackdropMappingCache()
-    private val retainedMappings = WeakHashMap<LayoutCoordinates, RetainedGlassMapping>()
     private val consumerSources = mutableMapOf<ArchiveRimConsumer, Backdrop>()
 
     fun forArchiveRimConsumer(role: ArchiveRimConsumer): Backdrop =
-        consumerSources.getOrPut(role) {
+        if (archiveRimSampling == null) this else consumerSources.getOrPut(role) {
             object : Backdrop, ChromeReadySource {
                 override val isCoordinatesDependent: Boolean = true
                 override fun isReady(coordinates: LayoutCoordinates?): Boolean = this@ChromeMappedSource.isReady(coordinates)
@@ -111,7 +99,7 @@ private class ChromeMappedSource(
     override fun isReady(coordinates: LayoutCoordinates?): Boolean = readyMapping(coordinates) != null
 
     override fun drawWhenReady(coordinates: LayoutCoordinates?, draw: () -> Unit) {
-        val prepared = drawMapping.takeIf { reuseReadyMapping() }
+        val prepared = drawMapping
         if (prepared == null || prepared.affine != null) {
             if (isReady(coordinates)) draw()
             return
@@ -136,15 +124,15 @@ private class ChromeMappedSource(
         val revision = sceneRevision?.value
         val record = source.contentSignal
         val geometry = source.geometrySignal
-        if (record <= 0 || source.layer.isReleased) return null
+        if (record <= 0 || geometry == null || source.layer.isReleased) return null
         val buffer = source.layer.size
         if (buffer.width <= 0 || buffer.height <= 0) return null
 
         val producer = source.coordinates
         val prepared = drawMapping
-        val preparedAffine = if (sample) prepared.affine else null
+        val preparedAffine = if (sample) prepared?.affine else null
         if (preparedAffine != null && producer != null && producer.isAttached &&
-            coordinates != null && coordinates.isAttached &&
+            coordinates != null && coordinates.isAttached && prepared != null &&
             prepared.producer === producer && prepared.consumer === coordinates &&
             prepared.record == record && prepared.externalDraw == externalDraw && prepared.revision == revision &&
             prepared.geometry == geometry && prepared.buffer == buffer &&
@@ -152,23 +140,17 @@ private class ChromeMappedSource(
             return preparedAffine
         }
 
-        val consumer = coordinates ?: return null
-        val consumerSize = runCatching { consumer.size }.getOrNull() ?: return null
-        val affine = retainedMappings.getOrPut(consumer) { RetainedGlassMapping() }.resolve(
-            source.layer, buffer, consumerSize, sourceUpdatesAllowed(), preferRetained = false,
-        ) {
-            if (geometry != null) mapping.read(producer, consumer, 0f) else null
-        }
-        if (prepare && affine != null && producer?.isAttached == true && consumer.isAttached) {
+        val affine = mapping.read(producer, coordinates, 0f)
+        if (prepare && affine != null && prepared != null && producer != null && coordinates != null) {
             prepared.producer = producer
-            prepared.consumer = consumer
+            prepared.consumer = coordinates
             prepared.record = record
             prepared.externalDraw = externalDraw
             prepared.revision = revision
             prepared.geometry = geometry
             prepared.buffer = buffer
             prepared.producerSize = producer.size
-            prepared.consumerSize = consumerSize
+            prepared.consumerSize = coordinates.size
             prepared.affine = affine
         }
         return affine
@@ -177,15 +159,14 @@ private class ChromeMappedSource(
         layerBlock: (GraphicsLayerScope.() -> Unit)?) = drawMapped(density, coordinates, null)
 
     private fun DrawScope.drawMapped(density: Density, coordinates: LayoutCoordinates?, role: ArchiveRimConsumer?) {
-        val archiveSampling = archiveRimSampling()
         val affine = readyMapping(coordinates, sample = true)
         if (affine == null) {
-            archiveSampling?.noteGlassSample(role, coordinates, Rect.Zero)
+            archiveRimSampling?.noteGlassSample(role, coordinates, Rect.Zero)
             return
         }
         val record = source.contentSignal
         val motion = sceneRevision?.value ?: 0L
-        if (sourceUpdatesAllowed() && (seenRecord != record || seenMotion != motion)) {
+        if (seenRecord != record || seenMotion != motion) {
             seenRecord = record
             seenMotion = motion
             clock?.notifyContentChanged()
@@ -204,12 +185,12 @@ private class ChromeMappedSource(
             val apron = kotlin.math.ceil(padding)
             val right = kotlin.math.ceil(extent.width + apron)
             val bottom = kotlin.math.ceil(extent.height + apron)
-            archiveSampling?.noteGlassSample(role, coordinates, Rect(-apron, -apron, right, bottom))
+            archiveRimSampling?.noteGlassSample(role, coordinates, Rect(-apron, -apron, right, bottom))
             clipRect(-apron, -apron, right, bottom) {
                 withTransform({ transform(affine.cachedMatrix()) }) { drawLayer(source.layer) }
             }
         } else {
-            archiveSampling?.noteGlassSample(role, coordinates,
+            archiveRimSampling?.noteGlassSample(role, coordinates,
                 Rect(Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY))
             // Keep pre-recovery for the other consumers, including appearance sampling.
             clipRect(0f, 0f, 0f, 0f) { drawLayer(source.layer) }
@@ -284,8 +265,6 @@ private class ChromeMaterialEnvironment(
     val appearancePolicy: ChromeAppearancePolicy,
 )
 private val LocalChromeMaterial = staticCompositionLocalOf<ChromeMaterialEnvironment?> { null }
-/** 毛玻璃模式下 chrome 直接取样的原始背景源（不经过折射映射层）。 */
-private val LocalChromeFrostedSource = staticCompositionLocalOf<CoverBackdrop?> { null }
 internal val LocalSongChromeDark = compositionLocalOf { true }
 
 /** Navigation's replica and lens reuse the exact same live source and appearance as its shell. */
@@ -300,9 +279,8 @@ internal data class SongChromeNavigationMaterial(
 @Composable
 internal fun rememberSongChromeNavigationMaterial(): SongChromeNavigationMaterial? {
     val environment = LocalChromeMaterial.current
-    val frosted = LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC
-    return remember(environment, frosted) {
-        if (Build.VERSION.SDK_INT < 31 || frosted) null else environment?.source?.let { source ->
+    return remember(environment) {
+        if (Build.VERSION.SDK_INT < 31) null else environment?.source?.let { source ->
             SongChromeNavigationMaterial(source, environment.quality, environment.dark,
                 environment.reducedMotion, environment.appearancePolicy)
         }
@@ -320,18 +298,14 @@ internal fun ProvideSongChromePlaybackMaterial(
     backdropHandoff: ChromeBackdropHandoff? = null,
     archiveRimSampling: RootArchiveSelectedRim? = null,
     reuseReadyMapping: Boolean = false,
-    sourceUpdatesAllowed: (() -> Boolean)? = null,
     content: @Composable () -> Unit,
 ) {
-    // 毛玻璃模式下底栏/播放栏不做折射与 GPU 历史分析：整个 chrome 只走 frostedGlass。
-    val frosted = LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC
-    val visualUpdatesAllowed = sourceUpdatesAllowed ?: LocalPagerVisualWorkAllowed.current
     val inheritedClock = LocalChromeSceneClock.current
     // SONG retains explicit SongText/SoftLiquid colors. Independently switching only
     // their material's light/dark polarity made a grey coat appear during transitions.
     // Fixed foreground uses live optics with one appearance; real adaptive-ink callers
     // may opt in to the retained shared analysis implementation.
-    val adaptive = !frosted && appearancePolicy == ChromeAppearancePolicy.AdaptiveChrome
+    val adaptive = appearancePolicy == ChromeAppearancePolicy.AdaptiveChrome
     val ownedClock = remember(adaptive, inheritedClock) { if (adaptive && inheritedClock == null) ChromeSceneClock() else null }
     val clock = if (adaptive) inheritedClock ?: ownedClock else null
     DisposableEffect(ownedClock) { onDispose { ownedClock?.close() } }
@@ -341,7 +315,7 @@ internal fun ProvideSongChromePlaybackMaterial(
             while (clock.needsSettleFrames) withFrameNanos { clock.advanceFrame(it, false) }
         }
     }
-    val external = rememberDemoExternalDrawSignal(if (frosted) null else source)
+    val external = rememberDemoExternalDrawSignal(source)
     val observer = LocalGlassTransformObserver.current
     val sceneRevision = LocalChromeSceneRevision.current
     val inheritedSampling = LocalArchiveChromeSampling.current
@@ -354,20 +328,14 @@ internal fun ProvideSongChromePlaybackMaterial(
         }
     }
     val canReuseMapping = reuseReadyMapping && !adaptive && backdropHandoff == null && archiveSampling == null
-    val currentReuseMapping = rememberUpdatedState(canReuseMapping)
-    val currentArchiveSampling = rememberUpdatedState(archiveSampling?.observation)
-    val currentVisualUpdatesAllowed = rememberUpdatedState(visualUpdatesAllowed)
-    val primary = remember(source, external, observer, clock, sceneRevision, frosted) {
-        if (frosted) null
-        else source?.let { ChromeMappedSource(it, external, observer, clock, sceneRevision,
-            { currentVisualUpdatesAllowed.value() }, { currentArchiveSampling.value }, { currentReuseMapping.value }) }
+    val primary = remember(source, external, observer, clock, sceneRevision, archiveSampling, canReuseMapping) {
+        source?.let { ChromeMappedSource(it, external, observer, clock, sceneRevision, archiveSampling?.observation, canReuseMapping) }
     }
     val handoff = backdropHandoff?.takeUnless { it.resting === source }
     val mapped = if (primary != null && handoff != null) {
         val restingSignal = rememberDemoExternalDrawSignal(handoff.resting)
         remember(primary, handoff, restingSignal, observer, clock, sceneRevision) {
-            ChromeMixedBackdrop(ChromeMappedSource(handoff.resting, restingSignal, observer, clock, sceneRevision,
-                { currentVisualUpdatesAllowed.value() }),
+            ChromeMixedBackdrop(ChromeMappedSource(handoff.resting, restingSignal, observer, clock, sceneRevision),
                 primary, handoff.expandedWeight)
         }
     } else primary
@@ -379,9 +347,7 @@ internal fun ProvideSongChromePlaybackMaterial(
         ChromeMaterialEnvironment(mapped, quality, dark, reducedMotion, appearancePolicy)
     }
     CompositionLocalProvider(LocalChromeSceneClock provides clock, LocalChromeMaterial provides environment,
-        LocalPagerVisualWorkAllowed provides visualUpdatesAllowed,
         LocalArchiveChromeSampling provides archiveSampling, LocalSongChromeDark provides dark,
-        LocalChromeFrostedSource provides if (frosted) source else null,
         content = content)
 }
 
@@ -400,17 +366,9 @@ internal fun Modifier.songChromePlaybackMaterial(
     refractionScale: Float = 1f,
     refractionScaleAtPose: (() -> Float)? = null,
     archiveConsumer: ArchiveRimConsumer? = null,
-    frostedDarkInk: Boolean? = null,
-    glassDark: Boolean? = null,
-    efficientFill: Color? = null,
 ): Modifier = composed {
     val environment = LocalChromeMaterial.current
     val source = environment?.source
-    if (LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC) {
-        // 毛玻璃：底栏/播放栏与卡片一样是半透明磨砂，不做折射。
-        return@composed Modifier.frostedGlass(shape, LocalChromeFrostedSource.current,
-            darkInk = frostedDarkInk, retainPageMapping = false)
-    }
     if (Build.VERSION.SDK_INT < 31 || environment == null || source == null) return@composed this
     val appearance = if (environment.appearancePolicy == ChromeAppearancePolicy.AdaptiveChrome)
         rememberChromeAppearance(source, environment.quality, environment.dark, policy = environment.appearancePolicy)
@@ -430,7 +388,7 @@ internal fun Modifier.songChromePlaybackMaterial(
             }
         }
         .then(if (appearance != null) Modifier.chromeAppearance(appearance) else Modifier)
-        .chromeReferenceGlass(source.forArchiveRimConsumer(archiveConsumer), environment.quality, glassDark ?: environment.dark,
+        .chromeReferenceGlass(source.forArchiveRimConsumer(archiveConsumer), environment.quality, environment.dark,
             if (opticalSize == null) corners else RoundedCornerShape(0.dp),
             ChromeMaterialRole.Playback, thickness = thickness, adaptiveAppearance = appearance,
             morphProgress = morphProgress,
@@ -441,8 +399,6 @@ internal fun Modifier.songChromePlaybackMaterial(
             detailDiffusionProgress = detailDiffusionProgress,
             refractionScale = refractionScale,
             refractionScaleAtPose = refractionScaleAtPose,
-            surfaceOpacityScale = PersonalizationGlassAppearance.opacityScale(LocalLiquidGlassMaterialMode.current),
-            efficientFill = efficientFill,
             appearancePolicy = environment.appearancePolicy,
             // The retained, user-selected foreground does not follow adaptive ink.
             // Keep chromatic transmission; do not impose a broad grey contrast coat.

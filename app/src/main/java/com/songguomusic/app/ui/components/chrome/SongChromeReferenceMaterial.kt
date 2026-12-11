@@ -124,8 +124,6 @@ internal fun Modifier.chromeReferenceGlass(
     detailDiffusionProgress: (() -> Float)? = null,
     refractionScale: Float = 1f,
     refractionScaleAtPose: (() -> Float)? = null,
-    surfaceOpacityScale: Float = 1f,
-    efficientFill: Color? = null,
 ): Modifier {
     val materialShape = {
         accountFusion?.invoke()?.let { AccountCardMaterialShape(it, opticalOffset?.invoke() ?: Offset.Zero) }
@@ -133,7 +131,7 @@ internal fun Modifier.chromeReferenceGlass(
             ?: surfaceShape ?: shape
     }
     if (quality == SongChromeQuality.Efficient) {
-        val fill = efficientFill ?: if (dark) Color(0xFF282828) else Color(0xFFF4F4F4)
+        val fill = if (dark) Color(0xFF282828) else Color(0xFFF4F4F4)
         return if (fusion == null && accountFusion == null) background(fill, surfaceShape ?: shape) else graphicsLayer {
             this.shape = materialShape()
             clip = true
@@ -270,8 +268,8 @@ internal fun Modifier.chromeReferenceGlass(
                     val bulgeVal = (morph?.let(::chromePopoverOpticalBulge) ?: 0f) * travelRefraction
                     val dispersionVal = if (high) 0.075f * travelRefraction else 0f
                     val fixedAppearance = appearancePolicy == ChromeAppearancePolicy.FixedAppearance
-                    val washLight = optics.lightWash * weight * surfaceOpacityScale
-                    val washDark = optics.darkWash * weight * surfaceOpacityScale
+                    val washLight = optics.lightWash * weight
+                    val washDark = optics.darkWash * weight
                     val adaptationVal = (if (role == ChromeMaterialRole.Lens) 0.02f else 0.06f) * weight
                     val protectFg = role != ChromeMaterialRole.Lens && protectForeground
                     val commonState = adaptiveAppearance?.stateShaderSnapshot
@@ -452,15 +450,14 @@ internal fun Modifier.chromeReferenceGlass(
             RenderPipelineDiagnostics.mark(diagnosticDraw, size.width.toInt(), size.height.toInt())
             val weight = thickness().coerceIn(0f, 1.8f)
             if (!supportsOptics) {
-                val alpha = ((if (dark) 0.10f else 0.075f) * weight).coerceAtMost(0.16f) * surfaceOpacityScale
+                val alpha = ((if (dark) 0.10f else 0.075f) * weight).coerceAtMost(0.16f)
                 drawRect((if (dark) Color(0xFF171717) else Color.White).copy(alpha = alpha))
             }
             // Keep the same quiet surface density for all outer controls.
             // The selected body's explicit tint is applied afterwards, below
             // its separately recorded sharp symbols.
             if (role != ChromeMaterialRole.Lens && weight > 0f) {
-                drawRect(if (dark) Color.White.copy(alpha = .010f * surfaceOpacityScale)
-                    else Color.Black.copy(alpha = .035f * surfaceOpacityScale))
+                drawRect(if (dark) Color.White.copy(alpha = .010f) else Color.Black.copy(alpha = .035f))
             }
             val tint = surfaceTint()
             if (tint.alpha > 0f) drawRect(tint)

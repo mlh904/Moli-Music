@@ -2,6 +2,7 @@ package com.songguomusic.app.data.listening
 
 import com.songguomusic.app.player.listening.*
 import java.net.URI
+import java.net.URLDecoder
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -37,11 +38,14 @@ object ListeningRecordCodec {
         val cover = value.coverUri?.takeIf { text ->
             if (text.length > 8192) false else runCatching {
                 val uri = URI(text)
+                val subsonicCover = uri.path?.substringAfterLast('/') in setOf("getCoverArt", "getCoverArt.view")
                 uri.scheme in setOf("https", "http", "content") && uri.userInfo == null &&
                     uri.rawQuery.orEmpty().split('&').none { part ->
-                        part.substringBefore('=').lowercase().let { key ->
+                        URLDecoder.decode(part.substringBefore('='), Charsets.UTF_8.name())
+                            .lowercase(java.util.Locale.ROOT).let { key ->
                             key.contains("token") || key.contains("cookie") || key.contains("signature") ||
-                                key in setOf("auth", "authorization", "password", "secret", "key", "credential")
+                                key in setOf("auth", "authorization", "password", "secret", "key", "credential") ||
+                                (subsonicCover && key in setOf("u", "t", "s", "p"))
                         }
                     }
             }.getOrDefault(false)
@@ -133,11 +137,12 @@ object ListeningRecordCodec {
 }
 
 private val ONLINE_LISTENING_SOURCES = setOf("NETEASE", "QQ", "KUGOU", "QISHUI", "SPOTIFY")
-private val PLUGIN_SOURCE_ID_REGEX = Regex("[A-Za-z0-9._-]{1,128}")
+private val INSTANCE_SOURCE_ID_REGEX = Regex("[A-Za-z0-9._-]{1,128}")
 
 internal fun isOnlineListeningSource(source: String): Boolean =
     source in ONLINE_LISTENING_SOURCES ||
-        (source.startsWith("PLUGIN:") && PLUGIN_SOURCE_ID_REGEX.matches(source.removePrefix("PLUGIN:")))
+        (source.substringBefore(':') in setOf("PLUGIN", "NAVIDROME") &&
+            source.contains(':') && INSTANCE_SOURCE_ID_REGEX.matches(source.substringAfter(':')))
 
 
 @Serializable

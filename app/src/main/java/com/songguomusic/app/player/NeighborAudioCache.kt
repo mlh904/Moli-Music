@@ -58,20 +58,9 @@ private object NeighborAudioDiskCache {
         instance
     }.getOrNull()
 
-    @Synchronized fun clear(context: Context) {
-        // Keep the live cache usable by playback sources; do not release/delete underneath them.
-        get(context)?.let { live -> live.keys.toList().forEach(live::removeResource) }
-    }
 }
 
 internal fun configureAudioCache(context: Context, maxBytes: Long) { NeighborAudioDiskCache.get(context, maxBytes) }
-
-data class AudioCacheStats(val bytes: Long)
-internal fun audioCacheStats(context: Context): AudioCacheStats = AudioCacheStats(
-    NeighborAudioDiskCache.get(context)?.cacheSpace ?: 0L)
-internal fun clearAudioCache(context: Context) {
-    NeighborAudioDiskCache.clear(context)
-}
 
 @UnstableApi
 private fun SimpleCache.hasWholeTrack(key: String): Boolean {

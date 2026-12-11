@@ -95,8 +95,7 @@ class PlaylistViewModel @Inject constructor(
         playerController.playQueue(list, index, shuffle = shuffle, source = sourceLabel(), playlistKey = "LOCAL:$playlistId")
     }
 
-    fun playAt(index: Int) {
-        val list = songs.value
+    fun playAt(list: List<Song>, index: Int) {
         if (index in list.indices) playerController.playQueue(list, index, source = sourceLabel(), playlistKey = "LOCAL:$playlistId")
     }
 

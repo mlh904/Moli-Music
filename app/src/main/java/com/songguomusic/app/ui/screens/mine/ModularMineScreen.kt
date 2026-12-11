@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.mine
 
+import com.songguomusic.app.ui.motion.progressivePageItem
+
 import com.songguomusic.app.ui.motion.SettingsCardSourceKey
 import com.songguomusic.app.ui.motion.surfaceReturnTarget
 
@@ -38,6 +40,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -70,6 +73,8 @@ import com.songguomusic.app.ui.motion.LocalSongMotion
 import com.songguomusic.app.ui.screens.search.SearchViewModel
 import com.songguomusic.app.ui.screens.home.animateListeningCardPalette
 import com.songguomusic.app.ui.screens.home.deriveAmbientCollectionPalette
+import com.songguomusic.app.ui.screens.library.rememberLocalAudioPermissionRequest
+import com.songguomusic.app.util.hasAudioPermission
 import com.songguomusic.app.ui.theme.SongText as Text
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.collect
@@ -79,6 +84,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun MineScreen(
     onOpenLibrary: () -> Unit,
+    onOpenLocalAlbum: (com.songguomusic.app.data.model.CatalogAlbum) -> Unit,
+    onOpenLocalArtist: (com.songguomusic.app.data.model.CatalogArtist) -> Unit,
     onOpenPlaylist: (Long) -> Unit,
     onOpenNeteasePlaylist: (Long) -> Unit,
     onOpenPlatformPlaylist: (PlatformPlaylist) -> Unit,
@@ -86,7 +93,6 @@ fun MineScreen(
     playbackGlassColor: Color = Color(0xFF33573E),
     contentBottomPadding: Dp = 176.dp,
     isPageActive: Boolean = true,
-    dataWorkActive: Boolean = isPageActive,
     viewModel: MineViewModel = hiltViewModel(),
     collections: LibraryCollectionsViewModel = hiltViewModel(),
     onOpenHome: () -> Unit = {},
@@ -117,6 +123,13 @@ fun MineScreen(
     val localPlaylists by viewModel.playlists.collectAsStateWithLifecycle()
     val localPlaylistSongCounts by viewModel.localPlaylistSongCounts.collectAsStateWithLifecycle()
     val localSongCount by viewModel.localSongCount.collectAsStateWithLifecycle()
+    val localSongs by viewModel.localSongs.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var localPermissionGranted by remember(context) { mutableStateOf(hasAudioPermission(context)) }
+    val requestLocalAudioPermission = rememberLocalAudioPermissionRequest { granted ->
+        localPermissionGranted = granted
+        if (granted) viewModel.refreshLocalSongCount()
+    }
     val favoriteCount by viewModel.favoriteCount.collectAsStateWithLifecycle()
     val neteaseSession by viewModel.neteaseSession.collectAsStateWithLifecycle()
     val neteasePlaylists by viewModel.neteasePlaylists.collectAsStateWithLifecycle()
@@ -234,6 +247,7 @@ fun MineScreen(
         selectedPluginId = selectedPluginId,
         effectiveSource = effectivePlaylistSource,
         localSongCount = localSongCount,
+        localSongs = localSongs,
         localPlaylists = localPlaylists,
         localPlaylistSongCounts = localPlaylistSongCounts,
         favoriteCount = favoriteCount,
@@ -256,8 +270,8 @@ fun MineScreen(
     val unifiedPlaylists = projected.all.takeIf { projectionReady }.orEmpty()
     val visiblePlaylists = projected.visible.takeIf { projectionReady }.orEmpty()
     val visiblePlaylistKeys = projected.visibleKeys.takeIf { projectionReady }.orEmpty()
-    LaunchedEffect(browsingSourceReady, selectedPluginId, category, selectedAccounts, dataWorkActive, collectionRevision) {
-        if (dataWorkActive && browsingSourceReady && selectedPluginId == null) collections.load(category, selectedAccounts)
+    LaunchedEffect(browsingSourceReady, selectedPluginId, category, selectedAccounts, isPageActive, collectionRevision) {
+        if (isPageActive && browsingSourceReady && selectedPluginId == null) collections.load(category, selectedAccounts)
     }
     val playlistRefreshTargets = remember(effectivePlaylistSource, availableSources) {
         accountPlaylistRefreshTargets(effectivePlaylistSource, availableSources)
@@ -275,6 +289,8 @@ fun MineScreen(
         ?: "插件音源".takeIf { selectedPluginId != null }
     val pluginLoginRequired = activePlugin != null && activePlugin.accountId == null && "signIn" in activePlugin.capabilities
     val refreshesLocal = selectedBuiltin == MusicSource.LOCAL || browsingSelection == null
+    val needsLocalPermission = refreshesLocal && !localPermissionGranted &&
+        category in listOf(LibraryCategory.ALBUMS, LibraryCategory.ARTISTS)
     var localRefreshing by remember(browsingSelection) { mutableStateOf(false) }
     val refreshWorkRunning by rememberUpdatedState(localRefreshing || if (activePlugin != null) pluginStateCurrent && pluginLibraryState.loading
         else playlistCatalogRefreshing || requestedCollectionLoading)
@@ -328,12 +344,13 @@ fun MineScreen(
     }
     val hasLibraryMessages = libraryMessages.isNotEmpty()
 
-    LifecycleResumeEffect(dataWorkActive) {
-        viewModel.setPageActive(dataWorkActive)
+    LifecycleResumeEffect(isPageActive) {
+        viewModel.setPageActive(isPageActive)
         onPauseOrDispose { viewModel.setPageActive(false) }
     }
-    if (dataWorkActive && browsingSourceReady && refreshesLocal) {
+    if (isPageActive && browsingSourceReady && refreshesLocal) {
         LifecycleResumeEffect(viewModel) {
+            localPermissionGranted = hasAudioPermission(context)
             viewModel.refreshLocalSongCount()
             onPauseOrDispose { }
         }
@@ -398,7 +415,7 @@ fun MineScreen(
             ),
             header = {
                 item(key = "playlist-header") {
-                    Box(Modifier.testTag(
+                    Box(Modifier.progressivePageItem().testTag(
                         if (visiblePlaylists.isNotEmpty() || !libraryContentLoading) "library_content_ready"
                         else "library_content_loading",
                     )) {
@@ -427,7 +444,7 @@ fun MineScreen(
                 }
                 if (hasLibraryMessages) {
                     item(key = PlaylistGroupHeaderKey) {
-                        Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                        Column(Modifier.progressivePageItem(sharedAnchor = .78f).fillMaxWidth().padding(vertical = 8.dp)) {
                             libraryMessages.forEach { message ->
                                 Text(message, style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -439,14 +456,18 @@ fun MineScreen(
                 if (visiblePlaylists.isEmpty()) {
                     item(key = PlaylistGroupEmptyKey) {
                         UnifiedPlaylistEmptyState(
-                            modifier = Modifier,
+                            modifier = Modifier.progressivePageItem(sharedAnchor = .78f),
                             palette = listeningPalette,
                             connectedHeader = hasLibraryMessages,
                             groupedSurface = true,
-                            onLogin = scopedLoginKey?.let { key -> { onOpenSourceLogin(key) } },
-                            loginEnabled = isPageActive,
+                            onAction = if (needsLocalPermission) requestLocalAudioPermission
+                                else scopedLoginKey?.let { key -> { onOpenSourceLogin(key) } },
+                            actionLabel = if (needsLocalPermission) "授权读取音乐" else "登录",
+                            actionTag = if (needsLocalPermission) "library_local_read_action" else "library_source_login",
+                            actionEnabled = isPageActive,
                             message = when {
                                 !browsingSourceReady -> "正在读取音源…"
+                                needsLocalPermission -> "允许读取设备音乐后，即可查看本地歌曲、专辑和歌手"
                                 builtinLoginRequired || pluginLoginRequired -> "登录${scopedSourceName.orEmpty()}后查看歌单和收藏"
                                 selectedPluginId != null && activePlugin == null -> "此音源暂不可用"
                                 activePlugin != null && (!pluginStateCurrent || pluginLibraryState.loading) -> "正在同步…"
@@ -454,6 +475,8 @@ fun MineScreen(
                                 activePlugin != null && category == LibraryCategory.RECENT -> "暂无最近播放"
                                 activePlugin != null && category == LibraryCategory.CREATED -> "暂无创建的歌单或喜欢的音乐"
                                 requestedCollectionLoading || playlistCatalogRefreshing -> "正在同步…"
+                                selectedBuiltin == MusicSource.LOCAL && category == LibraryCategory.ALBUMS -> "设备曲库中暂无专辑"
+                                selectedBuiltin == MusicSource.LOCAL && category == LibraryCategory.ARTISTS -> "设备曲库中暂无歌手"
                                 category == LibraryCategory.RECENT -> "最近打开的歌单、专辑和歌手会显示在这里"
                                 category == LibraryCategory.CREATED -> "还没有创建的歌单，点新建按钮"
                                 category == LibraryCategory.COLLECTED -> "还没有收藏的歌单"
@@ -466,7 +489,7 @@ fun MineScreen(
             },
         ) { playlist, index, lifted ->
             UnifiedPlaylistRow(
-                modifier = Modifier,
+                modifier = Modifier.progressivePageItem(sharedAnchor = .78f),
                 item = playlist,
                 index = index,
                 itemCount = visiblePlaylists.size,
@@ -477,8 +500,10 @@ fun MineScreen(
                         is PlaylistDestination.LocalPlaylist -> onOpenPlaylist(destination.id)
                         is PlaylistDestination.NeteasePlaylist -> onOpenNeteasePlaylist(destination.id)
                         is PlaylistDestination.Platform -> onOpenPlatformPlaylist(destination.playlist)
-                        is PlaylistDestination.Album -> catalogNavigation.openAlbum(destination.album)
-                        is PlaylistDestination.Artist -> catalogNavigation.openArtist(destination.artist)
+                        is PlaylistDestination.Album -> if (destination.album.source == MusicSource.LOCAL) onOpenLocalAlbum(destination.album)
+                            else catalogNavigation.openAlbum(destination.album)
+                        is PlaylistDestination.Artist -> if (destination.artist.source == MusicSource.LOCAL) onOpenLocalArtist(destination.artist)
+                            else catalogNavigation.openArtist(destination.artist)
                         null -> Unit
                     }
                 },

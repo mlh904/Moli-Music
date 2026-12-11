@@ -9,9 +9,9 @@ import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.CancellationException
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Keep one owner for a deliberate page movement. A trailing native Default fling must not
@@ -99,7 +99,6 @@ internal suspend fun moveRootPagerToTab(
     pager: PagerState,
     targetPage: Int,
     motion: SongMotionScheme,
-    preparation: RootPagerPagePreparation? = null,
 ) {
     if (targetPage !in 0 until pager.pageCount) return
     if (!motion.spatialMotionEnabled) {
@@ -107,11 +106,7 @@ internal suspend fun moveRootPagerToTab(
         return
     }
     withRootPagerUserScrollOwnership(pager) {
-        if (preparation == null) moveRootPagerWithinScroll(pager, targetPage, motion)
-        else preparation.withPreparedPages(pager.currentPage, targetPage,
-            awaitFrame = { withFrameNanos { } }) {
-            moveRootPagerWithinScroll(pager, targetPage, motion)
-        }
+        moveRootPagerWithinScroll(pager, targetPage, motion)
     }
 }
 
@@ -128,8 +123,8 @@ internal suspend fun ScrollScope.moveRootPagerWithinScroll(
     val distance = rootPagerTapDistance(pages, pager.layoutInfo.pageSize, pager.layoutInfo.pageSpacing) ?: return
     with(pager) { updateTargetPage(targetPage) }
     if (motion.spatialMotionEnabled && abs(distance) > .5f) {
-        val animation = if (releaseVelocityPxPerSecond == null) {
-            tween<Float>(motion.durationMillis(RootTabTransitionMillis), easing = FastOutSlowInEasing)
+        val animation = if (abs(pages) > 1.01f) {
+            tween<Float>(motion.durationMillis(rootTabLongTravelMillis(pages)), easing = FastOutSlowInEasing)
         } else motion.page<Float>()
         // Compose already scales the animation clock. Match the measured physical speed
         // in that clock, and let a snap back start toward its target without a forward kick.
@@ -157,3 +152,7 @@ internal fun homeWallReleaseVelocity(distance: Float, physicalVelocity: Float, d
 internal fun homeWallReleasePosition(value: Float, consumed: Float, distance: Float): Float =
     if (distance >= 0f) value.coerceIn(consumed.coerceIn(0f, distance), distance)
     else value.coerceIn(distance, consumed.coerceIn(distance, 0f))
+
+/** Extra page widths have time to move, without making a far tap feel like several separate hops. */
+internal fun rootTabLongTravelMillis(pages: Float): Int =
+    320 + ((abs(pages) - 1f).coerceIn(0f, 2f) * 55f).roundToInt()

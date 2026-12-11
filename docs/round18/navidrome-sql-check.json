@@ -1,0 +1,31 @@
+{
+  "check": "Production LISTENING_EVENT_SOURCE_SQL executed in Python sqlite3, no Android/Room execution",
+  "passed": 5,
+  "fixtures": [
+    {
+      "trackKey": "ONLINE:NAVIDROME:Server-A:track:42",
+      "expectedSource": "NAVIDROME:Server-A",
+      "actualSource": "NAVIDROME:Server-A"
+    },
+    {
+      "trackKey": "FALLBACK:NAVIDROME:server-b:track",
+      "expectedSource": "NAVIDROME:server-b",
+      "actualSource": "NAVIDROME:server-b"
+    },
+    {
+      "trackKey": "ONLINE:PLUGIN:Plugin-A:track",
+      "expectedSource": "PLUGIN:Plugin-A",
+      "actualSource": "PLUGIN:Plugin-A"
+    },
+    {
+      "trackKey": "ONLINE:QQ:123",
+      "expectedSource": "QQ",
+      "actualSource": "QQ"
+    },
+    {
+      "trackKey": "LOCAL:device:1",
+      "expectedSource": "LOCAL",
+      "actualSource": "LOCAL"
+    }
+  ]
+}

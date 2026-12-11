@@ -12,14 +12,16 @@ class NavidromeCatalogProvider @Inject constructor(private val repository: Navid
     }
     override suspend fun searchArtists(query: String, offset: Int, limit: Int): CatalogPage<CatalogArtist> {
         val server = repository.activeId()
-        val rows = repository.search3(server, null, query, offset, limit).artists
-        return CatalogPage(rows.map { repository.artistReference(server, it) },
+        val owner = repository.owner(server)
+        val rows = repository.search3(server, query, offset, limit).artists
+        return CatalogPage(rows.map { repository.artistReference(server, owner, it) },
             (offset + rows.size).takeIf { rows.size == limit })
     }
     override suspend fun searchAlbums(query: String, offset: Int, limit: Int): CatalogPage<CatalogAlbum> {
         val server = repository.activeId()
-        val rows = repository.search3(server, null, query, offset, limit).albums
-        return CatalogPage(rows.map { repository.albumReference(server, it) },
+        val owner = repository.owner(server)
+        val rows = repository.search3(server, query, offset, limit).albums
+        return CatalogPage(rows.map { repository.albumReference(server, owner, it) },
             (offset + rows.size).takeIf { rows.size == limit })
     }
     override suspend fun getArtist(artist: CatalogArtist): CatalogArtistDetail {

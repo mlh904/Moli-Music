@@ -62,9 +62,7 @@ internal fun GlassBackgroundSurface(modifier: Modifier = Modifier,
     backgroundContent: (@Composable BoxScope.() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit) {
     val (source, capture) = rememberGlassCapture(backgroundOnly = true, allowHalfFilterSampling = allowHalfFilterSampling)
-    val frosted = rememberSharedFrostedBackdrop(source)
-    CompositionLocalProvider(LocalGlassBackgroundBackdrop provides source,
-        LocalSharedFrostedBackdrop provides frosted) {
+    CompositionLocalProvider(LocalGlassBackgroundBackdrop provides source) {
         Box(modifier) {
             Box(Modifier.matchParentSize().then(capture).then(background)) {
                 backgroundContent?.invoke(this)
@@ -303,8 +301,6 @@ private fun glassMaterialEffect(size: IntSize, inset: Int, density: Float, mode:
 /** A local GPU background node; children never enter the effect or its source capture. */
 internal fun Modifier.liquidGlassMaterial(shape: Shape, segment: GlassCardSegment = GlassCardSegment.WHOLE,
     role: com.songguomusic.app.ui.glass.GlassRenderRole = com.songguomusic.app.ui.glass.GlassRenderRole.LEGACY): Modifier = composed {
-    if (LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC)
-        return@composed Modifier.staticFrostedGlass(shape)
     if (com.songguomusic.app.ui.glass.LocalGlassConfiguration.current != null)
         return@composed Modifier.demoLiquidGlass(shape, role = role)
     val mode = LocalLiquidGlassMaterialMode.current ?: PlayerMenuMaterialMode.OFF

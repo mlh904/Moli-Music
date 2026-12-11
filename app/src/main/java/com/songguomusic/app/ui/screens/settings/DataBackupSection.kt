@@ -199,7 +199,7 @@ internal fun rememberDataBackupSectionContent(
                     passwordAction = null
                     if (action == "export") {
                         viewModel.prepareExport(password)
-                        create.launch("Moli-Music-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())}.songbackup")
+                        create.launch("SONG-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())}.songbackup")
                     } else { restoreUri?.let { viewModel.inspect(it, password) }; restoreUri = null }
                 }, onPanelReady = { panel ->
                     passwordPanel = panel;

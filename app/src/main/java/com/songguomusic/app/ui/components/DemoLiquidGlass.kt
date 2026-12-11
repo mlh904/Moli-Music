@@ -9,7 +9,6 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -19,7 +18,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntSize
 import com.kyant.backdrop.Backdrop
 import com.songguomusic.app.ui.glass.*
-import com.songguomusic.app.ui.motion.drawPagerForeground
 import kotlin.math.ceil
 
 @Composable
@@ -569,25 +567,18 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
     readingSurface: Boolean = false,
     readingSurfaceBlurDp: Float = 7f,
     preserveBackdropColor: Boolean = false): Modifier = composed {
-    if (LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC) {
-        return@composed Modifier.staticFrostedGlass(shape)
-    }
     val requested = parameters ?: (if (LocalPlaybackGlassOptics.current) playbackGlassParameters() else null)
         ?: LocalGlassConfiguration.current?.effective(LocalGlassComponent.current) ?: GlassParameters()
-    val materialMode = LocalLiquidGlassMaterialMode.current
     val component = LocalGlassComponent.current
     val neutralBodyProtection = !preserveBackdropColor && Build.VERSION.SDK_INT >= 33 &&
         SharedGlassSurfacePolicy.applies(component, nested, opticalProfile, Build.VERSION.SDK_INT)
-    val p = remember(requested, component, role, nested, opticalProfile, readingSurface, readingSurfaceBlurDp, materialMode) {
+    val p = remember(requested, component, role, nested, opticalProfile, readingSurface, readingSurfaceBlurDp) {
         val projected = SharedGlassSurfacePolicy.project(requested, component, role, nested, opticalProfile, Build.VERSION.SDK_INT)
-        val readingParameters = if (readingSurface && projected.material == GlassMaterial.REGULAR && projected.blurDp < readingSurfaceBlurDp) {
+        if (readingSurface && projected.material == GlassMaterial.REGULAR && projected.blurDp < readingSurfaceBlurDp) {
             projected.copy(blurDp = readingSurfaceBlurDp)
         } else projected
-        PersonalizationGlassAppearance.project(readingParameters, materialMode)
     }
     val source = LocalGlassBackgroundBackdrop.current
-    val foregroundAlpha = com.songguomusic.app.ui.motion.LocalPagerForegroundAlpha.current
-    val visualWorkAllowed = com.songguomusic.app.ui.motion.LocalPagerVisualWorkAllowed.current
     val reveal = LocalGlassReveal.current
     val requestedRasterScale = LocalDemoGlassRasterScale.current
     val backgroundCoverageOnly = LocalDemoGlassBackgroundCoverage.current
@@ -626,7 +617,6 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
     val consumerView = LocalView.current
     val lastRecordedExternalSignal = remember { longArrayOf(Long.MIN_VALUE) }
     val mappingCache = remember { MenuBackdropMappingCache() }
-    val retainedMapping = remember { RetainedGlassMapping() }
     val geometryObservation = remember { GlassGeometryObservation() }
     Modifier.observeGlassGeometry(geometryObservation)
         .then(if (backgroundCoverageCandidate) Modifier else Modifier.clip(lensShape)).drawWithCache {
@@ -704,48 +694,19 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
             is Outline.Rounded -> Path().apply { addRoundRect(outline.roundRect) }
             is Outline.Rectangle -> Path().apply { addRect(outline.rect) }
         } else null
-        val foregroundPaint = Paint()
-        fun DrawScope.replayPreparedLens() {
-            if (rasterScale == 1f) {
-                withTransform({ translate(-inset.toFloat(), -inset.toFloat()) }) { drawLayer(layer) }
-            } else {
-                withTransform({
-                    translate(-inset / rasterScale, -inset / rasterScale)
-                    scale(1f / rasterScale, 1f / rasterScale, pivot = Offset.Zero)
-                }) { drawLayer(layer) }
-            }
-            if (!cache.hasOpticalLens) {
-                drawOutline(outline, Color.White.copy(alpha = (.3f * p.highlightIntensity * p.opacity).coerceIn(0f, 1f)),
-                    style = Stroke((p.highlightWidthDp * density).coerceAtLeast(.1f)))
-            }
-        }
         onDrawWithContent {
-            val allowVisualUpdates = visualWorkAllowed()
-            // Page-local glass travels in the same native parent as its source. Replaying
-            // a valid prepared lens avoids per-pixel geometry sampling and re-recording.
-            // Coverage-only carriers retain their original signed-field/Path fallback.
-            if (!backgroundCoverageCandidate && !allowVisualUpdates && p.opacity > 0f &&
-                source != null && !source.layer.isReleased && layer.size == buffer &&
-                recording.canReplay(source.layer, buffer, inset, rasterScale)) {
-                replayPreparedLens()
-                drawPagerForeground(foregroundAlpha, foregroundPaint)
-                return@onDrawWithContent
-            }
             // Parent RenderNode transforms can change without invalidating this child's draw.
             // Observe the same surface progress before reading its live affine basis.
             val opticalProgress = reveal?.invoke() ?: 1f
             transformObserver?.invoke()
             // These states invalidate the consumer when real scrolling/artwork/background pixels change.
+            val sourceSignal = source?.contentSignal
             val externalSignal = externalDrawSignal.value
-            val mapping = if (source != null && !source.layer.isReleased) retainedMapping.resolve(
-                source.layer, source.layer.size, IntSize(size.width.toInt(), size.height.toInt()),
-                allowVisualUpdates, padding = originalInset,
-            ) {
-                if (source.contentSignal > 0L && externalSignal >= 0 && source.geometrySignal != null &&
-                    geometryObservation.basis != null)
-                    mappingCache.read(source.coordinates, geometryObservation.coordinates, originalInset.toFloat())
-                else null
-            } else null
+            val sourceGeometry = source?.geometrySignal
+            val consumerSignal = geometryObservation.basis
+            val liveMapping = mappingCache.read(source?.coordinates, geometryObservation.coordinates, originalInset.toFloat())
+            val mapping = if (sourceSignal != null && externalSignal >= 0 && sourceGeometry != null &&
+                consumerSignal != null) liveMapping else null
             val preferredScale = if (mapping != null && liveReducedAllowed()) reducedRasterScale else 1f
             // A failed reduced request stays on full raster until a real request/cache
             // invalidation changes; never retry a failed full/reduced pair every frame.
@@ -780,11 +741,7 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
                         producerView.rootView !== consumerView.rootView
                     if (!crossWindow) lastRecordedExternalSignal[0] = Long.MIN_VALUE
                     val changedExternalDraw = crossWindow && lastRecordedExternalSignal[0] != externalSignal
-                    // Reuse the prepared page lens during travel. A first/lost/reshaped layer
-                    // still records once so graphics-memory recovery never removes its glass.
-                    val reusable = layer.size == buffer && recording.canReplay(sourceLayer, buffer, inset, rasterScale)
-                    if (!reusable || allowVisualUpdates && (
-                        recording.needsRecording(sourceLayer, buffer, inset, mapping, stable, rasterScale) || changedExternalDraw)) {
+                    if (layer.size != buffer || recording.needsRecording(sourceLayer, buffer, inset, mapping, stable, rasterScale) || changedExternalDraw) {
                         // GraphicsLayer retains and replays this block if Android discards its display
                         // list. Capture only the live child and this mapping, never the current draw scope.
                         val recordedRasterScale = rasterScale
@@ -881,7 +838,19 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
                         recording.recorded(sourceLayer, buffer, inset, mapping, stable, recordedRasterScale)
                         lastRecordedExternalSignal[0] = if (crossWindow) externalSignal else Long.MIN_VALUE
                     }
-                    replayPreparedLens()
+                    if (rasterScale == 1f) {
+                        withTransform({ translate(-inset.toFloat(), -inset.toFloat()) }) { drawLayer(layer) }
+                    } else {
+                        withTransform({
+                            translate(-inset / rasterScale, -inset / rasterScale)
+                            scale(1f / rasterScale, 1f / rasterScale, pivot = Offset.Zero)
+                        }) { drawLayer(layer) }
+                    }
+                    if (!cache.hasOpticalLens) {
+                        // API 31–32 keep GPU blur; API 26–30 use the live unfiltered source.
+                        drawOutline(outline, Color.White.copy(alpha = (.3f * p.highlightIntensity * p.opacity).coerceIn(0f, 1f)),
+                            style = Stroke((p.highlightWidthDp * density).coerceAtLeast(.1f)))
+                    }
                 } else if (p.opacity > 0f) {
                     lastRecordedExternalSignal[0] = Long.MIN_VALUE
                     if (recording.forget()) layer.record(size = buffer) { }
@@ -890,18 +859,10 @@ internal fun Modifier.demoLiquidGlass(shape: Shape, parameters: GlassParameters?
                     lastRecordedExternalSignal[0] = Long.MIN_VALUE
                     if (recording.forget()) layer.record(size = buffer) { }
                 }
-                drawPagerForeground(foregroundAlpha, foregroundPaint)
+                drawContent()
             } finally {
                 if (clipBackgroundFallback) fallbackCanvas.restore()
             }
         }
     }
 }
-
-
-
-/**
- * 毛玻璃（BASIC 材质）：取样底下背景、模糊后透出，只在几何变化时重录，不挂帧监听。
- * 真正的绘制在 [frostedGlass] 里；这里保留旧名字，避免改动调用方。
- */
-internal fun Modifier.staticFrostedGlass(shape: Shape): Modifier = frostedGlass(shape)

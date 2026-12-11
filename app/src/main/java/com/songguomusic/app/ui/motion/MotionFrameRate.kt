@@ -11,17 +11,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.FrameRateCategory
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.preferredFrameRate
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import com.songguomusic.app.requestMotionHighRefreshRate
-import com.songguomusic.app.followDisplayRefreshRate
 
-/** Motion follows the system rate through its final frame, including on 60 Hz screens. */
+/** High follows this drawing owner through its final motion frame. */
 internal fun Modifier.motionFrameRate(moving: () -> Boolean): Modifier {
     if (Build.VERSION.SDK_INT < 35) return this
     return composed {
@@ -38,9 +39,9 @@ internal fun Modifier.motionFrameRate(moving: () -> Boolean): Modifier {
             onDispose { lease.dispose() }
         }
         SideEffect { lease.update(movingNow) }
-        // A High category can select 120 Hz even when the user selected 60 Hz.
-        // Keep Compose's motion vote at the current system rate too.
-        if (held) Modifier.followDisplayRefreshRate() else Modifier
+        // Compose submits category votes on its separate native category View.
+        // Removing this modifier restores the ancestor's display-rate preference.
+        if (held) Modifier.preferredFrameRate(FrameRateCategory.High) else Modifier
     }
 }
 

@@ -100,6 +100,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.semantics.testTag as semanticsTestTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.toArgb
@@ -138,6 +139,7 @@ import com.songguomusic.app.ui.screens.home.MusicTimeArchiveScreen
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.prefs.browsingBuiltinSource
 import com.songguomusic.app.data.model.Song
+import com.songguomusic.app.ui.screens.library.LOCAL_CATALOG_KEY
 import com.songguomusic.app.ui.screens.library.LibraryScreen
 import com.songguomusic.app.ui.screens.mine.MineScreen
 import com.songguomusic.app.ui.screens.player.NowPlayingScreen
@@ -173,6 +175,7 @@ import java.time.LocalDate
 object Routes {
     const val ROOT = "root"
     const val LIBRARY = "library"
+    const val LOCAL_LIBRARY_DETAIL = "library/detail/{$LOCAL_CATALOG_KEY}"
     const val SETTINGS = "settings"
     const val SEARCH = "search"
     const val PLAYER = "player"
@@ -184,6 +187,7 @@ object Routes {
     const val NETEASE_PLAYLIST_PATTERN = "netease_playlist/{playlistId}"
     const val PLATFORM_PLAYLIST_PATTERN = "platform_playlist/{source}/{playlistId}"
 
+    fun localLibraryDetail(stableKey: String) = "library/detail/${Uri.encode(stableKey)}"
     fun playlist(id: Long) = "playlist/$id"
     fun neteasePlaylist(id: Long) = "netease_playlist/$id"
     fun platformPlaylist(source: String, id: String) = "platform_playlist/$source/${Uri.encode(id)}"
@@ -194,14 +198,14 @@ object Routes {
 private val DailyRecommendationPageRoutes = setOf(Routes.DAILY_PATTERN, Routes.DAILY_COLLECTION_PATTERN)
 
 private val SourceCardPageRoutes = setOf(
-    Routes.LIBRARY, Routes.SETTINGS, Routes.DAILY_PATTERN, Routes.DAILY_COLLECTION_PATTERN, Routes.LISTENING_HISTORY,
+    Routes.LIBRARY, Routes.LOCAL_LIBRARY_DETAIL, Routes.SETTINGS, Routes.DAILY_PATTERN, Routes.DAILY_COLLECTION_PATTERN, Routes.LISTENING_HISTORY,
     Routes.PLAYLIST_PATTERN, Routes.NETEASE_PLAYLIST_PATTERN, Routes.PLATFORM_PLAYLIST_PATTERN,
 )
 private val SourceExpandedPageRoutes = SourceCardPageRoutes + setOf(
     CatalogRoutes.SONG_PATTERN, CatalogRoutes.ARTIST_PATTERN, CatalogRoutes.ALBUM_PATTERN, Routes.IMMERSIVE,
 )
 private val SharedCoverBackgroundRoutes = setOf(
-    Routes.LIBRARY, Routes.SETTINGS, Routes.SEARCH, Routes.LISTENING_HISTORY,
+    Routes.LIBRARY, Routes.LOCAL_LIBRARY_DETAIL, Routes.SETTINGS, Routes.SEARCH, Routes.LISTENING_HISTORY,
     Routes.PLAYLIST_PATTERN, Routes.NETEASE_PLAYLIST_PATTERN, Routes.PLATFORM_PLAYLIST_PATTERN,
     CatalogRoutes.SONG_PATTERN, CatalogRoutes.ARTIST_PATTERN, CatalogRoutes.ALBUM_PATTERN,
 )
@@ -213,7 +217,7 @@ private val CustomBackgroundPageRoutes = setOf(
 )
 
 internal fun usesCoverAmbientRoute(route: String?): Boolean = route in setOf(
-    Routes.ROOT, Routes.LIBRARY, Routes.SETTINGS, Routes.SEARCH, Routes.PLAYER, Routes.IMMERSIVE, Routes.DAILY_PATTERN, Routes.DAILY_COLLECTION_PATTERN, Routes.LISTENING_HISTORY,
+    Routes.ROOT, Routes.LIBRARY, Routes.LOCAL_LIBRARY_DETAIL, Routes.SETTINGS, Routes.SEARCH, Routes.PLAYER, Routes.IMMERSIVE, Routes.DAILY_PATTERN, Routes.DAILY_COLLECTION_PATTERN, Routes.LISTENING_HISTORY,
     Routes.PLAYLIST_PATTERN, Routes.NETEASE_PLAYLIST_PATTERN, Routes.PLATFORM_PLAYLIST_PATTERN,
     CatalogRoutes.ARTIST_PATTERN, CatalogRoutes.ALBUM_PATTERN, CatalogRoutes.SONG_PATTERN,
 )
@@ -337,9 +341,8 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
     val appScope = rememberCoroutineScope()
     val archiveRetention = remember(appScope) { RootArchiveRetention(appScope) }
     val topLevelPagerState = rememberPagerState(initialPage = 0) { SongChromeDestination.entries.size }
-    val rootPagePreparation = remember(topLevelPagerState) { RootPagerPagePreparation() }
-    val rootVisualWorkAllowed = rememberRootPagerVisualWorkAllowed(topLevelPagerState)
     val topLevelPagerDragged = topLevelPagerState.interactionSource.collectIsDraggedAsState()
+    val archiveWasComposed = remember(topLevelPagerState) { mutableStateOf(false) }
     val rootScrollAtTop = remember { mutableStateMapOf(0 to true, 1 to true, 2 to true, 3 to true) }
     val chromeSceneSerial = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
     val chromeSceneRevision = remember(topLevelPagerState) {
@@ -991,7 +994,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
             val request = archiveRetention.accept(requestOwner, topLevelPagerState, target, fromDock)
             var settled = false
             try {
-                moveRootPagerToTab(topLevelPagerState, target, currentPageRequestMotion, rootPagePreparation)
+                moveRootPagerToTab(topLevelPagerState, target, currentPageRequestMotion)
                 settled = topLevelPagerState.exactlySettledPage() == target
             } finally {
                 if (request != null) archiveRetention.finish(request, settled)
@@ -1019,13 +1022,14 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
         if (current?.destination?.route != Routes.ROOT || current.id != playerOwner || !isCurrentOwner(expectedOwner)) return
         finishRetiringRootCard()
         val anchor = surfaceSource.returnAnchor(sourceKey)
-        val artworkAnchor = if (sourceKey.startsWith("card-page:playlist:")) {
-            surfaceSource.returnAnchor(playlistArtworkSourceKey(sourceKey))
-        } else null
+        val artworkAnchor = surfaceSource.returnAnchor(playlistArtworkSourceKey(sourceKey))
         navController.navigate(route)
         navController.currentBackStackEntry?.let { entry ->
             if (entry.id != expectedOwner) cardPageOpeners[entry.id] = CardPageOpener(sourceKey, anchor, artworkAnchor)
         }
+    }
+    fun openLocalLibraryDetail(stableKey: String, owner: String?) {
+        openCardPage(Routes.localLibraryDetail(stableKey), "catalog:$stableKey", owner)
     }
     fun openImmersive(fromPlayer: Boolean, expectedOwner: String?) {
         if (!isCurrentOwner(expectedOwner) || expectedOwner != playerOwner) return
@@ -1951,7 +1955,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                         val bodyOwner = (LocalViewModelStoreOwner.current as? NavBackStackEntry)?.id
                         // Both pager surfaces share the root entry's real account controller.
                         val accountViewModel = requireNotNull(rootAccountViewModel)
-                        ProgressivePagerMotion(topLevelPagerState, rootVisualWorkAllowed) {
+                        ProgressivePagerMotion(topLevelPagerState) {
                         val childOverscrollFactory = LocalOverscrollFactory.current
                         val wallHandoff = com.songguomusic.app.ui.motion.rememberHomeWallPagerHandoff(topLevelPagerState, motion) {
                             rootTapAllowedNow.value() && !queueOwnsInputNow()
@@ -1966,10 +1970,6 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                 !homeSearchActive && !librarySearchActive && !homeModuleTrayVisible &&
                                 LocalDecorativeMotionAllowed.current)) {
                         val pageFling = com.songguomusic.app.ui.motion.rememberSongPagerFlingBehavior(topLevelPagerState, motion)
-                        val dataWorkPage by rememberRootPageDataWorkPage(topLevelPagerState, rootPagerInputAllowed)
-                        val settledPage by remember(topLevelPagerState) {
-                            derivedStateOf { topLevelPagerState.exactlySettledPage() }
-                        }
                         HorizontalPager(
                             state = topLevelPagerState,
                             flingBehavior = pageFling,
@@ -1977,20 +1977,24 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                 topLevelPagerState, pageFling, wallHandoff),
                             userScrollEnabled = rootPagerInputAllowed,
                             modifier = Modifier.fillMaxSize().captureHomeWallPagerDrag(wallHandoff)
-                                .testTag(when (settledPage) {
-                                    0 -> "root_pager_settled_home"
-                                    1 -> "root_pager_settled_library"
-                                    2 -> "root_pager_settled_archive"
-                                    3 -> "root_pager_settled_settings"
-                                    else -> "root_pager_moving"
-                                })
+                                // Measurement only; observe pager state in semantics, not composition.
+                                .semantics {
+                                    semanticsTestTag = when (topLevelPagerState.exactlySettledPage()) {
+                                        0 -> "root_pager_settled_home"
+                                        1 -> "root_pager_settled_library"
+                                        2 -> "root_pager_settled_archive"
+                                        3 -> "root_pager_settled_settings"
+                                        else -> "root_pager_moving"
+                                    }
+                                }
                                 .nestedScroll(chromeScrollMotion.nestedScrollConnection),
-                            // Warm a dock trip before travel; retain one neighbour once it finishes.
-                            beyondViewportPageCount = rootPagePreparation.radius,
+                            beyondViewportPageCount = RootPagerBeyondViewportPageCount,
                         ) { page ->
                             ProgressivePagerPage(
                                 pager = topLevelPagerState,
                                 page = page,
+                                allowDeferredMount = rootDirectDraw && rootPagerInputAllowed && motion.spatialMotionEnabled,
+                                hasHorizontalTouch = { pagerTapRecovery.hasSynchronousHorizontalTouch },
                             ) {
                             CompositionLocalProvider(LocalOverscrollFactory provides childOverscrollFactory,
                                 com.songguomusic.app.ui.motion.LocalPagerTapRecovery provides
@@ -2050,8 +2054,6 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                     accountViewModel = accountViewModel,
                                     onScrollAtTopChanged = { rootScrollAtTop[0] = it },
                                     isPageActive = isTopLevelRoute && !accountOwnsInput && topLevelPagerState.currentPage == 0 && !playerOwnsInput,
-                                    dataWorkActive = isTopLevelRoute && !accountOwnsInput && !playerOwnsInput &&
-                                        settledPage == 0 && dataWorkPage == 0,
                                     isBackdropExposed = isTopLevelRoute && homeBackdropExposed && !playerTransitionVisible,
                                     playbackGlassColor = miniBarColor,
                                     backgroundArtworkUri = song?.albumArtUri,
@@ -2083,8 +2085,6 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                         searchViewModel = topLevelSearchViewModel,
                                         onSearchVisibilityChanged = { if (it) finishRetiringRootCard(); librarySearchActive = it },
                                         isPageActive = isTopLevelRoute && !accountOwnsInput && libraryPagerExposed && !playerOwnsInput,
-                                        dataWorkActive = isTopLevelRoute && !accountOwnsInput && !playerOwnsInput &&
-                                            settledPage == 1 && dataWorkPage == 1,
                                         skipRetainedPageDraw = if (
                                             rootDirectDraw && rootPagerInputAllowed &&
                                             !rootCardState.present && !playerTransitionVisible
@@ -2100,6 +2100,8 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                             }
                                         } else null,
                                         onOpenLibrary = { openCardPage(Routes.LIBRARY, LibraryCardSourceKey, bodyOwner) },
+                                        onOpenLocalAlbum = { openLocalLibraryDetail(it.stableKey, bodyOwner) },
+                                        onOpenLocalArtist = { openLocalLibraryDetail(it.stableKey, bodyOwner) },
                                         onOpenPlaylist = { id -> openCardPage(Routes.playlist(id), playlistCardSourceKey("LOCAL", id.toString()), bodyOwner) },
                                         onOpenNeteasePlaylist = { id -> openCardPage(Routes.neteasePlaylist(id), playlistCardSourceKey("NETEASE", id.toString()), bodyOwner) },
                                         onOpenPlatformPlaylist = { playlist ->
@@ -2116,32 +2118,74 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                     )
                                 }
                                 2 -> {
-                                    val archiveSlot = rememberRootArchiveRetentionSlot(
-                                        archiveRetention, topLevelPagerState, bodyOwner,
-                                        rootDirectDraw && rootPagerInputAllowed && motion.spatialMotionEnabled,
-                                    ) { rootTapAllowedNow.value() && !queueOwnsInputNow() && isCurrentOwner(bodyOwner) }
-                                    if (archiveSlot.showArchiveBody.value) {
-                                        key(archiveSlot.bodyEpoch.intValue) {
-                                            CompositionLocalProvider(LocalRootArchiveRetentionSlot provides archiveSlot) {
-                                                RootArchivePage(
-                                                    playbackGlassColor = miniBarColor,
-                                                    selectedRim = rootArchiveRim,
-                                                    isPageActive = isTopLevelRoute && !accountOwnsInput && !playerOwnsInput &&
-                                                        settledPage == 2 && dataWorkPage == 2,
-                                                    ownsBack = isTopLevelRoute && !accountOwnsInput && topLevelPagerState.currentPage == 2 && !playerOwnsInput,
-                                                    onBack = { showTopLevelPage(0) },
-                                                    onOpenPlayer = { navigateTo(Routes.PLAYER, bodyOwner) },
-                                                    onScrollAtTopChanged = { rootScrollAtTop[2] = it },
-                                                    contentBottomPadding = topLevelContentBottomPadding,
-                                                )
+                                    val libraryPage = SongChromeDestination.Library.ordinal
+                                    val homePage = SongChromeDestination.Home.ordinal
+                                    fun canStayDeferred(firstHomeDrag: Boolean) = shouldDeferHiddenRootArchive(
+                                        firstHomeDrag = firstHomeDrag,
+                                        rootInputAvailable = isTopLevelRoute && rootPagerInputAllowed,
+                                        archiveWasComposed = archiveWasComposed.value,
+                                        archiveExposed = archivePagerExposed,
+                                        currentIsHome = topLevelPagerState.currentPage == homePage,
+                                        settledIsHome = topLevelPagerState.settledPage == homePage,
+                                        targetIsHomeOrLibrary = topLevelPagerState.targetPage == homePage ||
+                                            topLevelPagerState.targetPage == libraryPage,
+                                    )
+                                    // Hold through the reverse/UP of this specific first gesture.
+                                    val insertedByHomeDrag = remember(topLevelPagerState) {
+                                        canStayDeferred(pagerTapRecovery.hasSynchronousHorizontalTouch)
+                                    }
+                                    val deferArchiveBody = canStayDeferred(insertedByHomeDrag)
+                                    // This slot can enter the Pager as an extra page while Home moves
+                                    // to Library. Its body is not needed for that trip's live pixels.
+                                    var archiveBodyPrepared by remember(topLevelPagerState, deferArchiveBody) {
+                                        mutableStateOf(
+                                            topLevelPagerState.settledPage != SongChromeDestination.Home.ordinal ||
+                                                topLevelPagerState.targetPage != libraryPage ||
+                                                topLevelPagerDragged.value,
+                                        )
+                                    }
+                                    val needsArchiveBody = if (deferArchiveBody) false else if (archiveBodyPrepared) true else {
+                                        val needed by remember(topLevelPagerState) {
+                                            derivedStateOf {
+                                                archivePagerExposed || topLevelPagerState.isScrollInProgress &&
+                                                    (topLevelPagerDragged.value ||
+                                                        topLevelPagerState.targetPage > libraryPage)
                                             }
+                                        }
+                                        needed
+                                    }
+                                    if (needsArchiveBody) {
+                                        if (!archiveBodyPrepared) SideEffect { archiveBodyPrepared = true }
+                                        val archiveSlot = rememberRootArchiveRetentionSlot(
+                                            archiveRetention, topLevelPagerState, bodyOwner,
+                                            rootDirectDraw && rootPagerInputAllowed && motion.spatialMotionEnabled,
+                                        ) { rootTapAllowedNow.value() && !queueOwnsInputNow() && isCurrentOwner(bodyOwner) }
+                                        if (archiveSlot.showArchiveBody.value) {
+                                            if (!archiveWasComposed.value) {
+                                                SideEffect { archiveWasComposed.value = true }
+                                            }
+                                            key(archiveSlot.bodyEpoch.intValue) {
+                                                CompositionLocalProvider(LocalRootArchiveRetentionSlot provides archiveSlot) {
+                                                    RootArchivePage(
+                                                        playbackGlassColor = miniBarColor,
+                                                        selectedRim = rootArchiveRim,
+                                                        isPageActive = isTopLevelRoute && !accountOwnsInput && archivePagerExposed && !playerOwnsInput,
+                                                        ownsBack = isTopLevelRoute && !accountOwnsInput && topLevelPagerState.currentPage == 2 && !playerOwnsInput,
+                                                        onBack = { showTopLevelPage(0) },
+                                                        onOpenPlayer = { navigateTo(Routes.PLAYER, bodyOwner) },
+                                                        onScrollAtTopChanged = { rootScrollAtTop[2] = it },
+                                                        contentBottomPadding = topLevelContentBottomPadding,
+                                                    )
+                                                }
+                                            }
+                                        } else {
+                                            Box(Modifier.fillMaxSize())
                                         }
                                     } else {
                                         Box(Modifier.fillMaxSize())
                                     }
                                 }
                                 3 -> SettingsScreen(
-                                    musicSourcesRequest = musicSourcesRequest,
                                     updateViewModel = updateViewModel,
                                     playbackGlassColor = miniBarColor,
                                     topLevelPage = true,
@@ -2565,21 +2609,36 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                     }
                     }
                 }
-                composable(Routes.LIBRARY,
-                    enterTransition = { slideInVertically(sourceSurfaceSpec(motion, true)) { 0 } },
-                    popExitTransition = { roundedPagePopExit(motion) },
-                ) { entry ->
-                    val opener = cardPageOpeners[entry.id] ?: CardPageOpener(LibraryCardSourceKey, null)
-                    NavigationDestinationSurface(modifier = Modifier.paintOnlyRetiringScene {
-                        allEntries.none { it.id == entry.id } && !nativeBackGesture.dragging
-                    }.then(cardPageMotion(opener,
-                        returning = allEntries.none { it.id == entry.id } || transition.targetState == androidx.compose.animation.EnterExitState.PostExit &&
-                            LocalPageBackGesture.current.dragging,
-                        onProgressProviderChanged = rememberChromeRouteProgressReporter(routeChromeMotion, entry.id, currentChromeBoundary == entry.id)) { surfaceSource.returnAnchor(opener.sourceKey) })) {
-                        LibraryScreen(
-                            onOpenPlayer = { navigateTo(Routes.PLAYER, entry.id) },
-                            playbackGlassColor = miniBarColor,
-                        )
+                for (libraryRoute in listOf(Routes.LIBRARY, Routes.LOCAL_LIBRARY_DETAIL)) {
+                    composable(
+                        route = libraryRoute,
+                        arguments = if (libraryRoute == Routes.LIBRARY) emptyList()
+                            else listOf(navArgument(LOCAL_CATALOG_KEY) { type = NavType.StringType }),
+                        enterTransition = { slideInVertically(sourceSurfaceSpec(motion, true)) { 0 } },
+                        popExitTransition = { roundedPagePopExit(motion) },
+                    ) { entry ->
+                        val sourceKey = rememberSaveable {
+                            cardPageOpeners[entry.id]?.sourceKey ?: entry.arguments?.getString(LOCAL_CATALOG_KEY)
+                                ?.let { "catalog:$it" } ?: LibraryCardSourceKey
+                        }
+                        val opener = cardPageOpeners[entry.id] ?: CardPageOpener(sourceKey, null)
+                        val artworkEntry = rememberPlaylistCoverEntry(opener.artworkAnchor)
+                        NavigationDestinationSurface(ambientContent = true, drawBackground = artworkEntry == null, modifier = Modifier.paintOnlyRetiringScene {
+                            allEntries.none { it.id == entry.id } && !nativeBackGesture.dragging
+                        }.then(cardPageMotion(opener,
+                            artworkEntry = artworkEntry,
+                            returning = allEntries.none { it.id == entry.id } || transition.targetState == androidx.compose.animation.EnterExitState.PostExit &&
+                                LocalPageBackGesture.current.dragging,
+                            onProgressProviderChanged = rememberChromeRouteProgressReporter(routeChromeMotion, entry.id, currentChromeBoundary == entry.id)) { surfaceSource.returnAnchor(opener.sourceKey) })) {
+                            CompositionLocalProvider(LocalPlaylistCoverEntry provides artworkEntry) {
+                                LibraryScreen(
+                                    onBack = { navigateBack(entry.id) },
+                                    onOpenPlayer = { navigateTo(Routes.PLAYER, entry.id) },
+                                    onOpenCollectionPlayer = { navigateTo(Routes.PLAYER, entry.id, prepareCollectionArtwork = true) },
+                                    playbackGlassColor = miniBarColor,
+                                )
+                            }
+                        }
                     }
                 }
                 composable(Routes.SETTINGS) { entry ->
@@ -2918,13 +2977,10 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
             val paintHomeTrayChrome by remember(homeTrayChrome) { derivedStateOf { homeTrayChrome.value > .001f } }
             val renderGlobalMini = paintHomeTrayChrome && !localCatalogMini &&
                 (showMiniPlayer || immersiveCatalogBar != null) && LocalArtistPickerPlaybackOwner.current != playerOwner
-            if ((rootEntry != null || renderGlobalMini) &&
-                !com.songguomusic.app.diagnostics.RenderAblation.omits(
-                    com.songguomusic.app.diagnostics.RenderAblation.Factor.CHROME)) {
+            if (rootEntry != null || renderGlobalMini) {
                 IsolatedAppRootScope {
                 CompositionLocalProvider(LocalGlassBackgroundBackdrop provides rootBodyBackdrop) {
                 ProvideSongChromePlaybackMaterial(source = rootBodyBackdrop, dark = !LocalGlassDarkInk.current,
-                    sourceUpdatesAllowed = rootVisualWorkAllowed,
                     reducedMotion = !motion.animationsEnabled,
                     archiveRimSampling = rootArchiveRim.takeIf { isTopLevelRoute && archivePagerExposed },
                     reuseReadyMapping = reuseRootChromeMapping()) {
@@ -3594,6 +3650,17 @@ private fun Modifier.sourceInputEnabled(enabled: Boolean): Modifier = pointerInp
         while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
     }
 }
+
+internal fun shouldDeferHiddenRootArchive(
+    firstHomeDrag: Boolean,
+    rootInputAvailable: Boolean,
+    archiveWasComposed: Boolean,
+    archiveExposed: Boolean,
+    currentIsHome: Boolean,
+    settledIsHome: Boolean,
+    targetIsHomeOrLibrary: Boolean,
+): Boolean = firstHomeDrag && rootInputAvailable && !archiveWasComposed && !archiveExposed &&
+    currentIsHome && settledIsHome && targetIsHomeOrLibrary
 
 /** Non-inline restartable boundary that isolates frequent pager/chrome state reads from AppRoot(). */
 @Composable

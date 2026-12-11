@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 import com.songguomusic.app.ui.motion.LocalDecorativeMotionAllowed
@@ -63,6 +64,7 @@ internal fun rememberAccountHaloPhase(visible: () -> Boolean): AccountHaloPhase 
         if (!animate) return@LaunchedEffect
         var previous = withFrameNanos { it }
         while (true) {
+            delay(ACCOUNT_HALO_FRAME_INTERVAL_MS)
             withFrameNanos { now ->
                 val elapsed = now - previous
                 if (elapsed > 0L) phase.advance(elapsed, period)
@@ -73,7 +75,8 @@ internal fun rememberAccountHaloPhase(visible: () -> Boolean): AccountHaloPhase 
     return phase
 }
 
-// Sample in draw at the current display rate; do not throttle a visible app surface.
+private const val ACCOUNT_HALO_FRAME_INTERVAL_MS = 28L
+
 @Composable
 internal fun AccountButtonHalo(
     modifier: Modifier,

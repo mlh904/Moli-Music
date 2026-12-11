@@ -40,9 +40,6 @@ import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import com.kyant.backdrop.Backdrop
-import com.songguomusic.app.ui.motion.LocalPagerVisualWorkAllowed
-import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
-import androidx.compose.ui.node.currentValueOf
 
 internal enum class ChromeAppearancePolicy { AdaptiveChrome, FixedAppearance }
 
@@ -163,10 +160,11 @@ private data class GlassAppearanceElement(
 private class GlassAppearanceNode(
     private var appearance: ChromeAppearance,
     private var opticalSize: (() -> Size)?,
-) : Modifier.Node(), DrawModifierNode, GlobalPositionAwareModifierNode, CompositionLocalConsumerModifierNode {
+) : Modifier.Node(), DrawModifierNode, GlobalPositionAwareModifierNode {
     private var coordinates: LayoutCoordinates? = null
     private var previousOrigin = Offset.Unspecified
     private var previousLayoutSize = IntSize.Zero
+    private var lastApi33SampleNanos = 0L
     private var prefilter: GraphicsLayer? = null
     private var scene: GraphicsLayer? = null
     private var palette: GraphicsLayer? = null
@@ -181,6 +179,7 @@ private class GlassAppearanceNode(
         optics = SpatialGlassPaletteOptics(appearance)
         appearance.palette = palette
         appearance.ready = false
+        lastApi33SampleNanos = 0L
         if (Build.VERSION.SDK_INT >= 34) appearance.registerHistory()
     }
 
@@ -190,6 +189,7 @@ private class GlassAppearanceNode(
             this.appearance.palette = null
             this.appearance.ready = false
             this.appearance = appearance
+            lastApi33SampleNanos = 0L
             if (Build.VERSION.SDK_INT >= 33 && isAttached) {
                 optics = SpatialGlassPaletteOptics(appearance)
                 appearance.palette = palette
@@ -216,9 +216,6 @@ private class GlassAppearanceNode(
         // may redraw consumers but does not tick/reset the scene clock.
         val revision = appearance.sceneClock?.revision ?: 0L
         drawContent()
-        // Reuse the completed appearance while the page source is travelling; the
-        // native draw cadence and the dock's independent movement remain untouched.
-        if (appearance.ready && !currentValueOf(LocalPagerVisualWorkAllowed)()) return
         val filtered = prefilter ?: return
         val input = scene ?: return
         val output = palette ?: return
@@ -227,10 +224,14 @@ private class GlassAppearanceNode(
         val live = opticalSize?.invoke() ?: size
         if ((appearance.source as? ChromeReadySource)?.isReady(surfaceCoordinates) == false) return
         if (!live.width.isFinite() || !live.height.isFinite() || live.width <= 0f || live.height <= 0f) return
-        // The history fence owns in-flight work; no fixed interval gates visible frames.
+        // A completed-state redraw must not re-record the scene at UI refresh
+        // rate. The batch cadence and in-flight fence own analysis work.
         if (Build.VERSION.SDK_INT >= 34 && appearance.ready) {
             val clock = appearance.sceneClock
             if (clock?.atlas?.shouldRecordInput(clock.frameTimeNanos) == false) return
+        } else if (Build.VERSION.SDK_INT == 33 && appearance.ready) {
+            val nowNanos = System.nanoTime()
+            if (nowNanos - lastApi33SampleNanos in 0L until API33_SAMPLE_INTERVAL_NANOS) return
         }
         val pixels = ChromeHistoryPolicy.analysisSize(live.width, live.height, appearance.quality == SongChromeQuality.High)
         val extent = IntSize(pixels.width, pixels.height)
@@ -254,6 +255,7 @@ private class GlassAppearanceNode(
         output.record(extent) { drawLayer(input) }
         appearance.palettePixels = pixels
         appearance.ready = true
+        if (Build.VERSION.SDK_INT == 33) lastApi33SampleNanos = System.nanoTime()
         if (Build.VERSION.SDK_INT >= 34) appearance.enqueueHistory(input, pixels, revision)
     }
 
@@ -272,8 +274,11 @@ private class GlassAppearanceNode(
         coordinates = null
         previousOrigin = Offset.Unspecified
         previousLayoutSize = IntSize.Zero
+        lastApi33SampleNanos = 0L
     }
 }
+
+private const val API33_SAMPLE_INTERVAL_NANOS = 33_000_000L
 
 @RequiresApi(33)
 private class SpatialGlassPaletteOptics(appearance: ChromeAppearance) {

@@ -15,20 +15,14 @@ import com.songguomusic.app.ui.glass.LocalGlassConfiguration
 import com.songguomusic.app.ui.glass.GlassRenderRole
 import android.os.Build
 
-internal val SettingsReferenceGlassInk: Color
-    @Composable get() = if (LocalGlassDarkInk.current) Color(0xFF24272D) else Color.White
-internal val SettingsReferenceGlassSecondaryInk: Color
-    @Composable get() = SettingsReferenceGlassInk.copy(alpha = .74f)
-// The source button and both cards share the current theme ink.
-// Cache the scheme per ink so reopening does not allocate an identical scheme.
-internal val SettingsReferenceGlassColorScheme: androidx.compose.material3.ColorScheme
-    @Composable get() {
-        val ink = SettingsReferenceGlassInk
-        return remember(ink) { androidx.compose.material3.lightColorScheme(
-            primary = Color(0xFF24272D), onPrimary = Color.White,
-            onSurface = ink, onSurfaceVariant = ink.copy(alpha = .74f),
-        ) }
-    }
+internal val SettingsReferenceGlassInk = Color.White
+internal val SettingsReferenceGlassSecondaryInk = Color.White.copy(alpha = .74f)
+// The source button and both reference cards use these fixed foreground colors.
+// Reopening a card need not construct another complete, identical color scheme.
+internal val SettingsReferenceGlassColorScheme = androidx.compose.material3.lightColorScheme(
+    primary = Color(0xFF24272D), onPrimary = Color.White,
+    onSurface = SettingsReferenceGlassInk, onSurfaceVariant = SettingsReferenceGlassSecondaryInk,
+)
 
 /**
  * Reuse the current settings button's OTHER / default glass carrier at every size.
@@ -93,6 +87,7 @@ internal fun SettingsReferenceGlassBackground(
         LocalGlassConfiguration provides localConfiguration,
         LocalGlassComponent provides GlassComponent.OTHER,
         LocalPlaybackGlassOptics provides false,
+        LocalGlassDarkInk provides false,
     ) {
         Box(modifier) {
             if (opticalOutline) {

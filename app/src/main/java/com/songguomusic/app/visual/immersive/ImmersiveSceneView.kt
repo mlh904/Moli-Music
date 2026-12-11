@@ -331,7 +331,14 @@ class ImmersiveSceneView(context: Context) : TextureView(context), TextureView.S
                     frame = withLatestAudio(input.get())
                     val latestBackgroundOnly = !frame.renderMusicStage && frame.shelfCards.isEmpty()
                     val artworkVersion = coverRevision.get()
-                    // The existing display pacer owns every visible frame, including backdrop-only mode.
+                    // Background-only blurred ambience behind Emily smoothly paces at ~30fps
+                    // while playing, skipping intermediate display frames without delaying state updates.
+                    if (requestedActive && latestBackgroundOnly && frame.playing && !frame.reducedMotion &&
+                        renderer?.backgroundOnly == true && lastFrameTimeNanos != 0L &&
+                        latestWarm == seenWarm && revision == seenInput && artworkVersion == seenCover &&
+                        frameTimeNanos - lastFrameTimeNanos in 0L until BACKGROUND_PLAYING_FRAME_INTERVAL_NANOS) {
+                        continue
+                    }
                     seenWarm = latestWarm
                     if (renderer?.backgroundOnly != latestBackgroundOnly) {
                         // Input can change during the display wait, before this frame is sampled.
@@ -461,6 +468,7 @@ class ImmersiveSceneView(context: Context) : TextureView(context), TextureView.S
     }
 
     companion object {
+        private const val BACKGROUND_PLAYING_FRAME_INTERVAL_NANOS = 30_000_000L
     }
 }
 

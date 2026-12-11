@@ -422,7 +422,7 @@ class LocalBackupRepository @Inject constructor(
         val KNOWN_STRINGS = mapOf(
             "settings" to setOf(
                 "play_mode", "netease_playback_quality", "qq_playback_quality", "kugou_playback_quality",
-                "listening_calendar_excluded_sources_v1", "player_menu_material_mode_v1",
+                "listening_calendar_excluded_sources_v1",
                 "liquid_glass_configuration_v1", "animation_speed_v1", "emily_visual_settings_v1",
                 "home_background_image_v1", "home_background_source_v1", "home_background_crop_v1",
                 "archive_collection_v1",

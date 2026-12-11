@@ -1,0 +1,430 @@
+{
+  "base": "2b49e5aedcfc1e19a803dc3d59c1a598e1348a20",
+  "recordedAtUtc": "2026-12-11T14:37:35.720996+00:00",
+  "command": "./gradlew compileDebugKotlin testDebugUnitTest compileDebugAndroidTestKotlin --offline",
+  "exitCode": 0,
+  "gradleResult": "BUILD SUCCESSFUL in 24s",
+  "gradleTaskSummary": "42 actionable tasks: 11 executed, 31 up-to-date",
+  "logSha256": "8c61cfc025f74e962e983356686158dd2ea621863a5e2cfd55365f4e430606e8",
+  "sourceSnapshot": {
+    "sha256": "238c9f3895ab54c33c9177daa9670837e236896074a4d68a025f8efa448f94f5",
+    "files": 595,
+    "method": "Sorted Git tracked+untracked nonignored existing app/src files, *.gradle.kts, gradle.properties, gradle/libs.versions.toml, app/proguard-rules.pro. Feed UTF-8 relative path + NUL + raw SHA256(file) into SHA256."
+  },
+  "jvm": {
+    "suites": 35,
+    "tests": 136,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "baseline": 169,
+    "removed": 44,
+    "added": 11,
+    "results": [
+      {
+        "name": "com.songguomusic.app.CrashReportFormatterPropertiesTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "1e6234043f281196f3fc9c51808c5ceb6949c42cd04d9d12cad538120e6b8fc6"
+      },
+      {
+        "name": "com.songguomusic.app.CrashReportStoreTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "3ff705688ad3313981821755966e672c75303d2659c46c0e4312c2201bc3b840"
+      },
+      {
+        "name": "com.songguomusic.app.LocalCrashExceptionHandlerTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "c5b6ad384b68bae760d127d93f4fabd141eeae006cb1566bc432574de1e7a1a8"
+      },
+      {
+        "name": "com.songguomusic.app.data.local.LocalPlaybackLookupTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "6cc91332a1553409b25df28a7e2fb84a8711e8a1c53b530e3b7aeeeea5a3f481"
+      },
+      {
+        "name": "com.songguomusic.app.data.model.AudioFileInfoTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "9ee34c082a0e7bb65dcf26d661340fc12ba83552da07810d0842df54ec643d8b"
+      },
+      {
+        "name": "com.songguomusic.app.data.model.Round9AudioPropertiesTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "8d9c6a56cbf375c9cf8e54c82e9a07a7dbf08dde661598163d2b1735f3a83d33"
+      },
+      {
+        "name": "com.songguomusic.app.data.plugins.PluginPassiveCacheReadTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "0b8e002be8172b26fc9346042b3cfeca92f3962522cc9d60f645db5cf1aec019"
+      },
+      {
+        "name": "com.songguomusic.app.data.prefs.EmilyVisualSettingsMigrationTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "7084969cba278200f2082fa6bda9bf4d6185404f525e4526add9e0a0f32ae433"
+      },
+      {
+        "name": "com.songguomusic.app.data.prefs.NavidromeSelectionTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "4f4b19ac7c5936ce279decdc3936298ae308d4d1de328c54b156a758698cb301"
+      },
+      {
+        "name": "com.songguomusic.app.data.remote.KugouCookiesTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "ecd091f2777ef18df2d5ade113eb45791c1f4547c477173a751397ae7a2bb45c"
+      },
+      {
+        "name": "com.songguomusic.app.data.remote.catalog.QqPlaylistPlaybackTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "ce3fc9f1543880173c939dc4b17090fca97449cfabe19c58b99092c072405a6e"
+      },
+      {
+        "name": "com.songguomusic.app.data.sources.NavidromeArchiveIntegrationTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "ad83419c153c5c443313fcd18c8f70f0e196f754e1bbf98cb19f40ac11323d7c"
+      },
+      {
+        "name": "com.songguomusic.app.data.sources.NavidromeCatalogIdentityTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "463e8af92fce1bc173070d745b5e3cd829ac426fd38cbb8832c46b2d45efde34"
+      },
+      {
+        "name": "com.songguomusic.app.data.sources.NavidromeLocalHttpTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "00c1dbfb27e1542555dd7cbca5d1bed36df5c5e3b8e6915c403d9ddbe66b9cfb"
+      },
+      {
+        "name": "com.songguomusic.app.data.sources.NavidromeProtocolTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "f98f5bdf0f4b737448245a32f30ab1fbb29c814c430bc023aedd413ed5c0db35"
+      },
+      {
+        "name": "com.songguomusic.app.data.sources.NavidromeRecommendationsTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "ccb2d88cfe3d8e93e56d872ba2e5c13daddccecd75ea629398494ed1bd6c5426"
+      },
+      {
+        "name": "com.songguomusic.app.data.sources.Round9DataPropertiesTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "4460cc294aa7e3db5de86ab2c24ea68b9d0ac0e0990b646c9834a936b1f1c2d9"
+      },
+      {
+        "name": "com.songguomusic.app.player.listening.ListeningEventReducerCheckpointTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "12091f070a62fac43927759debf9aa7b9db91849f54ac1c8f6c9d625be19f43f"
+      },
+      {
+        "name": "com.songguomusic.app.ui.RecommendationNavigationPropertiesTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "b62e97a0cfd8c2c1d542753cd478ecb181c6c1f6627ac01f25b31899ea8282ea"
+      },
+      {
+        "name": "com.songguomusic.app.ui.components.AccountTravelPropertiesTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "4be2d3a8b4762c980d21a4198b187a5627e454d6404737419474663f5f3da150"
+      },
+      {
+        "name": "com.songguomusic.app.ui.components.LauncherPropertiesTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "ba075a30d1d8f3d4e6b93340766c57a345355f83bc46a12cef84cac1e25ba1d8"
+      },
+      {
+        "name": "com.songguomusic.app.ui.components.MusicSourceArtworkRegressionTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "43c25b06ec9bddaaf2333a3a6c0a24883cb5a46b0b23467c6bf8cee16af6412d"
+      },
+      {
+        "name": "com.songguomusic.app.ui.components.OnboardingGuideTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "4a6e4b37d5d58978b42dff6ced2f550313fe3cd2267ec17c3d91026a66f8b67c"
+      },
+      {
+        "name": "com.songguomusic.app.ui.motion.SurfaceFrameCrashRegressionTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "c30d152b10c32e3d9421d03a9b52c3bb98863929867549a03b9f72322a853fd7"
+      },
+      {
+        "name": "com.songguomusic.app.ui.screens.home.HomeRecentSourceTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "4212043b2cda06a7d070375093e6736b7d5e5dc1f4833fde0be5687d70b6f33b"
+      },
+      {
+        "name": "com.songguomusic.app.ui.screens.home.RecentPlaylistCoverSnapshotTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "91025c2959a4ebd30e0cc36a32dbf7bd644483ff51758775121e7c32b16b9d6c"
+      },
+      {
+        "name": "com.songguomusic.app.ui.screens.home.Round14CalendarProjectionTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "1d7990250036705c596120f6ce4ec8f501290677ff3041feadfbff35e3da9e35"
+      },
+      {
+        "name": "com.songguomusic.app.ui.screens.library.LocalLibraryIntegrationTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "1600da97a36603fb87543d4a3d417c4266569aebe90d26893e2f4df98e6d20bd"
+      },
+      {
+        "name": "com.songguomusic.app.ui.screens.mine.Round13PageDataPropertiesTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "2a8a0a4b01434417ecbab5a37dded69c911efd9376ab778a020a857e33804d28"
+      },
+      {
+        "name": "com.songguomusic.app.ui.screens.playlist.PlaylistWallAnimationAndMatchingTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "5617caed1bbe27d89a79482b35b6827992aa62494cc5475501e66b59773b1538"
+      },
+      {
+        "name": "com.songguomusic.app.ui.screens.search.SearchPagingTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "ecc3d90d5f827eb28ad0f593c802788e35440b33dd92ef46888fa75ca7a70b2b"
+      },
+      {
+        "name": "com.songguomusic.app.ui.screens.settings.Round9SettingsPropertiesTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "52add5027dd64a7a27655115beac67f7f217530bf8a409cd8193256992bac2e1"
+      },
+      {
+        "name": "com.songguomusic.app.ui.theme.ModeSwitchPropertiesTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "03b0a73e3018772827f4c9eb0ffac201154d393fe1f22a5de46cd05fbf3ced21"
+      },
+      {
+        "name": "com.songguomusic.app.update.UpdatePolicyVersionTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "9f2abfa967c057e1fbeb778102bfc5a62bb3f2eb1ebf4987816cf7e3b33cc1b0"
+      },
+      {
+        "name": "com.songguomusic.app.util.SubsonicResourceCacheKeyTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": "2f9bbeb6b4712a8ef438fafc85917623dc756a69e73ceaefe23ba4b1b3004c7c"
+      }
+    ]
+  },
+  "android": {
+    "compileDebugKotlin": "passed",
+    "compileDebugAndroidTestKotlin": "passed",
+    "instrumentationExecuted": false
+  },
+  "checks": {
+    "gitDiffCheck": "passed",
+    "retiredImplementationSearchHits": 0,
+    "sourceAudit": "source-audit.json"
+  },
+  "packaging": {
+    "applicationId": "com.songguomusic.app",
+    "versionName": "1.2.0",
+    "versionCode": 29,
+    "signingConfiguration": "Debug unchanged; actual artifact certificate 未测得",
+    "apkBuilt": false,
+    "apkBytes": "外层待编／未测得",
+    "apkSha256": "未测得",
+    "r8CandidateBuilt": false,
+    "r8DefaultEnabled": false,
+    "r8CandidateBytes": "未测得"
+  },
+  "device": {
+    "executed": false,
+    "frameData": "未测得",
+    "whiteFlash": "未验",
+    "themeSwitchVisual": "未验",
+    "bottomGlassDrag": "未验",
+    "coverInstall": "未验"
+  },
+  "warnings": [
+    "WARNING: The option setting 'android.overridePathCheck=true' is experimental.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:266:78 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:323:39 'static fun getWindowInsetsController(p0: View): WindowInsetsControllerCompat?' is deprecated. Deprecated in Java.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:394:92 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:395:98 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:599:44 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:600:44 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:601:53 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:602:62 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:603:56 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:611:91 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:619:102 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:633:98 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:858:37 Unnecessary safe call on a non-null receiver of type 'Uri'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:916:103 Unnecessary safe call on a non-null receiver of type 'Uri'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1451:59 Unnecessary safe call on a non-null receiver of type 'Rect'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1480:17 Condition is always 'true'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1592:54 Unnecessary safe call on a non-null receiver of type 'NavBackStackEntry'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1604:88 Condition is always 'true'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1832:45 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1942:44 Unnecessary safe call on a non-null receiver of type 'NavBackStackEntry'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1942:52 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2331:34 Unnecessary safe call on a non-null receiver of type 'View'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2332:58 Unnecessary safe call on a non-null receiver of type 'LayoutCoordinates'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2336:63 Unnecessary safe call on a non-null receiver of type 'LayoutCoordinates'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2339:44 Unnecessary safe call on a non-null receiver of type 'View'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2342:34 Unnecessary safe call on a non-null receiver of type 'View'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2342:74 Unnecessary safe call on a non-null receiver of type 'View'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2380:94 'fun SemanticsPropertyReceiver.invisibleToUser(): Unit' is deprecated. Use `hideFromAccessibility()` instead.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2732:45 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2758:45 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2788:45 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2804:63 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3026:63 Unnecessary safe call on a non-null receiver of type 'NavBackStackEntry'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3087:50 Unnecessary safe call on a non-null receiver of type 'NavBackStackEntry'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3125:54 'val LocalSavedStateRegistryOwner: ProvidableCompositionLocal<SavedStateRegistryOwner>' is deprecated. Moved to savedstate-compose library in androidx.savedstate.compose package.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3371:58 'val LocalSavedStateRegistryOwner: ProvidableCompositionLocal<SavedStateRegistryOwner>' is deprecated. Moved to savedstate-compose library in androidx.savedstate.compose package.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3395:50 'val LocalSavedStateRegistryOwner: ProvidableCompositionLocal<SavedStateRegistryOwner>' is deprecated. Moved to savedstate-compose library in androidx.savedstate.compose package.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3409:28 Unnecessary safe call on a non-null receiver of type 'String'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3411:28 Unnecessary safe call on a non-null receiver of type 'String'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3579:74 Unnecessary safe call on a non-null receiver of type 'LayoutCoordinates'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3583:75 Unnecessary safe call on a non-null receiver of type 'LayoutCoordinates'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3607:60 Condition is always 'true'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/screens/mine/ModularMineScreen.kt:96:32 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/screens/mine/ModularMineScreen.kt:97:48 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/screens/mine/ModularMineScreen.kt:100:40 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:266:78 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:323:39 'static fun getWindowInsetsController(p0: View): WindowInsetsControllerCompat?' is deprecated. Deprecated in Java.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:394:92 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:395:98 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:599:44 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:600:44 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:601:53 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:602:62 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:603:56 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:611:91 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:619:102 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:633:98 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:858:37 Unnecessary safe call on a non-null receiver of type 'Uri'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:916:103 Unnecessary safe call on a non-null receiver of type 'Uri'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1451:59 Unnecessary safe call on a non-null receiver of type 'Rect'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1480:17 Condition is always 'true'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1592:54 Unnecessary safe call on a non-null receiver of type 'NavBackStackEntry'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1604:88 Condition is always 'true'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1832:45 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1942:44 Unnecessary safe call on a non-null receiver of type 'NavBackStackEntry'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1942:52 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2331:34 Unnecessary safe call on a non-null receiver of type 'View'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2332:58 Unnecessary safe call on a non-null receiver of type 'LayoutCoordinates'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2336:63 Unnecessary safe call on a non-null receiver of type 'LayoutCoordinates'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2339:44 Unnecessary safe call on a non-null receiver of type 'View'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2342:34 Unnecessary safe call on a non-null receiver of type 'View'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2342:74 Unnecessary safe call on a non-null receiver of type 'View'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2380:94 'fun SemanticsPropertyReceiver.invisibleToUser(): Unit' is deprecated. Use `hideFromAccessibility()` instead.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2732:45 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2758:45 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2788:45 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2804:63 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3026:63 Unnecessary safe call on a non-null receiver of type 'NavBackStackEntry'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3087:50 Unnecessary safe call on a non-null receiver of type 'NavBackStackEntry'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3125:54 'val LocalSavedStateRegistryOwner: ProvidableCompositionLocal<SavedStateRegistryOwner>' is deprecated. Moved to savedstate-compose library in androidx.savedstate.compose package.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3371:58 'val LocalSavedStateRegistryOwner: ProvidableCompositionLocal<SavedStateRegistryOwner>' is deprecated. Moved to savedstate-compose library in androidx.savedstate.compose package.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3395:50 'val LocalSavedStateRegistryOwner: ProvidableCompositionLocal<SavedStateRegistryOwner>' is deprecated. Moved to savedstate-compose library in androidx.savedstate.compose package.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3409:28 Unnecessary safe call on a non-null receiver of type 'String'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3411:28 Unnecessary safe call on a non-null receiver of type 'String'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3579:74 Unnecessary safe call on a non-null receiver of type 'LayoutCoordinates'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3583:75 Unnecessary safe call on a non-null receiver of type 'LayoutCoordinates'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3607:60 Condition is always 'true'.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/screens/library/LibraryScreen.kt:73:35 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/screens/mine/ModularMineScreen.kt:96:32 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/screens/mine/ModularMineScreen.kt:97:48 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.",
+    "w: file:///data/workspace/Moli-Music/app/src/main/java/com/songguomusic/app/ui/screens/mine/ModularMineScreen.kt:100:40 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose."
+  ]
+}

@@ -757,11 +757,9 @@ fun DailyRecommendationScreen(
                 if (displayShelf) DailyShelfHeader(
                     refreshEnabled = !loading && !batchBusy,
                     onRefresh = viewModel::refresh,
-                    onBack = onBack,
                 ) else DailyRecommendationHeader(
                     source = viewModel.source,
                     collection = viewModel.collection,
-                    onBack = onBack,
                     refreshEnabled = loggedIn && !loading && !batchBusy,
                     onRefresh = viewModel::refresh,
                     onReturnToShelf = if (shelfAvailable && !selection.active) ({ showSongList = false }) else null,

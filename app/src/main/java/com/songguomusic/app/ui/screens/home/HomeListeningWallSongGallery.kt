@@ -200,7 +200,7 @@ internal fun HomeListeningWallSongGallery(
         userScrollEnabled = active,
         verticalArrangement = Arrangement.spacedBy(WallSongGridGap),
     ) {
-        itemsIndexed(rows, key = { _, row -> row.first().key }, contentType = { _, row -> row.size }) { index, row ->
+        itemsIndexed(rows, key = { _, row -> row.first().key }) { index, row ->
             val rowFocus = focus
             val geometry = remember(row.size, density) {
                 with(density) {
@@ -621,5 +621,3 @@ private fun WallCoverHeadphones() {
         }
     })
 }
-
-

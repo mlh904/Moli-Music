@@ -50,12 +50,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.Backdrop
 import com.songguomusic.app.ui.components.CoverBackdrop
 import com.songguomusic.app.ui.components.LocalGlassBackgroundBackdrop
-import com.songguomusic.app.ui.components.LocalLiquidGlassMaterialMode
-import com.songguomusic.app.ui.components.PlayerMenuMaterialMode
-import com.songguomusic.app.ui.components.frostedGlass
 import com.songguomusic.app.ui.glass.LocalGlassConfiguration
 import com.songguomusic.app.ui.components.LocalPlaybackLight
 import com.songguomusic.app.ui.components.chrome.ChromeAppearancePolicy
@@ -102,7 +100,6 @@ internal fun StageShelfGlassFaces(
     onReadyChanged: (Boolean) -> Unit = {},
 ) {
     val source = LocalGlassBackgroundBackdrop.current
-    val frosted = LocalLiquidGlassMaterialMode.current == PlayerMenuMaterialMode.BASIC
     val density = LocalDensity.current
     val motion = LocalSongMotion.current
     val parameters = LocalGlassConfiguration.current?.effective(GlassComponent.MINI_PLAYER)
@@ -220,10 +217,7 @@ internal fun StageShelfGlassFaces(
                     val localHeight = geometry.localHeight.roundToInt().coerceAtLeast(1)
                     val shape = RoundedCornerShape(with(density) { (geometry.localHeight * .18f).toDp() })
                     val mapped = remember(source, geometry) { ShelfFaceBackdrop(source, geometry) }
-                    val glass = if (frosted) {
-                        // 毛玻璃：卡片同样取样背景并模糊，不做折射。
-                        Modifier.frostedGlass(shape)
-                    } else if (Build.VERSION.SDK_INT >= 31) {
+                    val glass = if (Build.VERSION.SDK_INT >= 31) {
                         Modifier.chromeReferenceGlass(mapped, SongChromeQuality.Balanced, dark, shape,
                             ChromeMaterialRole.Playback, appearancePolicy = ChromeAppearancePolicy.FixedAppearance,
                             protectForeground = false, surfaceTint = {

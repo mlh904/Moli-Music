@@ -460,4 +460,3 @@ internal fun DailyCoverShelf(
                 .onboardingAnchor("daily_cd_list"))
     }
 }
-

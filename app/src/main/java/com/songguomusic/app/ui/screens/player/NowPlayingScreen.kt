@@ -1317,24 +1317,15 @@ internal fun SongInformationRow(
                             SongVipBadge(song = song)
                         }
                     }
-                    song?.let { com.songguomusic.app.data.model.audioFileInfo(it.platformData) }?.let { info ->
-                        Text(info, style = MaterialTheme.typography.bodySmall,
-                            fontSize = if (compact) 10.sp else 12.sp,
-                            color = Color.White.copy(alpha = .62f), maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = 4.dp).testTag("player_audio_file_info"))
-                    }
+
                 }
-                if (showInlineActions) {
-                    val commentVisual = if (song?.supportsSongComments() == true) {
-                        rememberSurfaceVisual(commentGlyph = true)
-                    } else null
-                    IconButton(onClick = onOpenComments, modifier = Modifier.size(48.dp),
-                        trackSource = commentVisual == null) {
+                if (showInlineActions && song?.supportsSongComments() == true) {
+                    val commentVisual = rememberSurfaceVisual(commentGlyph = true)
+                    IconButton(onClick = onOpenComments, modifier = Modifier.size(48.dp), trackSource = false) {
                         Box(Modifier.size(PlayerControlGlyphSize).alignToPlayerEndEdge()) {
-                            val glyphModifier = if (commentVisual != null) Modifier.surfaceControlSource(
+                            val glyphModifier = Modifier.surfaceControlSource(
                                 commentVisual,
-                                listOf(commentsSourceKey ?: "comments:${song?.stableKey}"),
+                                listOf(commentsSourceKey ?: "comments:${song.stableKey}"),
                                 PlayerControlGlyphSize / 2,
                                 embeddedIcon = true,
                             ).graphicsLayer {
@@ -1343,7 +1334,7 @@ internal fun SongInformationRow(
                                 val scale = playerCommentGlyphScale(body)
                                 scaleX = scale
                                 scaleY = scale
-                            } else Modifier
+                            }
                             CommentListIcon(
                                 contentDescription = "评论区",
                                 tint = SoftLiquidPearlWhite.copy(alpha = 0.82f),
@@ -1351,6 +1342,8 @@ internal fun SongInformationRow(
                             )
                         }
                     }
+                } else if (showInlineActions) {
+                    Spacer(Modifier.size(48.dp))
                 }
             }
         }

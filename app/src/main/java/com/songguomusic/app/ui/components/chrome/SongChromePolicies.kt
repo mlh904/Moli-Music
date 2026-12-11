@@ -65,6 +65,7 @@ internal object ChromeHistoryPolicy {
     const val MaxRows = 32
     const val SettleFrames = 72
     const val SettleNanos = 500_000_000L
+    const val SubmitIntervalNanos = 33_333_333L
 
     fun analysisSize(widthPx: Float, heightPx: Float, high: Boolean): ChromeAnalysisPixels {
         val ratio = if (widthPx.isFinite() && heightPx.isFinite() && widthPx > 0f && heightPx > 0f)
@@ -82,15 +83,15 @@ internal object ChromeHistoryPolicy {
     }
 
     fun frameTiming(nowNanos: Long, previousNanos: Long): ChromeHistoryTiming {
-        if (previousNanos <= 0L) return ChromeHistoryTiming(0f, 1f, 1f)
-        val seconds = ((nowNanos.toDouble() - previousNanos.toDouble()) * 1e-9).coerceIn(0.0, 1.0 / 15.0)
+        val seconds = if (previousNanos <= 0L) 1.0 / 30.0
+            else ((nowNanos.toDouble() - previousNanos.toDouble()) * 1e-9).coerceIn(1.0 / 240.0, 1.0 / 15.0)
         val blend = (1.0 - exp(-seconds / .120)).toFloat()
         return ChromeHistoryTiming(seconds.toFloat(), blend, blend)
     }
 
     fun canSubmit(nowNanos: Long, previousNanos: Long, inFlight: Boolean): Boolean {
         if (inFlight || nowNanos <= 0L || nowNanos < previousNanos) return false
-        return previousNanos <= 0L || nowNanos > previousNanos
+        return previousNanos <= 0L || nowNanos - previousNanos >= SubmitIntervalNanos
     }
 
     fun advanceSettle(remaining: Int, active: Boolean): Int =

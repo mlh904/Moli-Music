@@ -1,0 +1,3449 @@
+{
+  "base": "2b49e5aedcfc1e19a803dc3d59c1a598e1348a20",
+  "upstream": "ac051fc9d06412c5238e444256f8c22f0ab0aefd",
+  "visualFileComparison": [
+    {
+      "file": "app/src/main/java/com/songguomusic/app/WindowRefreshRateController.kt",
+      "baseSha256": "a73e4e4c0bd3f28c45f9bb794b90b1445c95f65fd1002cda7ff2fc203c0f3019",
+      "upstreamSha256": "946d32b58353ca3da750204360e39616a2c3dc93b3f84a7600ebf90f44a96111",
+      "currentSha256": "946d32b58353ca3da750204360e39616a2c3dc93b3f84a7600ebf90f44a96111",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/AppRoot.kt",
+      "baseSha256": "91bfaa5599fac7da6ce84ecb272c597e1f645de2cd5c3c71c720c4cfda7afb48",
+      "upstreamSha256": "3b0a28c1f8a7fc9fda97330d6fc33b7c102d2f18077698cce47cc6e42678e4ed",
+      "currentSha256": "9d2cf8da7239e839f4a994d05423310e942c4b6df9520cced74f4b3aeeca0034",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/PlayerViewModel.kt",
+      "baseSha256": "13de33333bc04d10ae013d38417ba8231ee64c39a1877348f7c6943ae939ea50",
+      "upstreamSha256": "237f81aea40cda6b51f7d6c29e8baf54559c523cd7f97b417416ac2cb5c6e744",
+      "currentSha256": "13de33333bc04d10ae013d38417ba8231ee64c39a1877348f7c6943ae939ea50",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/RecommendationNavigation.kt",
+      "baseSha256": "d55fbb968e1832c31ea11d004620d85f08b382cb0ed0dd39540143a5d81584ef",
+      "upstreamSha256": null,
+      "currentSha256": "d55fbb968e1832c31ea11d004620d85f08b382cb0ed0dd39540143a5d81584ef",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/UiBackgroundViewModel.kt",
+      "baseSha256": "d987945d099699bbdd1c2893f766a5d270b6a2816f03a202547ddbee5fd75396",
+      "upstreamSha256": "d987945d099699bbdd1c2893f766a5d270b6a2816f03a202547ddbee5fd75396",
+      "currentSha256": "d987945d099699bbdd1c2893f766a5d270b6a2816f03a202547ddbee5fd75396",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/VisibilityWorkGate.kt",
+      "baseSha256": "15604db1a929267fed378446e17e0ab46ec196d296434da13db18fa21cc1011e",
+      "upstreamSha256": "15604db1a929267fed378446e17e0ab46ec196d296434da13db18fa21cc1011e",
+      "currentSha256": "15604db1a929267fed378446e17e0ab46ec196d296434da13db18fa21cc1011e",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/AccountCardFusion.kt",
+      "baseSha256": "3f0942d79d3e92646ebccaa4ad71812fe5cb5d87b39705962b984d7c5651be02",
+      "upstreamSha256": "3f0942d79d3e92646ebccaa4ad71812fe5cb5d87b39705962b984d7c5651be02",
+      "currentSha256": "3f0942d79d3e92646ebccaa4ad71812fe5cb5d87b39705962b984d7c5651be02",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/AccountPlaylistSongRow.kt",
+      "baseSha256": "262459c55810b9192e2e879c830871616f4ee4fd471cf634243287977ed68a55",
+      "upstreamSha256": "7fe801e881fc0c7ca6089b7316ab08dceb12eef1bd98a8ed115b168abd0fc293",
+      "currentSha256": "262459c55810b9192e2e879c830871616f4ee4fd471cf634243287977ed68a55",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/AddToPlaylistDialogs.kt",
+      "baseSha256": "c0f73eefedc3e7a70c74ec56043d07602f7fcf2d2214d1fa9e5b2cff0b679f10",
+      "upstreamSha256": "96fe7630a997a3057531cc805204fde31dd68b73e3a12cdaa7906f63c8716999",
+      "currentSha256": "c0f73eefedc3e7a70c74ec56043d07602f7fcf2d2214d1fa9e5b2cff0b679f10",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/Artwork.kt",
+      "baseSha256": "c4fae90ee6721acd702ed612cb6cae0eb27ee54107a80ab7d9691f982a4767a8",
+      "upstreamSha256": "c4fae90ee6721acd702ed612cb6cae0eb27ee54107a80ab7d9691f982a4767a8",
+      "currentSha256": "c4fae90ee6721acd702ed612cb6cae0eb27ee54107a80ab7d9691f982a4767a8",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/ArtworkColorPolicies.kt",
+      "baseSha256": "a601aaaad9377f93a91a40adc1780c40546ffb3dd89baf70060cb88d801c3c1d",
+      "upstreamSha256": "a601aaaad9377f93a91a40adc1780c40546ffb3dd89baf70060cb88d801c3c1d",
+      "currentSha256": "a601aaaad9377f93a91a40adc1780c40546ffb3dd89baf70060cb88d801c3c1d",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/BoundedBackdropRasterLease.kt",
+      "baseSha256": "84911315e6a9a91c94eb2ffc9f0561773846572d90e14b59b7b187b7cc2f4cf9",
+      "upstreamSha256": "84911315e6a9a91c94eb2ffc9f0561773846572d90e14b59b7b187b7cc2f4cf9",
+      "currentSha256": "84911315e6a9a91c94eb2ffc9f0561773846572d90e14b59b7b187b7cc2f4cf9",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/ButtonCardPopoverMotion.kt",
+      "baseSha256": "b58e4b32ecb4d0ebe82e285dddcd3bfd97cf55d45bff79fbf9848fd880fb5e8f",
+      "upstreamSha256": "b58e4b32ecb4d0ebe82e285dddcd3bfd97cf55d45bff79fbf9848fd880fb5e8f",
+      "currentSha256": "b58e4b32ecb4d0ebe82e285dddcd3bfd97cf55d45bff79fbf9848fd880fb5e8f",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/ButtonGlassExpansion.kt",
+      "baseSha256": "70804f59c97bfea5e49e7871962cb24f7cb89768b968136be4b6f7f848700bc2",
+      "upstreamSha256": "70804f59c97bfea5e49e7871962cb24f7cb89768b968136be4b6f7f848700bc2",
+      "currentSha256": "70804f59c97bfea5e49e7871962cb24f7cb89768b968136be4b6f7f848700bc2",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/CardTransitionBackdrop.kt",
+      "baseSha256": "20749f74438c28fc5cc840674e5d2e5254136688c00c58bc48e6803a766b4ea0",
+      "upstreamSha256": "20749f74438c28fc5cc840674e5d2e5254136688c00c58bc48e6803a766b4ea0",
+      "currentSha256": "20749f74438c28fc5cc840674e5d2e5254136688c00c58bc48e6803a766b4ea0",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/CloudPlaylistCreationViewModel.kt",
+      "baseSha256": "ced4cb0372064e8e67a4bbe7d406bdfeac9d0f300321c650ab5015b34da3415e",
+      "upstreamSha256": "b992022b323694a65e3a70101b68f44e83f161eba1f5ed82fb96f402d68e5599",
+      "currentSha256": "ced4cb0372064e8e67a4bbe7d406bdfeac9d0f300321c650ab5015b34da3415e",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/CoverAmbientGlass.kt",
+      "baseSha256": "e1ce0fc7a79756531065e3968789300d62e585cae2e4380f92d9f16516eec08d",
+      "upstreamSha256": "6b9bee122036e19eea2080eb43053256dfae3438f5090ea4214abe7a41209888",
+      "currentSha256": "6b9bee122036e19eea2080eb43053256dfae3438f5090ea4214abe7a41209888",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/DemoGlassOpticalProfile.kt",
+      "baseSha256": "49a9038dfc59fbc2f7ade61407adee659566fe48b2a03a4a6681abf32872f028",
+      "upstreamSha256": "49a9038dfc59fbc2f7ade61407adee659566fe48b2a03a4a6681abf32872f028",
+      "currentSha256": "49a9038dfc59fbc2f7ade61407adee659566fe48b2a03a4a6681abf32872f028",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/DemoGlassShader.kt",
+      "baseSha256": "184b0dd1144bc5855289e2eec227bb583bc2629e36257f9a8bd70799630bb547",
+      "upstreamSha256": "184b0dd1144bc5855289e2eec227bb583bc2629e36257f9a8bd70799630bb547",
+      "currentSha256": "184b0dd1144bc5855289e2eec227bb583bc2629e36257f9a8bd70799630bb547",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/DemoLiquidGlass.kt",
+      "baseSha256": "04938e193dc03c2c4be1f084bd287cc91e7a93eeb949361d1d13005849ad636a",
+      "upstreamSha256": "fe77de2a716ffa8eb40c3fcbdab8a7037f4bd42a2ec04d917ea15de71ed7705a",
+      "currentSha256": "1e784b2bcce27880e4599bec9dcf4c5faf9dce1728926a7c06628a4b8562d8a9",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/DemoProgressiveGlass.kt",
+      "baseSha256": "fa15b611dc1a1500777f3ae3b90e1fd115c9a9125e108cd5ef18f18d3b9ff053",
+      "upstreamSha256": "fa15b611dc1a1500777f3ae3b90e1fd115c9a9125e108cd5ef18f18d3b9ff053",
+      "currentSha256": "fa15b611dc1a1500777f3ae3b90e1fd115c9a9125e108cd5ef18f18d3b9ff053",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/EmilySettingsSheet.kt",
+      "baseSha256": "8b4330f3dc7b230373d4944844d5d28b8b551ffd85fb9f099fb61f19034899fa",
+      "upstreamSha256": "8b4330f3dc7b230373d4944844d5d28b8b551ffd85fb9f099fb61f19034899fa",
+      "currentSha256": "8b4330f3dc7b230373d4944844d5d28b8b551ffd85fb9f099fb61f19034899fa",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogAndSceneHelpers.kt",
+      "baseSha256": "d07d9e1e97bb50b0449c3b1e848e43a3e0d9d79c9dbfabf41b4906a0cf64a764",
+      "upstreamSha256": "c1d3da8784d19db26a2b14132e19eeb75861c7b41b42769167c32546bd3c017d",
+      "currentSha256": "d07d9e1e97bb50b0449c3b1e848e43a3e0d9d79c9dbfabf41b4906a0cf64a764",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogPageHandoff.kt",
+      "baseSha256": "3687e608ee509df9745565bf862c8f67844c42f04823313c9b6d881138f6143e",
+      "upstreamSha256": "3687e608ee509df9745565bf862c8f67844c42f04823313c9b6d881138f6143e",
+      "currentSha256": "3687e608ee509df9745565bf862c8f67844c42f04823313c9b6d881138f6143e",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogSiblingOverlay.kt",
+      "baseSha256": "6638bacb6f96984261f51cccca5f27e633f0ada4c7ed57f0d3c9767b3fb7c589",
+      "upstreamSha256": "6638bacb6f96984261f51cccca5f27e633f0ada4c7ed57f0d3c9767b3fb7c589",
+      "currentSha256": "6638bacb6f96984261f51cccca5f27e633f0ada4c7ed57f0d3c9767b3fb7c589",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogWindow.kt",
+      "baseSha256": "6c8e0d8fb384a10e2223b19dbea181300f58024e6e93b2102d477ace425a3f83",
+      "upstreamSha256": "6c8e0d8fb384a10e2223b19dbea181300f58024e6e93b2102d477ace425a3f83",
+      "currentSha256": "6c8e0d8fb384a10e2223b19dbea181300f58024e6e93b2102d477ace425a3f83",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassOpticsAndBackdrop.kt",
+      "baseSha256": "6adff1c47edbff9d6a1876db3b5b0a94c4ac4fa46eebaa3f02ebe3dd68e1b348",
+      "upstreamSha256": "1f8f63d3c2fd39f0f9170565bf337cc38b6e5f5d3b4403c9e627c9eaf1902d9c",
+      "currentSha256": "1f8f63d3c2fd39f0f9170565bf337cc38b6e5f5d3b4403c9e627c9eaf1902d9c",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassPanelMotion.kt",
+      "baseSha256": "3f00b573c52e8d1ecc33be567eecd243b0bbb781b1b23964d03dac7fd5af87ad",
+      "upstreamSha256": "3f00b573c52e8d1ecc33be567eecd243b0bbb781b1b23964d03dac7fd5af87ad",
+      "currentSha256": "3f00b573c52e8d1ecc33be567eecd243b0bbb781b1b23964d03dac7fd5af87ad",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassPressContactTracker.kt",
+      "baseSha256": "87bd8f552bef7c4cda07a57f63c0b5887e07f73a6161af4f404bd74064d68175",
+      "upstreamSha256": "87bd8f552bef7c4cda07a57f63c0b5887e07f73a6161af4f404bd74064d68175",
+      "currentSha256": "87bd8f552bef7c4cda07a57f63c0b5887e07f73a6161af4f404bd74064d68175",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassPressFeedback.kt",
+      "baseSha256": "dd01e56af4f93c02493fcd72c8a3707f5470d5920739a6c446dc5022da447046",
+      "upstreamSha256": "dd01e56af4f93c02493fcd72c8a3707f5470d5920739a6c446dc5022da447046",
+      "currentSha256": "dd01e56af4f93c02493fcd72c8a3707f5470d5920739a6c446dc5022da447046",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassSwitch.kt",
+      "baseSha256": "a62f015bc5348e1d5af22af4157264e2810c1bc215e4c67ea1fa505c49de5c6b",
+      "upstreamSha256": "a62f015bc5348e1d5af22af4157264e2810c1bc215e4c67ea1fa505c49de5c6b",
+      "currentSha256": "a62f015bc5348e1d5af22af4157264e2810c1bc215e4c67ea1fa505c49de5c6b",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/HomeFlowBackground.kt",
+      "baseSha256": "e5ee33b35a2502fb72755810d0cf395e06ac87467ebe213fde7a6a46122b285b",
+      "upstreamSha256": "44506abb1e03fcc7e923463af6e4ae8b388a71a0c9b5266c2c3ae7b134f53ffd",
+      "currentSha256": "44506abb1e03fcc7e923463af6e4ae8b388a71a0c9b5266c2c3ae7b134f53ffd",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassDropdownMenu.kt",
+      "baseSha256": "6f25cf44f02a7b148f40853cdf8ded58ea6ca458e8599c84f245049b36ba0ad8",
+      "upstreamSha256": "6f25cf44f02a7b148f40853cdf8ded58ea6ca458e8599c84f245049b36ba0ad8",
+      "currentSha256": "6f25cf44f02a7b148f40853cdf8ded58ea6ca458e8599c84f245049b36ba0ad8",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassMaterial.kt",
+      "baseSha256": "24174990bb452a983e8d4321f5213b5f1aaa69c58c03b53d685b946cdb3a8f6d",
+      "upstreamSha256": "4af138f3005a1b5f2e2c031bc17019552f714a5eafe5c23fbe36b91ce3a111fd",
+      "currentSha256": "4af138f3005a1b5f2e2c031bc17019552f714a5eafe5c23fbe36b91ce3a111fd",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassPlaylistPicker.kt",
+      "baseSha256": "ae45c2074bd24561444c972b29ddb95504d9a200d80d071d6dea05517d0241f6",
+      "upstreamSha256": "50399498e2a82aaa3a3605632fba4102ee2fca2173bbcc720b9dc8cea8d95c93",
+      "currentSha256": "50399498e2a82aaa3a3605632fba4102ee2fca2173bbcc720b9dc8cea8d95c93",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/MiniPlayer.kt",
+      "baseSha256": "b9bba1b81250caa9f162bb80fb04156efb51dba1e2fdd4a2f24cca6acc386ece",
+      "upstreamSha256": "a7b94d28ddc04d0ab3af32803ff300a3c93466e6f380e4d063a15c9727ba4db3",
+      "currentSha256": "a7b94d28ddc04d0ab3af32803ff300a3c93466e6f380e4d063a15c9727ba4db3",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/MusicSourceArtwork.kt",
+      "baseSha256": "cfa505732c8f3d0873f4461faaa4b11f47ced423338d36bdde4a5aada15acfe2",
+      "upstreamSha256": null,
+      "currentSha256": "cfa505732c8f3d0873f4461faaa4b11f47ced423338d36bdde4a5aada15acfe2",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/MusicSourceMark.kt",
+      "baseSha256": "8b0f96e1e22b84c44d18bf4e1ca1588037e040f0a23a74e21d619a4447096481",
+      "upstreamSha256": "70d7568db4203bbddd13c5aa1347ed8c90ac9a235ce9022eec8c78876fbb871c",
+      "currentSha256": "8b0f96e1e22b84c44d18bf4e1ca1588037e040f0a23a74e21d619a4447096481",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/NeteaseCommentsSheet.kt",
+      "baseSha256": "f465dbc6eb49f18a7e9230b738b2e7558dae6ccb3c98756e7f10575fff116414",
+      "upstreamSha256": "19a08020742cc5f20be7a92c942e46fe38aa74c9b7995dac5ae116b4d4345edf",
+      "currentSha256": "19a08020742cc5f20be7a92c942e46fe38aa74c9b7995dac5ae116b4d4345edf",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/OnboardingGuide.kt",
+      "baseSha256": "e1cbfd322a49d418aad8a780ff454ef24acebdedb3fd3f18bc01890f03c7bd9f",
+      "upstreamSha256": "df95c401fc37022d80c922884b1889f41c13a10dcde46b43dcd203744240b150",
+      "currentSha256": "df95c401fc37022d80c922884b1889f41c13a10dcde46b43dcd203744240b150",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/PlatformVisuals.kt",
+      "baseSha256": "54a3c288580428f217d9eef4fbe96c56fbd9d1bb4613094619ff6ff05ee4a38c",
+      "upstreamSha256": "af6ffe722bfbc1e2e2aec66a65cf0ffb1ab8a56ca146013661425cea0350d7b2",
+      "currentSha256": "54a3c288580428f217d9eef4fbe96c56fbd9d1bb4613094619ff6ff05ee4a38c",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/PlaybackQualitySelector.kt",
+      "baseSha256": "e7a0d79bdcb93d64bdc41fec27cdfc620d7087860eacecc6313cd77c716a79b9",
+      "upstreamSha256": "e7a0d79bdcb93d64bdc41fec27cdfc620d7087860eacecc6313cd77c716a79b9",
+      "currentSha256": "e7a0d79bdcb93d64bdc41fec27cdfc620d7087860eacecc6313cd77c716a79b9",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/PlayerArtworkPrefetch.kt",
+      "baseSha256": "47a9da0d89b3dc8c8eb85180a8b4d9b7c428c82b2f0813bbcc4339f4bedfddca",
+      "upstreamSha256": "47a9da0d89b3dc8c8eb85180a8b4d9b7c428c82b2f0813bbcc4339f4bedfddca",
+      "currentSha256": "47a9da0d89b3dc8c8eb85180a8b4d9b7c428c82b2f0813bbcc4339f4bedfddca",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/PlayerMenuGlassCarrier.kt",
+      "baseSha256": "3ed7b173decf9d8637bb3c60f605066e002b1c456d23d6f9a3ece2487ebcab97",
+      "upstreamSha256": "3ed7b173decf9d8637bb3c60f605066e002b1c456d23d6f9a3ece2487ebcab97",
+      "currentSha256": "3ed7b173decf9d8637bb3c60f605066e002b1c456d23d6f9a3ece2487ebcab97",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/PlaylistCreationForm.kt",
+      "baseSha256": "35366d32e1dfca6be8989dbce11d5ebf877335eaeca4cc64394c03c020b31e8f",
+      "upstreamSha256": "b5bc124802389512617a3ced887b73b4b6b698da8766daebca08cd9bf6a76f4c",
+      "currentSha256": "35366d32e1dfca6be8989dbce11d5ebf877335eaeca4cc64394c03c020b31e8f",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/QueueDragVisuals.kt",
+      "baseSha256": "b4186907dd8cf7eb1932167d7b7130b6b9ac7e0fbd4bdf83df97ae7f607d1067",
+      "upstreamSha256": "b4186907dd8cf7eb1932167d7b7130b6b9ac7e0fbd4bdf83df97ae7f607d1067",
+      "currentSha256": "b4186907dd8cf7eb1932167d7b7130b6b9ac7e0fbd4bdf83df97ae7f607d1067",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/QueuePlaybackVisuals.kt",
+      "baseSha256": "319efc0ff20cd4ed46845fe643b3aaacc3ebff308428d7233d81d2a149767454",
+      "upstreamSha256": "4661cff5f50f04462d3c2cedb04f49fb6b8610f6977366be27d5a9b0b10ce05b",
+      "currentSha256": "4661cff5f50f04462d3c2cedb04f49fb6b8610f6977366be27d5a9b0b10ce05b",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/QueueSheet.kt",
+      "baseSha256": "86c926788ce40ef5989abe22b813a0708dbd59b80f46657bb4d8441b9ae18aaf",
+      "upstreamSha256": "61d5e29aa8bfa86a0ac7c2d7a1cfcf73fdd71d9ff9f8fdbf35e3cd6a7f5dbd74",
+      "currentSha256": "86c926788ce40ef5989abe22b813a0708dbd59b80f46657bb4d8441b9ae18aaf",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/QueueTrackMorph.kt",
+      "baseSha256": "b845c23550781d0028a0c437c86cbdd0b05f0defa83bdcaf085026a8eebfbe3f",
+      "upstreamSha256": "b845c23550781d0028a0c437c86cbdd0b05f0defa83bdcaf085026a8eebfbe3f",
+      "currentSha256": "b845c23550781d0028a0c437c86cbdd0b05f0defa83bdcaf085026a8eebfbe3f",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/ReferenceCardContentOptics.kt",
+      "baseSha256": "8d5f33c65ee7c5747ee60f4769cce63df3bc96ddf05cffe16a0b2e154a51ef5a",
+      "upstreamSha256": "8d5f33c65ee7c5747ee60f4769cce63df3bc96ddf05cffe16a0b2e154a51ef5a",
+      "currentSha256": "8d5f33c65ee7c5747ee60f4769cce63df3bc96ddf05cffe16a0b2e154a51ef5a",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/ReorderableCardColumn.kt",
+      "baseSha256": "ab9219913d5fdf58a0ff64c45ca6c957206c2862fe09d672f568e79e9efbea4a",
+      "upstreamSha256": "ab9219913d5fdf58a0ff64c45ca6c957206c2862fe09d672f568e79e9efbea4a",
+      "currentSha256": "ab9219913d5fdf58a0ff64c45ca6c957206c2862fe09d672f568e79e9efbea4a",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/ReorderableLazyColumn.kt",
+      "baseSha256": "04cd7e66dfd5473b5365701f8d2cda8fd22b7c3500317d480d9556279a25045a",
+      "upstreamSha256": "04cd7e66dfd5473b5365701f8d2cda8fd22b7c3500317d480d9556279a25045a",
+      "currentSha256": "04cd7e66dfd5473b5365701f8d2cda8fd22b7c3500317d480d9556279a25045a",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/RootAccountCardMotion.kt",
+      "baseSha256": "7fa9cde25cd91da8d8653cafe077585ca2c65ed6c5f6037558689b0f0fbdc642",
+      "upstreamSha256": "7fa9cde25cd91da8d8653cafe077585ca2c65ed6c5f6037558689b0f0fbdc642",
+      "currentSha256": "7fa9cde25cd91da8d8653cafe077585ca2c65ed6c5f6037558689b0f0fbdc642",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/RootAccountSettingsCardHost.kt",
+      "baseSha256": "382370c61b4a0ef02e043c06dddee45d3fcab4284278fa7a5ef0affe3fd4413b",
+      "upstreamSha256": "382370c61b4a0ef02e043c06dddee45d3fcab4284278fa7a5ef0affe3fd4413b",
+      "currentSha256": "382370c61b4a0ef02e043c06dddee45d3fcab4284278fa7a5ef0affe3fd4413b",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/RootAccountSettingsState.kt",
+      "baseSha256": "924074e194961d0d96c5afaba81d82412530ef388c06dc7bbe3f051aa49e376b",
+      "upstreamSha256": "c819f17526bf464ac1d653b32ebd96f834d2fc9ec89e282c5d08f692472cea38",
+      "currentSha256": "924074e194961d0d96c5afaba81d82412530ef388c06dc7bbe3f051aa49e376b",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/SettingsCardPlacement.kt",
+      "baseSha256": "74e40e3ecf0799190385ca679f9e348ea13236bdf6632998acdfe3d1f902f1ec",
+      "upstreamSha256": "74e40e3ecf0799190385ca679f9e348ea13236bdf6632998acdfe3d1f902f1ec",
+      "currentSha256": "74e40e3ecf0799190385ca679f9e348ea13236bdf6632998acdfe3d1f902f1ec",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/SettingsReferenceGlass.kt",
+      "baseSha256": "05cccb1e85887b730a10d7137e0a53a32ff47b804b899e78eedca84ff546fb15",
+      "upstreamSha256": "525f9c74c7ab80169761a2ad4cf8ac03df9bf419ea589dbcd5d75a46e24f7999",
+      "currentSha256": "525f9c74c7ab80169761a2ad4cf8ac03df9bf419ea589dbcd5d75a46e24f7999",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/SleepTimerSheet.kt",
+      "baseSha256": "6431f9ecb309b2dedecf2e1507b1ffc24d463543d4e1c6a7f9bdf9bd2ba079c9",
+      "upstreamSha256": "6431f9ecb309b2dedecf2e1507b1ffc24d463543d4e1c6a7f9bdf9bd2ba079c9",
+      "currentSha256": "6431f9ecb309b2dedecf2e1507b1ffc24d463543d4e1c6a7f9bdf9bd2ba079c9",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/SoftLiquidFavoriteButton.kt",
+      "baseSha256": "0ac44ad739ec01bc6537200a5c72b243b8a26cbb4af21ae16de5b39464d0295d",
+      "upstreamSha256": "6353ca6cd6393ce77d75e699367b840289c998f84ad10c88af4d83e40dc3fe67",
+      "currentSha256": "6353ca6cd6393ce77d75e699367b840289c998f84ad10c88af4d83e40dc3fe67",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/SoftLiquidIcons.kt",
+      "baseSha256": "0523da70d979f0a1a8955b76e21f4e85b010f085bcc536111ebee97bfd1eb869",
+      "upstreamSha256": "5257673b45c162386fce29447fba8790840d9af6364456c45315ba6c70ab3c3b",
+      "currentSha256": "0523da70d979f0a1a8955b76e21f4e85b010f085bcc536111ebee97bfd1eb869",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/SongRow.kt",
+      "baseSha256": "50e0e30a539dce0839d70c9f343c9c8335fb682859f5fccc2ee0c73d16c50ba8",
+      "upstreamSha256": "50e0e30a539dce0839d70c9f343c9c8335fb682859f5fccc2ee0c73d16c50ba8",
+      "currentSha256": "50e0e30a539dce0839d70c9f343c9c8335fb682859f5fccc2ee0c73d16c50ba8",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/SongUiMetricsAndPolicies.kt",
+      "baseSha256": "f4f76b69ca0c48fdfdd8dbc75650ebe4ce1ebfb50bb7768aacbcc9095ab9abcc",
+      "upstreamSha256": "f4f76b69ca0c48fdfdd8dbc75650ebe4ce1ebfb50bb7768aacbcc9095ab9abcc",
+      "currentSha256": "f4f76b69ca0c48fdfdd8dbc75650ebe4ce1ebfb50bb7768aacbcc9095ab9abcc",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/SourceModalSheet.kt",
+      "baseSha256": "63331984fe77cde86f5b067f0844bed6b8ecc2a4942aedb14e9285576f72077f",
+      "upstreamSha256": "63331984fe77cde86f5b067f0844bed6b8ecc2a4942aedb14e9285576f72077f",
+      "currentSha256": "63331984fe77cde86f5b067f0844bed6b8ecc2a4942aedb14e9285576f72077f",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/SourceSurfaceReopenTarget.kt",
+      "baseSha256": "7970ce2448a3b57206cc1fcb46c66ac47764d4c31d35947921aa3deeb15bba65",
+      "upstreamSha256": "7970ce2448a3b57206cc1fcb46c66ac47764d4c31d35947921aa3deeb15bba65",
+      "currentSha256": "7970ce2448a3b57206cc1fcb46c66ac47764d4c31d35947921aa3deeb15bba65",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/TintedGlassCard.kt",
+      "baseSha256": "8ed44a0e48385b98aab4749ee9336cf36fd33ed252df03a6dee884b1f3fa8635",
+      "upstreamSha256": "8ed44a0e48385b98aab4749ee9336cf36fd33ed252df03a6dee884b1f3fa8635",
+      "currentSha256": "8ed44a0e48385b98aab4749ee9336cf36fd33ed252df03a6dee884b1f3fa8635",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/TopActionNotice.kt",
+      "baseSha256": "c1ae1b95c07fbf60910be3eed23d86f6c5b2bd038f940aa1d259728c3abceb21",
+      "upstreamSha256": "9109f7c15327f66389e850d4ed1a474bb51045acf1c0a0d97aa259924acf8f91",
+      "currentSha256": "c1ae1b95c07fbf60910be3eed23d86f6c5b2bd038f940aa1d259728c3abceb21",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/TopLevelSearchChrome.kt",
+      "baseSha256": "06d2ec24cb5772683831bf885e3f5f632abe499136d4b8acfd0132dfa0dfe713",
+      "upstreamSha256": "15473b0a27a55f318e78a7c7b7a1eea798c0db0839bd9f3df47943c1e04bb961",
+      "currentSha256": "06d2ec24cb5772683831bf885e3f5f632abe499136d4b8acfd0132dfa0dfe713",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/AccountButtonHalo.kt",
+      "baseSha256": "88ad7cc52e257a41ee4249e4a98114e33250e08ee093f972b5b46c83fc310af7",
+      "upstreamSha256": "cbc5f28ff83716e905c5b1b673d7060a6ca03082aacf00fda4b034f3b733d971",
+      "currentSha256": "cbc5f28ff83716e905c5b1b673d7060a6ca03082aacf00fda4b034f3b733d971",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/LICENSE-APACHE-2.0.txt",
+      "baseSha256": "4b9f7e7c2821a5a1822a6cf1e4a34e877bba48a99b9bba1f03e5e2eccf6dec56",
+      "upstreamSha256": "4b9f7e7c2821a5a1822a6cf1e4a34e877bba48a99b9bba1f03e5e2eccf6dec56",
+      "currentSha256": "4b9f7e7c2821a5a1822a6cf1e4a34e877bba48a99b9bba1f03e5e2eccf6dec56",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/NOTICE.txt",
+      "baseSha256": "6d321d7ca6b6bfde45907a54cdac87e05becdc957c6aaf4899e8ec0969a999b8",
+      "upstreamSha256": "6d321d7ca6b6bfde45907a54cdac87e05becdc957c6aaf4899e8ec0969a999b8",
+      "currentSha256": "6d321d7ca6b6bfde45907a54cdac87e05becdc957c6aaf4899e8ec0969a999b8",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/RootArchivePage.kt",
+      "baseSha256": "45b7dae45169bf30ed9d72a2ff04bf9ed445111124f05a6b5d905a33e4a72877",
+      "upstreamSha256": "45b7dae45169bf30ed9d72a2ff04bf9ed445111124f05a6b5d905a33e4a72877",
+      "currentSha256": "45b7dae45169bf30ed9d72a2ff04bf9ed445111124f05a6b5d905a33e4a72877",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeAppearance.kt",
+      "baseSha256": "098b32409bfcb952d4b5daf7d8f025b51bae3646a6e1286c0fc6a9acdefd1605",
+      "upstreamSha256": "f92aae298819d5fde6cdd8b66b9d44efdc883f230c003530b25d9ed195271a0b",
+      "currentSha256": "f92aae298819d5fde6cdd8b66b9d44efdc883f230c003530b25d9ed195271a0b",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeBottomNavigation.kt",
+      "baseSha256": "b061f3f5c8c6356aa6fd5a856f175a57ced924ee5a38b246d0a66419a0caa70e",
+      "upstreamSha256": "b061f3f5c8c6356aa6fd5a856f175a57ced924ee5a38b246d0a66419a0caa70e",
+      "currentSha256": "b061f3f5c8c6356aa6fd5a856f175a57ced924ee5a38b246d0a66419a0caa70e",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeControlFusion.kt",
+      "baseSha256": "07bf7d44dd134a3b12a03fd56ebaa4dab6ae304cabdfa5e2fd50ba9e95e9038e",
+      "upstreamSha256": "23c9004cd1f7bf2940b9c655a5a7c386f7bb55c6f547c37d781838e7d85b0b0d",
+      "currentSha256": "23c9004cd1f7bf2940b9c655a5a7c386f7bb55c6f547c37d781838e7d85b0b0d",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeGpuHistory.kt",
+      "baseSha256": "dc15ef2dd7be33ca4b540147b677b7aa3b425ee29faab0dd5fa804c060c17663",
+      "upstreamSha256": "dc15ef2dd7be33ca4b540147b677b7aa3b425ee29faab0dd5fa804c060c17663",
+      "currentSha256": "dc15ef2dd7be33ca4b540147b677b7aa3b425ee29faab0dd5fa804c060c17663",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeNavigationLens.kt",
+      "baseSha256": "d75537994edc08f9d4906f822a707a62d0c84e736db88bb7d657cdc355a9ed9f",
+      "upstreamSha256": "a5aac8717dcb8bd1cff6d16b38901dcccc44841963eb301e64b6d6e50f605e3d",
+      "currentSha256": "a5aac8717dcb8bd1cff6d16b38901dcccc44841963eb301e64b6d6e50f605e3d",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeNavigationMotion.kt",
+      "baseSha256": "155383cbde7f275f7f488046fd2245a23ffa19f5f728308f7a484f786e2e06c3",
+      "upstreamSha256": "155383cbde7f275f7f488046fd2245a23ffa19f5f728308f7a484f786e2e06c3",
+      "currentSha256": "155383cbde7f275f7f488046fd2245a23ffa19f5f728308f7a484f786e2e06c3",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromePlaybackMaterial.kt",
+      "baseSha256": "f85931283779656034de6f031fe30bd11967037270a8f2ce39c0d0198c965fd5",
+      "upstreamSha256": "859b73e254299aae0eb63e84fc00abf2c0952333b0636cbd8e7ea422d8848dc7",
+      "currentSha256": "859b73e254299aae0eb63e84fc00abf2c0952333b0636cbd8e7ea422d8848dc7",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromePolicies.kt",
+      "baseSha256": "07e5fdf0893db4277061a780439bc1ebfc9b43365e31c1dcae0d7bb9fafec7e2",
+      "upstreamSha256": "e5074d4be53a3a2ba05f03d8ce67b560ecf7445946ff328da4d71790c7de34e9",
+      "currentSha256": "e5074d4be53a3a2ba05f03d8ce67b560ecf7445946ff328da4d71790c7de34e9",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeReferenceMaterial.kt",
+      "baseSha256": "3438444cd3b3b6c5aa97aa25eeaca77c87cc7259491bbeb1f5af468e86e5235d",
+      "upstreamSha256": "3f449412e117d295ff57af857da0f563b1b19f898f038ceadb2f2176c7bead0e",
+      "currentSha256": "3f449412e117d295ff57af857da0f563b1b19f898f038ceadb2f2176c7bead0e",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeRouteMotion.kt",
+      "baseSha256": "74a337d0918863f1f2c49fdf78382dff068b9ff2b3460ac56414aa344fc250dd",
+      "upstreamSha256": "74a337d0918863f1f2c49fdf78382dff068b9ff2b3460ac56414aa344fc250dd",
+      "currentSha256": "74a337d0918863f1f2c49fdf78382dff068b9ff2b3460ac56414aa344fc250dd",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeScrollMotion.kt",
+      "baseSha256": "db03d623ea028c378da272447149e45e54e9d6fa443629d34aebfedc88938de9",
+      "upstreamSha256": "db03d623ea028c378da272447149e45e54e9d6fa443629d34aebfedc88938de9",
+      "currentSha256": "db03d623ea028c378da272447149e45e54e9d6fa443629d34aebfedc88938de9",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/DemoGlassSegmentBounds.java",
+      "baseSha256": "1f553604167c2cb8fe6f9173a1b28a95038cc4dda7ad280c4a48f718c126f1cd",
+      "upstreamSha256": "1f553604167c2cb8fe6f9173a1b28a95038cc4dda7ad280c4a48f718c126f1cd",
+      "currentSha256": "1f553604167c2cb8fe6f9173a1b28a95038cc4dda7ad280c4a48f718c126f1cd",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/DemoGlassStraightEdgeProof.java",
+      "baseSha256": "72a464144e969ef9bbe3d1b552b3617665b5457def162c063f5272b06e9c218c",
+      "upstreamSha256": "72a464144e969ef9bbe3d1b552b3617665b5457def162c063f5272b06e9c218c",
+      "currentSha256": "72a464144e969ef9bbe3d1b552b3617665b5457def162c063f5272b06e9c218c",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/GlassConfig.kt",
+      "baseSha256": "6e1537153510de38fd8ceb24e0f2a318c4f15bf50b32c215b2bdd8457455f561",
+      "upstreamSha256": "6e1537153510de38fd8ceb24e0f2a318c4f15bf50b32c215b2bdd8457455f561",
+      "currentSha256": "6e1537153510de38fd8ceb24e0f2a318c4f15bf50b32c215b2bdd8457455f561",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/GlassMotionAndShapes.kt",
+      "baseSha256": "3d2a78dae1e7daca15d1d0d46116d384de68fb6d0f82627779e386dab419dd4b",
+      "upstreamSha256": "3d2a78dae1e7daca15d1d0d46116d384de68fb6d0f82627779e386dab419dd4b",
+      "currentSha256": "3d2a78dae1e7daca15d1d0d46116d384de68fb6d0f82627779e386dab419dd4b",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/GlassTuningViewModel.kt",
+      "baseSha256": "5a93152feb7d57e6702c7b888ba4d2024db5e9508be27e40fd658bf9e8882bed",
+      "upstreamSha256": "5a93152feb7d57e6702c7b888ba4d2024db5e9508be27e40fd658bf9e8882bed",
+      "currentSha256": "5a93152feb7d57e6702c7b888ba4d2024db5e9508be27e40fd658bf9e8882bed",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/SmoothShape.java",
+      "baseSha256": "0150040e4950e6190be64908090650d0eb76e4e23457b36801615c30b9961e2d",
+      "upstreamSha256": "0150040e4950e6190be64908090650d0eb76e4e23457b36801615c30b9961e2d",
+      "currentSha256": "0150040e4950e6190be64908090650d0eb76e4e23457b36801615c30b9961e2d",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/UiLayerSpec.kt",
+      "baseSha256": "2f0fe6a32aff49a3c168b026fc2993fd4e6c3f0b52a811cb2f1d9141f822afca",
+      "upstreamSha256": "2f0fe6a32aff49a3c168b026fc2993fd4e6c3f0b52a811cb2f1d9141f822afca",
+      "currentSha256": "2f0fe6a32aff49a3c168b026fc2993fd4e6c3f0b52a811cb2f1d9141f822afca",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/icons/MaterialIcon.kt",
+      "baseSha256": "bcab1002fc14b7c4e054bb813700f0f823b1f5d9d426f140297211ca586b2391",
+      "upstreamSha256": null,
+      "currentSha256": "bcab1002fc14b7c4e054bb813700f0f823b1f5d9d426f140297211ca586b2391",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/AlbumCoverEntry.kt",
+      "baseSha256": "07364fda9a357530c4abfcf459778f20557aa60e1e2dfc299d6a8da6503e620e",
+      "upstreamSha256": "3864f2cfc57c25925b0f2a4b9459b7d07c9c03cbed7aa0832b0905c65db7a5f0",
+      "currentSha256": "3864f2cfc57c25925b0f2a4b9459b7d07c9c03cbed7aa0832b0905c65db7a5f0",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ImmersivePageMotion.kt",
+      "baseSha256": "44bda858dffafcc481c81aa0fb2e7186d434938eeaa50ae096827e26e53d48e3",
+      "upstreamSha256": "c1729782441bfe974fc147cf4cde15d506006c48d76b2487a92a14b540a26a0c",
+      "currentSha256": "c1729782441bfe974fc147cf4cde15d506006c48d76b2487a92a14b540a26a0c",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ImmersivePlaybackBarLink.kt",
+      "baseSha256": "f10e62548b567725bb001e4a1b72a2260cdbbdb753a5adf211a2168696ac3d62",
+      "upstreamSha256": "f10e62548b567725bb001e4a1b72a2260cdbbdb753a5adf211a2168696ac3d62",
+      "currentSha256": "f10e62548b567725bb001e4a1b72a2260cdbbdb753a5adf211a2168696ac3d62",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/MiniPlayerSwipeMotion.kt",
+      "baseSha256": "5de2f7f16e80a193844eec27fdb2a21efa2056f8f62ec8aa5c45fde669e076a6",
+      "upstreamSha256": "5de2f7f16e80a193844eec27fdb2a21efa2056f8f62ec8aa5c45fde669e076a6",
+      "currentSha256": "5de2f7f16e80a193844eec27fdb2a21efa2056f8f62ec8aa5c45fde669e076a6",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/MotionFrameRate.kt",
+      "baseSha256": "5a26f0d132e7a6a63618f8d14df34250b191dd5a7be91d85f7c89f62401d5b50",
+      "upstreamSha256": "231f9a7095cbb8391a23b97c48155e9f43a6deaba1e26bef984154f36e507ff4",
+      "currentSha256": "231f9a7095cbb8391a23b97c48155e9f43a6deaba1e26bef984154f36e507ff4",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/MotionPrimitives.kt",
+      "baseSha256": "434b3cf9b83bfb8120ac365825def8f277c82ee8d10ff9199cd39b07b52f5b51",
+      "upstreamSha256": "434b3cf9b83bfb8120ac365825def8f277c82ee8d10ff9199cd39b07b52f5b51",
+      "currentSha256": "434b3cf9b83bfb8120ac365825def8f277c82ee8d10ff9199cd39b07b52f5b51",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/OwnerInlineMenuHost.kt",
+      "baseSha256": "7e549a2e10737c4bacd469dfd1146c1532a18761fe7ab6cdc0d2821e7fb3695d",
+      "upstreamSha256": "7e549a2e10737c4bacd469dfd1146c1532a18761fe7ab6cdc0d2821e7fb3695d",
+      "currentSha256": "7e549a2e10737c4bacd469dfd1146c1532a18761fe7ab6cdc0d2821e7fb3695d",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/PageReturnMotion.kt",
+      "baseSha256": "224a1ad3756ac8c10194e41cbd2dfb9aa27d1b4f4b9e520b8616a492b7c9332a",
+      "upstreamSha256": "224a1ad3756ac8c10194e41cbd2dfb9aa27d1b4f4b9e520b8616a492b7c9332a",
+      "currentSha256": "224a1ad3756ac8c10194e41cbd2dfb9aa27d1b4f4b9e520b8616a492b7c9332a",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/PagerTapRecovery.kt",
+      "baseSha256": "2b6152c4ba4487c9ded15af553739dc340156744eebde2265b03aa43a20aa963",
+      "upstreamSha256": "2b6152c4ba4487c9ded15af553739dc340156744eebde2265b03aa43a20aa963",
+      "currentSha256": "2b6152c4ba4487c9ded15af553739dc340156744eebde2265b03aa43a20aa963",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/PlayerCoverMotion.kt",
+      "baseSha256": "615471d40aa6e7941907b01e217daaf1c94ff03255d7f286c4a5ac3018b53d77",
+      "upstreamSha256": "615471d40aa6e7941907b01e217daaf1c94ff03255d7f286c4a5ac3018b53d77",
+      "currentSha256": "615471d40aa6e7941907b01e217daaf1c94ff03255d7f286c4a5ac3018b53d77",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/PlayerSurfaceMotion.kt",
+      "baseSha256": "b357c34b095c79b92056ceb51b2f261ce6c639cd0d62aca5e78acbfab1ac29f3",
+      "upstreamSha256": "b357c34b095c79b92056ceb51b2f261ce6c639cd0d62aca5e78acbfab1ac29f3",
+      "currentSha256": "b357c34b095c79b92056ceb51b2f261ce6c639cd0d62aca5e78acbfab1ac29f3",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ProgressivePagerMotion.kt",
+      "baseSha256": "43581c31617cb49b75d254fad9edb90fe8b64a76e3b998de633265451179df3d",
+      "upstreamSha256": "02fc843f7fb02a90e6aa486a9f80d9c45992d209e2ec6f1dce2abce4b6fa30f1",
+      "currentSha256": "02fc843f7fb02a90e6aa486a9f80d9c45992d209e2ec6f1dce2abce4b6fa30f1",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/QueueReturnTransition.kt",
+      "baseSha256": "51df2571865edf611d2c51ef3ca2c165e8e0bcf08ce2057acac8cb7d652b3388",
+      "upstreamSha256": "51df2571865edf611d2c51ef3ca2c165e8e0bcf08ce2057acac8cb7d652b3388",
+      "currentSha256": "51df2571865edf611d2c51ef3ca2c165e8e0bcf08ce2057acac8cb7d652b3388",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ReducedBackPreview.kt",
+      "baseSha256": "b54f9a92419ee5e919bbed293b4c92448817fb7ee8cd8ac9ed9b780c975e182a",
+      "upstreamSha256": "b54f9a92419ee5e919bbed293b4c92448817fb7ee8cd8ac9ed9b780c975e182a",
+      "currentSha256": "b54f9a92419ee5e919bbed293b4c92448817fb7ee8cd8ac9ed9b780c975e182a",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ReferenceCardMorph.kt",
+      "baseSha256": "8b0de871485027a0482582b52c3d6fa643819b48c73316505b08b0654a71a288",
+      "upstreamSha256": "8b0de871485027a0482582b52c3d6fa643819b48c73316505b08b0654a71a288",
+      "currentSha256": "8b0de871485027a0482582b52c3d6fa643819b48c73316505b08b0654a71a288",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ReferenceCardSourceIdentity.kt",
+      "baseSha256": "cea111d43959f312313667c33286e99dfb097ebd93129866031426acb0358bd5",
+      "upstreamSha256": "cea111d43959f312313667c33286e99dfb097ebd93129866031426acb0358bd5",
+      "currentSha256": "cea111d43959f312313667c33286e99dfb097ebd93129866031426acb0358bd5",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ResponseSpringSpec.kt",
+      "baseSha256": "6501c8eb86227d90e798b80f864abd279d6c5478a4285dabe98baaca49bc5a26",
+      "upstreamSha256": "6501c8eb86227d90e798b80f864abd279d6c5478a4285dabe98baaca49bc5a26",
+      "currentSha256": "6501c8eb86227d90e798b80f864abd279d6c5478a4285dabe98baaca49bc5a26",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/RootArchiveRetention.kt",
+      "baseSha256": "355df880435e982883fc95f6be488f21dada9fa2083b7d84c3a3db7fbb49a251",
+      "upstreamSha256": "efe92e1b522b64a8efbd6fa9b84d630b9966d74cb986502e225075a2c21cbf25",
+      "currentSha256": "efe92e1b522b64a8efbd6fa9b84d630b9966d74cb986502e225075a2c21cbf25",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/RootPagerTapAlignment.kt",
+      "baseSha256": "6e60008e86ee2752f5b5e700a81c5c853abde8e8d6efab0595460c5b8b07724d",
+      "upstreamSha256": "ddeebb058d091b0f9096219139596c01a7b6f60fa254cdcf2434f2a635bfd456",
+      "currentSha256": "ddeebb058d091b0f9096219139596c01a7b6f60fa254cdcf2434f2a635bfd456",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/RoundedBackMotion.kt",
+      "baseSha256": "968f2f80b4c2b0fca646b6aa1eae332a3c589bdbced4d73f25376d631a78f736",
+      "upstreamSha256": "399e03f23597414e807fbdad23e1f225bfeaea4411e9ebb496c2d4c9ec581425",
+      "currentSha256": "399e03f23597414e807fbdad23e1f225bfeaea4411e9ebb496c2d4c9ec581425",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SettingsLiquidLight.kt",
+      "baseSha256": "a3b27c82d04c316e95a1329fa66c41053d703bb8e9935937a2997d40e410b537",
+      "upstreamSha256": "a3b27c82d04c316e95a1329fa66c41053d703bb8e9935937a2997d40e410b537",
+      "currentSha256": "a3b27c82d04c316e95a1329fa66c41053d703bb8e9935937a2997d40e410b537",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SongMotion.kt",
+      "baseSha256": "b95eaea1495f50127cbbc693d7c31777675aa6230cd12b3ac81e1ca6e3980978",
+      "upstreamSha256": "b95eaea1495f50127cbbc693d7c31777675aa6230cd12b3ac81e1ca6e3980978",
+      "currentSha256": "b95eaea1495f50127cbbc693d7c31777675aa6230cd12b3ac81e1ca6e3980978",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SongMotionTokens.kt",
+      "baseSha256": "f729f7f0a01259b6559b0fb8021455d0dc17c0756c97fa880045b9f21d355491",
+      "upstreamSha256": "f729f7f0a01259b6559b0fb8021455d0dc17c0756c97fa880045b9f21d355491",
+      "currentSha256": "f729f7f0a01259b6559b0fb8021455d0dc17c0756c97fa880045b9f21d355491",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SongPlayerOrigin.kt",
+      "baseSha256": "b7389c5d0dfcf55185f093b3251e92b20d5303f253e95adc7c5b07d3f5539b75",
+      "upstreamSha256": "b7389c5d0dfcf55185f093b3251e92b20d5303f253e95adc7c5b07d3f5539b75",
+      "currentSha256": "b7389c5d0dfcf55185f093b3251e92b20d5303f253e95adc7c5b07d3f5539b75",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SourceReturnHandoff.kt",
+      "baseSha256": "bc412ed8bd96e023f2e7bad2771e2cfde00484ae45daee2554631201850538ef",
+      "upstreamSha256": "bc412ed8bd96e023f2e7bad2771e2cfde00484ae45daee2554631201850538ef",
+      "currentSha256": "bc412ed8bd96e023f2e7bad2771e2cfde00484ae45daee2554631201850538ef",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SourceSurfaceMotion.kt",
+      "baseSha256": "1d82b0d5081d5821ad5a97af814e3d70568dd1fe52b6c2425a2a974b5effff93",
+      "upstreamSha256": "1d82b0d5081d5821ad5a97af814e3d70568dd1fe52b6c2425a2a974b5effff93",
+      "currentSha256": "1d82b0d5081d5821ad5a97af814e3d70568dd1fe52b6c2425a2a974b5effff93",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SurfaceAndPageMotion.kt",
+      "baseSha256": "426eeb433da323f468cc39bd488bae24f53f280f7f4d8f57c8124c67fb4a381c",
+      "upstreamSha256": "b2a462c0f1f8017e4d72797338f3b0dd3b8df20faee41fc4fd01de561a651f2b",
+      "currentSha256": "426eeb433da323f468cc39bd488bae24f53f280f7f4d8f57c8124c67fb4a381c",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SurfaceIdentity.kt",
+      "baseSha256": "3b99b08646a9e3c0d79bc311e1879bab4d7a4280ff3fb3d789d015431cafd659",
+      "upstreamSha256": "3b99b08646a9e3c0d79bc311e1879bab4d7a4280ff3fb3d789d015431cafd659",
+      "currentSha256": "3b99b08646a9e3c0d79bc311e1879bab4d7a4280ff3fb3d789d015431cafd659",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogAlbumCollectionViewModel.kt",
+      "baseSha256": "bef002a31961b7542981f6f91cb50512b91bed93a83fa35c3a793bed8a19c68c",
+      "upstreamSha256": "bef002a31961b7542981f6f91cb50512b91bed93a83fa35c3a793bed8a19c68c",
+      "currentSha256": "bef002a31961b7542981f6f91cb50512b91bed93a83fa35c3a793bed8a19c68c",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogAlbumScreen.kt",
+      "baseSha256": "65ce66bd8fd5ddb564b4e9b761f6bb711cd44ac66d8d52d71fdff211b8397c9a",
+      "upstreamSha256": "8f73a6d3abe3de142a31e2087051a5bc3ce96a11c720b3a227d2b7c29a320c9b",
+      "currentSha256": "65ce66bd8fd5ddb564b4e9b761f6bb711cd44ac66d8d52d71fdff211b8397c9a",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogArtistPicker.kt",
+      "baseSha256": "2da0613922c157c57981557845aa6a0d408e1b39096da76ee2b6c059fb5dc610",
+      "upstreamSha256": "82f1a56a14239badffd0f694bf196de6f4885ba2ef64deef83e33954b208f86a",
+      "currentSha256": "2da0613922c157c57981557845aa6a0d408e1b39096da76ee2b6c059fb5dc610",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogArtistScreen.kt",
+      "baseSha256": "a97434bbaf56a7f70246145c1f7bfeb05ecc8e1b764c45bfa9ccea0d48a97508",
+      "upstreamSha256": "5b46a69663afb4b8b7efeae38ee2c0ae669b5c078684adc03b0b890643d4f765",
+      "currentSha256": "a97434bbaf56a7f70246145c1f7bfeb05ecc8e1b764c45bfa9ccea0d48a97508",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogDescriptionControls.kt",
+      "baseSha256": "75daf53e77a7d5d5340355fe3643a68477d873058c2d0c4766ef4b9f5a1e4bdc",
+      "upstreamSha256": "75daf53e77a7d5d5340355fe3643a68477d873058c2d0c4766ef4b9f5a1e4bdc",
+      "currentSha256": "75daf53e77a7d5d5340355fe3643a68477d873058c2d0c4766ef4b9f5a1e4bdc",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogNavigation.kt",
+      "baseSha256": "506076ec166d39606ddcd44fdde8e8b9414f848ce81ae569bcfd5b59dcd16f0a",
+      "upstreamSha256": "506076ec166d39606ddcd44fdde8e8b9414f848ce81ae569bcfd5b59dcd16f0a",
+      "currentSha256": "506076ec166d39606ddcd44fdde8e8b9414f848ce81ae569bcfd5b59dcd16f0a",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogRoutingAndPolicies.kt",
+      "baseSha256": "da18a6a148d012a3686f78e3522e96a8b97c28fc074c359e603e80e6e33755b3",
+      "upstreamSha256": "da18a6a148d012a3686f78e3522e96a8b97c28fc074c359e603e80e6e33755b3",
+      "currentSha256": "da18a6a148d012a3686f78e3522e96a8b97c28fc074c359e603e80e6e33755b3",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogScreens.kt",
+      "baseSha256": "61d9671fe63d49e8fb4fd8fd77067f7ec41a00cb45a09e1f8011b99952369fdc",
+      "upstreamSha256": "fac571291ff89a3bbef826005ad012f8558530e4ddf216a39f078ee74183ccd6",
+      "currentSha256": "61d9671fe63d49e8fb4fd8fd77067f7ec41a00cb45a09e1f8011b99952369fdc",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogSearchControls.kt",
+      "baseSha256": "9145c5fbbbffe9232411d74965cfeb907aa5a2e3eb60466898cdc865bb31e90e",
+      "upstreamSha256": "9145c5fbbbffe9232411d74965cfeb907aa5a2e3eb60466898cdc865bb31e90e",
+      "currentSha256": "9145c5fbbbffe9232411d74965cfeb907aa5a2e3eb60466898cdc865bb31e90e",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogSongScreen.kt",
+      "baseSha256": "fcb770b85bd08c067b85517edbb5d9b758a9e39094957eb87c98f397d2208e0a",
+      "upstreamSha256": "fcb770b85bd08c067b85517edbb5d9b758a9e39094957eb87c98f397d2208e0a",
+      "currentSha256": "fcb770b85bd08c067b85517edbb5d9b758a9e39094957eb87c98f397d2208e0a",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogViewModel.kt",
+      "baseSha256": "4aa6d3241282d050bf741a2b362c7a4e7cc4507ed3f46dd0828aba36477dc583",
+      "upstreamSha256": "0de49dd62545d1ddb869bffd06725c3c42653ddee90b7b7ff7739b1c855fa520",
+      "currentSha256": "4aa6d3241282d050bf741a2b362c7a4e7cc4507ed3f46dd0828aba36477dc583",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveCalendarArtwork.kt",
+      "baseSha256": "b9db55f6ac9f38af800ae2422d09813af2b0fc6a603032c6582b54753c792c07",
+      "upstreamSha256": "b9db55f6ac9f38af800ae2422d09813af2b0fc6a603032c6582b54753c792c07",
+      "currentSha256": "b9db55f6ac9f38af800ae2422d09813af2b0fc6a603032c6582b54753c792c07",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveCalendarMovingTile.kt",
+      "baseSha256": "e6b924d9b05d02f7cf8ddfe4301a0c167b0a276ae946c00c1a5d15f4dca49d58",
+      "upstreamSha256": "e6b924d9b05d02f7cf8ddfe4301a0c167b0a276ae946c00c1a5d15f4dca49d58",
+      "currentSha256": "e6b924d9b05d02f7cf8ddfe4301a0c167b0a276ae946c00c1a5d15f4dca49d58",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveCalendarProjection.kt",
+      "baseSha256": "ade580442bb3c7874674cbd09682db6479e18e06fd2fd17427bfa54fa55d989a",
+      "upstreamSha256": null,
+      "currentSha256": "ade580442bb3c7874674cbd09682db6479e18e06fd2fd17427bfa54fa55d989a",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveDetailContent.kt",
+      "baseSha256": "4c447018973415b6a6689f3cb9e93218ad40d61ad7788d1ed01c5c49ef99a872",
+      "upstreamSha256": "4c447018973415b6a6689f3cb9e93218ad40d61ad7788d1ed01c5c49ef99a872",
+      "currentSha256": "4c447018973415b6a6689f3cb9e93218ad40d61ad7788d1ed01c5c49ef99a872",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveDetailHost.kt",
+      "baseSha256": "7eaf18af2474ac42393e98dd43ffdc392eced4d8e78fd486f736cb5651aff6fc",
+      "upstreamSha256": "7eaf18af2474ac42393e98dd43ffdc392eced4d8e78fd486f736cb5651aff6fc",
+      "currentSha256": "7eaf18af2474ac42393e98dd43ffdc392eced4d8e78fd486f736cb5651aff6fc",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveFullSections.kt",
+      "baseSha256": "a7444f5591a9d04278f28d6d7a9745297c3ba5555546c8b22fe2f98f78b304ec",
+      "upstreamSha256": "a7444f5591a9d04278f28d6d7a9745297c3ba5555546c8b22fe2f98f78b304ec",
+      "currentSha256": "a7444f5591a9d04278f28d6d7a9745297c3ba5555546c8b22fe2f98f78b304ec",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveListeningCurve.kt",
+      "baseSha256": "5e8415c3baf8425c3fc545976c2cae2b6081de60011aeb2e1d6d391c29b45f7a",
+      "upstreamSha256": "29c507bed83cc60723a7d63b265da939bf26dd8e44dc7846230fa2ab85d2e6c7",
+      "currentSha256": "5e8415c3baf8425c3fc545976c2cae2b6081de60011aeb2e1d6d391c29b45f7a",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveListeningPlot.kt",
+      "baseSha256": "fdc98163ef3ba30afb338974d5d34a8b56f9767c7af60fbc6e807754d1f74729",
+      "upstreamSha256": "fdc98163ef3ba30afb338974d5d34a8b56f9767c7af60fbc6e807754d1f74729",
+      "currentSha256": "fdc98163ef3ba30afb338974d5d34a8b56f9767c7af60fbc6e807754d1f74729",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveRecordsChrome.kt",
+      "baseSha256": "de8e2792c461c4ff54b0c936a03087181f2a45a8181ce70b97cc2efa85641072",
+      "upstreamSha256": "001925280a958122e6feb2023541a7d04b21c711bb267c397b7b32f97798f8f2",
+      "currentSha256": "001925280a958122e6feb2023541a7d04b21c711bb267c397b7b32f97798f8f2",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveSectionCards.kt",
+      "baseSha256": "34eb970b68ce38c4f6333f9784e14984b8471ff23fc6d4fc0d52e75d26cf9260",
+      "upstreamSha256": "34eb970b68ce38c4f6333f9784e14984b8471ff23fc6d4fc0d52e75d26cf9260",
+      "currentSha256": "34eb970b68ce38c4f6333f9784e14984b8471ff23fc6d4fc0d52e75d26cf9260",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveSongGallery.kt",
+      "baseSha256": "135e6036160f3cf228f0ed38b6fe6d204abd06ff91695f5670cd78b483f18e40",
+      "upstreamSha256": "135e6036160f3cf228f0ed38b6fe6d204abd06ff91695f5670cd78b483f18e40",
+      "currentSha256": "135e6036160f3cf228f0ed38b6fe6d204abd06ff91695f5670cd78b483f18e40",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveTwoSectionContent.kt",
+      "baseSha256": "4862f35f494131a5d7fdabbe13ee2596459f3e5f3c69aaafef7732e964fab87c",
+      "upstreamSha256": "4862f35f494131a5d7fdabbe13ee2596459f3e5f3c69aaafef7732e964fab87c",
+      "currentSha256": "4862f35f494131a5d7fdabbe13ee2596459f3e5f3c69aaafef7732e964fab87c",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveWeekSwipe.kt",
+      "baseSha256": "f3b577cb7e54bf7f7876814b71c8ad8dfeea1cf2df2f48d1437404f4eb0ad87e",
+      "upstreamSha256": "f3b577cb7e54bf7f7876814b71c8ad8dfeea1cf2df2f48d1437404f4eb0ad87e",
+      "currentSha256": "f3b577cb7e54bf7f7876814b71c8ad8dfeea1cf2df2f48d1437404f4eb0ad87e",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/DailyCdAlbum.kt",
+      "baseSha256": "99ca5be01d749f4dcd46eba8492deec631055a653bc089ebe7177b7b490a3eee",
+      "upstreamSha256": "99ca5be01d749f4dcd46eba8492deec631055a653bc089ebe7177b7b490a3eee",
+      "currentSha256": "99ca5be01d749f4dcd46eba8492deec631055a653bc089ebe7177b7b490a3eee",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/DailyCdSceneRetainer.kt",
+      "baseSha256": "6817c7bcd0af3a657c670d06b1533ee63e2be041d2a5b4ccfdc412914e84d832",
+      "upstreamSha256": "6817c7bcd0af3a657c670d06b1533ee63e2be041d2a5b4ccfdc412914e84d832",
+      "currentSha256": "6817c7bcd0af3a657c670d06b1533ee63e2be041d2a5b4ccfdc412914e84d832",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/DailyCdSceneView.kt",
+      "baseSha256": "e6ae8779c318fafc1d124912ec9a969f963e9389cb0d1e77eee90f2c20fe4abe",
+      "upstreamSha256": "e6ae8779c318fafc1d124912ec9a969f963e9389cb0d1e77eee90f2c20fe4abe",
+      "currentSha256": "e6ae8779c318fafc1d124912ec9a969f963e9389cb0d1e77eee90f2c20fe4abe",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/DailyCdShelfScene.kt",
+      "baseSha256": "21e50e9b349f2b464f7beae6953e8b80b8f2838adac4ea993174abfa0c0f5622",
+      "upstreamSha256": "21e50e9b349f2b464f7beae6953e8b80b8f2838adac4ea993174abfa0c0f5622",
+      "currentSha256": "21e50e9b349f2b464f7beae6953e8b80b8f2838adac4ea993174abfa0c0f5622",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/DailyCoverShelf.kt",
+      "baseSha256": "eb4805d4b90a16fa8751fdd2e45a826f1039667c5d2103579414001e36251164",
+      "upstreamSha256": "76265509a954dc76acbcb3eddd1694bf0b8544519f24d047a3cf4fb7016aac73",
+      "currentSha256": "f5cdd708835bac98aa9a3aabf216835703d1d3d24799f50a0478120fe86dfe6e",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/DailyCoverShelfMotion.kt",
+      "baseSha256": "d4bd2e727a5e4904159ec0e44ac6f348aa22257ce6df340e1bc7b2e3b3d2ec08",
+      "upstreamSha256": "d4bd2e727a5e4904159ec0e44ac6f348aa22257ce6df340e1bc7b2e3b3d2ec08",
+      "currentSha256": "d4bd2e727a5e4904159ec0e44ac6f348aa22257ce6df340e1bc7b2e3b3d2ec08",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/DailyJewelCase.kt",
+      "baseSha256": "3b9d2c94017c5a60d8578860ee820584fe824aaf0f83f6bc67d03d50b2c38d28",
+      "upstreamSha256": "3b9d2c94017c5a60d8578860ee820584fe824aaf0f83f6bc67d03d50b2c38d28",
+      "currentSha256": "3b9d2c94017c5a60d8578860ee820584fe824aaf0f83f6bc67d03d50b2c38d28",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/DailyRecommendationChrome.kt",
+      "baseSha256": "cede5ee5767c2ac9e8dfd4af487d3ecb763fb12517d11a04a1dabb26fa29b4f9",
+      "upstreamSha256": "dfd6ddc66a681b22944fdb74c84c16d770b6e716907ef6b98ad59a61960a9c32",
+      "currentSha256": "dfd6ddc66a681b22944fdb74c84c16d770b6e716907ef6b98ad59a61960a9c32",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/DailyRecommendationScreen.kt",
+      "baseSha256": "c41fd8c5278486707c0110bb704ef6b2ac2a45971369db68ebde820c685bea69",
+      "upstreamSha256": "67fced4d64f031fbdef0a935b9518f5d8fa5c390bb2d14eea0a191d539233d51",
+      "currentSha256": "7a8dc7da236f2caccbb3c752f65c160f66addd9ee240d2cd089526fa5e46a1ab",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/DailyRecommendationSwipe.kt",
+      "baseSha256": "2d25857119e998052f679117698d6d80e28b9e6c0512cee937bdfb917cfbd084",
+      "upstreamSha256": "2d25857119e998052f679117698d6d80e28b9e6c0512cee937bdfb917cfbd084",
+      "currentSha256": "2d25857119e998052f679117698d6d80e28b9e6c0512cee937bdfb917cfbd084",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/DailyShelfControls.kt",
+      "baseSha256": "0b666caa701aab741affffa28da8b0693c91fdd30aca466f56e35dadf7d51373",
+      "upstreamSha256": "a78dba2b24f7c617824312fd48660ab8937edad1fe70bd5edd705919fe525d73",
+      "currentSha256": "0b666caa701aab741affffa28da8b0693c91fdd30aca466f56e35dadf7d51373",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/DailyShelfRuler.kt",
+      "baseSha256": "85c00e97709a53f43c1b9a5c87ec98a131921798cc0d088e3189394a63a01dc7",
+      "upstreamSha256": "85c00e97709a53f43c1b9a5c87ec98a131921798cc0d088e3189394a63a01dc7",
+      "currentSha256": "85c00e97709a53f43c1b9a5c87ec98a131921798cc0d088e3189394a63a01dc7",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeArchiveCoverCalendar.kt",
+      "baseSha256": "e8e58637e424d17d4aff8d3fc6169fcfc9cb27240ffd0a68cff929f09e9e027b",
+      "upstreamSha256": "ea25ee4ee8bb239757acf9a2630f9be88b39101635ba4d328fdd6431932598e4",
+      "currentSha256": "e8e58637e424d17d4aff8d3fc6169fcfc9cb27240ffd0a68cff929f09e9e027b",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeArchiveHelpers.kt",
+      "baseSha256": "a109dbb55a2f46ab6fb78f0fe8076f02b59e7c8ee4eb03200109842207c431ad",
+      "upstreamSha256": "8568acf30996789a9b524f06b94d0fbacd88f1eb8b108090b5e8acabb0aff646",
+      "currentSha256": "a109dbb55a2f46ab6fb78f0fe8076f02b59e7c8ee4eb03200109842207c431ad",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeArchiveSupport.kt",
+      "baseSha256": "4655b713c67fa920235a322e0b0141940844e83ae8a3f326a702e915ebcacf1b",
+      "upstreamSha256": "0783c0ba8e19853c183a4678916786aeb710908d67612ac4e6c29ea1a822b71b",
+      "currentSha256": "0783c0ba8e19853c183a4678916786aeb710908d67612ac4e6c29ea1a822b71b",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeCardEditing.kt",
+      "baseSha256": "4ac356f29d192c60625d3432c65c78053a17401afd66726e320388b85f15b83d",
+      "upstreamSha256": "94e865ec6ba97febd9ba9fd4bebcf7019675a0939da6a9044d46365c29316d12",
+      "currentSha256": "94e865ec6ba97febd9ba9fd4bebcf7019675a0939da6a9044d46365c29316d12",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeEdgeBounce.kt",
+      "baseSha256": "7d95cb8ba4bd8268cbb7dabad200d5f37e91970d7a757b1a77d2cd9dfc7e1b85",
+      "upstreamSha256": "7d95cb8ba4bd8268cbb7dabad200d5f37e91970d7a757b1a77d2cd9dfc7e1b85",
+      "currentSha256": "7d95cb8ba4bd8268cbb7dabad200d5f37e91970d7a757b1a77d2cd9dfc7e1b85",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeListeningCurve.kt",
+      "baseSha256": "6d61c3f0ca5c6489b3494ae60b68f270ff730815d217856c015afe8cfbf33725",
+      "upstreamSha256": "6d61c3f0ca5c6489b3494ae60b68f270ff730815d217856c015afe8cfbf33725",
+      "currentSha256": "6d61c3f0ca5c6489b3494ae60b68f270ff730815d217856c015afe8cfbf33725",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeListeningReadModel.kt",
+      "baseSha256": "14d9601765b046742145c1b13568fbb66f45e5a673b48cb964e449ad170d7198",
+      "upstreamSha256": "04dc3f6eb30039057de64e5d7c1112868a1978c00878406b7b955b2c28a9cc88",
+      "currentSha256": "14d9601765b046742145c1b13568fbb66f45e5a673b48cb964e449ad170d7198",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeListeningWall.kt",
+      "baseSha256": "6f69035b2b65253110d739532c2cadff59c160a4c03a7dfc807ce27ce3967f2c",
+      "upstreamSha256": "7da9bcbca6f1801118f45a2974c5b355e30ad974fab7d1c20e58da84f48f7fb1",
+      "currentSha256": "7da9bcbca6f1801118f45a2974c5b355e30ad974fab7d1c20e58da84f48f7fb1",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeListeningWallSongGallery.kt",
+      "baseSha256": "18d17bacfdb25e5c19ceb453728397e3e5c3c68a917a6edf6642e36de2a38837",
+      "upstreamSha256": "f3eebc16dc682e158c58c27df96b99d0327b0a077f90eb66d83b3e1dabbf3ba4",
+      "currentSha256": "3663c0146ab318ff41e25bedadbde2f8058afd0cb5c14c40937b46d690675619",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeModuleTray.kt",
+      "baseSha256": "c3f8efdfa075eac5b6b68a188efa403b1d828bad912e99108008f68ec1da7b34",
+      "upstreamSha256": "c3f8efdfa075eac5b6b68a188efa403b1d828bad912e99108008f68ec1da7b34",
+      "currentSha256": "c3f8efdfa075eac5b6b68a188efa403b1d828bad912e99108008f68ec1da7b34",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeRadarArtworkPreparation.kt",
+      "baseSha256": "37979b7475d01d7c7ce97d7c8abdac3a49039a2bfd2092b871df492896106d84",
+      "upstreamSha256": "37979b7475d01d7c7ce97d7c8abdac3a49039a2bfd2092b871df492896106d84",
+      "currentSha256": "37979b7475d01d7c7ce97d7c8abdac3a49039a2bfd2092b871df492896106d84",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeRecentPlaybackCard.kt",
+      "baseSha256": "4943d675cae8a5c2517d13cd1a8b32b248c5334dce8fc1c03ae9b4cc3f1dfb02",
+      "upstreamSha256": "4943d675cae8a5c2517d13cd1a8b32b248c5334dce8fc1c03ae9b4cc3f1dfb02",
+      "currentSha256": "4943d675cae8a5c2517d13cd1a8b32b248c5334dce8fc1c03ae9b4cc3f1dfb02",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt",
+      "baseSha256": "cdb54408bd58aa24a8e9f01030fbfe2413b4148248be1e99ec6b7c785daa6bb7",
+      "upstreamSha256": "e6fb88ef0463ba05ed90f8e013b5b4ddcdc21f8a52a61a4b9fb64accea746118",
+      "currentSha256": "1abdc84cb64990ba0c4529f959dd23452fbfe92fa6b57008e09905aeb81facad",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeViewModel.kt",
+      "baseSha256": "0166680cf80cc2a413da68c46eff8a31e045bbd5d897dabb51ddda10a55a48c0",
+      "upstreamSha256": "ff97bc588883f38d4d006872474a6b9a2cd2df6335da338aae354adb0ec5c52f",
+      "currentSha256": "0166680cf80cc2a413da68c46eff8a31e045bbd5d897dabb51ddda10a55a48c0",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ImmersiveEntryCard.kt",
+      "baseSha256": "00e909b9ed012bb3e14db7d2b5771627659be7f06610340eb28c314ab1cac356",
+      "upstreamSha256": "a8e4c32920d2067adbb86300629e7b4fcfa60352e336383f0c89a272ec51887d",
+      "currentSha256": "a8e4c32920d2067adbb86300629e7b4fcfa60352e336383f0c89a272ec51887d",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ListeningCardPalette.kt",
+      "baseSha256": "c5da7dec9ef7ca5d3363e662d1121afbff48793c738779599e1665a9f7bf2e99",
+      "upstreamSha256": "c5da7dec9ef7ca5d3363e662d1121afbff48793c738779599e1665a9f7bf2e99",
+      "currentSha256": "c5da7dec9ef7ca5d3363e662d1121afbff48793c738779599e1665a9f7bf2e99",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ListeningHistoryDetailViewModel.kt",
+      "baseSha256": "4991b44ce3e6df8e007f2f0389e942d9e2d505efb0376419dd16ebb8b68e548d",
+      "upstreamSha256": "4991b44ce3e6df8e007f2f0389e942d9e2d505efb0376419dd16ebb8b68e548d",
+      "currentSha256": "4991b44ce3e6df8e007f2f0389e942d9e2d505efb0376419dd16ebb8b68e548d",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ListeningWallReplayDialog.kt",
+      "baseSha256": "555285f788ec29f13d806b7b876b8cb942028e2aa65f1523ce007367512077a5",
+      "upstreamSha256": "555285f788ec29f13d806b7b876b8cb942028e2aa65f1523ce007367512077a5",
+      "currentSha256": "555285f788ec29f13d806b7b876b8cb942028e2aa65f1523ce007367512077a5",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/MusicArchiveViewModel.kt",
+      "baseSha256": "6118ec6bee43d5e08b4c21369abcc1da0767efee06790ca4c3a75dfe4dff169c",
+      "upstreamSha256": "74b5b7737b3161f0012379efda0232b6ac5ef0c240e100baa3251d9189cc9330",
+      "currentSha256": "6118ec6bee43d5e08b4c21369abcc1da0767efee06790ca4c3a75dfe4dff169c",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/MusicTimeArchiveScreen.kt",
+      "baseSha256": "22a02234a06713c909cf59081d8e8401cf8590ea8dbe741db5b777b38d00044e",
+      "upstreamSha256": "a5a607db3e01e98a234ea53ecc220a95dd85fe5bd69b8dfb45bea8171959e920",
+      "currentSha256": "a5a607db3e01e98a234ea53ecc220a95dd85fe5bd69b8dfb45bea8171959e920",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/RecommendationMosaicCache.kt",
+      "baseSha256": "7e1b78d0e19f4a3ab20e9f4c2d7588b633ec90ff34fd3729bf3fba8b6199bea2",
+      "upstreamSha256": "7e1b78d0e19f4a3ab20e9f4c2d7588b633ec90ff34fd3729bf3fba8b6199bea2",
+      "currentSha256": "7e1b78d0e19f4a3ab20e9f4c2d7588b633ec90ff34fd3729bf3fba8b6199bea2",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/RetainedDailyCdSceneHost.kt",
+      "baseSha256": "5409bea58fd228ec54fc7dce367f8990843b7bc7b0732fdf194e7d5f07dca161",
+      "upstreamSha256": "5409bea58fd228ec54fc7dce367f8990843b7bc7b0732fdf194e7d5f07dca161",
+      "currentSha256": "5409bea58fd228ec54fc7dce367f8990843b7bc7b0732fdf194e7d5f07dca161",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/immersive/ImmersiveScreen.kt",
+      "baseSha256": "2de92b1a264e51ac6e30d2e70b6ae0e196c0079450ae5fabb2f68f121c1ceca0",
+      "upstreamSha256": "e2ef9a18ec4ad14c955236eecbdf65a62f8185ed99600d92c4df454fe69eaa2b",
+      "currentSha256": "2de92b1a264e51ac6e30d2e70b6ae0e196c0079450ae5fabb2f68f121c1ceca0",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/immersive/ImmersiveUiHelpers.kt",
+      "baseSha256": "eec8aa5addcb96cdf06a0baad67dcd2595ddbe707368278d139c3e792842ed74",
+      "upstreamSha256": "eec8aa5addcb96cdf06a0baad67dcd2595ddbe707368278d139c3e792842ed74",
+      "currentSha256": "eec8aa5addcb96cdf06a0baad67dcd2595ddbe707368278d139c3e792842ed74",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/immersive/ImmersiveViewModel.kt",
+      "baseSha256": "a850c0b35b16a6177df01285bd51c99e17765c3817d18da77a27929df64f6449",
+      "upstreamSha256": "3c83bf0df69422ec095e39a51002d1617cff2456300a359377fec5ef32c4eb4f",
+      "currentSha256": "a850c0b35b16a6177df01285bd51c99e17765c3817d18da77a27929df64f6449",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/immersive/StageShelfMotion.kt",
+      "baseSha256": "8c44b537fa0e070e5c94dd274b3ac9801b9dca0b7b38d101039ff6549b4564b5",
+      "upstreamSha256": "8c44b537fa0e070e5c94dd274b3ac9801b9dca0b7b38d101039ff6549b4564b5",
+      "currentSha256": "8c44b537fa0e070e5c94dd274b3ac9801b9dca0b7b38d101039ff6549b4564b5",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/library/LibraryScreen.kt",
+      "baseSha256": "28209e78e7c54a91d27e6abed8ad2525242f994e0b447d81841751ea4482907b",
+      "upstreamSha256": "2ff22884c045019060c1bdacee7f6cce269a10418dfba5e6b41e55decf65d82d",
+      "currentSha256": "2250fe35b8d1037c25ee3f35b084763962619863e893a10ec0a8e32e8bc511cc",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/library/LibraryViewModel.kt",
+      "baseSha256": "fbe75f0d16fd8eaec2af9f5041875ec8566912ddbb91a4fc79b30bfa1a6b4947",
+      "upstreamSha256": "6ee84f8ae88a7625178c3ed2dc790288c18c7cbae8a30cc40954d5a73776f173",
+      "currentSha256": "9eb89ad00949c6e01ca165a9dd769870ab7caaf8de3f8721f31adc94e7841473",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/library/LocalAudioPermission.kt",
+      "baseSha256": null,
+      "upstreamSha256": "bd0fec17a607969330d043563fbeac11a179bd586f2b79520464a889f9fd9c69",
+      "currentSha256": "bd0fec17a607969330d043563fbeac11a179bd586f2b79520464a889f9fd9c69",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/library/LocalLibraryProjection.kt",
+      "baseSha256": "0388531fb180eeb0931c571401bfb74e743ee8e584f81e812983558ec1e8e7ff",
+      "upstreamSha256": "02b47ba770706735a46e14710c5332caa5dddebcbe9130614a3f4ded22b618cb",
+      "currentSha256": "1c7b067a8647d95dd5d7a4bec640a6ea269a1263ff6f9296e77da7bc5e89f0ff",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/HomeAccountsPlacement.kt",
+      "baseSha256": "ba25f00bce1b3c30c048e92013d4e62f4368e3e43fd59fbe0622ce74b5d8fe7b",
+      "upstreamSha256": "ba25f00bce1b3c30c048e92013d4e62f4368e3e43fd59fbe0622ce74b5d8fe7b",
+      "currentSha256": "ba25f00bce1b3c30c048e92013d4e62f4368e3e43fd59fbe0622ce74b5d8fe7b",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/HomeAccountsPopup.kt",
+      "baseSha256": "d8bd164fa87cacdefe0fdff7cb548d0e39822b60d6c4558d8406dc3bb5ca5e1d",
+      "upstreamSha256": "c4ccb84651c83d6346e2992e143ad3d3e160fed2b144e134d0026ac9f560716c",
+      "currentSha256": "d8bd164fa87cacdefe0fdff7cb548d0e39822b60d6c4558d8406dc3bb5ca5e1d",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/LibraryCollectionsViewModel.kt",
+      "baseSha256": "652ff4306b16c98209eb9dbfd0e8e9aa797a2b6767fb8ceadad5c1582f9638d3",
+      "upstreamSha256": "cfd060ce9091032c818df5ac703ef38a5069c29f5ea59bdfc2a6046a1d787858",
+      "currentSha256": "652ff4306b16c98209eb9dbfd0e8e9aa797a2b6767fb8ceadad5c1582f9638d3",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/LibraryEdgeBounceViewport.kt",
+      "baseSha256": "ac6e70fcccd0e3698ebcc4de09819ef3f6ad165d4dbe1892b7cf3c2441f8b032",
+      "upstreamSha256": "ac6e70fcccd0e3698ebcc4de09819ef3f6ad165d4dbe1892b7cf3c2441f8b032",
+      "currentSha256": "ac6e70fcccd0e3698ebcc4de09819ef3f6ad165d4dbe1892b7cf3c2441f8b032",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/LibraryHelpers.kt",
+      "baseSha256": "27d3a2005c864b86060cc2cb61497bf6af9896adf0b1f9294e9d1dc0321c5eac",
+      "upstreamSha256": "ad0ea37ddca1101c9f47d3c646d6705cd0abc25ee926327ace1609d6b52150d4",
+      "currentSha256": "27d3a2005c864b86060cc2cb61497bf6af9896adf0b1f9294e9d1dc0321c5eac",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/LibraryPlaylistCreation.kt",
+      "baseSha256": "bdab007ef5e12fd134e7f1fa6c1196faa87d4b5b3510195b6c38f9c3a113ea64",
+      "upstreamSha256": "bdab007ef5e12fd134e7f1fa6c1196faa87d4b5b3510195b6c38f9c3a113ea64",
+      "currentSha256": "bdab007ef5e12fd134e7f1fa6c1196faa87d4b5b3510195b6c38f9c3a113ea64",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/LibraryPlaylistProjection.kt",
+      "baseSha256": "76d9c70102f0629fec53862d41b547a7fa3bcf17f0e9e1afaf1201aa4d06ee21",
+      "upstreamSha256": null,
+      "currentSha256": "d4fd3dc2fcc2aa2fff43ecdb06cacb878c8c85a3b5ca60104883079a52d55e8b",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/MineDialogs.kt",
+      "baseSha256": "144ca3bb4a16098b9d9352f311cda5dc98a314c97ed9179d35dad38ea8eba2ac",
+      "upstreamSha256": "144ca3bb4a16098b9d9352f311cda5dc98a314c97ed9179d35dad38ea8eba2ac",
+      "currentSha256": "144ca3bb4a16098b9d9352f311cda5dc98a314c97ed9179d35dad38ea8eba2ac",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/MineViewModel.kt",
+      "baseSha256": "e52842629db3da9e33ec170bf07a783f3a23273e0cdd6f2b36820ca996430a89",
+      "upstreamSha256": "daa6b0888f36a4127486e33fa5a562e931fa5c3728d33dfe9d9f490e31d42242",
+      "currentSha256": "820b1b46d75dbf5febbc9ca64dfdf289e9d8b707ed35b506d427b89bcb6a9020",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/ModularMineScreen.kt",
+      "baseSha256": "1a8f00ed4683c3b84f3178a288930f475ca2a06007665ad38a1006098675ec31",
+      "upstreamSha256": "2d824942e74bbeced9e1c982314ee8f9972eac3053840b6b05c4096b636f2470",
+      "currentSha256": "5bfb4527aecf20f3a417d10aa14ce02f92e08755b6e6ca7b19738aa8a77672ec",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/MusicLibraryModels.kt",
+      "baseSha256": "e1a477c266a44c9bc86a696b43861b84cd241db478913389360fb7941a93dcb5",
+      "upstreamSha256": "7f479fbd0cb8eba76cd30ef9cd02f675d92ef3ee9d7edfaa5a6f0ea92ec16abf",
+      "currentSha256": "e1a477c266a44c9bc86a696b43861b84cd241db478913389360fb7941a93dcb5",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/MusicSourceSwitcher.kt",
+      "baseSha256": "495d749b83378e727f790f642a447ce5b19a406c8f06adb3adf8b6ea9a54420a",
+      "upstreamSha256": "aef39f586e6b27dacff57f73f1bb5aabd1799149e5a90672ab970e34795ecb7d",
+      "currentSha256": "f81c395f88495f0c504d936355100877fbf6c57967da2f131e67f64064a4d26e",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/MusicSourceSwitcherViewModel.kt",
+      "baseSha256": "5910cae23f2d1f9b5230db1c2d89b0cd4ab0a243c5fda42ded2a6ac04a50a33c",
+      "upstreamSha256": "6cbc2fb67fb4db309de4801625aa4d20881b2f3217794e9888fb22592f0b1590",
+      "currentSha256": "5910cae23f2d1f9b5230db1c2d89b0cd4ab0a243c5fda42ded2a6ac04a50a33c",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/SourceSwitcherRows.kt",
+      "baseSha256": null,
+      "upstreamSha256": "021121dc2a2e3d7a2aaab471d8e35d886a6604173b3d7f04d99f99b9628a538e",
+      "currentSha256": "cf3c15dbf17b092ac36661eb3bfece91ae47599106a370730652f19965956322",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/UnifiedPlaylistGlassGroup.kt",
+      "baseSha256": "cbab9759f32221e3c8a98ad547a290347d0ad6e3c215fd2d3bd9c1b1b02af2da",
+      "upstreamSha256": "a1a86cca7322e2825b053af46e8bc224d7b389bf515c3dcbc0a3b7b9f4810791",
+      "currentSha256": "a1a86cca7322e2825b053af46e8bc224d7b389bf515c3dcbc0a3b7b9f4810791",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/UnifiedPlaylistSection.kt",
+      "baseSha256": "58e43aa7faa165ad38a43ee2badbdfea55995db70056cc9103373c518340c1c8",
+      "upstreamSha256": "773369969738a2119b1b062e5b73dcdba07486aebb12a572f411e2c2690dfe96",
+      "currentSha256": "9354ca9dc41167e20d1ebf8e6932f521ff16b5b54fb9a609305cc93e4423ffbb",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/player/ImmersivePlaybackCard.kt",
+      "baseSha256": "0cda43adf027ce0efc995d0064fffba5deadf6eab3aedce05b7247feae683c59",
+      "upstreamSha256": "fa4fa0e8f674da75c9b2ea8aa3bcc4cdc1d33a5a70890e9526df15b11fe452ce",
+      "currentSha256": "0cda43adf027ce0efc995d0064fffba5deadf6eab3aedce05b7247feae683c59",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/player/KugouSongCommentsSheet.kt",
+      "baseSha256": "0acbb5290a41c61ae32af413f77f569c0deedbafe84338da17bbbb80fccfb6ee",
+      "upstreamSha256": "ee5e6ce3358398e0d090ac87b659e9507a9024cd7a81ac92812d6ae3b910136a",
+      "currentSha256": "ee5e6ce3358398e0d090ac87b659e9507a9024cd7a81ac92812d6ae3b910136a",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/player/NeteaseCommentFeedCache.kt",
+      "baseSha256": "e5194d67d1f00357ca3dc8f0a08a4f97bfc26c8e17fdf6a66fbfc08074223dd2",
+      "upstreamSha256": "8a2b0a86a9cef0deda80ac1dbc473b47039b1411a1b8ccd7b5154baa972b214e",
+      "currentSha256": "e5194d67d1f00357ca3dc8f0a08a4f97bfc26c8e17fdf6a66fbfc08074223dd2",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/player/NowPlayingScreen.kt",
+      "baseSha256": "1c83037da25bd861842ca8be57ba1c01f19733b7914df1ad459a478f3b44655c",
+      "upstreamSha256": "f2707a920978c9d40b5bf172367db683024e738b849a7121119b4a7db18269b0",
+      "currentSha256": "232c0a2feeb14b4e64f25d9386d2ddd9da80d5697b3d05705e111f603d317ecd",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/player/NowPlayingViewModel.kt",
+      "baseSha256": "4ed9c83a8343cad2cbdb5bbf37875d6962783c830a6ecd8d9ab4793ac86d7e04",
+      "upstreamSha256": "81e8888df49eceff4312594d90cb52935fb0e10d6a65d8af4fbb86d58682ff5c",
+      "currentSha256": "4ed9c83a8343cad2cbdb5bbf37875d6962783c830a6ecd8d9ab4793ac86d7e04",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/player/SelectedSongCommentsSheet.kt",
+      "baseSha256": "e88fe1cd24d51e6358208a661697d7b5ccae8fac99368e66ee0dd62338276763",
+      "upstreamSha256": "0857afdda15be7975aca0e24a13d682b83170088840d4c309a7bc89863e5d086",
+      "currentSha256": "e88fe1cd24d51e6358208a661697d7b5ccae8fac99368e66ee0dd62338276763",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/NeteasePlaylistScreen.kt",
+      "baseSha256": "14af94d56b89c415cfded4913ee063b17f756f8c56662d637c76365d62e55b61",
+      "upstreamSha256": "8c0dd0e86186eaee28cd83555c718c8c61448de14514f17d539898ded534ee0f",
+      "currentSha256": "14af94d56b89c415cfded4913ee063b17f756f8c56662d637c76365d62e55b61",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlatformPlaylistScreen.kt",
+      "baseSha256": "07310481b0b2641239eb1a7c545a7ca51f58ef158ca424c332751f50cfbe0648",
+      "upstreamSha256": "588d234968b4479cb10c0271c83f3dacca74e66cfc16934c5a081834d045d959",
+      "currentSha256": "07310481b0b2641239eb1a7c545a7ca51f58ef158ca424c332751f50cfbe0648",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistBatchControls.kt",
+      "baseSha256": "a17f97b83ec3fd94db02fed6bf4c8b505a52ccf1899c5aa1fbf0edce086517ba",
+      "upstreamSha256": "d3d98d8f358bc73c5275ece9ee15a92bcce354a52c7a9b28d2c80f4f3116afdf",
+      "currentSha256": "0f72817344f6bf3f4b84a9b1dc70aa8a0ab6f00feda60f1983ac451c29ecf7e6",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistDetailChrome.kt",
+      "baseSha256": "2e28746513cb37567ab005106062be1cd41040f08b1bcf93de16ffec7401db8c",
+      "upstreamSha256": "3ec454b456e0f52f819e526dc56b5a879d353b5375b2c2b16e5e70749fd7a71f",
+      "currentSha256": "e0e16f7141d47ea62435b70fc9d15f49d2f12560d5c31d5b3a2cbba050eda456",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistScreen.kt",
+      "baseSha256": "189ea3144a3c4628e7a8f4763dc6b4dd9540498f77cf125ec0fe90f96b6b63d9",
+      "upstreamSha256": "976cc867577e688eb52efd9c2cee4c3d4f1ada933b68eb9e0daca8e342ac23f4",
+      "currentSha256": "976cc867577e688eb52efd9c2cee4c3d4f1ada933b68eb9e0daca8e342ac23f4",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistTopBarMorph.kt",
+      "baseSha256": "0cbba8b341205d963b9a20fabf3a759715270add46d7f09f234b5b13f5d4a3d5",
+      "upstreamSha256": "111d5206029537197d28f4ab6dc21d65c9a3097002c6c4a8834eef5d0fbef240",
+      "currentSha256": "314e23524115707b614b8fbde765116178503faa0ed59e6b936133134f78defe",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistUiHelpers.kt",
+      "baseSha256": "6241ac900199d1bffdf09543b8d077b5640f7e7da30b64e0c634252de068143b",
+      "upstreamSha256": "ba4c09cacf3653a2e6b12540c968093d762f3309f284e76d5000e242b0a45e54",
+      "currentSha256": "6241ac900199d1bffdf09543b8d077b5640f7e7da30b64e0c634252de068143b",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistViewModel.kt",
+      "baseSha256": "5d1d3861a2d2d169633ecd18f946edc547be2ba09afef62177b4e91b5159d6c1",
+      "upstreamSha256": "9e60fe6aae4261c423048e015389c1f9b4be31895b8d685d13bba29e5de842d7",
+      "currentSha256": "f7409df6669da7f80dee764b2247b45d8aa93b8a06dbe4cc4bc659d71add2d28",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistWallArtwork.kt",
+      "baseSha256": "ccc4f80ed155ac00444dbb669e6b1a6db3ed0f2aec9925679708ffba527dca69",
+      "upstreamSha256": "61ab7195098c5210270711af6e45679fafd7defd8eca215b2c15efd414cf2538",
+      "currentSha256": "61ab7195098c5210270711af6e45679fafd7defd8eca215b2c15efd414cf2538",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistWallDrawing.kt",
+      "baseSha256": "54fb694163a4951dbebdfd617f595035412f2eeadd49e0968177cbc0b5e51550",
+      "upstreamSha256": "54fb694163a4951dbebdfd617f595035412f2eeadd49e0968177cbc0b5e51550",
+      "currentSha256": "54fb694163a4951dbebdfd617f595035412f2eeadd49e0968177cbc0b5e51550",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistWallPreparation.kt",
+      "baseSha256": "1283419935b48d63ea50419314194f95efcb4ac1b80fb17d562c2e7cdc44d92b",
+      "upstreamSha256": "63a7b72b7722869c3e0193c20427711b7069fad22b617bbd03a743621e8808f7",
+      "currentSha256": "8071e72aaaae820346090268d9a133ec43b146d3f997fc5412dee75d52bcc528",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistWallScene.kt",
+      "baseSha256": "0e08e03b1a930280914b2a460748a0a32da6e7a6780a6653021ded51ca41c625",
+      "upstreamSha256": "f34ff5f2112e2a92b8e27358207f226e9d462d85968286a880b55c5eb02844bf",
+      "currentSha256": "f34ff5f2112e2a92b8e27358207f226e9d462d85968286a880b55c5eb02844bf",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/plugins/PluginLoginHost.kt",
+      "baseSha256": "bc14a368ce6b64f23ca88c69fbdd5c0c289a385bc8c64bc9c9e26868309c6881",
+      "upstreamSha256": "bc14a368ce6b64f23ca88c69fbdd5c0c289a385bc8c64bc9c9e26868309c6881",
+      "currentSha256": "bc14a368ce6b64f23ca88c69fbdd5c0c289a385bc8c64bc9c9e26868309c6881",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/plugins/PluginManagementViewModel.kt",
+      "baseSha256": "b33a67d820baacfee85edf7d13376cd733a17bb938242d4541e21d5dbdfd155e",
+      "upstreamSha256": "c56d29a762affb130aaa4b6ac2433c0e9ac55ec097f73ab96109dbae5fa3d278",
+      "currentSha256": "b33a67d820baacfee85edf7d13376cd733a17bb938242d4541e21d5dbdfd155e",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/plugins/PluginSignInActivity.kt",
+      "baseSha256": "a31d5a79ddca9fc511281b2a0c9e7b98cdef67b3b7a0b8340228706332ae1e67",
+      "upstreamSha256": "a31d5a79ddca9fc511281b2a0c9e7b98cdef67b3b7a0b8340228706332ae1e67",
+      "currentSha256": "a31d5a79ddca9fc511281b2a0c9e7b98cdef67b3b7a0b8340228706332ae1e67",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/search/SearchBrowsingControls.kt",
+      "baseSha256": "4d972643843c8308972ae35fba03c956f6329995f77f295ae665c8022596390d",
+      "upstreamSha256": "4d972643843c8308972ae35fba03c956f6329995f77f295ae665c8022596390d",
+      "currentSha256": "4d972643843c8308972ae35fba03c956f6329995f77f295ae665c8022596390d",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/search/SearchFloatingTypeNavigation.kt",
+      "baseSha256": "14037b65e38f884b50722e582fdb7f16bff96ffb6a4b23b304458e9d85e8a32c",
+      "upstreamSha256": "14037b65e38f884b50722e582fdb7f16bff96ffb6a4b23b304458e9d85e8a32c",
+      "currentSha256": "14037b65e38f884b50722e582fdb7f16bff96ffb6a4b23b304458e9d85e8a32c",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/search/SearchPolicies.kt",
+      "baseSha256": "1a76b95ed405595ffcc27b00d139afd4f8905cf8d96297a5dbe9c01d78dd1e76",
+      "upstreamSha256": "902bb95dd0c099bd9c1e9925936385e9499a9deabeb59e05d3c238247deabe19",
+      "currentSha256": "1a76b95ed405595ffcc27b00d139afd4f8905cf8d96297a5dbe9c01d78dd1e76",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/search/SearchScreen.kt",
+      "baseSha256": "ce1bc1e99a9da201fe05ede8924b8675f43845b98aaacf4c5168c79538ee714a",
+      "upstreamSha256": "7c9d6cc3fc044ae0912aadd5891ca10c67c52cb8bcc474ec9c8104e3cbe307dd",
+      "currentSha256": "b716ef3b0f7063bc1e19edc65f382c753a7d524af7de9cd1ce2185919b154f7f",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/AppStatementContent.kt",
+      "baseSha256": "367bf810fd1c6bdc284c279a4159e082febe3aa355e086932a9752e989ce25a9",
+      "upstreamSha256": "24a36acf61701b80ae64be9b7b385912ec83f830ae13c2ed0db89cccd34796e5",
+      "currentSha256": "367bf810fd1c6bdc284c279a4159e082febe3aa355e086932a9752e989ce25a9",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/BackgroundCropDialog.kt",
+      "baseSha256": "802decd98940bf398572f3b2ce80b29175f6079bfc1ce1d1d4451af76e091ca0",
+      "upstreamSha256": "802decd98940bf398572f3b2ce80b29175f6079bfc1ce1d1d4451af76e091ca0",
+      "currentSha256": "802decd98940bf398572f3b2ce80b29175f6079bfc1ce1d1d4451af76e091ca0",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/DataBackupSection.kt",
+      "baseSha256": "9f606adeeb0371b3e0a363bdaebbdd7aca64859e9595bc586cfa1fef1067c402",
+      "upstreamSha256": "000cb5a1d0e934cf35d621023d1a68364801f7ac1ce8ac08f837ff7286f8829f",
+      "currentSha256": "000cb5a1d0e934cf35d621023d1a68364801f7ac1ce8ac08f837ff7286f8829f",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/FontColorHsv.kt",
+      "baseSha256": "8bb997ab1f004453cc73b037a1660408a676a6197235e90ea64ef92a0c4dc837",
+      "upstreamSha256": "8bb997ab1f004453cc73b037a1660408a676a6197235e90ea64ef92a0c4dc837",
+      "currentSha256": "8bb997ab1f004453cc73b037a1660408a676a6197235e90ea64ef92a0c4dc837",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/FontColorPicker.kt",
+      "baseSha256": "20939db02af2ab32bf6408d057f3bb3100a26a7daea080e50afd2542fdcae8eb",
+      "upstreamSha256": "20939db02af2ab32bf6408d057f3bb3100a26a7daea080e50afd2542fdcae8eb",
+      "currentSha256": "20939db02af2ab32bf6408d057f3bb3100a26a7daea080e50afd2542fdcae8eb",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/FontColorSection.kt",
+      "baseSha256": "1b0bb8f19e8170b6054f597676de1e6e03c8877fbf54fe339799269b4d981383",
+      "upstreamSha256": "de928a55533973708163010c4ad435a542e751821b4072d35b503636136196c8",
+      "currentSha256": "de928a55533973708163010c4ad435a542e751821b4072d35b503636136196c8",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/HomeBackgroundSection.kt",
+      "baseSha256": "cc43f966723fdf7b63d5440a05e66f21c85a6d0c91c52ef0f1f9dd53fea9bef8",
+      "upstreamSha256": "cc43f966723fdf7b63d5440a05e66f21c85a6d0c91c52ef0f1f9dd53fea9bef8",
+      "currentSha256": "cc43f966723fdf7b63d5440a05e66f21c85a6d0c91c52ef0f1f9dd53fea9bef8",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/ListeningRecordSection.kt",
+      "baseSha256": "8406ed32a415a30d2ea1422dcb4dd9a722dba10363f8325e090790d0c56b1b5d",
+      "upstreamSha256": "8406ed32a415a30d2ea1422dcb4dd9a722dba10363f8325e090790d0c56b1b5d",
+      "currentSha256": "8406ed32a415a30d2ea1422dcb4dd9a722dba10363f8325e090790d0c56b1b5d",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/MusicDataSourcesSection.kt",
+      "baseSha256": "3b3ef20ca598d9053a6e67c3485efbed5a008b4040aecc5ae39e280abc0d27ea",
+      "upstreamSha256": null,
+      "currentSha256": "570b6cd71b35c9e3173b5b052b4f081346fdbe6e69a66e358f3efa68552bbe0a",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/MusicDataSourcesViewModel.kt",
+      "baseSha256": "bf910b26991883453fe83ab95d9c26e9184eecab9fc128e624b057b8e2023ae6",
+      "upstreamSha256": null,
+      "currentSha256": "89192d17552a4c64e3bb5663a15decad80963850ca19d44c276bcf3f348e7fd3",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/NavidromeQualityLabels.kt",
+      "baseSha256": "76394ac917805f2a4aee894975d986ea38dad2b168361d4bc188476f2753d00a",
+      "upstreamSha256": null,
+      "currentSha256": "76394ac917805f2a4aee894975d986ea38dad2b168361d4bc188476f2753d00a",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsAppearanceControls.kt",
+      "baseSha256": "52c07b93b59ec44fcbbf6fcf6b6969e20b47d2dfbb97111b13f01abfd09e4b66",
+      "upstreamSha256": "52c07b93b59ec44fcbbf6fcf6b6969e20b47d2dfbb97111b13f01abfd09e4b66",
+      "currentSha256": "52c07b93b59ec44fcbbf6fcf6b6969e20b47d2dfbb97111b13f01abfd09e4b66",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsCategories.kt",
+      "baseSha256": "49ae9e17d4108dadbe6a0374c1bb2cf113684ae481cb0b0fc3ed18b0fd79a6b7",
+      "upstreamSha256": "14f89089b7bfc27cddce65924943a14588c283c0b2f15d7f6907c09681732e78",
+      "currentSha256": "d452a4269785a0477214e071e27341f6ff74eebce852de537549e0679a3dfcee",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsCategoryExpansion.kt",
+      "baseSha256": "b9901e80c63693584198cee3a02082ade8b263447acfc41f5fc9b2f51b5db533",
+      "upstreamSha256": "b9901e80c63693584198cee3a02082ade8b263447acfc41f5fc9b2f51b5db533",
+      "currentSha256": "b9901e80c63693584198cee3a02082ade8b263447acfc41f5fc9b2f51b5db533",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsNavigationHeader.kt",
+      "baseSha256": "1297932c153f20ae9a7cf0d96f7389b69e7a8ddb068cc72429b1b840de7befa5",
+      "upstreamSha256": "7f0a711cef09df6fae4f957fa88172499bbca66b2380e09f35b91f0fa57a40fc",
+      "currentSha256": "7f0a711cef09df6fae4f957fa88172499bbca66b2380e09f35b91f0fa57a40fc",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsScreen.kt",
+      "baseSha256": "7cf29d328753232ffa2047796bdf0cf8cdda36e91ace29f47c76210e4ce81ca2",
+      "upstreamSha256": "7883121768dd727a5840addebb5b35a84409f78d7a64e3d5363743adf9bc623f",
+      "currentSha256": "0d2bcb95e554034491dd4ddcab57587f3922781953dfea51a3438eddf9a9ed75",
+      "changedFromBase": true,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/sources/NavidromeSourceViewModel.kt",
+      "baseSha256": "059d24f32f6bc8848b7ab90b7cdc0bc06388582f9041ffd7d0b8471e370592cf",
+      "upstreamSha256": null,
+      "currentSha256": "059d24f32f6bc8848b7ab90b7cdc0bc06388582f9041ffd7d0b8471e370592cf",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/theme/SongTextControls.kt",
+      "baseSha256": "70db7ef2b3fe61f2154e7f96b9bda962b10abb1350ae4b4d015c445734a4a9f8",
+      "upstreamSha256": "1d64a212d9905b9c55fa14b963952e416efe48c9bb77dd11b7953192a88ca9cb",
+      "currentSha256": "70db7ef2b3fe61f2154e7f96b9bda962b10abb1350ae4b4d015c445734a4a9f8",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/theme/Theme.kt",
+      "baseSha256": "904d37916b5d45d3fd2262fb4f2d6b7a35f83225144ff1f14d5d119331be4604",
+      "upstreamSha256": "998927488993991a9b3ec30d91fc1fc88d440a20701abd7b4945b5d9d142afbd",
+      "currentSha256": "904d37916b5d45d3fd2262fb4f2d6b7a35f83225144ff1f14d5d119331be4604",
+      "changedFromBase": false,
+      "matchesUpstream": false,
+      "matchesExceptTrailingWhitespace": false
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/emily/EmilyHelpers.kt",
+      "baseSha256": "b17b1c7c15ad53eb7c80f6f476934255604384589cf669d0f428e024f54e06bd",
+      "upstreamSha256": "b17b1c7c15ad53eb7c80f6f476934255604384589cf669d0f428e024f54e06bd",
+      "currentSha256": "b17b1c7c15ad53eb7c80f6f476934255604384589cf669d0f428e024f54e06bd",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/emily/EmilySceneRetainer.kt",
+      "baseSha256": "7bdc3def32ad4a43649ca5613abd9901bb125d19cd98b37167ef3d8deee57cdf",
+      "upstreamSha256": "7bdc3def32ad4a43649ca5613abd9901bb125d19cd98b37167ef3d8deee57cdf",
+      "currentSha256": "7bdc3def32ad4a43649ca5613abd9901bb125d19cd98b37167ef3d8deee57cdf",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/emily/EmilySceneView.kt",
+      "baseSha256": "990d1e27a20eabfe8ac24b82e840b38f6da858fa4b246fa9d51333c66578f752",
+      "upstreamSha256": "990d1e27a20eabfe8ac24b82e840b38f6da858fa4b246fa9d51333c66578f752",
+      "currentSha256": "990d1e27a20eabfe8ac24b82e840b38f6da858fa4b246fa9d51333c66578f752",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/emily/EmilyStageLayout.kt",
+      "baseSha256": "17020172f2ce66a0eddb65e837586efa4cdc5921bb18b40c7dfe216743a12264",
+      "upstreamSha256": "17020172f2ce66a0eddb65e837586efa4cdc5921bb18b40c7dfe216743a12264",
+      "currentSha256": "17020172f2ce66a0eddb65e837586efa4cdc5921bb18b40c7dfe216743a12264",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/emily/EmilySupport.kt",
+      "baseSha256": "3543e0c7116f1d335dc4a8573d8403f2f2e49cf7100a11cd82adb548e36de404",
+      "upstreamSha256": "3543e0c7116f1d335dc4a8573d8403f2f2e49cf7100a11cd82adb548e36de404",
+      "currentSha256": "3543e0c7116f1d335dc4a8573d8403f2f2e49cf7100a11cd82adb548e36de404",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/emily/VerifiedAnalysisMediaGateway.kt",
+      "baseSha256": "bc007d84a6e6a4cda930ded37c994e4de9702463d97382ff54d9d3b884011fab",
+      "upstreamSha256": "bc007d84a6e6a4cda930ded37c994e4de9702463d97382ff54d9d3b884011fab",
+      "currentSha256": "bc007d84a6e6a4cda930ded37c994e4de9702463d97382ff54d9d3b884011fab",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/emily/VerifiedAnalysisMediaStore.kt",
+      "baseSha256": "33e905f1177348491dbb35558e51570c06aa1d50e82762ee764205d46a1987aa",
+      "upstreamSha256": "33e905f1177348491dbb35558e51570c06aa1d50e82762ee764205d46a1987aa",
+      "currentSha256": "33e905f1177348491dbb35558e51570c06aa1d50e82762ee764205d46a1987aa",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/immersive/ImmersiveRenderer.kt",
+      "baseSha256": "6bf4f97dedb7368bd2a4186cf1fba3e6b7672ac81cf0ce29b2141d74366a8422",
+      "upstreamSha256": "6bf4f97dedb7368bd2a4186cf1fba3e6b7672ac81cf0ce29b2141d74366a8422",
+      "currentSha256": "6bf4f97dedb7368bd2a4186cf1fba3e6b7672ac81cf0ce29b2141d74366a8422",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/immersive/ImmersiveSceneView.kt",
+      "baseSha256": "3f800498a30cdbbf5d9deea9a4431ee4e2c9eb85cf044fb7d52e908b64a7373e",
+      "upstreamSha256": "2d8e7ff7262560bbe690e1d98b843daeeb64d0020a1961099ea0209019ee5a6b",
+      "currentSha256": "2d8e7ff7262560bbe690e1d98b843daeeb64d0020a1961099ea0209019ee5a6b",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/immersive/StageFrame.kt",
+      "baseSha256": "3e83440cd2b2f497b2afa2a968f729f3b88905af802f079b1d5aa47b0424205b",
+      "upstreamSha256": "3e83440cd2b2f497b2afa2a968f729f3b88905af802f079b1d5aa47b0424205b",
+      "currentSha256": "3e83440cd2b2f497b2afa2a968f729f3b88905af802f079b1d5aa47b0424205b",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/immersive/StageFramePacer.kt",
+      "baseSha256": "d16d8b31d81e4727cab98e9e112ee45b8174e35721888bff1eaa9323cdf43d82",
+      "upstreamSha256": "d16d8b31d81e4727cab98e9e112ee45b8174e35721888bff1eaa9323cdf43d82",
+      "currentSha256": "d16d8b31d81e4727cab98e9e112ee45b8174e35721888bff1eaa9323cdf43d82",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/immersive/StageMusicMotion.kt",
+      "baseSha256": "2312b07f44fff554b72bd727c5a3a9d9cc714265892b3902aff2703919479435",
+      "upstreamSha256": "2312b07f44fff554b72bd727c5a3a9d9cc714265892b3902aff2703919479435",
+      "currentSha256": "2312b07f44fff554b72bd727c5a3a9d9cc714265892b3902aff2703919479435",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/immersive/StagePipelineDiagnostics.kt",
+      "baseSha256": "77e4429e12b1c29217d8272763fcb2ff8a56033017d96582c5c294453230f1db",
+      "upstreamSha256": "77e4429e12b1c29217d8272763fcb2ff8a56033017d96582c5c294453230f1db",
+      "currentSha256": "77e4429e12b1c29217d8272763fcb2ff8a56033017d96582c5c294453230f1db",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/immersive/StagePlaybackMotion.kt",
+      "baseSha256": "2cc03f1a283e1b8b8933b814242e515a7083c87ef1c43e3760b13f2082176a1e",
+      "upstreamSha256": "2cc03f1a283e1b8b8933b814242e515a7083c87ef1c43e3760b13f2082176a1e",
+      "currentSha256": "2cc03f1a283e1b8b8933b814242e515a7083c87ef1c43e3760b13f2082176a1e",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/immersive/StageShaders.kt",
+      "baseSha256": "acd7fad1d4c6587a8721770e4faf75c19aac73a811ed562ba4bd591d8db8fa55",
+      "upstreamSha256": "acd7fad1d4c6587a8721770e4faf75c19aac73a811ed562ba4bd591d8db8fa55",
+      "currentSha256": "acd7fad1d4c6587a8721770e4faf75c19aac73a811ed562ba4bd591d8db8fa55",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/immersive/StageShelfGlassFaces.kt",
+      "baseSha256": "84daac25885f23d3824ec9fd2331526f5dd678ea38d8af2707df0f5c108369f9",
+      "upstreamSha256": "97e529bd22697b23a2a53f906169beed0b23986784b6d100390c6561526888de",
+      "currentSha256": "97e529bd22697b23a2a53f906169beed0b23986784b6d100390c6561526888de",
+      "changedFromBase": true,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/immersive/StageTextures.kt",
+      "baseSha256": "7717a510d8444f7e26623d5a586d9380e7cad19a1efd84f8d9c9e1fe3773fd21",
+      "upstreamSha256": "7717a510d8444f7e26623d5a586d9380e7cad19a1efd84f8d9c9e1fe3773fd21",
+      "currentSha256": "7717a510d8444f7e26623d5a586d9380e7cad19a1efd84f8d9c9e1fe3773fd21",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/immersive/StageVisualHelpers.kt",
+      "baseSha256": "4f4cc4a5eaa67e13b868e28ed4dbd97da2398c6054a902ec8348a61595a9b552",
+      "upstreamSha256": "4f4cc4a5eaa67e13b868e28ed4dbd97da2398c6054a902ec8348a61595a9b552",
+      "currentSha256": "4f4cc4a5eaa67e13b868e28ed4dbd97da2398c6054a902ec8348a61595a9b552",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/immersive/StageVisualSupport.kt",
+      "baseSha256": "9e084f24fae167466969302c8791f20dd9335f81575844d8e7269493c648a444",
+      "upstreamSha256": "9e084f24fae167466969302c8791f20dd9335f81575844d8e7269493c648a444",
+      "currentSha256": "9e084f24fae167466969302c8791f20dd9335f81575844d8e7269493c648a444",
+      "changedFromBase": false,
+      "matchesUpstream": true,
+      "matchesExceptTrailingWhitespace": true
+    }
+  ],
+  "sourceChangeInventory": [
+    {
+      "file": "app/src/androidTest/java/com/songguomusic/app/PersonalizationGlassDeviceTest.kt",
+      "change": "D",
+      "baseSha256": "313c243a44c2aeb8857cff68dc8d44102ad77357a5ca0b955ee6cb49d04d96b2",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/androidTest/java/com/songguomusic/app/Round10LayoutPropertiesTest.kt",
+      "change": "D",
+      "baseSha256": "04b9d7c660038ed0b8f31c1a9a9818bb8b1a80b9b3e9ca5a40ae5bcaf5d9f9ef",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/androidTest/java/com/songguomusic/app/Round12PagerPropertiesTest.kt",
+      "change": "D",
+      "baseSha256": "2fc6692d13279e78e4d6031088050ae841550e9519acb7c0bf34912e94b4e416",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/androidTest/java/com/songguomusic/app/Round9DevicePropertiesTest.kt",
+      "change": "M",
+      "baseSha256": "a16f175e86f3e9caf76d95eb801d97708f12f1d54fda38e152c7839599c134c0",
+      "currentSha256": "728aa3a14249dd91d12bc6e3a1ed17bba7391838fe65b53582b5db34bb2773d0"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/MainActivity.kt",
+      "change": "M",
+      "baseSha256": "9f4194d3df90e40c3a388ff73488fe7d2beabc78b19e63208e6717d8301fce90",
+      "currentSha256": "6b1b016d3971ffdd4c4b106d24e9a670b2d807483b552c0d0fad490da90a6587"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/SongguoMusicApp.kt",
+      "change": "M",
+      "baseSha256": "1cfa33bb68e55109b82e76fadbbff208d452de3d742d4960d789eccb6f67b455",
+      "currentSha256": "12efe49798bbafa30b021185318cfb2b118e47e9084d6c991edf2d5261c3b457"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/WindowRefreshRateController.kt",
+      "change": "M",
+      "baseSha256": "a73e4e4c0bd3f28c45f9bb794b90b1445c95f65fd1002cda7ff2fc203c0f3019",
+      "currentSha256": "946d32b58353ca3da750204360e39616a2c3dc93b3f84a7600ebf90f44a96111"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/data/backup/LocalBackupRepository.kt",
+      "change": "M",
+      "baseSha256": "3e79ee1147e8673755deee274d01c749a3cabf1328539c58551e606fb9f6f685",
+      "currentSha256": "c60022569dd85b1961f72ec579185f71997a1cd2cbe9d0f1689ff359de166e1e"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/data/listening/ListeningHistoryModels.kt",
+      "change": "M",
+      "baseSha256": "01b557ed8a4c0b0115076e24aebdedd29121be81b3fe9a7fb12404cf3383ae25",
+      "currentSha256": "be9d064c47f3430556e6b17de2ba617a6b3f0c75fcb7ea43c0888ec878b555db"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/data/listening/ListeningHistoryReader.kt",
+      "change": "M",
+      "baseSha256": "6b05397aa4fa9ea19953d58e211c943222b445f21361b606ea690164dae72067",
+      "currentSha256": "e49c9fdd2950f9ea780fd703c79f6d02adc801c0d69544f5e021c502db34861a"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/data/listening/ListeningRecordCodec.kt",
+      "change": "M",
+      "baseSha256": "2ee9cab9d3e0acc71969e2ae2aecac7badca3998d18c84e49cf3f5efb57d4b3f",
+      "currentSha256": "340f965a9ff4e9367a10900428a31d683b4764ea30a7da04bea5f3723fac1846"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/data/musicarchive/MusicArchiveCodec.kt",
+      "change": "M",
+      "baseSha256": "c2af2b6dae6b900fc87db76eefdcb99978481cc967150a1a9fd93c40f04921d7",
+      "currentSha256": "cbc8366754583d0a4505e480101cb17d88ceb63238ffcaddaf4be8e7391fea12"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/data/musicarchive/MusicArchiveDatabase.kt",
+      "change": "M",
+      "baseSha256": "0cf4b9986fe81b8b84e8ff574843d90d54c1bec71c3066606e532305f1c65da3",
+      "currentSha256": "2fe69fef0d7479523efa154af9b78dada7f6e27f9639f373de490cb03b363cb1"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/data/prefs/SettingsRepository.kt",
+      "change": "M",
+      "baseSha256": "e595b3813457a2c1199678bf7f1f8f32d1515c71372a16e06e3f21808eb01cff",
+      "currentSha256": "41f650815704789cd7c114e068a2bd0a93579752100458e1aefa8ffd3e482b5c"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/data/remote/catalog/NavidromeCatalogProvider.kt",
+      "change": "M",
+      "baseSha256": "07c9e05f47de7fe7f365cf1c06a568bf23d5f91ab6ba5dc288017529b05eb7ad",
+      "currentSha256": "2dea0463e3f5a78da94b673ede57844fd53c3f6adf8e0f5256969d01ad297835"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/data/sources/NavidromeArtistRecords.kt",
+      "change": "M",
+      "baseSha256": "85049250c0a6b94af006bcf0d501f94b988e44b7435ea9efc7b38657ba118f96",
+      "currentSha256": "0629078aecf8549714487969a310c98f6d3febd72ad45672f01a25ecb026101a"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/data/sources/NavidromeRepository.kt",
+      "change": "M",
+      "baseSha256": "337dabaef06c67a60160dd5e80a1f8a7d2b2d33c57f76c0b8197775b308073bb",
+      "currentSha256": "37228dc31be03b8caf3d64ea118323c8d815a8bac54527535b328977a6766b74"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/diagnostics/FramePerformanceDiagnostics.kt",
+      "change": "D",
+      "baseSha256": "ec70e142756c99c7ddef3b2d7cfbcb1a078066154f9df7afbb94fa5248727141",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/diagnostics/FramePerformanceOverlay.kt",
+      "change": "D",
+      "baseSha256": "ea1e6d2f2a8197a6dfe21975e75685419cc4152e3d18e9252d4bd9b721ed253c",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/diagnostics/RenderAblation.kt",
+      "change": "D",
+      "baseSha256": "dfdf9ff011ebf823104dd469d749d5d8becd505407846766691ab10c6631738c",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/player/NeighborAudioCache.kt",
+      "change": "M",
+      "baseSha256": "b6db8dd78e16c015805216e3c0ca41dfb3999bfb61d34828b5f40b0f9d60c22d",
+      "currentSha256": "f367f9bbef3ebbe1455c75605a665b83889d8b3e409dc8c1db580a2075c5f917"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/player/history/HistoryReplayEngine.kt",
+      "change": "M",
+      "baseSha256": "7017030094c29f41bc09c485248cd1f54334914a65e357d04e20023e1c4a0ab1",
+      "currentSha256": "1e0e6b22672b5eea10c0986849a5fff39f685aebf039563f8475e6ad3fa49045"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/player/history/ListeningHistoryReplay.kt",
+      "change": "M",
+      "baseSha256": "cd15ccd40a1ac01bceb792cccbfee7029726b15fb77c6a66daaea0b965413eb3",
+      "currentSha256": "7eeabd86a8ef6740721a9ae15c7475d5b19f26955a5a2145daa900e3c5a33b65"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/AppRoot.kt",
+      "change": "M",
+      "baseSha256": "91bfaa5599fac7da6ce84ecb272c597e1f645de2cd5c3c71c720c4cfda7afb48",
+      "currentSha256": "9d2cf8da7239e839f4a994d05423310e942c4b6df9520cced74f4b3aeeca0034"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/CoverAmbientGlass.kt",
+      "change": "M",
+      "baseSha256": "e1ce0fc7a79756531065e3968789300d62e585cae2e4380f92d9f16516eec08d",
+      "currentSha256": "6b9bee122036e19eea2080eb43053256dfae3438f5090ea4214abe7a41209888"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/DemoLiquidGlass.kt",
+      "change": "M",
+      "baseSha256": "04938e193dc03c2c4be1f084bd287cc91e7a93eeb949361d1d13005849ad636a",
+      "currentSha256": "1e784b2bcce27880e4599bec9dcf4c5faf9dce1728926a7c06628a4b8562d8a9"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/FrostedBackdropPlan.kt",
+      "change": "D",
+      "baseSha256": "68367b036de50055fa29569f5b9810c1f8675451d19ffccf168883cb28d0ac7b",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/FrostedGlassMaterial.kt",
+      "change": "D",
+      "baseSha256": "2e10de1694ea5cdf0bf42284661267a1f1d104caa1cfe13977455262d5cc0f25",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassOpticsAndBackdrop.kt",
+      "change": "M",
+      "baseSha256": "6adff1c47edbff9d6a1876db3b5b0a94c4ac4fa46eebaa3f02ebe3dd68e1b348",
+      "currentSha256": "1f8f63d3c2fd39f0f9170565bf337cc38b6e5f5d3b4403c9e627c9eaf1902d9c"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/HomeFlowBackground.kt",
+      "change": "M",
+      "baseSha256": "e5ee33b35a2502fb72755810d0cf395e06ac87467ebe213fde7a6a46122b285b",
+      "currentSha256": "44506abb1e03fcc7e923463af6e4ae8b388a71a0c9b5266c2c3ae7b134f53ffd"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassMaterial.kt",
+      "change": "M",
+      "baseSha256": "24174990bb452a983e8d4321f5213b5f1aaa69c58c03b53d685b946cdb3a8f6d",
+      "currentSha256": "4af138f3005a1b5f2e2c031bc17019552f714a5eafe5c23fbe36b91ce3a111fd"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassPlaylistPicker.kt",
+      "change": "M",
+      "baseSha256": "ae45c2074bd24561444c972b29ddb95504d9a200d80d071d6dea05517d0241f6",
+      "currentSha256": "50399498e2a82aaa3a3605632fba4102ee2fca2173bbcc720b9dc8cea8d95c93"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/MiniPlayer.kt",
+      "change": "M",
+      "baseSha256": "b9bba1b81250caa9f162bb80fb04156efb51dba1e2fdd4a2f24cca6acc386ece",
+      "currentSha256": "a7b94d28ddc04d0ab3af32803ff300a3c93466e6f380e4d063a15c9727ba4db3"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/NeteaseCommentsSheet.kt",
+      "change": "M",
+      "baseSha256": "f465dbc6eb49f18a7e9230b738b2e7558dae6ccb3c98756e7f10575fff116414",
+      "currentSha256": "19a08020742cc5f20be7a92c942e46fe38aa74c9b7995dac5ae116b4d4345edf"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/OnboardingGuide.kt",
+      "change": "M",
+      "baseSha256": "e1cbfd322a49d418aad8a780ff454ef24acebdedb3fd3f18bc01890f03c7bd9f",
+      "currentSha256": "df95c401fc37022d80c922884b1889f41c13a10dcde46b43dcd203744240b150"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/PersonalizationGlassAppearance.kt",
+      "change": "D",
+      "baseSha256": "92c30c240c7c7a70ca425c8ab2b5b782f1a6127572a217f0aecd85b153f3bb46",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/QueuePlaybackVisuals.kt",
+      "change": "M",
+      "baseSha256": "319efc0ff20cd4ed46845fe643b3aaacc3ebff308428d7233d81d2a149767454",
+      "currentSha256": "4661cff5f50f04462d3c2cedb04f49fb6b8610f6977366be27d5a9b0b10ce05b"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/RetainedGlassMapping.kt",
+      "change": "D",
+      "baseSha256": "2f236dbb338df5988283db6194434e63ca8d66a963b996c75d94fd92dc9bf9a6",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/SettingsReferenceGlass.kt",
+      "change": "M",
+      "baseSha256": "05cccb1e85887b730a10d7137e0a53a32ff47b804b899e78eedca84ff546fb15",
+      "currentSha256": "525f9c74c7ab80169761a2ad4cf8ac03df9bf419ea589dbcd5d75a46e24f7999"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/SharedFrostedBackdrop.kt",
+      "change": "D",
+      "baseSha256": "bfdce46fa0fe29db16ced5ec6ea530d484dc9f34574b505af5b53a60ed83403e",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/SoftLiquidFavoriteButton.kt",
+      "change": "M",
+      "baseSha256": "0ac44ad739ec01bc6537200a5c72b243b8a26cbb4af21ae16de5b39464d0295d",
+      "currentSha256": "6353ca6cd6393ce77d75e699367b840289c998f84ad10c88af4d83e40dc3fe67"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/AccountButtonHalo.kt",
+      "change": "M",
+      "baseSha256": "88ad7cc52e257a41ee4249e4a98114e33250e08ee093f972b5b46c83fc310af7",
+      "currentSha256": "cbc5f28ff83716e905c5b1b673d7060a6ca03082aacf00fda4b034f3b733d971"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/RootNavigationGlassAppearance.kt",
+      "change": "D",
+      "baseSha256": "46d3ad3f3dc01981c1565b9e147ac3eb03f176462a62ee66a2375ec626e710d2",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeAppearance.kt",
+      "change": "M",
+      "baseSha256": "098b32409bfcb952d4b5daf7d8f025b51bae3646a6e1286c0fc6a9acdefd1605",
+      "currentSha256": "f92aae298819d5fde6cdd8b66b9d44efdc883f230c003530b25d9ed195271a0b"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeControlFusion.kt",
+      "change": "M",
+      "baseSha256": "07bf7d44dd134a3b12a03fd56ebaa4dab6ae304cabdfa5e2fd50ba9e95e9038e",
+      "currentSha256": "23c9004cd1f7bf2940b9c655a5a7c386f7bb55c6f547c37d781838e7d85b0b0d"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeNavigationLens.kt",
+      "change": "M",
+      "baseSha256": "d75537994edc08f9d4906f822a707a62d0c84e736db88bb7d657cdc355a9ed9f",
+      "currentSha256": "a5aac8717dcb8bd1cff6d16b38901dcccc44841963eb301e64b6d6e50f605e3d"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromePlaybackMaterial.kt",
+      "change": "M",
+      "baseSha256": "f85931283779656034de6f031fe30bd11967037270a8f2ce39c0d0198c965fd5",
+      "currentSha256": "859b73e254299aae0eb63e84fc00abf2c0952333b0636cbd8e7ea422d8848dc7"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromePolicies.kt",
+      "change": "M",
+      "baseSha256": "07e5fdf0893db4277061a780439bc1ebfc9b43365e31c1dcae0d7bb9fafec7e2",
+      "currentSha256": "e5074d4be53a3a2ba05f03d8ce67b560ecf7445946ff328da4d71790c7de34e9"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeReferenceMaterial.kt",
+      "change": "M",
+      "baseSha256": "3438444cd3b3b6c5aa97aa25eeaca77c87cc7259491bbeb1f5af468e86e5235d",
+      "currentSha256": "3f449412e117d295ff57af857da0f563b1b19f898f038ceadb2f2176c7bead0e"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/AlbumCoverEntry.kt",
+      "change": "M",
+      "baseSha256": "07364fda9a357530c4abfcf459778f20557aa60e1e2dfc299d6a8da6503e620e",
+      "currentSha256": "3864f2cfc57c25925b0f2a4b9459b7d07c9c03cbed7aa0832b0905c65db7a5f0"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ImmersivePageMotion.kt",
+      "change": "M",
+      "baseSha256": "44bda858dffafcc481c81aa0fb2e7186d434938eeaa50ae096827e26e53d48e3",
+      "currentSha256": "c1729782441bfe974fc147cf4cde15d506006c48d76b2487a92a14b540a26a0c"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/MotionFrameRate.kt",
+      "change": "M",
+      "baseSha256": "5a26f0d132e7a6a63618f8d14df34250b191dd5a7be91d85f7c89f62401d5b50",
+      "currentSha256": "231f9a7095cbb8391a23b97c48155e9f43a6deaba1e26bef984154f36e507ff4"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ProgressivePagerMotion.kt",
+      "change": "M",
+      "baseSha256": "43581c31617cb49b75d254fad9edb90fe8b64a76e3b998de633265451179df3d",
+      "currentSha256": "02fc843f7fb02a90e6aa486a9f80d9c45992d209e2ec6f1dce2abce4b6fa30f1"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/RootArchiveRetention.kt",
+      "change": "M",
+      "baseSha256": "355df880435e982883fc95f6be488f21dada9fa2083b7d84c3a3db7fbb49a251",
+      "currentSha256": "efe92e1b522b64a8efbd6fa9b84d630b9966d74cb986502e225075a2c21cbf25"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/RootPagerForeground.kt",
+      "change": "D",
+      "baseSha256": "04fe4833e09b1ef58d7212e9d3182415daf0e4ee25aa9da15c2c8315983bfe04",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/RootPagerPreparation.kt",
+      "change": "D",
+      "baseSha256": "db6af08862314cf9a63b3d76c899f650481c018b282ef35cdfa298fa17f677dd",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/RootPagerTapAlignment.kt",
+      "change": "M",
+      "baseSha256": "6e60008e86ee2752f5b5e700a81c5c853abde8e8d6efab0595460c5b8b07724d",
+      "currentSha256": "ddeebb058d091b0f9096219139596c01a7b6f60fa254cdcf2434f2a635bfd456"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/RootPagerTransition.kt",
+      "change": "D",
+      "baseSha256": "793f8cc020a4d230126ed4531249dbd52d17b153913463612f501807c356ea85",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/RootPagerWorkPolicy.kt",
+      "change": "D",
+      "baseSha256": "fc5a472e4e8d41cb4e18fe99c2d23b95af586548fb1eb7f7cb188028d1f7cc69",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/RoundedBackMotion.kt",
+      "change": "M",
+      "baseSha256": "968f2f80b4c2b0fca646b6aa1eae332a3c589bdbced4d73f25376d631a78f736",
+      "currentSha256": "399e03f23597414e807fbdad23e1f225bfeaea4411e9ebb496c2d4c9ec581425"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveRecordsChrome.kt",
+      "change": "M",
+      "baseSha256": "de8e2792c461c4ff54b0c936a03087181f2a45a8181ce70b97cc2efa85641072",
+      "currentSha256": "001925280a958122e6feb2023541a7d04b21c711bb267c397b7b32f97798f8f2"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/DailyCoverShelf.kt",
+      "change": "M",
+      "baseSha256": "eb4805d4b90a16fa8751fdd2e45a826f1039667c5d2103579414001e36251164",
+      "currentSha256": "f5cdd708835bac98aa9a3aabf216835703d1d3d24799f50a0478120fe86dfe6e"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/DailyRecommendationChrome.kt",
+      "change": "M",
+      "baseSha256": "cede5ee5767c2ac9e8dfd4af487d3ecb763fb12517d11a04a1dabb26fa29b4f9",
+      "currentSha256": "dfd6ddc66a681b22944fdb74c84c16d770b6e716907ef6b98ad59a61960a9c32"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/DailyRecommendationScreen.kt",
+      "change": "M",
+      "baseSha256": "c41fd8c5278486707c0110bb704ef6b2ac2a45971369db68ebde820c685bea69",
+      "currentSha256": "7a8dc7da236f2caccbb3c752f65c160f66addd9ee240d2cd089526fa5e46a1ab"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeArchiveSupport.kt",
+      "change": "M",
+      "baseSha256": "4655b713c67fa920235a322e0b0141940844e83ae8a3f326a702e915ebcacf1b",
+      "currentSha256": "0783c0ba8e19853c183a4678916786aeb710908d67612ac4e6c29ea1a822b71b"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeCardEditing.kt",
+      "change": "M",
+      "baseSha256": "4ac356f29d192c60625d3432c65c78053a17401afd66726e320388b85f15b83d",
+      "currentSha256": "94e865ec6ba97febd9ba9fd4bebcf7019675a0939da6a9044d46365c29316d12"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeListeningWall.kt",
+      "change": "M",
+      "baseSha256": "6f69035b2b65253110d739532c2cadff59c160a4c03a7dfc807ce27ce3967f2c",
+      "currentSha256": "7da9bcbca6f1801118f45a2974c5b355e30ad974fab7d1c20e58da84f48f7fb1"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeListeningWallSongGallery.kt",
+      "change": "M",
+      "baseSha256": "18d17bacfdb25e5c19ceb453728397e3e5c3c68a917a6edf6642e36de2a38837",
+      "currentSha256": "3663c0146ab318ff41e25bedadbde2f8058afd0cb5c14c40937b46d690675619"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt",
+      "change": "M",
+      "baseSha256": "cdb54408bd58aa24a8e9f01030fbfe2413b4148248be1e99ec6b7c785daa6bb7",
+      "currentSha256": "1abdc84cb64990ba0c4529f959dd23452fbfe92fa6b57008e09905aeb81facad"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/ImmersiveEntryCard.kt",
+      "change": "M",
+      "baseSha256": "00e909b9ed012bb3e14db7d2b5771627659be7f06610340eb28c314ab1cac356",
+      "currentSha256": "a8e4c32920d2067adbb86300629e7b4fcfa60352e336383f0c89a272ec51887d"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/MosaicPresentation.kt",
+      "change": "D",
+      "baseSha256": "a656be0d187ecccc09f292cb6cb24409a5d2bb8453d23a3315d6e5c5b1305ebf",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/MusicTimeArchiveScreen.kt",
+      "change": "M",
+      "baseSha256": "22a02234a06713c909cf59081d8e8401cf8590ea8dbe741db5b777b38d00044e",
+      "currentSha256": "a5a607db3e01e98a234ea53ecc220a95dd85fe5bd69b8dfb45bea8171959e920"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/library/LibraryScreen.kt",
+      "change": "M",
+      "baseSha256": "28209e78e7c54a91d27e6abed8ad2525242f994e0b447d81841751ea4482907b",
+      "currentSha256": "2250fe35b8d1037c25ee3f35b084763962619863e893a10ec0a8e32e8bc511cc"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/library/LibraryViewModel.kt",
+      "change": "M",
+      "baseSha256": "fbe75f0d16fd8eaec2af9f5041875ec8566912ddbb91a4fc79b30bfa1a6b4947",
+      "currentSha256": "9eb89ad00949c6e01ca165a9dd769870ab7caaf8de3f8721f31adc94e7841473"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/library/LocalAudioPermission.kt",
+      "change": "A",
+      "baseSha256": null,
+      "currentSha256": "bd0fec17a607969330d043563fbeac11a179bd586f2b79520464a889f9fd9c69"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/library/LocalLibraryProjection.kt",
+      "change": "M",
+      "baseSha256": "0388531fb180eeb0931c571401bfb74e743ee8e584f81e812983558ec1e8e7ff",
+      "currentSha256": "1c7b067a8647d95dd5d7a4bec640a6ea269a1263ff6f9296e77da7bc5e89f0ff"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/LibraryPlaylistProjection.kt",
+      "change": "M",
+      "baseSha256": "76d9c70102f0629fec53862d41b547a7fa3bcf17f0e9e1afaf1201aa4d06ee21",
+      "currentSha256": "d4fd3dc2fcc2aa2fff43ecdb06cacb878c8c85a3b5ca60104883079a52d55e8b"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/MineViewModel.kt",
+      "change": "M",
+      "baseSha256": "e52842629db3da9e33ec170bf07a783f3a23273e0cdd6f2b36820ca996430a89",
+      "currentSha256": "820b1b46d75dbf5febbc9ca64dfdf289e9d8b707ed35b506d427b89bcb6a9020"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/ModularMineScreen.kt",
+      "change": "M",
+      "baseSha256": "1a8f00ed4683c3b84f3178a288930f475ca2a06007665ad38a1006098675ec31",
+      "currentSha256": "5bfb4527aecf20f3a417d10aa14ce02f92e08755b6e6ca7b19738aa8a77672ec"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/MusicSourceSwitcher.kt",
+      "change": "M",
+      "baseSha256": "495d749b83378e727f790f642a447ce5b19a406c8f06adb3adf8b6ea9a54420a",
+      "currentSha256": "f81c395f88495f0c504d936355100877fbf6c57967da2f131e67f64064a4d26e"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/SourceListPresentation.kt",
+      "change": "D",
+      "baseSha256": "6c56251f80f690485d3865f9ef1bf04dd3c72c26273f2ec16114a4938b82d820",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/SourceSwitcherRows.kt",
+      "change": "A",
+      "baseSha256": null,
+      "currentSha256": "cf3c15dbf17b092ac36661eb3bfece91ae47599106a370730652f19965956322"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/UnifiedPlaylistGlassGroup.kt",
+      "change": "M",
+      "baseSha256": "cbab9759f32221e3c8a98ad547a290347d0ad6e3c215fd2d3bd9c1b1b02af2da",
+      "currentSha256": "a1a86cca7322e2825b053af46e8bc224d7b389bf515c3dcbc0a3b7b9f4810791"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/mine/UnifiedPlaylistSection.kt",
+      "change": "M",
+      "baseSha256": "58e43aa7faa165ad38a43ee2badbdfea55995db70056cc9103373c518340c1c8",
+      "currentSha256": "9354ca9dc41167e20d1ebf8e6932f521ff16b5b54fb9a609305cc93e4423ffbb"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/player/KugouSongCommentsSheet.kt",
+      "change": "M",
+      "baseSha256": "0acbb5290a41c61ae32af413f77f569c0deedbafe84338da17bbbb80fccfb6ee",
+      "currentSha256": "ee5e6ce3358398e0d090ac87b659e9507a9024cd7a81ac92812d6ae3b910136a"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/player/NowPlayingScreen.kt",
+      "change": "M",
+      "baseSha256": "1c83037da25bd861842ca8be57ba1c01f19733b7914df1ad459a478f3b44655c",
+      "currentSha256": "232c0a2feeb14b4e64f25d9386d2ddd9da80d5697b3d05705e111f603d317ecd"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistBatchControls.kt",
+      "change": "M",
+      "baseSha256": "a17f97b83ec3fd94db02fed6bf4c8b505a52ccf1899c5aa1fbf0edce086517ba",
+      "currentSha256": "0f72817344f6bf3f4b84a9b1dc70aa8a0ab6f00feda60f1983ac451c29ecf7e6"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistDetailChrome.kt",
+      "change": "M",
+      "baseSha256": "2e28746513cb37567ab005106062be1cd41040f08b1bcf93de16ffec7401db8c",
+      "currentSha256": "e0e16f7141d47ea62435b70fc9d15f49d2f12560d5c31d5b3a2cbba050eda456"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistScreen.kt",
+      "change": "M",
+      "baseSha256": "189ea3144a3c4628e7a8f4763dc6b4dd9540498f77cf125ec0fe90f96b6b63d9",
+      "currentSha256": "976cc867577e688eb52efd9c2cee4c3d4f1ada933b68eb9e0daca8e342ac23f4"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistTopBarMorph.kt",
+      "change": "M",
+      "baseSha256": "0cbba8b341205d963b9a20fabf3a759715270add46d7f09f234b5b13f5d4a3d5",
+      "currentSha256": "314e23524115707b614b8fbde765116178503faa0ed59e6b936133134f78defe"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistViewModel.kt",
+      "change": "M",
+      "baseSha256": "5d1d3861a2d2d169633ecd18f946edc547be2ba09afef62177b4e91b5159d6c1",
+      "currentSha256": "f7409df6669da7f80dee764b2247b45d8aa93b8a06dbe4cc4bc659d71add2d28"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistWallArtwork.kt",
+      "change": "M",
+      "baseSha256": "ccc4f80ed155ac00444dbb669e6b1a6db3ed0f2aec9925679708ffba527dca69",
+      "currentSha256": "61ab7195098c5210270711af6e45679fafd7defd8eca215b2c15efd414cf2538"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistWallPreparation.kt",
+      "change": "M",
+      "baseSha256": "1283419935b48d63ea50419314194f95efcb4ac1b80fb17d562c2e7cdc44d92b",
+      "currentSha256": "8071e72aaaae820346090268d9a133ec43b146d3f997fc5412dee75d52bcc528"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistWallScene.kt",
+      "change": "M",
+      "baseSha256": "0e08e03b1a930280914b2a460748a0a32da6e7a6780a6653021ded51ca41c625",
+      "currentSha256": "f34ff5f2112e2a92b8e27358207f226e9d462d85968286a880b55c5eb02844bf"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/search/SearchScreen.kt",
+      "change": "M",
+      "baseSha256": "ce1bc1e99a9da201fe05ede8924b8675f43845b98aaacf4c5168c79538ee714a",
+      "currentSha256": "b716ef3b0f7063bc1e19edc65f382c753a7d524af7de9cd1ce2185919b154f7f"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/CacheStatsDispatcher.kt",
+      "change": "D",
+      "baseSha256": "7980ab2bcf4ac5d9db1688e5998f28fce39070782cb30e6615f5bcddd188f633",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/DataBackupSection.kt",
+      "change": "M",
+      "baseSha256": "9f606adeeb0371b3e0a363bdaebbdd7aca64859e9595bc586cfa1fef1067c402",
+      "currentSha256": "000cb5a1d0e934cf35d621023d1a68364801f7ac1ce8ac08f837ff7286f8829f"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/FontColorSection.kt",
+      "change": "M",
+      "baseSha256": "1b0bb8f19e8170b6054f597676de1e6e03c8877fbf54fe339799269b4d981383",
+      "currentSha256": "de928a55533973708163010c4ad435a542e751821b4072d35b503636136196c8"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/FrameDiagnosticsSection.kt",
+      "change": "D",
+      "baseSha256": "0703d967174a1b60c1448a5d5192880c8681750cb02c1f185e35be63e9dd3955",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/MusicDataSourcesSection.kt",
+      "change": "M",
+      "baseSha256": "3b3ef20ca598d9053a6e67c3485efbed5a008b4040aecc5ae39e280abc0d27ea",
+      "currentSha256": "570b6cd71b35c9e3173b5b052b4f081346fdbe6e69a66e358f3efa68552bbe0a"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/MusicDataSourcesViewModel.kt",
+      "change": "M",
+      "baseSha256": "bf910b26991883453fe83ab95d9c26e9184eecab9fc128e624b057b8e2023ae6",
+      "currentSha256": "89192d17552a4c64e3bb5663a15decad80963850ca19d44c276bcf3f348e7fd3"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/NavidromeBrowserSection.kt",
+      "change": "D",
+      "baseSha256": "afe252c45b34ae5ad3ed02f03dc98811c51dd266eefd90e165673cf683c6e16d",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/NavidromeBrowserViewModel.kt",
+      "change": "D",
+      "baseSha256": "66bf1e49ec6102d0de77258e4c2a3a50d09fe37edf57db71c8ff8f01452fe73c",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsCategories.kt",
+      "change": "M",
+      "baseSha256": "49ae9e17d4108dadbe6a0374c1bb2cf113684ae481cb0b0fc3ed18b0fd79a6b7",
+      "currentSha256": "d452a4269785a0477214e071e27341f6ff74eebce852de537549e0679a3dfcee"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsNavigationHeader.kt",
+      "change": "M",
+      "baseSha256": "1297932c153f20ae9a7cf0d96f7389b69e7a8ddb068cc72429b1b840de7befa5",
+      "currentSha256": "7f0a711cef09df6fae4f957fa88172499bbca66b2380e09f35b91f0fa57a40fc"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsScreen.kt",
+      "change": "M",
+      "baseSha256": "7cf29d328753232ffa2047796bdf0cf8cdda36e91ace29f47c76210e4ce81ca2",
+      "currentSha256": "0d2bcb95e554034491dd4ddcab57587f3922781953dfea51a3438eddf9a9ed75"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/util/ArtworkAndTextUtils.kt",
+      "change": "M",
+      "baseSha256": "611e445bb5b5b1425836c277c7029d25398f636f559a753f37e5a71043ffecc2",
+      "currentSha256": "b1fc58804af68ce89be3efc02628080af298a2ea3af1009532c05279f9f0d1f3"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/util/ArtworkImageLoader.kt",
+      "change": "M",
+      "baseSha256": "ecbee6c12d1e175e29f923267ffd52049dafc417a028da4c6a11e508877d2d80",
+      "currentSha256": "e3f959a9db1849bec314fe10ced96d848d1e69f936c23942a3211073314dbb08"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/util/ArtworkMotionGate.kt",
+      "change": "D",
+      "baseSha256": "bae7babeb6f05b9b4cc34fdd6683a91fc5ce74a37485fd291af3f857453c9ecf",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/immersive/ImmersiveSceneView.kt",
+      "change": "M",
+      "baseSha256": "3f800498a30cdbbf5d9deea9a4431ee4e2c9eb85cf044fb7d52e908b64a7373e",
+      "currentSha256": "2d8e7ff7262560bbe690e1d98b843daeeb64d0020a1961099ea0209019ee5a6b"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/visual/immersive/StageShelfGlassFaces.kt",
+      "change": "M",
+      "baseSha256": "84daac25885f23d3824ec9fd2331526f5dd678ea38d8af2707df0f5c108369f9",
+      "currentSha256": "97e529bd22697b23a2a53f906169beed0b23986784b6d100390c6561526888de"
+    },
+    {
+      "file": "app/src/main/res/values/strings.xml",
+      "change": "M",
+      "baseSha256": "8081d4af096fe00f880c56e782d7a1b9e5ba4023c39cfac5c74383b33b5b2af0",
+      "currentSha256": "fbb00015d90c8290e8b049a34c20d4c3f052a3bee7ddd4864d7c3082f467af2c"
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ChromeDisplayCadencePropertiesTest.kt",
+      "change": "D",
+      "baseSha256": "f521b6595c930625e07765233d1d64b6a7a8214edeaf9c02f67c3ac25a8f2ba2",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/DisplayRefreshPropertiesTest.kt",
+      "change": "D",
+      "baseSha256": "17c612e3b1b4bfc4c8db1a6f55bbe48c2e2f1a7f71f2658678b2352e5d630bd7",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/FramePerformanceBudgetPropertiesTest.kt",
+      "change": "D",
+      "baseSha256": "efd496b34c91a4490cf3ff7eb6a755ef0e2eec00b92dc7bfd71ea1fe08922459",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/SourceListPresentationPropertiesTest.kt",
+      "change": "D",
+      "baseSha256": "40ce2898a0c3c8b496a39c12babebabde6fe7a843e8bf529fbe82fd196cd4c80",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/data/sources/NavidromeArchiveIntegrationTest.kt",
+      "change": "A",
+      "baseSha256": null,
+      "currentSha256": "94eac4a0169d33fc82ea493798052b4230947229fe86c284ad10ed48229363aa"
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/data/sources/NavidromeCatalogIdentityTest.kt",
+      "change": "M",
+      "baseSha256": "3db230ff94464824c8f41329ee9a7f26fde3a6a20c14f251673859ed0a817976",
+      "currentSha256": "9f4b876e9e2944f99bf0651fbd89af10c9fd888175be4019a2b30e65a5cccd14"
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/data/sources/NavidromeLocalHttpTest.kt",
+      "change": "A",
+      "baseSha256": null,
+      "currentSha256": "6da26425d65bd45f2e8076d08a04bf25cbfd7f056aaab2984ee88f9f6fde6b08"
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/data/sources/Round9DataPropertiesTest.kt",
+      "change": "M",
+      "baseSha256": "8b1ddc1414e361ae74d909aed455b77e72e52e99b6dca2d123f727087507917c",
+      "currentSha256": "6936e545249263839616d064900e2e9874bd11004296c805f48ee91d887474f6"
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/components/FrostedBackdropPropertiesTest.kt",
+      "change": "D",
+      "baseSha256": "5a0d5e1fc7e370f9b94d64eca16966706c05ae7ddd6c073f9938dd143e44ec1f",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/components/PersonalizationGlassAppearanceTest.kt",
+      "change": "D",
+      "baseSha256": "0b0d705d4ffe8f1339cd35e00b2387944817fc4c040eb3e58c2f9bc779bb1f6b",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/components/RetainedGlassMappingTest.kt",
+      "change": "D",
+      "baseSha256": "7ad8808c5e6c536dc5f763f3c3b55619d5bc414bb8bdf445dacd9eb3c0d32134",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/motion/PagerForegroundDrawNestingTest.kt",
+      "change": "D",
+      "baseSha256": "ee19ad6d7cbd2f64d3c3e5c43c9ba3f2b4daef7b43b479e9ced58ae940d511fd",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/motion/RootPagerTransitionTest.kt",
+      "change": "D",
+      "baseSha256": "639f8966540e12e9e795869885ca347a2e82d15917b8513d606f2474fb749ecc",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/motion/RootPagerWorkPolicyTest.kt",
+      "change": "D",
+      "baseSha256": "b7bbb698f0555186471e69136d8e3ca34b586039d4756f2bbda99e28123026a5",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/screens/home/MosaicPresentationPropertiesTest.kt",
+      "change": "D",
+      "baseSha256": "3f021cf70ded30413859a36f9213e529690f43d67bf6dd21a809b44828bf4cb1",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/screens/library/LocalLibraryIntegrationTest.kt",
+      "change": "A",
+      "baseSha256": null,
+      "currentSha256": "6ebdc6a3538f0b51c97becaae7db8101288cc1c5f3a14f82e78c4f07b1935940"
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/screens/settings/Round9SettingsPropertiesTest.kt",
+      "change": "M",
+      "baseSha256": "6381d29f480016f1640e964ff59b8946c6d23bad425524ee1df3e7ecd037fbea",
+      "currentSha256": "97e90fce2b48a4d9dbbc511c8e1e98301f556103909be0e8eef619bb53b16b80"
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/theme/ModeSwitchPropertiesTest.kt",
+      "change": "M",
+      "baseSha256": "d6f9b9960235a886db7a049c720bc620e7a79a070c4f0c973e768f517f98111c",
+      "currentSha256": "f4e87405c938b578f3934adcc99c0f16d80980470568ed62862840da8c38368f"
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/util/ArtworkDiskCacheLifecycleTest.kt",
+      "change": "D",
+      "baseSha256": "607f8272d81533ee41c4de9281f4d0524905e3653952b8f9adf0a12ddba6f1e0",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/util/ArtworkMotionGateTest.kt",
+      "change": "D",
+      "baseSha256": "9d20597472a25e8ad48f7d73994d8e4b8be85953845467691765337d57edffd3",
+      "currentSha256": null
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/util/Round9CachePropertiesTest.kt",
+      "change": "D",
+      "baseSha256": "1fe4bb0cf0684458466f08c2d0a11657a4b50388a697f6e0342f7cdcb05a7922",
+      "currentSha256": null
+    },
+    {
+      "file": "tools/verify-round13-device.sh",
+      "change": "M",
+      "baseSha256": "4a5ad3ac671ef8a1380336acaa0ee82070b2c4bb94440a254874511ad51f66de",
+      "currentSha256": "e1d86ba14b2af89fe5e8945b4283ea887689c1ff34db6711ae903fbb5c7c7ef4"
+    }
+  ],
+  "jvmTestCountChanges": [
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ChromeDisplayCadencePropertiesTest.kt",
+      "baseTests": 2,
+      "currentTests": 0,
+      "difference": -2,
+      "deletedWholeFile": true
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/DisplayRefreshPropertiesTest.kt",
+      "baseTests": 6,
+      "currentTests": 0,
+      "difference": -6,
+      "deletedWholeFile": true
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/FramePerformanceBudgetPropertiesTest.kt",
+      "baseTests": 2,
+      "currentTests": 0,
+      "difference": -2,
+      "deletedWholeFile": true
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/SourceListPresentationPropertiesTest.kt",
+      "baseTests": 3,
+      "currentTests": 0,
+      "difference": -3,
+      "deletedWholeFile": true
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/data/sources/NavidromeArchiveIntegrationTest.kt",
+      "baseTests": 0,
+      "currentTests": 4,
+      "difference": 4,
+      "deletedWholeFile": false
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/data/sources/NavidromeCatalogIdentityTest.kt",
+      "baseTests": 2,
+      "currentTests": 3,
+      "difference": 1,
+      "deletedWholeFile": false
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/data/sources/NavidromeLocalHttpTest.kt",
+      "baseTests": 0,
+      "currentTests": 3,
+      "difference": 3,
+      "deletedWholeFile": false
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/components/FrostedBackdropPropertiesTest.kt",
+      "baseTests": 3,
+      "currentTests": 0,
+      "difference": -3,
+      "deletedWholeFile": true
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/components/PersonalizationGlassAppearanceTest.kt",
+      "baseTests": 2,
+      "currentTests": 0,
+      "difference": -2,
+      "deletedWholeFile": true
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/components/RetainedGlassMappingTest.kt",
+      "baseTests": 6,
+      "currentTests": 0,
+      "difference": -6,
+      "deletedWholeFile": true
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/motion/PagerForegroundDrawNestingTest.kt",
+      "baseTests": 3,
+      "currentTests": 0,
+      "difference": -3,
+      "deletedWholeFile": true
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/motion/RootPagerTransitionTest.kt",
+      "baseTests": 5,
+      "currentTests": 0,
+      "difference": -5,
+      "deletedWholeFile": true
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/motion/RootPagerWorkPolicyTest.kt",
+      "baseTests": 4,
+      "currentTests": 0,
+      "difference": -4,
+      "deletedWholeFile": true
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/screens/home/MosaicPresentationPropertiesTest.kt",
+      "baseTests": 1,
+      "currentTests": 0,
+      "difference": -1,
+      "deletedWholeFile": true
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/screens/library/LocalLibraryIntegrationTest.kt",
+      "baseTests": 0,
+      "currentTests": 3,
+      "difference": 3,
+      "deletedWholeFile": false
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/ui/screens/settings/Round9SettingsPropertiesTest.kt",
+      "baseTests": 2,
+      "currentTests": 1,
+      "difference": -1,
+      "deletedWholeFile": false
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/util/ArtworkDiskCacheLifecycleTest.kt",
+      "baseTests": 1,
+      "currentTests": 0,
+      "difference": -1,
+      "deletedWholeFile": true
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/util/ArtworkMotionGateTest.kt",
+      "baseTests": 4,
+      "currentTests": 0,
+      "difference": -4,
+      "deletedWholeFile": true
+    },
+    {
+      "file": "app/src/test/java/com/songguomusic/app/util/Round9CachePropertiesTest.kt",
+      "baseTests": 1,
+      "currentTests": 0,
+      "difference": -1,
+      "deletedWholeFile": true
+    }
+  ],
+  "removedJvmTestCount": 44,
+  "addedJvmTestCount": 11,
+  "preservedCriticalFiles": [
+    {
+      "file": "app/build.gradle.kts",
+      "matchesBase": true,
+      "currentSha256": "6bf0b2370874e90c9e1515097cf538dd6295950fe8eef5161e79996ad5553f12"
+    },
+    {
+      "file": "gradle.properties",
+      "matchesBase": true,
+      "currentSha256": "4627366748f3d51d731d175f92c9619f6cf4ec35047a3885d4bc1b3f7fac5b08"
+    },
+    {
+      "file": "app/src/main/AndroidManifest.xml",
+      "matchesBase": true,
+      "currentSha256": "fd91d6c1c06dfdadee6df9e5e087c5a51c2fa5a8ac06a79197ce7176e1bbb048"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/theme/Theme.kt",
+      "matchesBase": true,
+      "currentSha256": "904d37916b5d45d3fd2262fb4f2d6b7a35f83225144ff1f14d5d119331be4604"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/MusicSourceArtwork.kt",
+      "matchesBase": true,
+      "currentSha256": "cfa505732c8f3d0873f4461faaa4b11f47ced423338d36bdde4a5aada15acfe2"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/diagnostics/AppCrashDiagnostics.kt",
+      "matchesBase": true,
+      "currentSha256": "f5c7dee0dda1b962ab4d49b13d5aebcffe8d374db34097a83d2d9978d964bb17"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/diagnostics/CrashReportFormatter.kt",
+      "matchesBase": true,
+      "currentSha256": "1cea683f36989b21040baa056308f152b299a2d97067997493faa009e9951c43"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/diagnostics/LocalCrashExceptionHandler.kt",
+      "matchesBase": true,
+      "currentSha256": "5cb7fde052758ff79cfd775317e139e0ec13a42311ea5922f82e6af820c059ae"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/GlassConfig.kt",
+      "matchesBase": true,
+      "currentSha256": "6e1537153510de38fd8ceb24e0f2a318c4f15bf50b32c215b2bdd8457455f561"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/GlassTuningViewModel.kt",
+      "matchesBase": true,
+      "currentSha256": "5a93152feb7d57e6702c7b888ba4d2024db5e9508be27e40fd658bf9e8882bed"
+    }
+  ],
+  "retiredImplementationSearch": {
+    "tokens": [
+      "FramePerformanceDiagnostics",
+      "FramePerformanceOverlay",
+      "frame_performance_diagnostics_v1",
+      "settings_frame_performance_diagnostics",
+      "FrameDiagnosticsSection",
+      "FrostedBackdropPlan",
+      "FrostedGlassMaterial",
+      "frostedGlass",
+      "RetainedGlassMapping",
+      "SharedFrostedBackdrop",
+      "PersonalizationGlassAppearance",
+      "RootNavigationGlassAppearance",
+      "RootPagerPagePreparation",
+      "rememberRootPagerVisualWorkAllowed",
+      "rootPagerArtworkGate",
+      "PagerArtworkInterceptor",
+      "RootPagerForeground",
+      "RootPagerWorkPolicy",
+      "RootPagerTransition",
+      "ArtworkMotionGate",
+      "RenderAblation",
+      "SourceListPresentation",
+      "MosaicPresentation",
+      "NavidromeBrowser",
+      "musicFolderId",
+      "getMusicFolders",
+      "player_menu_material_mode_v1",
+      "image_cache_capacity_mb_v1",
+      "image_request_concurrency_v1",
+      "dataWorkActive",
+      "sourceUpdatesAllowed"
+    ],
+    "hits": []
+  },
+  "broadKeywordScan": [
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/OnboardingGuide.kt",
+      "line": 534,
+      "text": "* and a directional frosted-glass pointer bubble that morphs smoothly between steps.",
+      "sameLineExistsUpstream": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/OnboardingGuide.kt",
+      "line": 866,
+      "text": "// Light translucent warm-pearl glaze + specular top sheen + frosted rim",
+      "sameLineExistsUpstream": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeReferenceMaterial.kt",
+      "line": 252,
+      "text": "// frosted sample in place as the recorded button changes shape.",
+      "sameLineExistsUpstream": true
+    }
+  ],
+  "deletedProductionFiles": [
+    "app/src/main/java/com/songguomusic/app/diagnostics/FramePerformanceDiagnostics.kt",
+    "app/src/main/java/com/songguomusic/app/diagnostics/FramePerformanceOverlay.kt",
+    "app/src/main/java/com/songguomusic/app/diagnostics/RenderAblation.kt",
+    "app/src/main/java/com/songguomusic/app/ui/components/FrostedBackdropPlan.kt",
+    "app/src/main/java/com/songguomusic/app/ui/components/FrostedGlassMaterial.kt",
+    "app/src/main/java/com/songguomusic/app/ui/components/PersonalizationGlassAppearance.kt",
+    "app/src/main/java/com/songguomusic/app/ui/components/RetainedGlassMapping.kt",
+    "app/src/main/java/com/songguomusic/app/ui/components/SharedFrostedBackdrop.kt",
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/RootNavigationGlassAppearance.kt",
+    "app/src/main/java/com/songguomusic/app/ui/motion/RootPagerForeground.kt",
+    "app/src/main/java/com/songguomusic/app/ui/motion/RootPagerPreparation.kt",
+    "app/src/main/java/com/songguomusic/app/ui/motion/RootPagerTransition.kt",
+    "app/src/main/java/com/songguomusic/app/ui/motion/RootPagerWorkPolicy.kt",
+    "app/src/main/java/com/songguomusic/app/ui/screens/home/MosaicPresentation.kt",
+    "app/src/main/java/com/songguomusic/app/ui/screens/mine/SourceListPresentation.kt",
+    "app/src/main/java/com/songguomusic/app/ui/screens/settings/CacheStatsDispatcher.kt",
+    "app/src/main/java/com/songguomusic/app/ui/screens/settings/FrameDiagnosticsSection.kt",
+    "app/src/main/java/com/songguomusic/app/ui/screens/settings/NavidromeBrowserSection.kt",
+    "app/src/main/java/com/songguomusic/app/ui/screens/settings/NavidromeBrowserViewModel.kt",
+    "app/src/main/java/com/songguomusic/app/util/ArtworkMotionGate.kt"
+  ],
+  "deviceFrameData": "未测得",
+  "apkBytes": "外层待编／未测得",
+  "apkSha256": "未测得"
+}

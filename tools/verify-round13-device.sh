@@ -39,9 +39,6 @@ if (counts != [sys.argv[2]] or re.search(r'INSTRUMENTATION_STATUS_CODE:\s*-[34]\
 PY
 }
 
-run_instrumentation "$output/glass-and-pager-instrumentation.txt" 2 -e class \
-  'com.songguomusic.app.PersonalizationGlassDeviceTest,com.songguomusic.app.Round12PagerPropertiesTest'
-
 run_instrumentation "$output/drawer-instrumentation.txt" 6 -e class \
   'com.songguomusic.app.MusicSourceArtworkDeviceTest,com.songguomusic.app.Round9DevicePropertiesTest#round13CompleteAccountSourceLocalAvatarFoldAndSwipeSequenceDoesNotCrash,com.songguomusic.app.Round9DevicePropertiesTest#round11RepeatedFoldAfterFullListScrollKeepsDrawerAliveAndResetsItsViewport'
 

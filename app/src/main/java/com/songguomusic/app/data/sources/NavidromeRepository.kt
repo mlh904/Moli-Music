@@ -27,7 +27,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 internal data class NavidromePlaylist(val id: String, val name: String, val count: Int)
-internal data class NavidromeFolder(val id: String, val name: String)
 internal data class NavidromeArtist(val id: String, val name: String, val coverUrl: String?)
 internal data class NavidromeAlbum(val id: String, val name: String, val artist: String, val coverUrl: String?)
 internal data class NavidromeSearch(val artists: List<NavidromeArtist>, val albums: List<NavidromeAlbum>, val songs: List<Song>)
@@ -51,9 +50,8 @@ class NavidromeRepository @Inject internal constructor(
         kotlinx.coroutines.flow.SharingStarted.Eagerly, null)
     internal val sourceChanges = sources.sources
     internal suspend fun activeId(): String = activeSource.first { it != null }!!.id
-    internal suspend fun owner(id: String): String = session(id).let {
-        accountHash("$id:${it.source.address}:${it.source.credentialCiphertext}:${it.credentials.username}")
-    }
+    internal suspend fun owner(id: String): String = session(id).catalogOwner()
+    private fun Session.catalogOwner(): String = navidromeCatalogOwner(source, credentials)
     private val extensionCache = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
     private suspend fun extensions(session: Session): Set<String> {
         val key = session.source.id + session.source.credentialCiphertext + session.source.address
@@ -94,7 +92,9 @@ class NavidromeRepository @Inject internal constructor(
             if (e is CancellationException) throw e
             throw SourceConnectionException("无法解密音乐源凭证，请重新编辑并检测连接")
         }
-        return Session(source, credentials).also { extensions(it) }
+        // Basic Subsonic browsing/playback does not depend on OpenSubsonic extensions.
+        // Discover those only when the lyrics path actually needs them.
+        return Session(source, credentials)
     }
     private suspend fun Session.get(endpoint: String, params: Map<String, String> = emptyMap()): JsonObject =
         protocol.request(source.address, credentials, endpoint, params)
@@ -102,15 +102,9 @@ class NavidromeRepository @Inject internal constructor(
         protocol.authenticatedUrl(source.address, credentials, "getCoverArt", mapOf("id" to it, "size" to "300"))
     }
 
-    internal suspend fun getMusicFolders(sourceId: String): List<NavidromeFolder> = withContext(Dispatchers.IO) {
+    internal suspend fun getArtists(sourceId: String): List<NavidromeArtist> = withContext(Dispatchers.IO) {
         val session = session(sourceId)
-        session.get("getMusicFolders").obj("musicFolders").objects("musicFolder").map {
-            NavidromeFolder(it.text("id"), it.text("name"))
-        }
-    }
-    internal suspend fun getArtists(sourceId: String, folderId: String?): List<NavidromeArtist> = withContext(Dispatchers.IO) {
-        val session = session(sourceId)
-        navidromeArtistRecords(folderId) { endpoint, params -> session.get(endpoint, params) }
+        navidromeArtistRecords { endpoint, params -> session.get(endpoint, params) }
             .map { session.artist(it) }
     }
     internal suspend fun getArtist(sourceId: String, id: String): NavidromeArtistDetail = withContext(Dispatchers.IO) {
@@ -118,9 +112,9 @@ class NavidromeRepository @Inject internal constructor(
         val artist = session.get("getArtist", mapOf("id" to id)).obj("artist")
         NavidromeArtistDetail(artist.text("name"), artist.objects("album").map { session.album(it) })
     }
-    internal suspend fun getAlbumList2(sourceId: String, folderId: String?, offset: Int, type: String = "alphabeticalByName"): List<NavidromeAlbum> = withContext(Dispatchers.IO) {
+    internal suspend fun getAlbumList2(sourceId: String, offset: Int, type: String = "alphabeticalByName"): List<NavidromeAlbum> = withContext(Dispatchers.IO) {
         val session = session(sourceId)
-        session.get("getAlbumList2", folder(folderId) + mapOf("type" to type, "size" to "50", "offset" to offset.toString()))
+        session.get("getAlbumList2", mapOf("type" to type, "size" to "50", "offset" to offset.toString()))
             .obj("albumList2").objects("album").map { session.album(it) }
     }
     internal suspend fun getAlbum(sourceId: String, id: String): NavidromeAlbumDetail = withContext(Dispatchers.IO) {
@@ -128,9 +122,9 @@ class NavidromeRepository @Inject internal constructor(
         val album = session.get("getAlbum", mapOf("id" to id)).obj("album")
         NavidromeAlbumDetail(album.text("name"), album.objects("song").map { session.song(it) })
     }
-    internal suspend fun search3(sourceId: String, folderId: String?, query: String, offset: Int = 0, limit: Int = 50): NavidromeSearch = withContext(Dispatchers.IO) {
+    internal suspend fun search3(sourceId: String, query: String, offset: Int = 0, limit: Int = 50): NavidromeSearch = withContext(Dispatchers.IO) {
         val session = session(sourceId)
-        val result = session.get("search3", folder(folderId) + mapOf("query" to query,
+        val result = session.get("search3", mapOf("query" to query,
             "artistCount" to limit.toString(), "albumCount" to limit.toString(), "songCount" to limit.toString(),
             "artistOffset" to offset.toString(), "albumOffset" to offset.toString(), "songOffset" to offset.toString()))
             .obj("searchResult3")
@@ -150,8 +144,8 @@ class NavidromeRepository @Inject internal constructor(
 
     private suspend fun loadRecommendations(sourceId: String, kind: NavidromeRecommendation, force: Boolean): List<Song> {
         val session = session(sourceId)
-        // Reuse this authenticated session; owner(sourceId) would resolve/decrypt/discover again.
-        val owner = accountHash("$sourceId:${session.source.address}:${session.source.credentialCiphertext}:${session.credentials.username}")
+        // Reuse this authenticated session instead of resolving/decrypting it again.
+        val owner = session.catalogOwner()
         val collection = kind.name.lowercase()
         val today = java.time.LocalDate.now().toString()
         return dailyCache.load("$owner:$collection", today, force,
@@ -207,7 +201,7 @@ class NavidromeRepository @Inject internal constructor(
     }
     internal suspend fun verifyCatalogOwner(sourceId: String, owner: String) {
         val current = session(sourceId)
-        check(accountHash(current.credentials.username) == owner) { "音乐源账号已切换，请重新打开" }
+        check(current.catalogOwner() == owner) { "音乐源账号已切换，请重新打开" }
     }
 
     internal suspend fun getSong(song: Song): Song = withContext(Dispatchers.IO) {
@@ -249,10 +243,10 @@ class NavidromeRepository @Inject internal constructor(
             remoteArtworkUrl = cover(value.optional("coverArt")),
             catalogArtists = value.optional("artistId")?.takeIf(String::isNotBlank)?.let {
                 listOf(CatalogArtist(MusicSource.NAVIDROME,
-                    navidromeCatalogId(source.id, accountHash(credentials.username), it), value.text("artist")))
+                    navidromeCatalogId(source.id, catalogOwner(), it), value.text("artist")))
             }.orEmpty(),
             catalogAlbum = value.optional("albumId")?.takeIf(String::isNotBlank)?.let {
-                CatalogAlbum(MusicSource.NAVIDROME, navidromeCatalogId(source.id, accountHash(credentials.username), it),
+                CatalogAlbum(MusicSource.NAVIDROME, navidromeCatalogId(source.id, catalogOwner(), it),
                     value.text("album"), value.text("artist"), cover(value.optional("coverArt")))
             },
             platformData = navidromeAudioFields(value) + mapOf("dataSourceName" to source.name, "dataSourceAccount" to
@@ -267,11 +261,11 @@ class NavidromeRepository @Inject internal constructor(
     }
     internal suspend fun platformPlaylists(server: String): List<com.songguomusic.app.data.remote.PlatformPlaylist> {
         val rows = playlists(server).map {
-            val cover = runCatching { playlist(server, it.id).firstOrNull()?.remoteArtworkUrl.orEmpty() }.getOrDefault("")
+            val cover = optionalPlaylistCover { playlist(server, it.id) }
             com.songguomusic.app.data.remote.PlatformPlaylist(MusicSource.NAVIDROME, playlistKey(server, it.id),
                 it.name, it.count, artworkUrl = cover, platformData = mapOf("dataSourceId" to server))
         }
-        val starredCover = runCatching { starred(server).firstOrNull()?.remoteArtworkUrl.orEmpty() }.getOrDefault("")
+        val starredCover = optionalPlaylistCover { starred(server) }
         return rows + com.songguomusic.app.data.remote.PlatformPlaylist(MusicSource.NAVIDROME, playlistKey(server, "__starred__"),
             "我喜欢的音乐", artworkUrl = starredCover, writable = false, owned = false, favorite = true,
             platformData = mapOf("dataSourceId" to server))
@@ -300,21 +294,22 @@ class NavidromeRepository @Inject internal constructor(
         session.get("updatePlaylist", mapOf("playlistId" to remote, "songIndexToRemove" to index.toString()))
     }
     internal suspend fun collectionPage(server: String, artists: Boolean, offset: Int): com.songguomusic.app.data.model.AccountCollectionPage {
+        val owner = owner(server)
         return if (artists) {
-            val rows = getArtists(server, null).drop(offset).take(50)
-            com.songguomusic.app.data.model.AccountCollectionPage(artists = rows.map { artistReference(server, it) },
+            val rows = getArtists(server).drop(offset).take(50)
+            com.songguomusic.app.data.model.AccountCollectionPage(artists = rows.map { artistReference(server, owner, it) },
                 nextOffset = (offset + rows.size).takeIf { rows.size == 50 })
         } else {
-            val rows = getAlbumList2(server, null, offset)
-            com.songguomusic.app.data.model.AccountCollectionPage(albums = rows.map { albumReference(server, it) },
+            val rows = getAlbumList2(server, offset)
+            com.songguomusic.app.data.model.AccountCollectionPage(albums = rows.map { albumReference(server, owner, it) },
                 nextOffset = (offset + rows.size).takeIf { rows.size == 50 })
         }
     }
 
-    internal suspend fun artistReference(server: String, artist: NavidromeArtist): CatalogArtist =
-        CatalogArtist(MusicSource.NAVIDROME, navidromeCatalogId(server, owner(server), artist.id), artist.name, artist.coverUrl)
-    internal suspend fun albumReference(server: String, album: NavidromeAlbum): CatalogAlbum =
-        CatalogAlbum(MusicSource.NAVIDROME, navidromeCatalogId(server, owner(server), album.id), album.name, album.artist, album.coverUrl)
+    internal fun artistReference(server: String, owner: String, artist: NavidromeArtist): CatalogArtist =
+        CatalogArtist(MusicSource.NAVIDROME, navidromeCatalogId(server, owner, artist.id), artist.name, artist.coverUrl)
+    internal fun albumReference(server: String, owner: String, album: NavidromeAlbum): CatalogAlbum =
+        CatalogAlbum(MusicSource.NAVIDROME, navidromeCatalogId(server, owner, album.id), album.name, album.artist, album.coverUrl)
 
     internal suspend fun lyrics(song: Song): String? = withContext(Dispatchers.IO) {
         val session = session(checkNotNull(song.dataSourceId))
@@ -323,7 +318,15 @@ class NavidromeRepository @Inject internal constructor(
         val root = session.get("getLyricsBySongId", mapOf("id" to checkNotNull(song.remoteId)))
         structuredLyricsLrc(root)
     }
-    private fun folder(id: String?) = id?.let { mapOf("musicFolderId" to it) }.orEmpty()
+}
+
+/** A missing optional cover may fall back; cancelling a source load must still cancel it. */
+internal suspend fun optionalPlaylistCover(songs: suspend () -> List<Song>): String = try {
+    songs().firstOrNull()?.remoteArtworkUrl.orEmpty()
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (_: Exception) {
+    ""
 }
 
 private fun JsonObject.text(key: String): String = (get(key) as? JsonPrimitive)?.contentOrNull.orEmpty()
@@ -349,6 +352,10 @@ internal fun navidromeAudioFields(value: JsonObject): Map<String, String> = buil
 
 private fun accountHash(username: String): String = MessageDigest.getInstance("SHA-256")
     .digest(username.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+
+/** One scope shared by catalog references, verification and recommendation caches. */
+internal fun navidromeCatalogOwner(source: MusicDataSource, credentials: MusicSourceCredentials): String =
+    accountHash("${source.id}:${source.address}:${source.credentialCiphertext}:${credentials.username}")
 
 /** Opaque server + account + remote ID; catalog caches must never mix instances. */
 internal fun navidromeCatalogId(sourceId: String, owner: String, remoteId: String): String =

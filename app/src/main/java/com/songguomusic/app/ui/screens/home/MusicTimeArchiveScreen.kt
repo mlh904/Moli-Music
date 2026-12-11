@@ -104,13 +104,7 @@ fun MusicTimeArchiveScreen(
                 historyNow.focusedEventId == null && !historyNow.canReturnToSearch && historyNow.feedback == null
         }
     }
-    // Preparing a hidden tab must not call initialize(), which cancels the shared replay owner.
-    // Once visited, retain the ordinary history lifetime through later offscreen preparation.
-    var historyWasActive by remember(viewModel, historyViewModel) { mutableStateOf(false) }
-    if (isPageActive && !historyWasActive) SideEffect { historyWasActive = true }
-    if (!offscreen && (isPageActive || historyWasActive)) {
-        ArchiveHistoryLifetime(viewModel, historyViewModel, state.today, slot, slot?.bodyEpoch?.intValue)
-    }
+    if (!offscreen) ArchiveHistoryLifetime(viewModel, historyViewModel, state.today, slot, slot?.bodyEpoch?.intValue)
     LaunchedEffect(listeningWall, isPageActive) { if (!isPageActive) listeningWall.cancelOwnReplay() }
     DisposableEffect(listeningWall) {
         onDispose { listeningWall.cancelOwnReplay() }

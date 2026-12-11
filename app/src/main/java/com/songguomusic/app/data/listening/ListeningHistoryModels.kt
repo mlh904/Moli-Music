@@ -17,14 +17,14 @@ data class ListeningHistoryQuery(
         require(from == null || to == null || !from.isAfter(to)) { "结束日期不能早于开始日期" }
         val requestedSource = source?.trim()
         val normalizedSource = requestedSource?.let {
-            if (it.startsWith("PLUGIN:")) it else it.uppercase(Locale.ROOT)
+            if (it.startsWith("PLUGIN:") || it.startsWith("NAVIDROME:")) it else it.uppercase(Locale.ROOT)
         }
-        require(normalizedSource == null || normalizedSource in setOf("LOCAL", "PLUGIN") || isOnlineListeningSource(normalizedSource)) { "未知歌曲来源" }
+        require(normalizedSource == null || normalizedSource in setOf("LOCAL", "PLUGIN", "NAVIDROME") || isOnlineListeningSource(normalizedSource)) { "未知歌曲来源" }
         return copy(keyword = keyword.trim(), source = normalizedSource)
     }
 
     internal companion object {
-        val SOURCES = setOf("LOCAL", "NETEASE", "QQ", "KUGOU", "QISHUI", "SPOTIFY", "PLUGIN")
+        val SOURCES = setOf("LOCAL", "NETEASE", "QQ", "KUGOU", "QISHUI", "SPOTIFY", "PLUGIN", "NAVIDROME")
     }
 }
 

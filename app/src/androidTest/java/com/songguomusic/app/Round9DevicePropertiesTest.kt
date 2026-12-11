@@ -61,20 +61,6 @@ class Round9DevicePropertiesTest {
         scenario.onActivity { assertFalse(it.isDestroyed);assertFalse(it.isFinishing) }
         assertNotNull("App window disappeared",ui.rootInActiveWindow)
     }
-    private fun withRenderAblation(action:()->Unit) {
-        val ablation=com.songguomusic.app.diagnostics.RenderAblation
-        val previous=ablation.factor
-        val selected=com.songguomusic.app.diagnostics.RenderAblation.Factor.valueOf(
-            InstrumentationRegistry.getArguments().getString("ablation","NONE").uppercase(java.util.Locale.ROOT))
-        try {
-            instrumentation.runOnMainSync { ablation.select(selected) }
-            instrumentation.waitForIdleSync()
-            action()
-        } finally {
-            instrumentation.runOnMainSync { ablation.select(previous) }
-        }
-    }
-
     @Test fun randomModeReversalsKeepActivityAndSampledFramesNonWhite() {
         val before=shell("cmd uimode night").trim().substringAfterLast(' ').lowercase()
         assertTrue("Cannot preserve system night setting: $before",before in listOf("auto","yes","no","custom"))
@@ -249,7 +235,6 @@ class Round9DevicePropertiesTest {
     @Test fun round10RapidRootPageRequestsSettleOnTheLastRequestedPage() {
         val random=Random(10006)
         val tabs=listOf("chrome_tab_home","chrome_tab_library","chrome_tab_archive")
-        withRenderAblation {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             SystemClock.sleep(1500)
             repeat(32) { iteration ->
@@ -261,7 +246,6 @@ class Round9DevicePropertiesTest {
                 val selected=tabs.filter { tag(it)?.isSelected==true }
                 assertEquals("seed=10006 iteration=$iteration last request must own selection",listOf(target),selected)
             }
-        }
         }
     }
 
@@ -425,9 +409,7 @@ class Round9DevicePropertiesTest {
             alive(scenario)
             var activity:MainActivity?=null
             scenario.onActivity { activity=it }
-            withRenderAblation {
-                measureList(requireNotNull(activity),expected,args)
-            }
+            measureList(requireNotNull(activity),expected,args)
         }
     }
 
@@ -462,12 +444,11 @@ class Round9DevicePropertiesTest {
             val budget=1_000_000_000.0/expected
             val sorted=data.sorted()
             val report=JSONObject().put("label",args.getString("label")).put("scene",args.getString("scene"))
-                .put("ablation",args.getString("ablation", "NONE"))
                 .put("hz",expected).put("frames",data.size).put("meanMs",data.average()/1e6)
                 .put("p95Ms",sorted[(sorted.lastIndex*.95).toInt()]/1e6)
                 .put("overBudgetPercent",data.count{it>budget}*100.0/data.size)
                 .put("callbackDrops",callbackDrops).put("device",Build.MODEL).put("sdk",Build.VERSION.SDK_INT)
-            val file=File(live.getExternalFilesDir(null),"round10-${args.getString("label")}-${args.getString("scene")}-${args.getString("ablation", "NONE")}-${expected.toInt()}hz.json")
+            val file=File(live.getExternalFilesDir(null),"round10-${args.getString("label")}-${args.getString("scene")}-${expected.toInt()}hz.json")
             file.writeText(report.toString(2))
             instrumentation.sendStatus(0,Bundle().apply{putString("moliFrameReport",file.absolutePath)})
         } finally {

@@ -141,6 +141,7 @@ internal fun HomeFlowBackgroundSurface(
         if (!running) return@LaunchedEffect
         var previous = withFrameNanos { it }
         while (true) {
+            kotlinx.coroutines.delay(28L)
             withFrameNanos { now ->
                 val seconds = ((now - previous) / 1_000_000_000f).coerceIn(0f, .1f)
                 scene.phase = ((scene.phase + seconds /
@@ -161,7 +162,6 @@ internal fun HomeFlowBackgroundSurface(
     }
 }
 
-// The draw-only phase follows the display frame clock; no fixed-rate gate.
 internal const val HomeFlowShader = """
     uniform float2 resolution;
     uniform float2 origin;

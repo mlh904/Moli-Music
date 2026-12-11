@@ -38,24 +38,19 @@ internal enum class SettingsCategory(
     val sectionKeys: Set<String>,
 ) {
     APPEARANCE(
-        title = "个性化",
-        description = "玻璃材质、页面背景、字体与动效",
-        sectionKeys = setOf("glass-appearance", "home-background", "font-color", "animation-speed"),
+        title = "外观与动效",
+        description = "页面背景、字体颜色与动画速率",
+        sectionKeys = setOf("home-background", "font-color", "animation-speed"),
     ),
     PLAYBACK(
         title = "播放与搜索",
         description = "音质、续播、预加载与搜索源",
-        sectionKeys = setOf("private-playback", "auto-adapt-quality", "navidrome-wifi-quality", "navidrome-mobile-quality", "resume-after-interruption", "concurrent-playback",
-            "neighbor-prefetch", "playback-transition", "background-playback", "logged-in-sources"),
-    ),
-    CACHE(
-        title = "缓存设置",
-        description = "图片与音频缓存管理",
-        sectionKeys = setOf("cache-settings"),
+        sectionKeys = setOf("private-playback", "auto-adapt-quality", "navidrome-wifi-quality", "navidrome-mobile-quality", "resume-after-interruption",
+            "concurrent-playback", "neighbor-prefetch", "background-playback", "logged-in-sources"),
     ),
     MUSIC_SOURCES(
         title = "音乐数据源",
-        description = "添加、检测与管理音乐服务器",
+        description = "添加与管理 Navidrome 音乐服务器",
         sectionKeys = setOf("music-data-sources"),
     ),
     LISTENING(
@@ -70,17 +65,12 @@ internal enum class SettingsCategory(
     ),
     UPDATES(
         title = "更新与下载",
-        description = "检查并安装版本更新",
+        description = "检查当前版本与下载更新",
         sectionKeys = setOf("version-update"),
-    ),
-    DIAGNOSTICS(
-        title = "诊断信息",
-        description = "本机崩溃记录与刷新率测量",
-        sectionKeys = setOf("frame-performance"),
     ),
     STATEMENT(
         title = "使用声明",
-        description = "免责说明与开源致谢",
+        description = "免责说明、防骗提示与开源致谢",
         sectionKeys = setOf("app-statement"),
     );
 
@@ -124,12 +114,10 @@ internal fun SettingsCategoryMenu(
                     glyph = when (category) {
                         SettingsCategory.APPEARANCE -> SoftLiquidGlyph.APPEARANCE
                         SettingsCategory.PLAYBACK -> SoftLiquidGlyph.PLAYBACK_SEARCH
-                        SettingsCategory.CACHE -> SoftLiquidGlyph.CACHE
                         SettingsCategory.MUSIC_SOURCES -> SoftLiquidGlyph.LIBRARY
                         SettingsCategory.LISTENING -> SoftLiquidGlyph.LISTENING_ARCHIVE
                         SettingsCategory.BACKUP -> SoftLiquidGlyph.BACKUP_RESTORE
                         SettingsCategory.UPDATES -> SoftLiquidGlyph.UPDATE_DOWNLOAD
-                        SettingsCategory.DIAGNOSTICS -> SoftLiquidGlyph.SETTINGS
                         SettingsCategory.STATEMENT -> SoftLiquidGlyph.STATEMENT
                     },
                     contentDescription = null,

@@ -4,6 +4,7 @@ import com.songguomusic.app.data.listening.ListeningTrackMetadata
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.player.listening.TrackIdentity
+import com.songguomusic.app.player.listening.ListeningAccountScope
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -53,6 +54,7 @@ data class HistoryReplayTrack(
     val identity: TrackIdentity,
     val metadata: ListeningTrackMetadata,
     val durationMs: Long? = null,
+    val accountScope: ListeningAccountScope? = null,
 )
 
 data class HistoryPlaybackGuard(
@@ -218,7 +220,9 @@ class HistoryReplayEngine(
             val pluginId = identity.source.takeIf { it.startsWith("PLUGIN:") }?.removePrefix("PLUGIN:")
                 ?.takeIf { it.matches(Regex("[A-Za-z0-9._-]{1,128}")) }
             val serverId = identity.source.takeIf { it.startsWith("NAVIDROME:") }?.removePrefix("NAVIDROME:")
-                ?.takeIf { it.matches(Regex("[A-Za-z0-9-]{1,128}")) }
+                ?.takeIf { it.matches(Regex("[A-Za-z0-9._-]{1,128}")) }
+            val serverAccount = (track.accountScope as? ListeningAccountScope.Online)
+                ?.takeIf { it.source == identity.source }?.userId?.takeIf(String::isNotBlank)
             val source = if (serverId != null) MusicSource.NAVIDROME else if (pluginId != null) MusicSource.PLUGIN
                 else MusicSource.entries.firstOrNull { it.name == identity.source && it != MusicSource.LOCAL && it != MusicSource.PLUGIN }
             // NETEASE's Song.id is itself the official numeric ID, even in legacy queue items
@@ -227,11 +231,14 @@ class HistoryReplayEngine(
                 HistoryResourceResolution(message = "记录缺少可核验的原平台歌曲标识，无法安全回听", failure = HistoryResourceFailure.INVALID_ID)
             } else if (source == MusicSource.SPOTIFY || source == MusicSource.QISHUI) {
                 HistoryResourceResolution(message = "${source.displayName}目前不能在Moli Music 内回听，请在原平台查找", failure = HistoryResourceFailure.UNSUPPORTED)
+            } else if (source == MusicSource.NAVIDROME && serverAccount == null) {
+                HistoryResourceResolution(message = "记录缺少音乐源账号标识，请从音乐库重新打开歌曲", failure = HistoryResourceFailure.INVALID_ID)
             } else HistoryResourceResolution(Song(
                 id = identity.id.toLongOrNull() ?: identity.id.hashCode().toLong(),
                 title = track.metadata.title, artist = track.metadata.artist, album = track.metadata.album,
                 albumId = 0, durationMs = track.durationMs?.coerceAtLeast(0) ?: 0,
                 path = null, dateAddedSec = 0, track = 0, source = source, remoteId = identity.id, pluginId = pluginId, dataSourceId = serverId,
+                platformData = if (source == MusicSource.NAVIDROME) mapOf("dataSourceAccount" to checkNotNull(serverAccount)) else emptyMap(),
                 remoteArtworkUrl = track.metadata.coverUri?.takeIf { it.startsWith("https://") || it.startsWith("http://") },
             ))
         }

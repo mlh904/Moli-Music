@@ -39,6 +39,7 @@ internal data class LibraryPlaylistProjectionInput(
     val visits: List<LibraryVisit>,
     val collectionState: LibraryCollectionState,
     val collectionKey: String,
+    val localSongs: List<com.songguomusic.app.data.model.Song> = emptyList(),
 )
 
 internal data class LibraryPlaylistProjection(
@@ -65,8 +66,13 @@ private fun libraryPlaylistProjection(input: LibraryPlaylistProjectionInput): Li
             LibraryCategory.RECENT -> recentLibraryItems(visits, all, scope.accounts)
             LibraryCategory.CREATED -> all.filter { it.owned }
             LibraryCategory.COLLECTED -> all.filter { !it.owned && it.countsAsPlaylist }
-            LibraryCategory.ALBUMS, LibraryCategory.ARTISTS ->
-                collectionState.entries.takeIf { collectionState.requestKey == collectionKey }.orEmpty()
+            LibraryCategory.ALBUMS, LibraryCategory.ARTISTS -> {
+                val online = collectionState.entries.takeIf { collectionState.requestKey == collectionKey }.orEmpty()
+                val local = if (scope.category == LibraryCategory.ALBUMS) {
+                    com.songguomusic.app.ui.screens.library.localCatalogAlbums(localSongs).map { it.libraryItem() }
+                } else com.songguomusic.app.ui.screens.library.localCatalogArtists(localSongs).map { it.libraryItem() }
+                online + local
+            }
         }
         entries.filter { effectiveSource == null || it.source == effectiveSource }
     }
