@@ -257,15 +257,6 @@ class SettingsRepository internal constructor(
         )
     }
 
-    suspend fun setHomeBackgroundImageName(name: String?) {
-        store.edit { preferences ->
-            if (name == null) preferences.remove(Keys.HOME_BACKGROUND_IMAGE)
-            else preferences[Keys.HOME_BACKGROUND_IMAGE] = name
-            preferences.remove(Keys.HOME_BACKGROUND_SOURCE)
-            preferences.remove(Keys.HOME_BACKGROUND_CROP)
-        }
-    }
-
     suspend fun setHomeBackgroundSelection(imageName: String?, sourceName: String?, crop: BackgroundCropRect?) {
         require(crop == null || crop.valid())
         store.edit { preferences ->

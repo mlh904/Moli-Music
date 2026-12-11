@@ -1261,19 +1261,6 @@ class NeteaseAccountRepository @Inject constructor(
         }
     }
 
-    /** Playback only needs the real recommendation order and the selected song's resolved URL. */
-    internal suspend fun loadDailySongsForPlayback(): List<Song> {
-        val accountId = session.first()?.profile?.userId?.takeIf { it > 0 }?.toString()
-            ?: return emptyList()
-        val window = NeteaseRecommendationRefresh.dailyWindowDate()
-        val cached = dailySongsCache.value
-        if (cached != null && cached.accountId == accountId && cached.date == window && cached.songs.isNotEmpty()) {
-            // Basic songs are available while full-list quality enrichment is still running.
-            return cached.songs
-        }
-        return loadDailySongs()
-    }
-
     /** 只请求日推歌曲，首页和日推页不再附带加载推荐歌单。 */
     suspend fun loadDailySongs(
         forceRefresh: Boolean = false,

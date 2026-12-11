@@ -1,0 +1,513 @@
+{
+  "apk": "app/build/outputs/apk/debug/app-debug.apk",
+  "bytes": 46874750,
+  "sha256": "5638df7fc7de3b7066bf274e0667117ac0179fa116b0fb1fd8be6b7e91644472",
+  "zip_entries": 445,
+  "categories": {
+    "dex": {
+      "entries": 20,
+      "uncompressed_bytes": 103236588,
+      "zip_payload_bytes": 35023528
+    },
+    "native": {
+      "entries": 8,
+      "uncompressed_bytes": 67480,
+      "zip_payload_bytes": 67480
+    },
+    "resource_table": {
+      "entries": 1,
+      "uncompressed_bytes": 701080,
+      "zip_payload_bytes": 701080
+    },
+    "fonts": {
+      "entries": 0,
+      "uncompressed_bytes": 0,
+      "zip_payload_bytes": 0
+    },
+    "images": {
+      "entries": 65,
+      "uncompressed_bytes": 1828769,
+      "zip_payload_bytes": 1828769
+    },
+    "conversion_and_nlp_dictionaries": {
+      "entries": 10,
+      "uncompressed_bytes": 6621390,
+      "zip_payload_bytes": 2413571
+    },
+    "other_assets": {
+      "entries": 50,
+      "uncompressed_bytes": 2975365,
+      "zip_payload_bytes": 891748
+    },
+    "other_android_resources": {
+      "entries": 172,
+      "uncompressed_bytes": 181652,
+      "zip_payload_bytes": 81792
+    },
+    "manifest_metadata_and_other": {
+      "entries": 119,
+      "uncompressed_bytes": 151228,
+      "zip_payload_bytes": 46777
+    }
+  },
+  "zip_payload_bytes": 41054745,
+  "physical_bytes_outside_entry_payload": 5820005,
+  "gaps_between_live_entries_bytes": 5673188,
+  "largest_gaps": [
+    {
+      "bytes": 2615303,
+      "before_entry": "resources.arsc"
+    },
+    {
+      "bytes": 700585,
+      "before_entry": "DebugProbesKt.bin"
+    },
+    {
+      "bytes": 597310,
+      "before_entry": "lib/arm64-v8a/libandroidx.graphics.path.so"
+    },
+    {
+      "bytes": 389042,
+      "before_entry": "classes8.dex"
+    },
+    {
+      "bytes": 372181,
+      "before_entry": "classes4.dex"
+    },
+    {
+      "bytes": 307009,
+      "before_entry": "res/mipmap-xxhdpi-v4/ic_launcher_background.png"
+    },
+    {
+      "bytes": 234013,
+      "before_entry": "res/xml/network_security_config.xml"
+    },
+    {
+      "bytes": 162506,
+      "before_entry": "classes17.dex"
+    },
+    {
+      "bytes": 84089,
+      "before_entry": "res/mipmap-xxxhdpi-v4/ic_launcher_foreground.png"
+    },
+    {
+      "bytes": 71101,
+      "before_entry": "res/drawable-hdpi-v4/ic_notification_app_mark.png"
+    },
+    {
+      "bytes": 58398,
+      "before_entry": "res/drawable-xxhdpi-v4/ic_notification_app_mark.png"
+    },
+    {
+      "bytes": 31951,
+      "before_entry": "classes20.dex"
+    },
+    {
+      "bytes": 20845,
+      "before_entry": "AndroidManifest.xml"
+    },
+    {
+      "bytes": 6954,
+      "before_entry": "res/mipmap-xhdpi-v4/ic_launcher_background.png"
+    },
+    {
+      "bytes": 6145,
+      "before_entry": "classes12.dex"
+    }
+  ],
+  "signing_or_trailing_local_area_bytes": 4096,
+  "largest_entries": [
+    {
+      "name": "classes.dex",
+      "uncompressed_bytes": 41225800,
+      "zip_payload_bytes": 10309433
+    },
+    {
+      "name": "classes18.dex",
+      "uncompressed_bytes": 15083104,
+      "zip_payload_bytes": 5921730
+    },
+    {
+      "name": "classes19.dex",
+      "uncompressed_bytes": 10599820,
+      "zip_payload_bytes": 4401627
+    },
+    {
+      "name": "classes20.dex",
+      "uncompressed_bytes": 10150436,
+      "zip_payload_bytes": 3969894
+    },
+    {
+      "name": "classes9.dex",
+      "uncompressed_bytes": 6524180,
+      "zip_payload_bytes": 2626843
+    },
+    {
+      "name": "classes16.dex",
+      "uncompressed_bytes": 4929656,
+      "zip_payload_bytes": 1957418
+    },
+    {
+      "name": "nlp/word_freq_dict.txt",
+      "uncompressed_bytes": 5420827,
+      "zip_payload_bytes": 1922459
+    },
+    {
+      "name": "classes5.dex",
+      "uncompressed_bytes": 4006064,
+      "zip_payload_bytes": 1629262
+    },
+    {
+      "name": "classes6.dex",
+      "uncompressed_bytes": 2842396,
+      "zip_payload_bytes": 1101197
+    },
+    {
+      "name": "res/drawable-nodpi-v4/kugou_music_logo.png",
+      "uncompressed_bytes": 992997,
+      "zip_payload_bytes": 992997
+    },
+    {
+      "name": "classes15.dex",
+      "uncompressed_bytes": 1805140,
+      "zip_payload_bytes": 717429
+    },
+    {
+      "name": "resources.arsc",
+      "uncompressed_bytes": 701080,
+      "zip_payload_bytes": 701080
+    },
+    {
+      "name": "classes10.dex",
+      "uncompressed_bytes": 1409056,
+      "zip_payload_bytes": 499479
+    },
+    {
+      "name": "classes7.dex",
+      "uncompressed_bytes": 1189600,
+      "zip_payload_bytes": 486607
+    },
+    {
+      "name": "data/dictionary/STPhrases.txt",
+      "uncompressed_bytes": 1051572,
+      "zip_payload_bytes": 406190
+    },
+    {
+      "name": "classes3.dex",
+      "uncompressed_bytes": 1005436,
+      "zip_payload_bytes": 393951
+    },
+    {
+      "name": "classes11.dex",
+      "uncompressed_bytes": 816208,
+      "zip_payload_bytes": 347400
+    },
+    {
+      "name": "classes13.dex",
+      "uncompressed_bytes": 765944,
+      "zip_payload_bytes": 333504
+    },
+    {
+      "name": "assets/daily_cd/model.glb",
+      "uncompressed_bytes": 1099868,
+      "zip_payload_bytes": 291999
+    },
+    {
+      "name": "classes8.dex",
+      "uncompressed_bytes": 557036,
+      "zip_payload_bytes": 231098
+    },
+    {
+      "name": "assets/emily/vendor/three.r128.min.js",
+      "uncompressed_bytes": 603445,
+      "zip_payload_bytes": 181486
+    },
+    {
+      "name": "res/mipmap-xxxhdpi-v4/ic_launcher_background.png",
+      "uncompressed_bytes": 134062,
+      "zip_payload_bytes": 134062
+    },
+    {
+      "name": "assets/emily/lyrics.js",
+      "uncompressed_bytes": 435677,
+      "zip_payload_bytes": 120495
+    },
+    {
+      "name": "res/mipmap-xxhdpi-v4/ic_launcher_background.png",
+      "uncompressed_bytes": 90292,
+      "zip_payload_bytes": 90292
+    },
+    {
+      "name": "res/mipmap-xhdpi-v4/ic_launcher_background.png",
+      "uncompressed_bytes": 49349,
+      "zip_payload_bytes": 49349
+    }
+  ],
+  "dex": [
+    {
+      "name": "classes.dex",
+      "classes": 16434,
+      "uncompressed_bytes": 41225800,
+      "zip_payload_bytes": 10309433
+    },
+    {
+      "name": "classes18.dex",
+      "classes": 7616,
+      "uncompressed_bytes": 15083104,
+      "zip_payload_bytes": 5921730
+    },
+    {
+      "name": "classes19.dex",
+      "classes": 7497,
+      "uncompressed_bytes": 10599820,
+      "zip_payload_bytes": 4401627
+    },
+    {
+      "name": "classes20.dex",
+      "classes": 6336,
+      "uncompressed_bytes": 10150436,
+      "zip_payload_bytes": 3969894
+    },
+    {
+      "name": "classes9.dex",
+      "classes": 2861,
+      "uncompressed_bytes": 6524180,
+      "zip_payload_bytes": 2626843
+    },
+    {
+      "name": "classes16.dex",
+      "classes": 2312,
+      "uncompressed_bytes": 4929656,
+      "zip_payload_bytes": 1957418
+    },
+    {
+      "name": "classes5.dex",
+      "classes": 1790,
+      "uncompressed_bytes": 4006064,
+      "zip_payload_bytes": 1629262
+    },
+    {
+      "name": "classes6.dex",
+      "classes": 1533,
+      "uncompressed_bytes": 2842396,
+      "zip_payload_bytes": 1101197
+    },
+    {
+      "name": "classes15.dex",
+      "classes": 856,
+      "uncompressed_bytes": 1805140,
+      "zip_payload_bytes": 717429
+    },
+    {
+      "name": "classes10.dex",
+      "classes": 633,
+      "uncompressed_bytes": 1409056,
+      "zip_payload_bytes": 499479
+    },
+    {
+      "name": "classes7.dex",
+      "classes": 546,
+      "uncompressed_bytes": 1189600,
+      "zip_payload_bytes": 486607
+    },
+    {
+      "name": "classes3.dex",
+      "classes": 479,
+      "uncompressed_bytes": 1005436,
+      "zip_payload_bytes": 393951
+    },
+    {
+      "name": "classes11.dex",
+      "classes": 310,
+      "uncompressed_bytes": 816208,
+      "zip_payload_bytes": 347400
+    },
+    {
+      "name": "classes13.dex",
+      "classes": 346,
+      "uncompressed_bytes": 765944,
+      "zip_payload_bytes": 333504
+    },
+    {
+      "name": "classes8.dex",
+      "classes": 299,
+      "uncompressed_bytes": 557036,
+      "zip_payload_bytes": 231098
+    },
+    {
+      "name": "classes2.dex",
+      "classes": 276,
+      "uncompressed_bytes": 105564,
+      "zip_payload_bytes": 31997
+    },
+    {
+      "name": "classes17.dex",
+      "classes": 761,
+      "uncompressed_bytes": 119660,
+      "zip_payload_bytes": 30837
+    },
+    {
+      "name": "classes14.dex",
+      "classes": 13,
+      "uncompressed_bytes": 56676,
+      "zip_payload_bytes": 23120
+    },
+    {
+      "name": "classes12.dex",
+      "classes": 11,
+      "uncompressed_bytes": 12996,
+      "zip_payload_bytes": 5580
+    },
+    {
+      "name": "classes4.dex",
+      "classes": 78,
+      "uncompressed_bytes": 31816,
+      "zip_payload_bytes": 5122
+    }
+  ],
+  "largest_dex_packages_by_class_count": [
+    [
+      "com/songguomusic/app",
+      11995
+    ],
+    [
+      "androidx/compose/material",
+      11446
+    ],
+    [
+      "androidx/compose/foundation",
+      3401
+    ],
+    [
+      "androidx/compose/ui",
+      2910
+    ],
+    [
+      "androidx/compose/material3",
+      2415
+    ],
+    [
+      "com/google/common",
+      2137
+    ],
+    [
+      "androidx/media3/exoplayer",
+      1365
+    ],
+    [
+      "androidx/compose/runtime",
+      976
+    ],
+    [
+      "androidx/media3/session",
+      900
+    ],
+    [
+      "androidx/datastore/preferences",
+      576
+    ],
+    [
+      "androidx/compose/animation",
+      573
+    ],
+    [
+      "androidx/media3/common",
+      523
+    ],
+    [
+      "androidx/media3/extractor",
+      505
+    ],
+    [
+      "kotlinx/coroutines/flow",
+      402
+    ],
+    [
+      "androidx/core/view",
+      306
+    ]
+  ],
+  "native_entries": [
+    {
+      "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+      "uncompressed_bytes": 10096,
+      "zip_payload_bytes": 10096
+    },
+    {
+      "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+      "uncompressed_bytes": 10376,
+      "zip_payload_bytes": 10376
+    },
+    {
+      "name": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+      "uncompressed_bytes": 7252,
+      "zip_payload_bytes": 7252
+    },
+    {
+      "name": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+      "uncompressed_bytes": 5864,
+      "zip_payload_bytes": 5864
+    },
+    {
+      "name": "lib/x86/libandroidx.graphics.path.so",
+      "uncompressed_bytes": 9284,
+      "zip_payload_bytes": 9284
+    },
+    {
+      "name": "lib/x86/libdatastore_shared_counter.so",
+      "uncompressed_bytes": 6424,
+      "zip_payload_bytes": 6424
+    },
+    {
+      "name": "lib/x86_64/libandroidx.graphics.path.so",
+      "uncompressed_bytes": 10760,
+      "zip_payload_bytes": 10760
+    },
+    {
+      "name": "lib/x86_64/libdatastore_shared_counter.so",
+      "uncompressed_bytes": 7424,
+      "zip_payload_bytes": 7424
+    }
+  ],
+  "notes": [
+    "ZIP payload is the compressed entry size; native libraries, PNG/WebP and resources.arsc are STORED in this baseline.",
+    "Gaps include incremental packaging free areas and alignment; they are not dependency/feature bytes and not guaranteed savings.",
+    "Entry/package counts cannot predict merged DEX compression exactly."
+  ],
+  "round16_estimate": {
+    "status": "estimate_only_pending_outer_assembleDebug_measurement",
+    "removed_dependency_dex": [
+      {
+        "artifact": "material-icons-extended-release-runtime",
+        "isolated_dex_bytes": 30725788,
+        "raw_deflate_level6_bytes": 5515438
+      },
+      {
+        "artifact": "ui-tooling-runtime",
+        "isolated_dex_bytes": 278600,
+        "raw_deflate_level6_bytes": 96372
+      },
+      {
+        "artifact": "ui-tooling-data-runtime",
+        "isolated_dex_bytes": 55040,
+        "raw_deflate_level6_bytes": 24296
+      },
+      {
+        "artifact": "ui-tooling-preview-runtime",
+        "isolated_dex_bytes": 22964,
+        "raw_deflate_level6_bytes": 9065
+      }
+    ],
+    "removed_dictionary_zip_bytes": 1922459,
+    "exact_lossless_image_saving_bytes": 276833,
+    "replacement_vectors_and_notice_budget_bytes": 32768,
+    "stable_saving_estimate_bytes": 7811695,
+    "after_estimate_bytes": 39063055,
+    "saving_estimate_percent": 16.665038213537137,
+    "with_possible_5_5MB_incremental_gap_recovery_estimate_bytes": 33563055,
+    "with_possible_5_5MB_incremental_gap_recovery_saving_percent": 28.398434124982,
+    "estimate_limits": "Isolated library DEX compression is not identical to merged APK DEX. New pager/dead-code edits, ZIP reuse, compression, alignment and signing overhead can change the result. Gap recovery is optional packaging behavior, not a claimed code deletion.",
+    "half_target_bytes": 23437375,
+    "half_target_met": false
+  }
+}

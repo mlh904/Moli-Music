@@ -1965,7 +1965,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                 !homeSearchActive && !librarySearchActive && !homeModuleTrayVisible &&
                                 LocalDecorativeMotionAllowed.current)) {
                         val pageFling = com.songguomusic.app.ui.motion.rememberSongPagerFlingBehavior(topLevelPagerState, motion)
-                        val dataWorkPage by rememberRootPageDataWorkPage(topLevelPagerState)
+                        val dataWorkPage by rememberRootPageDataWorkPage(topLevelPagerState, rootPagerInputAllowed)
                         val settledPage by remember(topLevelPagerState) {
                             derivedStateOf { topLevelPagerState.exactlySettledPage() }
                         }
@@ -1991,8 +1991,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                             ProgressivePagerPage(
                                 pager = topLevelPagerState,
                                 page = page,
-                                allowDeferredMount = rootDirectDraw && rootPagerInputAllowed && motion.spatialMotionEnabled,
-                                hasHorizontalTouch = { pagerTapRecovery.hasSynchronousHorizontalTouch },
+                                allowDeferredMount = true,
                             ) {
                             CompositionLocalProvider(LocalOverscrollFactory provides childOverscrollFactory,
                                 com.songguomusic.app.ui.motion.LocalPagerTapRecovery provides

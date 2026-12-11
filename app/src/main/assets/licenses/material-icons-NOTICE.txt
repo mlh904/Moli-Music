@@ -1,0 +1,18 @@
+Material Icons used source subset
+
+Copyright 2018 The Android Open Source Project
+Licensed under the Apache License, Version 2.0.
+
+Upstream artifact: androidx.compose.material:material-icons-extended-android:1.7.8
+Upstream project: https://android.googlesource.com/platform/frameworks/support/
+Source location: compose/material/material-icons-extended/
+
+Moli Music retains the 28 extended vectors actually referenced by its source.
+The original path coordinates, path boundaries, 24 dp size, 24 x 24 viewport,
+black fill, stroke defaults, and AutoMirrored behavior are preserved.
+The original generated PathBuilder calls are represented as equivalent SVG
+path data and cached ImageVector extension properties using their original
+package/API names. Unused vectors are omitted.
+
+The full Apache License 2.0 text is included in
+licenses/network-LICENSE-APACHE-2.0.txt within this APK.

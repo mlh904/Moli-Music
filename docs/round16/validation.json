@@ -1,0 +1,111 @@
+{
+  "round": 16,
+  "baseCommit": "d2d6656433b86924f4e7123e0a3c5e0e8d22f22f",
+  "recordedAtUtc": "2026-12-11T10:23:37.314335+00:00",
+  "upstream": {
+    "localClone": "/tmp/Songguo-SONG-latest",
+    "commit": "ac051fc9d06412c5238e444256f8c22f0ab0aefd",
+    "version": "v1.0.29",
+    "networkFetchPerformed": false
+  },
+  "gradle": {
+    "command": "./gradlew compileDebugKotlin testDebugUnitTest compileDebugAndroidTestKotlin --offline --console=plain -g .codex-work/cache/gradle-user",
+    "exitCode": 1,
+    "stage": "Before tasks; Gradle startup",
+    "error": "FileLockContentionHandler: Could not determine a usable wildcard IP for this machine"
+  },
+  "offlineCompiler": {
+    "mainSources": 421,
+    "cachedGeneratedRoomKotlinSources": 6,
+    "jvmTestSources": 43,
+    "androidTestSources": 5,
+    "oldAppKotlinClassesUsed": false,
+    "removedDependencyClasspathEntriesExcluded": [
+      "/data/workspace/Moli-Music/.codex-work/cache/gradle-user/caches/9.7.1/transforms/5f7fdb6d7054963b3d75c14a669b5ba4/transformed/ui-tooling-data-runtime.jar",
+      "/data/workspace/Moli-Music/.codex-work/cache/gradle-user/caches/9.7.1/transforms/b07dfcd896736bde2351568b59fe8959/transformed/ui-tooling-preview-runtime.jar",
+      "/data/workspace/Moli-Music/.codex-work/cache/gradle-user/caches/9.7.1/transforms/6038f03559866581f8dcd57a72c932e6/transformed/ui-tooling-runtime.jar",
+      "/data/workspace/Moli-Music/.codex-work/cache/gradle-user/caches/9.7.1/transforms/bd093e832865000e60adb0ed1a1bd395/transformed/material-icons-extended-release-runtime.jar",
+      "/data/workspace/Moli-Music/.codex-work/cache/gradle-user/caches/9.7.1/transforms/08111ba584e8935fd62033d8b9946f13/transformed/ui-tooling-data/jars/classes.jar",
+      "/data/workspace/Moli-Music/.codex-work/cache/gradle-user/caches/9.7.1/transforms/362f43cb2bac3217d2d1f7e958ecaa90/transformed/ui-tooling-preview/jars/classes.jar",
+      "/data/workspace/Moli-Music/.codex-work/cache/gradle-user/caches/9.7.1/transforms/18b1c1130e34484280a42450b58900de/transformed/ui-tooling/jars/classes.jar",
+      "/data/workspace/Moli-Music/.codex-work/cache/gradle-user/caches/9.7.1/transforms/16e0a65b78922b6d0eb08621a668d2d7/transformed/material-icons-extended-release/jars/classes.jar"
+    ],
+    "limitations": "Not Gradle/AGP/KSP build. Uses cached generated Java/R/Room code and resolved dependencies. No APK. Android tests compiled only.",
+    "mainAndJvmCompileExitCode": 0,
+    "androidTestCompileExitCode": 0,
+    "sourceHashesMatchFinalWorktree": true,
+    "compilationManifestSha256": "c96e0c4c53598fa7b4b5738bdb74c6cd53b812b4488f156cc5d2adf6dd5e13f3"
+  },
+  "jvmTests": {
+    "ignored": 0,
+    "failures": [],
+    "assumptionSkips": [],
+    "testDurationMs": 1645,
+    "testsRun": 153,
+    "passed": 153,
+    "failed": 0,
+    "runner": "Current main/test Kotlin + JUnitCore; cached dependencies/generated code; no Gradle or APK"
+  },
+  "static": {
+    "manifestResourceXmlParsed": 39,
+    "pythonScriptsParsed": 6,
+    "aapt2ResourceCompileExitCode": 0,
+    "resourceOutput": "/tmp/moli-r16-resources.zip (resources only, no APK)",
+    "gitDiffCheckExitCode": 0,
+    "protectedFilesUnchanged": [
+      "app/src/main/AndroidManifest.xml",
+      "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeBottomNavigation.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeNavigationMotion.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeNavigationLens.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/chrome/RootNavigationGlassAppearance.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/RootPagerTapAlignment.kt",
+      "app/src/main/java/com/songguomusic/app/MainActivity.kt",
+      "app/src/main/java/com/songguomusic/app/SongguoMusicApp.kt",
+      "app/proguard-rules.pro",
+      "gradle.properties"
+    ]
+  },
+  "package": {
+    "baselineBytes": 46874750,
+    "baselineSha256": "5638df7fc7de3b7066bf274e0667117ac0179fa116b0fb1fd8be6b7e91644472",
+    "baselineIdentity": "com.songguomusic.app / 1.2.0 (29) / debuggable",
+    "baselineSignatureVerifiedV2": true,
+    "baselineDebugCertificateSha256": "2612029d65f3b3004982f045a709fca6be740d31fa5e4a799c57ad37780213af",
+    "newApkBuilt": false,
+    "assembleDebugRun": false,
+    "estimatedAfterBytes": 39063055,
+    "estimatedStableReductionBytes": 7811695,
+    "estimatedStableReductionPercent": 16.665038,
+    "newApkBytes": "待外层实测",
+    "newApkSha256": "待外层实测",
+    "newIdentityAndSigner": "配置不变；待外层新产物核验",
+    "halfSizeTargetAchieved": false,
+    "analysis": "docs/round16/apk-analysis.json"
+  },
+  "localCommit": {
+    "mainRepositoryGitWritable": false,
+    "directGitAddDryRunExitCode": 128,
+    "error": ".git/index.lock: Read-only file system",
+    "independentCheckout": ".codex-work/round16-local-checkout",
+    "commitReference": ".codex-work/round16-commit.hash (created after report)",
+    "bundle": ".codex-work/round16-commit.bundle",
+    "mainRepositoryHeadAdvanced": false
+  },
+  "deviceFrames": {
+    "rootSwipeAndTabClick": "未测得",
+    "bottomGlassDrag": "未测得",
+    "listsAndPlaylists": "未测得",
+    "dailyRecommendationAndPrivateRadar": "未测得",
+    "searchResults": "未测得",
+    "actualDisplayRefreshRate": "未测得"
+  },
+  "limitations": [
+    "No standard AGP/KSP build; cached generated code used.",
+    "Android tests compiled only; no device run.",
+    "Already running decode and GPU/filter/necessary recovery work can still overlap root movement.",
+    "Cold distant pages may show background until stopped and prepared.",
+    "APK half-size target not reached; predictions require outer build.",
+    "Source Kotlin physical lines increased despite 48 lines of dead code removed.",
+    "Main .git read-only; independent local commit does not advance main repository."
+  ]
+}

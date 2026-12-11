@@ -48,6 +48,7 @@ class Round12PagerPropertiesTest {
         val frames = Collections.synchronizedList(mutableListOf<Pair<Int, Float>>())
         val observe = AtomicBoolean(false)
         val targetWorkStartedDuringTravel = AtomicBoolean(false)
+        val bodyMountedDuringTravel = AtomicBoolean(false)
         val colors = listOf(Color.Red, Color.Green, Color.Blue, Color.Yellow)
         lateinit var pager: PagerState
         lateinit var dataWorkPage: State<Int>
@@ -65,9 +66,9 @@ class Round12PagerPropertiesTest {
                                     targetWorkStartedDuringTravel.set(true)
                                 drawContent()
                             }) { page ->
-                            ProgressivePagerPage(state, page, allowDeferredMount = true,
-                                hasHorizontalTouch = { false }) {
+                            ProgressivePagerPage(state, page, allowDeferredMount = true) {
                                 DisposableEffect(page) {
+                                    if (observe.get() && state.isScrollInProgress) bodyMountedDuringTravel.set(true)
                                     mounted.incrementAndGet(page)
                                     onDispose { mounted.decrementAndGet(page) }
                                 }
@@ -120,6 +121,7 @@ class Round12PagerPropertiesTest {
                     painted.any { kotlin.math.abs(it.second) > .001f })
                 assertEquals("The final frame must be fully aligned", target to 0f, painted.last())
                 assertFalse("Target refresh must wait for travel to finish", targetWorkStartedDuringTravel.get())
+                assertFalse("New neighbours must wait for travel to finish", bodyMountedDuringTravel.get())
                 val refreshDeadline = SystemClock.uptimeMillis() + 3_000
                 var refreshPage = -1
                 do {

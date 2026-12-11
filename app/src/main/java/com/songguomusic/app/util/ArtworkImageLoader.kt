@@ -71,6 +71,7 @@ internal fun createArtworkImageLoader(
         .addLastModifiedToFileCacheKey(true)
         .maxBitmapSize(Size(2560, 2560))
         .components {
+            add(PagerArtworkInterceptor())
             add(ArtworkRequestInterceptor({ loader }, importer, memoryKeys))
             add(LegacyArtworkCacheInterceptor(importer, memoryKeys))
             add(ArtworkNetworkFetcherFactory(context, client))

@@ -1,0 +1,11 @@
+dictionary_files=8
+unique_samples=96125
+conversion_calls_per_variant=384500
+sample_sha256=119e7910283cfd265dfc4febe37660ec0d0628d9b8f50131bc78fba0d6696683
+original_output_sha256=e827502714557c2bdf1cf42de44833875aab4b57efcf6e07deef7d80ab2597d3
+stripped_output_sha256=e827502714557c2bdf1cf42de44833875aab4b57efcf6e07deef7d80ab2597d3
+original_resource_requests=[data/dictionary/STCharacters.txt, data/dictionary/STPhrases.txt, data/dictionary/TSCharacters.txt, data/dictionary/TSPhrases.txt, data/dictionary/TWPhrases.txt, data/dictionary/TWVariants.txt]
+stripped_resource_requests=[data/dictionary/STCharacters.txt, data/dictionary/STPhrases.txt, data/dictionary/TSCharacters.txt, data/dictionary/TSPhrases.txt, data/dictionary/TWPhrases.txt, data/dictionary/TWVariants.txt]
+word_frequency_requested=false
+conversion_exceptions=0
+PASS

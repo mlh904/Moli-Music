@@ -41,6 +41,9 @@ import kotlin.math.floor
 
 internal const val RootPagerBeyondViewportPageCount = 1
 
+/** Page content can replay prepared optics while native Pager owns every movement frame. */
+internal val LocalPagerVisualWorkAllowed = staticCompositionLocalOf<() -> Boolean> { { true } }
+
 internal enum class RootLibraryRetentionAction { Acquire, Keep, Release }
 
 internal inline fun rootLibraryRetentionAction(
@@ -116,7 +119,9 @@ internal fun ProgressivePagerMotion(pager: PagerState, content: @Composable () -
             Unit
         }
     }
+    val visualWorkAllowed = remember(pager) { { !pager.isScrollInProgress } }
     CompositionLocalProvider(LocalGlassTransformObserver provides transformObserver,
+        LocalPagerVisualWorkAllowed provides visualWorkAllowed,
         LocalDecorativeMotionAllowed provides (inheritedDecorativeAllowed && !pager.isScrollInProgress)) {
         Box(Modifier.fillMaxSize()) { content() }
     }
@@ -395,45 +400,28 @@ internal fun rememberSongPagerNestedScrollConnection(
     }
 }
 
-/** Keep bodies already prepared by Pager. A newly admitted extra page can wait offscreen. */
+/** Keep prepared bodies. New neighbours mount only after native movement has fully stopped. */
 @Composable
 internal fun ProgressivePagerPage(
     pager: PagerState,
     page: Int,
     allowDeferredMount: Boolean,
-    hasHorizontalTouch: () -> Boolean,
     content: @Composable () -> Unit,
 ) {
     var prepared by remember(pager, page) {
-        val settledPage = pager.settledPage
-        val startsAtEdge = settledPage == SongChromeDestination.Home.ordinal ||
-            settledPage == SongChromeDestination.Settings.ordinal
-        mutableStateOf(!allowDeferredMount || !startsAtEdge || !hasHorizontalTouch() ||
-            abs(page - settledPage) <= RootPagerBeyondViewportPageCount)
+        mutableStateOf(!allowDeferredMount || !pager.isScrollInProgress)
     }
-    val needsBody = if (prepared || !allowDeferredMount) true else {
-        val nearOrOnPath by remember(pager, page) {
-            derivedStateOf {
-                val settled = pager.settledPage
-                val target = pager.targetPage
-                val distance = abs(page - (pager.currentPage + pager.currentPageOffsetFraction))
-                page in minOf(settled, target)..maxOf(settled, target) || distance < 1f ||
-                    hasHorizontalTouch() && distance <= 1.2f
-            }
-        }
-        nearOrOnPath
-    }
-    if (needsBody) {
-        if (!prepared) SideEffect { prepared = true }
+    if (prepared || !allowDeferredMount) {
         content()
     } else {
         // Prepare the new settled neighbor offscreen once hand tracking and snapping have ended.
         LaunchedEffect(pager, page) {
-            snapshotFlow { !pager.isScrollInProgress && pager.currentPageOffsetFraction == 0f }
+            snapshotFlow { !pager.isScrollInProgress }
                 .collectLatest { atRest ->
-                    if (atRest && !hasHorizontalTouch()) {
-                        repeat(2) { withFrameNanos {} }
-                        if (!pager.isScrollInProgress && !hasHorizontalTouch()) prepared = true
+                    if (atRest && awaitRootPagerIdleFrames(
+                        stillIdle = { !pager.isScrollInProgress }, awaitFrame = { withFrameNanos {} },
+                    )) {
+                        prepared = true
                     }
                 }
         }

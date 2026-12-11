@@ -120,10 +120,14 @@ internal class DemoGlassCommands {
     var recordingCount = 0
         private set
 
+    fun canReplay(layer: GraphicsLayer, size: IntSize, padding: Int, opticalRasterScale: Float): Boolean =
+        source === layer && sourceSize == layer.size && buffer == size && inset == padding &&
+            rasterScale == opticalRasterScale
+
     fun needsRecording(layer: GraphicsLayer, size: IntSize, padding: Int, mapping: MenuBackdropAffine,
         outsideColor: Color = Color.Unspecified, opticalRasterScale: Float = 1f): Boolean =
-        source !== layer || sourceSize != layer.size || buffer != size || inset != padding ||
-            !mapping.visuallyMatches(affine) || marginColor != outsideColor || rasterScale != opticalRasterScale
+        !canReplay(layer, size, padding, opticalRasterScale) ||
+            !mapping.visuallyMatches(affine) || marginColor != outsideColor
 
     fun recorded(layer: GraphicsLayer, size: IntSize, padding: Int, mapping: MenuBackdropAffine,
         outsideColor: Color = Color.Unspecified, opticalRasterScale: Float = 1f) {

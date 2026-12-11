@@ -58,8 +58,6 @@ internal class NeteaseCommentFeedCache {
         if (songKey == targetSongKey) feeds.remove(sort)
     }
 
-    internal fun hasFeed(targetSongKey: String, sort: NeteaseCommentSort): Boolean =
-        songKey == targetSongKey && feeds.containsKey(sort)
 }
 
 internal fun NeteaseCommentsUiState.asStableCommentFeed(): NeteaseCommentsUiState = copy(

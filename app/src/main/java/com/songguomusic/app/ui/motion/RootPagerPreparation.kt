@@ -8,18 +8,26 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import com.songguomusic.app.util.rootPagerArtworkGate
 import kotlinx.coroutines.flow.collectLatest
 
 /** Publish cached UI during travel; start refresh work after two settled display frames. */
 @Composable
-internal fun rememberRootPageDataWorkPage(pager: PagerState): State<Int> {
+internal fun rememberRootPageDataWorkPage(pager: PagerState, enabled: Boolean = true): State<Int> {
     val page = remember(pager) { mutableIntStateOf(-1) }
-    LaunchedEffect(pager) {
-        snapshotFlow { pager.exactlySettledPage() ?: -1 }.collectLatest { settled ->
-            page.intValue = -1
-            if (settled < 0) return@collectLatest
-            repeat(2) { withFrameNanos { } }
-            if (pager.exactlySettledPage() == settled) page.intValue = settled
+    LaunchedEffect(pager, enabled) {
+        page.intValue = -1
+        if (!enabled) return@LaunchedEffect
+        val artworkOwner = Any()
+        try {
+            fun state() = RootPagerWorkState(pager.isScrollInProgress, pager.exactlySettledPage())
+            snapshotFlow { state() }.collectLatest { status ->
+                page.intValue = -1
+                page.intValue = prepareRootPagerDataWork(status, rootPagerArtworkGate, artworkOwner,
+                    unchanged = { state() == status }, awaitFrame = { withFrameNanos { } })
+            }
+        } finally {
+            rootPagerArtworkGate.release(artworkOwner)
         }
     }
     return page

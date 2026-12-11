@@ -363,7 +363,7 @@ fun HomeScreen(
     val readsCurve = homeModuleOrder?.contains(HomeModule.LISTENING_CURVE) == true
     val listeningDays by rememberHomeListeningDays(
         listeningWallViewModel, today, listeningDate, curveMonth, readCurve = readsCurve,
-        active = isPageActive && !searchVisible && (readsCurve || homeModuleOrder?.contains(HomeModule.WEEKLY_LISTENING) == true),
+        active = dataWorkActive && !searchVisible && (readsCurve || homeModuleOrder?.contains(HomeModule.WEEKLY_LISTENING) == true),
     )
     val dailyHeartHistory by viewModel.dailyHeartHistory.collectAsStateWithLifecycle()
     var editingCards by remember { mutableStateOf(false) }
@@ -512,7 +512,7 @@ fun HomeScreen(
         snapshot = neteaseRadarMosaic,
         accountSession = accountViewModel.neteaseSession,
         scrollState = homeScrollState,
-        enabled = isPageActive && contentReady && !searchVisible && !pluginSelected && neteaseLoggedIn &&
+        enabled = dataWorkActive && contentReady && !searchVisible && !pluginSelected && neteaseLoggedIn &&
             (selectedBuiltin == null || selectedBuiltin == MusicSource.NETEASE.name) &&
             homeModuleOrder?.contains(HomeModule.NETEASE_RADAR) == true &&
             com.songguomusic.app.ui.motion.LocalDecorativeMotionAllowed.current,

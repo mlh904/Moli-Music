@@ -262,6 +262,10 @@ android {
 
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
 
+            // OpenCC supplies its own ST/TS phrase trie; the unrelated generic
+            // NLP frequency segmenter is never called by this app.
+            excludes += "nlp/word_freq_dict.txt"
+
         }
 
     }
@@ -332,18 +336,14 @@ dependencies {
 
     implementation(libs.androidx.ui.graphics)
 
-    implementation(libs.androidx.ui.tooling.preview)
-
     implementation(libs.androidx.material3)
 
-    implementation(libs.androidx.material.icons.extended)
+    // Keep the standard core icons and the 28 actually used extended vectors in
+    // source, instead of shipping all 11,105 extended icon classes in Debug.
+    implementation(libs.androidx.material.icons.core)
 
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.navigationevent.compose)
-
-    debugImplementation(libs.androidx.ui.tooling)
-
-
 
     implementation(libs.hilt.android)
 
@@ -405,4 +405,3 @@ dependencies {
     androidTestImplementation("io.coil-kt:coil-base:2.6.0") // Isolated real legacy cache writer oracle only.
 
 }
-

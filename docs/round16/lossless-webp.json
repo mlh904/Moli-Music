@@ -1,0 +1,13 @@
+{
+  "input": "app/src/main/res/drawable-nodpi/kugou_music_logo.png",
+  "output": "app/src/main/res/drawable-nodpi/kugou_music_logo.webp",
+  "width": 1254,
+  "height": 1254,
+  "before_bytes": 992997,
+  "after_bytes": 716164,
+  "saved_bytes": 276833,
+  "rgba_sha256": "ff375f3d4666846f9cf393930373687e098e7372a341a32632787edefadb2f59",
+  "png_sha256": "c1a737e73a20f1d8e4570ab0dad72eb34dc02864a00326c3ee31e829135a65c1",
+  "webp_sha256": "f4d9ac1e916f3edbf1e4f62a0a9ed59556fe61b9c4ff340ff1c0b46c206839ac",
+  "exact_rgba_round_trip": true
+}
