@@ -6,6 +6,7 @@ import com.songguomusic.app.ui.components.chrome.observeRootArchiveRimTouch
 import com.songguomusic.app.diagnostics.RenderPipelineDiagnostics
 import com.songguomusic.app.diagnostics.AppCrashDiagnostics
 import com.songguomusic.app.diagnostics.CrashOperation
+import com.songguomusic.app.diagnostics.OperationLogHost
 import com.songguomusic.app.followDisplayRefreshRate
 
 import com.songguomusic.app.ui.motion.observePagerTapRecovery
@@ -341,6 +342,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
     val appScope = rememberCoroutineScope()
     val archiveRetention = remember(appScope) { RootArchiveRetention(appScope) }
     val topLevelPagerState = rememberPagerState(initialPage = 0) { SongChromeDestination.entries.size }
+    OperationLogHost(navController, topLevelPagerState)
     val topLevelPagerDragged = topLevelPagerState.interactionSource.collectIsDraggedAsState()
     val archiveWasComposed = remember(topLevelPagerState) { mutableStateOf(false) }
     val rootScrollAtTop = remember { mutableStateMapOf(0 to true, 1 to true, 2 to true, 3 to true) }
@@ -2054,6 +2056,10 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                     accountViewModel = accountViewModel,
                                     onScrollAtTopChanged = { rootScrollAtTop[0] = it },
                                     isPageActive = isTopLevelRoute && !accountOwnsInput && topLevelPagerState.currentPage == 0 && !playerOwnsInput,
+                                    navidromeDataActive = isTopLevelRoute && !accountOwnsInput && !playerOwnsInput &&
+                                        topLevelPagerState.currentPage == 0 && topLevelPagerState.settledPage == 0 &&
+                                        topLevelPagerState.targetPage == 0 && !topLevelPagerState.isScrollInProgress &&
+                                        topLevelPagerState.currentPageOffsetFraction == 0f,
                                     isBackdropExposed = isTopLevelRoute && homeBackdropExposed && !playerTransitionVisible,
                                     playbackGlassColor = miniBarColor,
                                     backgroundArtworkUri = song?.albumArtUri,
@@ -2085,6 +2091,10 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                         searchViewModel = topLevelSearchViewModel,
                                         onSearchVisibilityChanged = { if (it) finishRetiringRootCard(); librarySearchActive = it },
                                         isPageActive = isTopLevelRoute && !accountOwnsInput && libraryPagerExposed && !playerOwnsInput,
+                                        navidromeDataActive = isTopLevelRoute && !accountOwnsInput && !playerOwnsInput &&
+                                            topLevelPagerState.currentPage == 1 && topLevelPagerState.settledPage == 1 &&
+                                            topLevelPagerState.targetPage == 1 && !topLevelPagerState.isScrollInProgress &&
+                                            topLevelPagerState.currentPageOffsetFraction == 0f,
                                         skipRetainedPageDraw = if (
                                             rootDirectDraw && rootPagerInputAllowed &&
                                             !rootCardState.present && !playerTransitionVisible

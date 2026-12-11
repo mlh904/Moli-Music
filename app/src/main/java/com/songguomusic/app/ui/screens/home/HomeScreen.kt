@@ -159,7 +159,12 @@ fun HomeScreen(
     onOpenPluginPlaylist: (PlatformPlaylist) -> Unit = {},
     onTrayVisibilityChanged: (Boolean) -> Unit = {},
     browseBottomPadding: (() -> Dp)? = null,
+    navidromeDataActive: Boolean = isPageActive,
 ) {
+    LifecycleResumeEffect(viewModel, navidromeDataActive) {
+        viewModel.setNavidromeHomeActive(navidromeDataActive)
+        onPauseOrDispose { viewModel.setNavidromeHomeActive(false) }
+    }
     val pluginSurfaceOwner = remember(viewModel) { Any() }
     LifecycleResumeEffect(viewModel, isPageActive, isBackdropExposed) {
         // A visible sampled underlay is still a real display consumer even after

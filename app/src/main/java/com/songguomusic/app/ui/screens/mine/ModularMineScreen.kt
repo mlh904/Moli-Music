@@ -102,7 +102,12 @@ fun MineScreen(
     onScrollAtTopChanged: (Boolean) -> Unit = {},
     onOpenSourceLogin: (String) -> Unit = {},
     skipRetainedPageDraw: (() -> Boolean)? = null,
+    navidromeDataActive: Boolean = isPageActive,
 ) {
+    LifecycleResumeEffect(viewModel, navidromeDataActive) {
+        viewModel.setNavidromeDataActive(navidromeDataActive)
+        onPauseOrDispose { viewModel.setNavidromeDataActive(false) }
+    }
     val nativeCategory by collections.category.collectAsStateWithLifecycle()
     val restoredBrowsingSource by viewModel.browsingSourceSelection.collectAsStateWithLifecycle()
     val browsingSelection = restoredBrowsingSource?.selection
@@ -270,8 +275,10 @@ fun MineScreen(
     val unifiedPlaylists = projected.all.takeIf { projectionReady }.orEmpty()
     val visiblePlaylists = projected.visible.takeIf { projectionReady }.orEmpty()
     val visiblePlaylistKeys = projected.visibleKeys.takeIf { projectionReady }.orEmpty()
-    LaunchedEffect(browsingSourceReady, selectedPluginId, category, selectedAccounts, isPageActive, collectionRevision) {
-        if (isPageActive && browsingSourceReady && selectedPluginId == null) collections.load(category, selectedAccounts)
+    LaunchedEffect(browsingSourceReady, selectedPluginId, category, selectedAccounts, isPageActive, collectionRevision, navidromeDataActive) {
+        if (isPageActive && browsingSourceReady && selectedPluginId == null) {
+            collections.load(category, selectedAccounts.filterKeys { it != MusicSource.NAVIDROME || navidromeDataActive })
+        }
     }
     val playlistRefreshTargets = remember(effectivePlaylistSource, availableSources) {
         accountPlaylistRefreshTargets(effectivePlaylistSource, availableSources)

@@ -67,6 +67,16 @@
                 android:resource="@xml/crash_report_paths" />
         </provider>
 
+        <provider
+            android:name=".diagnostics.OperationLogFileProvider"
+            android:authorities="${applicationId}.operation-logs"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/operation_log_paths" />
+        </provider>
+
         <service
             android:name=".player.PlaybackService"
             android:exported="true"

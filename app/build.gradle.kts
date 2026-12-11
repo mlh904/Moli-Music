@@ -63,10 +63,8 @@ val spotifyClientId = localProperties.getProperty("spotify.clientId", "")
 // Open-source distribution: never embed private playback account credentials by default.
 val embedPlaybackAccounts = providers.gradleProperty("song.embedPlaybackAccounts").map(String::toBoolean).getOrElse(false)
 
-// Round 17: the outer R8 build passes; device/dynamic-path acceptance is still pending.
-// Plain assembleDebug keeps the existing development certificate/package/version.
-val experimentalDebugShrink = providers.gradleProperty("song.debugShrink")
-    .map(String::toBoolean).getOrElse(false)
+// Round 19 delivery uses R8 and resource shrinking for ordinary Debug builds.
+// This changes neither Debug signing nor the application identity/version.
 
 // Lossless ZIP compaction is independent of shrinking and retains every decoded entry.
 val compactDebugApk = providers.gradleProperty("song.compactDebugApk")
@@ -182,14 +180,12 @@ android {
     buildTypes {
 
         debug {
-            isMinifyEnabled = experimentalDebugShrink
-            isShrinkResources = experimentalDebugShrink
-            if (experimentalDebugShrink) {
-                proguardFiles(
-                    getDefaultProguardFile("proguard-android-optimize.txt"),
-                    "proguard-rules.pro"
-                )
-            }
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
 
         release {
@@ -325,9 +321,7 @@ if (compactDebugApk) {
                     "--apk", compactApk.get().asFile.absolutePath,
                     "--sdk", compactSdk.get().asFile.absolutePath,
                     "--keystore", compactStore.absolutePath, "--alias", compactAlias)
-                if (experimentalDebugShrink) {
-                    args("--shrink-enabled", "--mapping-dir", compactMapping.get().asFile.absolutePath)
-                }
+                args("--shrink-enabled", "--mapping-dir", compactMapping.get().asFile.absolutePath)
                 environment("MOLI_APK_STORE_PASSWORD", compactStorePassword)
                 environment("MOLI_APK_KEY_PASSWORD", compactKeyPassword)
             }

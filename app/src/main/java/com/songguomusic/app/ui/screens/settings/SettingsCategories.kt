@@ -43,10 +43,11 @@ internal enum class SettingsCategory(
         sectionKeys = setOf("home-background", "font-color", "animation-speed"),
     ),
     PLAYBACK(
-        title = "播放与搜索",
-        description = "音质、续播、预加载与搜索源",
+        title = "播放、缓存与日志",
+        description = "音质、缓存、续播、预加载与操作日志",
         sectionKeys = setOf("private-playback", "auto-adapt-quality", "navidrome-wifi-quality", "navidrome-mobile-quality", "resume-after-interruption",
-            "concurrent-playback", "neighbor-prefetch", "background-playback", "logged-in-sources"),
+            "concurrent-playback", "neighbor-prefetch", "background-playback", "logged-in-sources",
+            "cache", "operation-log"),
     ),
     MUSIC_SOURCES(
         title = "音乐数据源",

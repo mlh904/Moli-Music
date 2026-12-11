@@ -122,7 +122,7 @@ internal class NavidromeProtocol internal constructor(private val client: OkHttp
     }
 
     suspend fun request(address: String, credentials: MusicSourceCredentials, endpoint: String,
-        parameters: Map<String, String> = emptyMap()): JsonObject {
+        parameters: Map<String, String> = emptyMap()): JsonObject = withContext(Dispatchers.IO) {
         val request = Request.Builder().url(authenticatedUrl(address, credentials, endpoint, parameters))
             .header("Cache-Control", "no-store").get().build()
         try {
@@ -139,8 +139,7 @@ internal class NavidromeProtocol internal constructor(private val client: OkHttp
                 })
             }
             // Own and close the response even if cancellation happens before switching threads.
-            return response.use {
-                withContext(Dispatchers.IO) {
+            response.use {
                     if (!it.isSuccessful) {
                         val auth = if (it.code == 401 || it.code == 403) "，鉴权失败" else ""
                         throw SourceConnectionException("HTTP ${it.code}$auth")
@@ -148,7 +147,6 @@ internal class NavidromeProtocol internal constructor(private val client: OkHttp
                     val body = it.peekBody(16L * 1024 * 1024 + 1)
                     if (body.contentLength() > 16L * 1024 * 1024) throw SourceConnectionException("服务器响应过大，请缩小音乐库范围")
                     subsonicResponse(body.string())
-                }
             }
         } catch (e: IOException) {
             throw SourceConnectionException(when (e) {

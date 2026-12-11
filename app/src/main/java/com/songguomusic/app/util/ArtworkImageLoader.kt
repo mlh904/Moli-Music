@@ -82,11 +82,16 @@ internal fun createArtworkImageLoader(
 private object SongArtworkDiskCache {
     private var instance: DiskCache? = null
 
-    @Synchronized fun get(context: Context): DiskCache = instance ?: DiskCache.Builder()
-        .directory(File(context.cacheDir, "coil3_disk_cache").toOkioPath())
-        .cleanupCoroutineContext(Dispatchers.IO)
-        .build()
-        .also { instance = it }
+    @Synchronized fun get(context: Context): DiskCache = instance ?: ReusableArtworkDiskCache(
+        File(context.cacheDir, "coil3_disk_cache").toOkioPath(),
+    ).also { instance = it }
+}
+
+/** Use the live cache API, never recursively delete Coil's open journal directory. */
+internal fun clearArtworkCache(context: Context) {
+    coil3.SingletonImageLoader.get(context).memoryCache?.clear()
+    SongArtworkDiskCache.get(context).clear()
+    com.songguomusic.app.data.cache.CacheFileOperations.clearContents(File(context.cacheDir, "image_cache"))
 }
 
 /** Coil 2 rejected failed responses before writing them to disk. */

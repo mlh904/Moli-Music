@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -113,6 +114,9 @@ class PlayerViewModel @Inject constructor(
             .map { it.stableKey }
             .toSet()
     }
+        // The original queue projection runs on Default; keep that dispatcher when adapting
+        // its favorite model for Navidrome, so a metadata refresh cannot scan the queue on Main.
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptySet())
 
     init {

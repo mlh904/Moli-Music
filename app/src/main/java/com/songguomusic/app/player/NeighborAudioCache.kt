@@ -58,9 +58,26 @@ private object NeighborAudioDiskCache {
         instance
     }.getOrNull()
 
+    @Synchronized fun clear(context: Context) {
+        // Keep the live SimpleCache and its index open; playback may still own data sources.
+        get(context)?.let { live -> live.keys.toList().forEach(live::removeResource) }
+    }
+
+    @Synchronized fun bytes(context: Context): Long = get(context)?.cacheSpace ?: 0L
 }
 
-internal fun configureAudioCache(context: Context, maxBytes: Long) { NeighborAudioDiskCache.get(context, maxBytes) }
+internal suspend fun configureAudioCache(context: Context, maxBytes: Long) = withContext(Dispatchers.IO) {
+    NeighborAudioDiskCache.get(context, maxBytes)
+    Unit
+}
+
+internal suspend fun audioCacheBytes(context: Context): Long = withContext(Dispatchers.IO) {
+    NeighborAudioDiskCache.bytes(context)
+}
+
+internal suspend fun clearAudioCache(context: Context): Unit = withContext(Dispatchers.IO) {
+    NeighborAudioDiskCache.writer.withLock { NeighborAudioDiskCache.clear(context) }
+}
 
 @UnstableApi
 private fun SimpleCache.hasWholeTrack(key: String): Boolean {

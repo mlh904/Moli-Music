@@ -57,6 +57,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -203,20 +205,29 @@ class HomeViewModel @Inject constructor(
     private val navidromeReload = MutableStateFlow(0L)
     private val recommendationWindow = MutableStateFlow(DailyRecommendationRefresh.currentWindowDate())
     private val navidromeRecommendationDate = MutableStateFlow(LocalDate.now())
+    private val navidromeHomeActive = MutableStateFlow(false)
+    internal fun setNavidromeHomeActive(active: Boolean) { navidromeHomeActive.value = active }
     init {
         viewModelScope.launch {
+            var displayedSource: com.songguomusic.app.data.sources.MusicDataSource? = null
             // Loading starts only once the active source has been read from disk; a null source
             // means "not read yet or none configured", never "finished with no result".
-            combine(navidromeSource, navidromeRecommendationDate, navidromeReload) { source, _, _ -> source }
-                .collectLatest { source ->
-                navidromeRecommendations.value = emptyMap()
+            combine(navidromeSource, navidromeRecommendationDate, navidromeReload, navidromeHomeActive) {
+                source, _, _, active -> source to active
+            }.collectLatest { (source, active) ->
+                if (displayedSource != source) navidromeRecommendations.value = emptyMap()
+                displayedSource = source
                 navidromeErrors.value = emptyMap()
                 navidromeLoading.value = emptySet()
-                if (source == null) return@collectLatest
-                for (kind in com.songguomusic.app.data.sources.NavidromeRecommendation.entries) {
+                if (source == null || !active) return@collectLatest
+                coroutineScope {
+                com.songguomusic.app.data.sources.NavidromeRecommendation.entries.map { kind -> async {
                     navidromeLoading.update { it + kind }
                     try {
-                        val songs = navidrome.recommendations(source.id, kind)
+                        val songs = navidrome.recommendations(source.id, kind, publishCached = { cached ->
+                            // Atomic state publication only; disk/JSON work stays in repository IO.
+                            navidromeRecommendations.update { it + (kind to cached) }
+                        })
                         navidromeRecommendations.update { it + (kind to songs) }
                     }
                     catch (e: CancellationException) { throw e }
@@ -226,6 +237,8 @@ class HomeViewModel @Inject constructor(
                         navidromeErrors.update { it + (kind to com.songguomusic.app.data.sources.navidromeRecommendationFailure(error)) }
                     }
                     finally { navidromeLoading.update { it - kind } }
+                }
+                }.awaitAll()
                 }
                 }
         }

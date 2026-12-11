@@ -87,6 +87,7 @@ class MineViewModel @Inject constructor(
 
     private val visibilityWork = VisibilityWorkGate<AccountWork>()
     private var libraryPageActive = false
+    private var navidromeDataActive = false
     private var accountSurfaceActive = false
     private val platformRefreshJobs = mutableMapOf<MusicSource, Job>()
     private val platformProfileJobs = mutableMapOf<MusicSource, Job>()
@@ -324,6 +325,16 @@ class MineViewModel @Inject constructor(
         }
     }
 
+    /** Only the added server work waits for a settled page; visual/input activity stays original. */
+    internal fun setNavidromeDataActive(active: Boolean) {
+        navidromeDataActive = active
+        if (!active) {
+            platformRefreshJobs[MusicSource.NAVIDROME]?.cancel()
+            visibilityWork.defer(AccountWork.NAVIDROME_PLAYLISTS)
+        }
+        updateAccountVisibility()
+    }
+
     /** Home's account card and the library contribute independent visible surfaces. */
     fun setAccountSurfaceActive(active: Boolean) {
         accountSurfaceActive = active
@@ -335,7 +346,8 @@ class MineViewModel @Inject constructor(
         val accountWorkVisible = nativeLibraryVisible || accountSurfaceActive
         val catalogs = automaticLibraryCatalogs(libraryPageActive, accountSurfaceActive, browsingSourceSelection.value)
         val ready = visibilityWork.setEligibility { work ->
-            work.catalog?.let(catalogs::contains) ?: accountWorkVisible
+            if (work == AccountWork.NAVIDROME_PLAYLISTS && !navidromeDataActive) false
+            else work.catalog?.let(catalogs::contains) ?: accountWorkVisible
         }
         ready.forEach(::runAccountWork)
     }
@@ -705,6 +717,10 @@ class MineViewModel @Inject constructor(
 
     private fun refreshPlatformPlaylists(source: MusicSource, forceRefresh: Boolean, refreshProfile: Boolean = true) {
         if (source !in setOf(MusicSource.QQ, MusicSource.KUGOU, MusicSource.QISHUI, MusicSource.NAVIDROME)) return
+        if (source == MusicSource.NAVIDROME && !navidromeDataActive) {
+            visibilityWork.defer(AccountWork.NAVIDROME_PLAYLISTS)
+            return
+        }
         if (!forceRefresh && platformRefreshJobs[source]?.isActive == true) return
         val generation = (platformRefreshGenerations[source] ?: 0L) + 1L
         platformRefreshGenerations[source] = generation

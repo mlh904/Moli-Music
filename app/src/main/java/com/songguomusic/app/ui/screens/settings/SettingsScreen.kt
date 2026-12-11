@@ -492,6 +492,16 @@ internal fun SettingsScreen(
                         enabled = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category,
                     )
                 }
+                settingsSection(selectedCategory, "cache", 12.dp) {
+                    CacheSettingsSection(
+                        palette = palette,
+                        enabled = rootCardInteractive && expansion.isDetailInteractive &&
+                            readyCategory == category && pageActive,
+                    )
+                }
+                settingsSection(selectedCategory, "operation-log", 12.dp) {
+                    OperationLogSettingsCard()
+                }
             }
             settingsSection(selectedCategory, "background-playback", 24.dp) {
                 Box(

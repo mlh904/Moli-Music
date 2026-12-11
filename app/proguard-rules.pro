@@ -1,7 +1,9 @@
 # Keep source file and line numbers for readable stack traces.
 -keepattributes SourceFile,LineNumberTable,Signature,InnerClasses,EnclosingMethod,*Annotation*
 
-# kotlinx.serialization
+# kotlinx.serialization: protocol DTOs, plugin manifests, Room-adjacent backup models,
+# and metadata/recommendation/playlist cache envelopes use generated serializers.
+# Keep only this annotated/generated model surface, not the entire app package.
 -dontnote kotlinx.serialization.AnnotationsKt
 -keepclassmembers class kotlinx.serialization.json.** { *** Companion; }
 -keepclasseswithmembers class kotlinx.serialization.json.** { kotlinx.serialization.KSerializer serializer(...); }
@@ -23,11 +25,12 @@
 -keepclassmembers class com.songguomusic.app.visual.emily.EmilySceneView$Bridge { *; }
 -keepclassmembers class com.songguomusic.app.data.remote.QishuiPassportWebRuntime** { *; }
 
-# Retrofit API interfaces
+# Retrofit API interfaces. Retrofit 3 also supplies conditional consumer rules for
+# dynamic Proxy interfaces, suspend Continuation signatures and annotation defaults.
 -keep,allowobfuscation,allowshrinking interface com.songguomusic.app.data.remote.** { *; }
 -keepattributes RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations
 
-# Room entities, DAOs & generated implementations
+# Room databases & generated implementations (loaded from their generated names).
 -keep class * extends androidx.room.RoomDatabase { *; }
 -keep class com.songguomusic.app.data.**_Impl { *; }
 
@@ -49,7 +52,8 @@
 -dontwarn javax.annotation.**
 -dontwarn java.lang.invoke.StringConcatFactory
 
-# Strip verbose/debug logging in release builds to avoid hot-path string allocations
+# Applies to every shrunk build, including delivery Debug. Operation logs use
+# their own local file writer, so this rule cannot remove their saved records.
 -assumenosideeffects class android.util.Log {
     public static int v(...);
     public static int d(...);

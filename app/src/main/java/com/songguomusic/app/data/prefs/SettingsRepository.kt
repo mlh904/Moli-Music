@@ -161,6 +161,14 @@ class SettingsRepository internal constructor(
     val playbackCacheEnabled: Flow<Boolean> = store.data.map { it[Keys.PLAYBACK_CACHE_ENABLED] ?: true }.distinctUntilChanged()
     val audioCacheCapacityMb: Flow<Int> = store.data.map { (it[Keys.AUDIO_CACHE_CAPACITY_MB] ?: 1024).coerceIn(512, 4096) }
 
+    suspend fun setPlaybackCacheEnabled(enabled: Boolean) {
+        store.edit { it[Keys.PLAYBACK_CACHE_ENABLED] = enabled }
+    }
+
+    suspend fun setAudioCacheCapacityMb(value: Int) {
+        store.edit { it[Keys.AUDIO_CACHE_CAPACITY_MB] = value.coerceIn(512, 4096) }
+    }
+
     val navidromeWifiQuality: Flow<NavidromeStreamQuality> = store.data.map {
         NavidromeStreamQuality.fromStored(it[Keys.NAVIDROME_WIFI_QUALITY])
     }.distinctUntilChanged()

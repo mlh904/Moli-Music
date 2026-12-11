@@ -1,0 +1,149 @@
+{
+  "scopes": [
+    "app/src/main",
+    "app/src/test",
+    "app/src/androidTest",
+    "tools"
+  ],
+  "configurationFiles": [
+    "app/build.gradle.kts",
+    "app/proguard-rules.pro",
+    "build.gradle.kts",
+    "settings.gradle.kts",
+    "gradle.properties",
+    "gradle/libs.versions.toml"
+  ],
+  "scannedFiles": 615,
+  "scannedTextFiles": 565,
+  "retiredTokens": [
+    "FramePerformanceDiagnostics",
+    "FramePerformanceSnapshot",
+    "FramePerformanceOverlay",
+    "framePerformanceDiagnosticsEnabled",
+    "setFramePerformanceDiagnosticsEnabled",
+    "frame_performance_diagnostics_v1",
+    "settings_frame_performance_diagnostics",
+    "frame_performance_overlay",
+    "frame_performance_snapshot",
+    "frame-performance",
+    "FrameDiagnosticsSection",
+    "frameExceedsRefreshBudget",
+    "moli-frame-diagnostics",
+    "FrostedBackdropPlan",
+    "FrostedBufferPlan",
+    "FrostedGlassMaterial",
+    "FrostedGlassOptics",
+    "frostedGlass",
+    "staticFrostedGlass",
+    "frostedTintOnly",
+    "frostedBufferPlan",
+    "SharedFrostedBackdrop",
+    "SharedFrostedRasterScale",
+    "canShareFrostedBlur",
+    "RetainedGlassMapping",
+    "PersonalizationGlassAppearance",
+    "RootNavigationGlassAppearance",
+    "LocalChromeFrostedSource",
+    "settings_glass_appearance",
+    "glass-appearance",
+    "player_menu_material_mode_v1",
+    "RenderAblation",
+    "renderAblation",
+    "FRAME_PERFORMANCE_DIAGNOSTICS",
+    "显示刷新率与帧耗时",
+    "帧诊断",
+    "界面材质",
+    "毛玻璃",
+    "降帧"
+  ],
+  "retiredReferenceCount": 0,
+  "retiredReferences": [],
+  "broadOriginalMaterialComments": [
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/OnboardingGuide.kt",
+      "line": 534,
+      "text": "* and a directional frosted-glass pointer bubble that morphs smoothly between steps.",
+      "sameLineExistsInOriginal": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/OnboardingGuide.kt",
+      "line": 866,
+      "text": "// Light translucent warm-pearl glaze + specular top sheen + frosted rim",
+      "sameLineExistsInOriginal": true
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeReferenceMaterial.kt",
+      "line": 252,
+      "text": "// frosted sample in place as the recorded button changes shape.",
+      "sameLineExistsInOriginal": true
+    }
+  ],
+  "broadCommentsAllVerifiedOriginal": true,
+  "projectReflectionOrJniEntries": [],
+  "dependencyConsumerRules": [
+    {
+      "artifact": "com.squareup.retrofit2/retrofit/3.0.0/c0cdf6d243c5187732134129fda05a74f9197874/retrofit-3.0.0.jar",
+      "entry": "META-INF/proguard/retrofit2.pro",
+      "sha256": "cddae68b898009a21651fa369cc82edc95b0b6210a31f6a46475f993bcfdd5df",
+      "rules": "# Retrofit does reflection on generic parameters. InnerClasses is required to use Signature and\n# EnclosingMethod is required to use InnerClasses.\n-keepattributes Signature, InnerClasses, EnclosingMethod\n\n# Retrofit does reflection on method and parameter annotations.\n-keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations\n\n# Keep annotation default values (e.g., retrofit2.http.Field.encoded).\n-keepattributes AnnotationDefault\n\n# Retain service method parameters when optimizing.\n-keepclassmembers,allowshrinking,allowobfuscation interface * {\n    @retrofit2.http.* <methods>;\n}\n\n# Ignore annotation used for build tooling.\n-dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement\n\n# Ignore JSR 305 annotations for embedding nullability information.\n-dontwarn javax.annotation.**\n\n# Guarded by a NoClassDefFoundError try/catch and only used when on the classpath.\n-dontwarn kotlin.Unit\n\n# Top-level functions that can only be used by Kotlin.\n-dontwarn retrofit2.KotlinExtensions\n-dontwarn retrofit2.KotlinExtensions$*\n\n# With R8 full mode, it sees no subtypes of Retrofit interfaces since they are created with a Proxy\n# and replaces all potential values with null. Explicitly keeping the interfaces prevents this.\n-if interface * { @retrofit2.http.* <methods>; }\n-keep,allowobfuscation interface <1>\n\n# Keep inherited services.\n-if interface * { @retrofit2.http.* <methods>; }\n-keep,allowobfuscation interface * extends <1>\n\n# With R8 full mode generic signatures are stripped for classes that are not\n# kept. Suspend functions are wrapped in continuations where the type argument\n# is used.\n-keep,allowobfuscation,allowshrinking class kotlin.coroutines.Continuation\n\n# R8 full mode strips generic signatures from return types if not kept.\n-if interface * { @retrofit2.http.* public *** *(...); }\n-keep,allowoptimization,allowshrinking,allowobfuscation class <3>\n\n# With R8 full mode generic signatures are stripped for classes that are not kept.\n-keep,allowobfuscation,allowshrinking class retrofit2.Response\n"
+    },
+    {
+      "artifact": "androidx.media3/media3-exoplayer/1.11.1/dbd6edc8c5eb12e6ef2ff119d9580b0b5eca221f/media3-exoplayer-1.11.1.aar",
+      "entry": "proguard.txt",
+      "sha256": "17fe6ac6372054f3935aaca6b9cfa1e3daf130bf47f7228a996422225dba0067",
+      "rules": "# Proguard rules specific to the core module.\n\n# Constructors accessed via reflection in DefaultRenderersFactory\n-dontnote androidx.media3.decoder.vp9.LibvpxVideoRenderer\n-keepclassmembers class androidx.media3.decoder.vp9.LibvpxVideoRenderer {\n  <init>(long, android.os.Handler, androidx.media3.exoplayer.video.VideoRendererEventListener, int);\n}\n-dontnote androidx.media3.decoder.av1.Libdav1dVideoRenderer\n-keepclassmembers class androidx.media3.decoder.av1.Libdav1dVideoRenderer {\n  <init>(long, android.os.Handler, androidx.media3.exoplayer.video.VideoRendererEventListener, int);\n}\n-dontnote androidx.media3.decoder.ffmpeg.ExperimentalFfmpegVideoRenderer\n-keepclassmembers class androidx.media3.decoder.ffmpeg.ExperimentalFfmpegVideoRenderer {\n  <init>(long, android.os.Handler, androidx.media3.exoplayer.video.VideoRendererEventListener, int);\n}\n-dontnote androidx.media3.decoder.opus.LibopusAudioRenderer\n-keepclassmembers class androidx.media3.decoder.opus.LibopusAudioRenderer {\n  <init>(android.os.Handler, androidx.media3.exoplayer.audio.AudioRendererEventListener, androidx.media3.exoplayer.audio.AudioSink);\n}\n-dontnote androidx.media3.decoder.flac.LibflacAudioRenderer\n-keepclassmembers class androidx.media3.decoder.flac.LibflacAudioRenderer {\n  <init>(android.os.Handler, androidx.media3.exoplayer.audio.AudioRendererEventListener, androidx.media3.exoplayer.audio.AudioSink);\n}\n-dontnote androidx.media3.decoder.iamf.IamfAudioRenderer$Builder\n-keepclasseswithmembers class androidx.media3.decoder.iamf.IamfAudioRenderer$Builder {\n  <init>(androidx.media3.exoplayer.audio.AudioSink);\n  androidx.media3.decoder.iamf.IamfAudioRenderer$Builder setEventHandlerAndListener(android.os.Handler, androidx.media3.exoplayer.audio.AudioRendererEventListener);\n  androidx.media3.decoder.iamf.IamfAudioRenderer$Builder setOutputSampleType(int);\n  androidx.media3.decoder.iamf.IamfAudioRenderer$Builder setChannelOrdering(int);\n  androidx.media3.decoder.iamf.IamfAudioRenderer$Builder setRequestedOutputLayout(int);\n  androidx.media3.decoder.iamf.IamfAudioRenderer$Builder setRequestedMixPresentationId(long);\n  androidx.media3.decoder.iamf.IamfAudioRenderer$Builder setEnableIntegratedBinaural(boolean);\n  androidx.media3.decoder.iamf.IamfAudioRenderer build();\n}\n-dontnote androidx.media3.decoder.ffmpeg.FfmpegAudioRenderer\n-keepclassmembers class androidx.media3.decoder.ffmpeg.FfmpegAudioRenderer {\n  <init>(android.os.Handler, androidx.media3.exoplayer.audio.AudioRendererEventListener, androidx.media3.exoplayer.audio.AudioSink);\n}\n-dontnote androidx.media3.decoder.midi.MidiRenderer\n-keepclassmembers class androidx.media3.decoder.midi.MidiRenderer {\n  <init>(android.content.Context, android.os.Handler, androidx.media3.exoplayer.audio.AudioRendererEventListener, androidx.media3.exoplayer.audio.AudioSink);\n}\n-dontnote androidx.media3.decoder.mpegh.MpeghAudioRenderer\n-keepclassmembers class androidx.media3.decoder.mpegh.MpeghAudioRenderer {\n  <init>(android.os.Handler, androidx.media3.exoplayer.audio.AudioRendererEventListener, androidx.media3.exoplayer.audio.AudioSink);\n}\n\n# Constructors accessed via reflection in DefaultDownloaderFactory\n-dontnote androidx.media3.exoplayer.dash.offline.DashDownloader$Factory\n-keepclassmembers class androidx.media3.exoplayer.dash.offline.DashDownloader$Factory {\n  <init>(androidx.media3.datasource.cache.CacheDataSource$Factory);\n}\n-dontnote androidx.media3.exoplayer.hls.offline.HlsDownloader$Factory\n-keepclassmembers class androidx.media3.exoplayer.hls.offline.HlsDownloader$Factory {\n  <init>(androidx.media3.datasource.cache.CacheDataSource$Factory);\n}\n-dontnote androidx.media3.exoplayer.smoothstreaming.offline.SsDownloader$Factory\n-keepclassmembers class androidx.media3.exoplayer.smoothstreaming.offline.SsDownloader$Factory {\n  <init>(androidx.media3.datasource.cache.CacheDataSource$Factory);\n}\n\n# Constructors accessed via reflection in DefaultMediaSourceFactory\n-dontnote androidx.media3.exoplayer.dash.DashMediaSource$Factory\n-keepclasseswithmembers class androidx.media3.exoplayer.dash.DashMediaSource$Factory {\n  <init>(androidx.media3.datasource.DataSource$Factory);\n}\n-dontnote androidx.media3.exoplayer.hls.HlsMediaSource$Factory\n-keepclasseswithmembers class androidx.media3.exoplayer.hls.HlsMediaSource$Factory {\n  <init>(androidx.media3.datasource.DataSource$Factory);\n}\n-dontnote androidx.media3.exoplayer.smoothstreaming.SsMediaSource$Factory\n-keepclasseswithmembers class androidx.media3.exoplayer.smoothstreaming.SsMediaSource$Factory {\n  <init>(androidx.media3.datasource.DataSource$Factory);\n}\n-dontnote androidx.media3.exoplayer.rtsp.RtspMediaSource$Factory\n-keepclasseswithmembers class androidx.media3.exoplayer.rtsp.RtspMediaSource$Factory {\n  <init>();\n}\n\n# Conditional keeps for constructors and methods accessed via reflection in PlaybackVideoGraphWrapper\n-if class * implements androidx.media3.exoplayer.ExoPlayer {\n    public void setVideoEffects(java.util.List);\n}\n-keepclasseswithmembers class androidx.media3.effect.SingleInputVideoGraph$Factory {\n  <init>(androidx.media3.common.VideoFrameProcessor$Factory);\n}\n\n-if class * implements androidx.media3.exoplayer.ExoPlayer {\n    public void setVideoEffects(java.util.List);\n}\n-keepclasseswithmembers class androidx.media3.effect.DefaultVideoFrameProcessor$Factory$Builder {\n  <init>();\n  androidx.media3.effect.DefaultVideoFrameProcessor$Factory build();\n  androidx.media3.effect.DefaultVideoFrameProcessor$Factory$Builder setEnableReplayableCache(boolean);\n}\n\n# These notes are independent of the keep rules\n-dontnote androidx.media3.effect.SingleInputVideoGraph$Factory\n-dontnote androidx.media3.effect.DefaultVideoFrameProcessor$Factory$Builder\n"
+    },
+    {
+      "artifact": "androidx.room/room-runtime-android/2.8.5/5ae804920099147d5591f8f1fb64e62bc4931c7c/room-runtime.aar",
+      "entry": "proguard.txt",
+      "sha256": "ae3fdecfe6855dbed086641f8238fcce9c0ad38d9a0e662026a569da3e05ef56",
+      "rules": "-keep class * extends androidx.room.RoomDatabase { void <init>(); }\n-dontwarn androidx.room.paging.**\n-dontwarn androidx.lifecycle.LiveData\n"
+    },
+    {
+      "artifact": "org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.12.0/60e7a99e653c96101a80f817b57bf698e40bf66c/kotlinx-serialization-core-jvm-1.12.0.jar",
+      "entry": "META-INF/proguard/kotlinx-serialization-common.pro",
+      "sha256": "985b74585a6267b42b0c95b4af2aadb7312ce6a15046e533100f790a5bcc8e50",
+      "rules": "# Keep `Companion` object field of serializable classes.\r\n# This avoids serializer lookup through `getDeclaredClasses` as done for named companion objects.\r\n -keepclassmembers @kotlinx.serialization.Serializable class ** {\r\n    static ** Companion;\r\n }\r\n\r\n# Keep names for named companion object from obfuscation\r\n# Names of a class and of a field are important in lookup of named companion in runtime\r\n-if @kotlinx.serialization.internal.NamedCompanion class *\r\n-keepclassmembers class * {\r\n    static <1> *;\r\n}\r\n\r\n# Keep `serializer()` on companion objects (both default and named) of serializable classes.\r\n-if @kotlinx.serialization.Serializable class ** {\r\n    static **$* *;\r\n}\r\n-keepclassmembers class <2>$<3> {\r\n    kotlinx.serialization.KSerializer serializer(...);\r\n}\r\n\r\n# Keep `INSTANCE.serializer()` of serializable objects.\r\n-if @kotlinx.serialization.Serializable class ** {\r\n    public static ** INSTANCE;\r\n}\r\n-keepclassmembers class <1> {\r\n    public static <1> INSTANCE;\r\n    kotlinx.serialization.KSerializer serializer(...);\r\n}\r\n\r\n# @Serializable and @Polymorphic are used at runtime for polymorphic serialization.\r\n-keepattributes RuntimeVisibleAnnotations,AnnotationDefault\r\n\r\n# Don't print notes about potential mistakes or omissions in the configuration for kotlinx-serialization classes\r\n# See also https://github.com/Kotlin/kotlinx.serialization/issues/1900\r\n-dontnote kotlinx.serialization.**\r\n# Serialization core uses `java.lang.ClassValue` for caching inside these specified classes.\r\n# If there is no `java.lang.ClassValue` (for example, in Android), then R8/ProGuard will print a warning.\r\n# However, since in this case they will not be used, we can disable these warnings\r\n-dontwarn kotlinx.serialization.internal.ClassValueReferences\r\n\r\n# disable optimisation for descriptor field because in some versions of ProGuard, optimization generates incorrect bytecode that causes a verification error\r\n# see https://github.com/Kotlin/kotlinx.serialization/issues/2719\r\n-keepclassmembers public class **$$serializer {\r\n    private ** descriptor;\r\n}\r\n"
+    },
+    {
+      "artifact": "org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.12.0/60e7a99e653c96101a80f817b57bf698e40bf66c/kotlinx-serialization-core-jvm-1.12.0.jar",
+      "entry": "META-INF/com.android.tools/proguard/kotlinx-serialization-common.pro",
+      "sha256": "985b74585a6267b42b0c95b4af2aadb7312ce6a15046e533100f790a5bcc8e50",
+      "rules": "# Keep `Companion` object field of serializable classes.\r\n# This avoids serializer lookup through `getDeclaredClasses` as done for named companion objects.\r\n -keepclassmembers @kotlinx.serialization.Serializable class ** {\r\n    static ** Companion;\r\n }\r\n\r\n# Keep names for named companion object from obfuscation\r\n# Names of a class and of a field are important in lookup of named companion in runtime\r\n-if @kotlinx.serialization.internal.NamedCompanion class *\r\n-keepclassmembers class * {\r\n    static <1> *;\r\n}\r\n\r\n# Keep `serializer()` on companion objects (both default and named) of serializable classes.\r\n-if @kotlinx.serialization.Serializable class ** {\r\n    static **$* *;\r\n}\r\n-keepclassmembers class <2>$<3> {\r\n    kotlinx.serialization.KSerializer serializer(...);\r\n}\r\n\r\n# Keep `INSTANCE.serializer()` of serializable objects.\r\n-if @kotlinx.serialization.Serializable class ** {\r\n    public static ** INSTANCE;\r\n}\r\n-keepclassmembers class <1> {\r\n    public static <1> INSTANCE;\r\n    kotlinx.serialization.KSerializer serializer(...);\r\n}\r\n\r\n# @Serializable and @Polymorphic are used at runtime for polymorphic serialization.\r\n-keepattributes RuntimeVisibleAnnotations,AnnotationDefault\r\n\r\n# Don't print notes about potential mistakes or omissions in the configuration for kotlinx-serialization classes\r\n# See also https://github.com/Kotlin/kotlinx.serialization/issues/1900\r\n-dontnote kotlinx.serialization.**\r\n# Serialization core uses `java.lang.ClassValue` for caching inside these specified classes.\r\n# If there is no `java.lang.ClassValue` (for example, in Android), then R8/ProGuard will print a warning.\r\n# However, since in this case they will not be used, we can disable these warnings\r\n-dontwarn kotlinx.serialization.internal.ClassValueReferences\r\n\r\n# disable optimisation for descriptor field because in some versions of ProGuard, optimization generates incorrect bytecode that causes a verification error\r\n# see https://github.com/Kotlin/kotlinx.serialization/issues/2719\r\n-keepclassmembers public class **$$serializer {\r\n    private ** descriptor;\r\n}\r\n"
+    },
+    {
+      "artifact": "org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.12.0/60e7a99e653c96101a80f817b57bf698e40bf66c/kotlinx-serialization-core-jvm-1.12.0.jar",
+      "entry": "META-INF/com.android.tools/r8/kotlinx-serialization-common.pro",
+      "sha256": "985b74585a6267b42b0c95b4af2aadb7312ce6a15046e533100f790a5bcc8e50",
+      "rules": "# Keep `Companion` object field of serializable classes.\r\n# This avoids serializer lookup through `getDeclaredClasses` as done for named companion objects.\r\n -keepclassmembers @kotlinx.serialization.Serializable class ** {\r\n    static ** Companion;\r\n }\r\n\r\n# Keep names for named companion object from obfuscation\r\n# Names of a class and of a field are important in lookup of named companion in runtime\r\n-if @kotlinx.serialization.internal.NamedCompanion class *\r\n-keepclassmembers class * {\r\n    static <1> *;\r\n}\r\n\r\n# Keep `serializer()` on companion objects (both default and named) of serializable classes.\r\n-if @kotlinx.serialization.Serializable class ** {\r\n    static **$* *;\r\n}\r\n-keepclassmembers class <2>$<3> {\r\n    kotlinx.serialization.KSerializer serializer(...);\r\n}\r\n\r\n# Keep `INSTANCE.serializer()` of serializable objects.\r\n-if @kotlinx.serialization.Serializable class ** {\r\n    public static ** INSTANCE;\r\n}\r\n-keepclassmembers class <1> {\r\n    public static <1> INSTANCE;\r\n    kotlinx.serialization.KSerializer serializer(...);\r\n}\r\n\r\n# @Serializable and @Polymorphic are used at runtime for polymorphic serialization.\r\n-keepattributes RuntimeVisibleAnnotations,AnnotationDefault\r\n\r\n# Don't print notes about potential mistakes or omissions in the configuration for kotlinx-serialization classes\r\n# See also https://github.com/Kotlin/kotlinx.serialization/issues/1900\r\n-dontnote kotlinx.serialization.**\r\n# Serialization core uses `java.lang.ClassValue` for caching inside these specified classes.\r\n# If there is no `java.lang.ClassValue` (for example, in Android), then R8/ProGuard will print a warning.\r\n# However, since in this case they will not be used, we can disable these warnings\r\n-dontwarn kotlinx.serialization.internal.ClassValueReferences\r\n\r\n# disable optimisation for descriptor field because in some versions of ProGuard, optimization generates incorrect bytecode that causes a verification error\r\n# see https://github.com/Kotlin/kotlinx.serialization/issues/2719\r\n-keepclassmembers public class **$$serializer {\r\n    private ** descriptor;\r\n}\r\n"
+    },
+    {
+      "artifact": "org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.12.0/60e7a99e653c96101a80f817b57bf698e40bf66c/kotlinx-serialization-core-jvm-1.12.0.jar",
+      "entry": "META-INF/com.android.tools/r8/kotlinx-serialization-r8.pro",
+      "sha256": "535d1686d8601ca95141d92a4aacf68a1e6c58d6b13af87633deb6989ced0fc4",
+      "rules": "# Rule to save runtime annotations on serializable class.\r\n# If the R8 full mode is used, annotations are removed from classes-files.\r\n#\r\n# For the annotation serializer, it is necessary to read the `Serializable` annotation inside the serializer<T>() function - if it is present,\r\n# then `SealedClassSerializer` is used, if absent, then `PolymorphicSerializer'.\r\n#\r\n# When using R8 full mode, all interfaces will be serialized using `PolymorphicSerializer`.\r\n#\r\n# see https://github.com/Kotlin/kotlinx.serialization/issues/2050\r\n\r\n-if @kotlinx.serialization.Serializable class **\r\n-keep, allowshrinking, allowoptimization, allowobfuscation, allowaccessmodification class <1>\r\n\r\n# Rule to save runtime annotations on named companion class.\r\n# If the R8 full mode is used, annotations are removed from classes-files.\r\n-if @kotlinx.serialization.internal.NamedCompanion class *\r\n-keep, allowshrinking, allowoptimization, allowobfuscation, allowaccessmodification class <1>\r\n\r\n# Rule to save INSTANCE field and serializer function for Kotlin serializable objects.\r\n#\r\n# R8 full mode works differently if the instance is not explicitly accessed in the code.\r\n#\r\n# see https://github.com/Kotlin/kotlinx.serialization/issues/2861\r\n# see https://issuetracker.google.com/issues/379996140\r\n\r\n-keepclassmembers @kotlinx.serialization.Serializable class ** {\r\n    public static ** INSTANCE;\r\n    kotlinx.serialization.KSerializer serializer(...);\r\n}\r\n"
+    },
+    {
+      "artifact": "com.google.dagger/hilt-android/2.60.1/d1fced20d7d4f033d073b378c77effe4d2623d7e/hilt-android-2.60.1.aar",
+      "entry": "proguard.txt",
+      "sha256": "cb0ad8410f9d570069528151e7ec7e5f7097b89b5179066ce056bdb7507fc2b7",
+      "rules": "# Keep for the reflective cast done in EntryPoints.\n# See b/183070411#comment4 for more info.\n-keep,allowobfuscation,allowshrinking @dagger.hilt.EntryPoint class *# Keep for the reflective cast done in EntryPoints.\n# See b/183070411#comment4 for more info.\n-keep,allowobfuscation,allowshrinking @dagger.hilt.internal.ComponentEntryPoint class *\n-keep,allowobfuscation,allowshrinking @dagger.hilt.internal.GeneratedEntryPoint class *\n-keep,allowobfuscation,allowshrinking @dagger.hilt.android.EarlyEntryPoint class *"
+    },
+    {
+      "artifact": "androidx.graphics/graphics-path/1.0.1/7e243033abd313c7202428422a01d48691378e33/graphics-path-1.0.1.aar",
+      "entry": "proguard.txt",
+      "sha256": "d4d4d6a8c93c1188c22a83a9e160f7d51edc9244a28cc4c55d06f537ee7e537d",
+      "rules": "-keepclasseswithmembers class androidx.graphics.path.** {\n    native <methods>;\n}\n"
+    },
+    {
+      "artifact": "androidx.datastore/datastore-core-android/1.3.0/7f918fc5cc4ce7a96dd7d789e6eeeb282adb89b4/datastore-core.aar",
+      "entry": "proguard.txt",
+      "sha256": "1a53db862e039dbdbe9f1943080ec46e04a588b6708449f686c990ab402703e8",
+      "rules": "# make sure r8 can remove the fake counter that is only in the code to handle the\n# robolectric tests.\n-assumenosideeffects class androidx.datastore.core.SharedCounter$Factory {\n    private boolean isDalvik() return true;\n}\n\n-keepclasseswithmembernames,includedescriptorclasses class androidx.datastore.core.NativeSharedCounter {\n    native <methods>;\n}"
+    }
+  ],
+  "trackedBackupFiles": [],
+  "deviceFrameData": "未测得",
+  "apkSize": "外层待编／未测得",
+  "apkSha256": "外层待编／未测得"
+}
