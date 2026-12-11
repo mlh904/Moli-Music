@@ -15,6 +15,7 @@ import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.data.remote.DailyRecommendationRefresh
 import com.songguomusic.app.data.remote.NeteaseRecommendationRefresh
 import com.songguomusic.app.util.ArtworkRequest
+import com.songguomusic.app.util.subsonicArtworkIdentity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -45,7 +46,8 @@ internal fun recommendationMosaicKey(
     width: Int, height: Int, density: Float,
     currentWindow: LocalDate = when (identity?.source) {
         "NETEASE", "NETEASE_RADAR" -> NeteaseRecommendationRefresh.dailyWindowDate()
-        else -> DailyRecommendationRefresh.currentWindowDate()
+        else -> if (identity?.source?.startsWith("NAVIDROME:") == true) LocalDate.now()
+            else DailyRecommendationRefresh.currentWindowDate()
     },
 ): String? {
     if (identity == null || identity.accountId.isBlank() || identity.source.isBlank() ||
@@ -60,7 +62,9 @@ internal fun recommendationMosaicKey(
     }
     listOf("home-mosaic-v1", identity.source, identity.accountId, identity.windowDate.toString(),
         width.toString(), height.toString(), density.toRawBits().toString(), members.size.toString()).forEach(::field)
-    members.forEach { (song, uri) -> field(song); field(uri) }
+    // Subsonic rotates t/s on every authenticated read. The durable mosaic belongs to the
+    // server/account/cover, not to that transport token; visible painters keep the real URI.
+    members.forEach { (song, uri) -> field(song); field(subsonicArtworkIdentity(uri) ?: uri) }
     return digest.digest().joinToString("") { "%02x".format(it) }
 }
 

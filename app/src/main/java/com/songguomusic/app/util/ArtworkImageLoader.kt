@@ -260,7 +260,13 @@ private class ArtworkRequestInterceptor(
             val result = chain.withRequest(request).proceed()
             val failure = (result as? ErrorResult)?.throwable as? HttpException
             if (plan.resized && failure?.response?.code in setOf(400, 404)) {
-                chain.withRequest(request.newBuilder().data(plan.original).build()).proceed()
+                // A rejected size falls back to the actual source rendition. Keep that source's
+                // identity so a 300px body can never poison a 160/600px cache bucket.
+                val originalRequest = request.newBuilder().data(plan.original)
+                subsonicResourceCacheKey(plan.original)?.let { originalKey ->
+                    originalRequest.diskCacheKey(originalKey).memoryCacheKey(originalKey)
+                }
+                chain.withRequest(originalRequest.build()).proceed()
             } else result
         }
     }
@@ -270,14 +276,16 @@ private class ArtworkRequestInterceptor(
 
     private suspend fun cached(chain: Interceptor.Chain, request: ImageRequest, url: String): SuccessResult? {
         val loader = imageLoader()
-        val inMemory = request.memoryCachePolicy.readEnabled && memoryCacheContains(loader, url)
+        val resourceKey = subsonicResourceCacheKey(url)
+        val cacheIdentity = resourceKey ?: url
+        val inMemory = request.memoryCachePolicy.readEnabled && memoryCacheContains(loader, cacheIdentity)
         val onDisk = !inMemory && request.diskCachePolicy.readEnabled && withContext(Dispatchers.IO) {
             if (request.allowsLegacyImport()) importer.importIfAbsent(url)
-            loader.diskCache?.openSnapshot(url)?.use { true } ?: false
+            loader.diskCache?.openSnapshot(cacheIdentity)?.use { true } ?: false
         }
         if (!inMemory && !onDisk) return null
-        return chain.withRequest(
-            request.newBuilder().data(url).networkCachePolicy(CachePolicy.DISABLED).build(),
-        ).proceed() as? SuccessResult
+        val cachedRequest = request.newBuilder().data(url).networkCachePolicy(CachePolicy.DISABLED)
+        if (resourceKey != null) cachedRequest.diskCacheKey(resourceKey).memoryCacheKey(resourceKey)
+        return chain.withRequest(cachedRequest.build()).proceed() as? SuccessResult
     }
 }

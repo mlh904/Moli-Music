@@ -1,0 +1,120 @@
+{
+  "round": 21,
+  "model": {
+    "provider": "workbuddy",
+    "id": "cn:step-5",
+    "displayName": "Step-5",
+    "reasonningEffort": "max",
+    "configurationChanged": false
+  },
+  "baselineCommit": "0a7f6640cc02606813a53fd466c5b0ade7533fa9",
+  "originalCommit": "ac051fc9d06412c5238e444256f8c22f0ab0aefd",
+  "offlineCommand": "python3 .codex-work/round21/offline-check.py",
+  "compilation": {
+    "mainSources": 416,
+    "cachedGeneratedRoomKotlinSources": 6,
+    "jvmTestSources": 44,
+    "androidTestSources": 2,
+    "oldAppKotlinClassesUsed": false,
+    "mainAndJvmCompileExitCode": 0,
+    "androidTestCompileExitCode": 0,
+    "junitExitCode": 1,
+    "sourcesChangedDuringValidation": [],
+    "limitations": "Not Gradle/AGP/KSP build. Uses cached generated Java/R/Room code and resolved dependencies. No APK. Android tests compiled only."
+  },
+  "compiledSourceManifestSha256": "a7b54bfb4504135a99de2151560de49103e381bfe2f3f72fa6480719e0aea902",
+  "currentSourcesStillMatchCompiledSnapshot": true,
+  "junit": {
+    "ignored": 0,
+    "failures": [
+      "standardSubsonicPingArtistsAndSongDoNotNeedExtensionDiscovery(com.songguomusic.app.data.sources.NavidromeLocalHttpTest): Operation not permitted",
+      "actualHttpAndSubsonicFailuresNeverBecomeSuccessfulConnections(com.songguomusic.app.data.sources.NavidromeLocalHttpTest): Operation not permitted",
+      "cancellingActualPendingHttpRemainsCoroutineCancellation(com.songguomusic.app.data.sources.NavidromeLocalHttpTest): Operation not permitted"
+    ],
+    "assumptionSkips": [],
+    "testDurationMs": 1539,
+    "testsRun": 194,
+    "passed": 191,
+    "failed": 3,
+    "runner": "Current main/test Kotlin + JUnitCore; cached dependencies/generated code; no Gradle or APK"
+  },
+  "newTests": {
+    "navidromeHomeRecommendation": 7,
+    "navidromeRenderPath": 3,
+    "artworkRequestPlan": 4,
+    "repositoryCoverSize": 1,
+    "total": 15,
+    "passed": 15
+  },
+  "gradleTasks": [
+    {
+      "command": "GRADLE_USER_HOME=.codex-work/cache/gradle-user ./gradlew testDebugUnitTest --offline --no-daemon",
+      "exitCode": 1,
+      "log": "gradle-test.log"
+    },
+    {
+      "command": "GRADLE_USER_HOME=.codex-work/cache/gradle-user ./gradlew compileDebugKotlin compileDebugAndroidTestKotlin --offline --no-daemon",
+      "exitCode": 1,
+      "log": "gradle-compile.log"
+    }
+  ],
+  "environmentBlockers": {
+    "gradle": "Could not determine a usable wildcard IP for this machine",
+    "httpTests": "ServerSocket bind: Operation not permitted",
+    "primaryRepositoryCommit": "git add failed: .git/index.lock: Read-only file system; prepared commit is in .codex-work/round21-local.git and requires the outer import helper"
+  },
+  "staticAudit": {
+    "file": "docs/round21/source-audit.json",
+    "sha256": "9d5010e5041e1254184cb8430322e95b1fe4de91a733f39b62e7d139e701baa2",
+    "requiredStaticChecksPassed": true,
+    "package": {
+      "identity": {
+        "applicationId": "com.songguomusic.app",
+        "namespace": "com.songguomusic.app",
+        "versionName": "1.2.0",
+        "versionCode": "29"
+      },
+      "expectedIdentity": {
+        "applicationId": "com.songguomusic.app",
+        "namespace": "com.songguomusic.app",
+        "versionName": "1.2.0",
+        "versionCode": "29"
+      },
+      "identityMatches": true,
+      "debugR8ResourceShrink": true,
+      "buildCatalogAndRulesMatchRound20": true,
+      "apkSizeBytes": null,
+      "apkSha256": null,
+      "status": "待外层 mlh 终端编后核对"
+    }
+  },
+  "diffCheck": {
+    "exitCode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "apk": {
+    "builtInSandbox": false,
+    "sizeBytes": null,
+    "sha256": null,
+    "package": null,
+    "versionName": null,
+    "versionCode": null,
+    "signerVerified": false,
+    "status": "待外层 mlh 终端编后核对"
+  },
+  "device": {
+    "postChangeFrameLog": null,
+    "averageUnder11_1MsVerified": false,
+    "pageTransitionsWithout50MsFramesVerified": false,
+    "whiteFlashAndGlassVerified": false,
+    "coverInstallVerified": false
+  },
+  "risks": [
+    "First Navidrome entry keeps original tile fallback before the durable mosaic exists.",
+    "Size bucketing benefit depends on server support; rejected sizes fall back to the real 300px source.",
+    "No GPU trace or device frame measurement; source evidence is not proof of the performance target.",
+    "Full Gradle/AGP/KSP/R8 build and three local HTTP tests require the outer terminal."
+  ],
+  "limitations": "Not Gradle/AGP/KSP build. Uses cached generated Java/R/Room code and resolved dependencies. No APK. Android tests compiled only."
+}

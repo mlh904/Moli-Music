@@ -118,7 +118,7 @@ internal class SuspendingLruCache<K : Any, V : Any>(
     }
 }
 
-/** Only public, unsigned artwork CDN URLs are resized. Unknown URLs keep their exact identity. */
+/** Public CDN renditions and validated Subsonic covers are resized; unknown URLs stay exact. */
 internal data class ArtworkRequestPlan(val original: String, val download: String) {
     val resized: Boolean get() = original != download
 }
@@ -133,6 +133,27 @@ internal val kugouArtworkHosts = setOf("imge.kugou.com", "imgessl.kugou.com", "s
 internal fun artworkRequestPlan(source: String, requestedSidePx: Int?): ArtworkRequestPlan {
     val unchanged = ArtworkRequestPlan(source, source)
     val url = source.toHttpUrlOrNull() ?: return unchanged
+    // Navidrome may use a private HTTP host/port. Its signed resource key still isolates
+    // server/account/cover/size; never put that URL into logs or a persistent display key.
+    if (url.pathSegments.lastOrNull() == "getCoverArt.view" &&
+        (url.scheme == "https" || url.scheme == "http") &&
+        url.username.isEmpty() && url.password.isEmpty() && url.fragment == null &&
+        !url.queryParameter("id").isNullOrBlank() && url.queryParameter("u") != null &&
+        url.queryParameter("t") != null && url.queryParameter("s") != null) {
+        // Repository records pin this rendition. Do not reinterpret arbitrary signed images or
+        // original-size downloads; only this known source is bucketed for a destination.
+        if (url.queryParameter("size") != "300") return unchanged
+        val pixels = requestedSidePx ?: return unchanged
+        if (pixels <= 0) return unchanged
+        val side = when {
+            pixels <= 160 -> 160
+            pixels <= 300 -> 300
+            pixels <= 600 -> 600
+            else -> return unchanged
+        }
+        return ArtworkRequestPlan(source, url.newBuilder()
+            .setQueryParameter("size", side.toString()).build().toString())
+    }
     if (url.scheme != "https" || url.username.isNotEmpty() || url.password.isNotEmpty() ||
         url.port != 443 || url.fragment != null || requestedSidePx == null || requestedSidePx <= 0
     ) return unchanged

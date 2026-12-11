@@ -202,7 +202,7 @@ class HomeViewModel @Inject constructor(
 ) : ViewModel() {
 
     internal val navidromeSource = navidrome.activeSource
-    internal val navidromeRecommendations = MutableStateFlow<Map<com.songguomusic.app.data.sources.NavidromeRecommendation, List<Song>>>(emptyMap())
+    internal val navidromeRecommendations = MutableStateFlow<Map<com.songguomusic.app.data.sources.NavidromeRecommendation, NavidromeHomeRecommendation>>(emptyMap())
     /** Per-collection failure reason; a collection that loaded is not marked as failed. */
     internal val navidromeErrors = MutableStateFlow<Map<com.songguomusic.app.data.sources.NavidromeRecommendation, String>>(emptyMap())
     /** Collections currently loading, so a tap does not start a second request. */
@@ -229,11 +229,19 @@ class HomeViewModel @Inject constructor(
                 com.songguomusic.app.data.sources.NavidromeRecommendation.entries.map { kind -> async {
                     navidromeLoading.update { it + kind }
                     try {
+                        val identity = NavidromeRecommendationIdentity(
+                            kind, source.id, navidrome.owner(source.id),
+                            LocalDate.now())
+                        fun publish(songs: List<Song>) {
+                            // Songs and their cache identity change together; no transient mismatch
+                            // can pair new rows with the previous account's mosaic identity.
+                            navidromeRecommendations.update { it + (kind to navidromeHomeRecommendation(identity, songs)) }
+                        }
                         val songs = navidrome.recommendations(source.id, kind, publishCached = { cached ->
                             // Atomic state publication only; disk/JSON work stays in repository IO.
-                            navidromeRecommendations.update { it + (kind to cached) }
+                            publish(cached)
                         })
-                        navidromeRecommendations.update { it + (kind to songs) }
+                        publish(songs)
                     }
                     catch (e: CancellationException) { throw e }
                     catch (error: Exception) {

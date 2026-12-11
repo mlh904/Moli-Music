@@ -20,7 +20,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import com.songguomusic.app.data.cache.CacheManagementRepository
 import com.songguomusic.app.data.cache.ManagedCacheSize
@@ -32,7 +35,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -85,8 +87,13 @@ internal fun CacheSettingsSection(
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val cacheEnabled by viewModel.playbackCacheEnabled.collectAsStateWithLifecycle()
-    LaunchedEffect(enabled) {
-        if (enabled) while (true) { viewModel.refresh(); delay(2_000L) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(enabled, lifecycleOwner) {
+        // The size is a snapshot, not live telemetry. Read on entry/resume and after clear;
+        // never traverse the disk caches again behind a running animation.
+        if (enabled) lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            viewModel.refresh()
+        }
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Column(Modifier.fillMaxWidth().settingsDetailSurface(RoundedCornerShape(22.dp)).padding(18.dp),

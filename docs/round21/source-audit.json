@@ -1,0 +1,1887 @@
+{
+  "baselineCommit": "0a7f6640cc02606813a53fd466c5b0ade7533fa9",
+  "originalCommit": "ac051fc9d06412c5238e444256f8c22f0ab0aefd",
+  "method": "Git/source comparison only; no APK, device frame time, GPU trace or visual measurement.",
+  "changedFiles": [
+    "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt",
+    "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeViewModel.kt",
+    "app/src/main/java/com/songguomusic/app/ui/screens/home/NavidromeHomeRecommendation.kt",
+    "app/src/main/java/com/songguomusic/app/ui/screens/home/RecommendationMosaicCache.kt",
+    "app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsCacheSection.kt",
+    "app/src/main/java/com/songguomusic/app/util/ArtworkAndCacheUtils.kt",
+    "app/src/main/java/com/songguomusic/app/util/ArtworkImageLoader.kt",
+    "app/src/test/java/com/songguomusic/app/data/sources/NavidromeCoverSizeRegressionTest.kt",
+    "app/src/test/java/com/songguomusic/app/ui/screens/home/NavidromeHomeRecommendationTest.kt",
+    "app/src/test/java/com/songguomusic/app/ui/screens/home/NavidromeHomeRenderPathTest.kt",
+    "app/src/test/java/com/songguomusic/app/util/ArtworkRequestPlanTest.kt",
+    "docs/round21/README.md",
+    "docs/round21/Round21JUnitRunner.java",
+    "docs/round21/gradle-compile.log",
+    "docs/round21/gradle-test.log",
+    "docs/round21/import-local-commit.sh",
+    "docs/round21/offline-check.py",
+    "docs/round21/source-audit.json",
+    "docs/round21/source-audit.py",
+    "docs/round21/validation.json"
+  ],
+  "groups": {
+    "round21_changed_main": [
+      "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt",
+      "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeViewModel.kt",
+      "app/src/main/java/com/songguomusic/app/ui/screens/home/NavidromeHomeRecommendation.kt",
+      "app/src/main/java/com/songguomusic/app/ui/screens/home/RecommendationMosaicCache.kt",
+      "app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsCacheSection.kt",
+      "app/src/main/java/com/songguomusic/app/util/ArtworkAndCacheUtils.kt",
+      "app/src/main/java/com/songguomusic/app/util/ArtworkImageLoader.kt"
+    ],
+    "motion": [
+      "app/src/main/java/com/songguomusic/app/ui/motion/AlbumCoverEntry.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/ImmersivePageMotion.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/ImmersivePlaybackBarLink.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/MiniPlayerSwipeMotion.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/MotionFrameRate.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/MotionPrimitives.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/OwnerInlineMenuHost.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/PageReturnMotion.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/PagerTapRecovery.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/PlayerCoverMotion.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/PlayerSurfaceMotion.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/ProgressivePagerMotion.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/QueueReturnTransition.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/ReducedBackPreview.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/ReferenceCardMorph.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/ReferenceCardSourceIdentity.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/ResponseSpringSpec.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/RootArchiveRetention.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/RootPagerTapAlignment.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/RoundedBackMotion.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/SettingsLiquidLight.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/SongMotion.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/SongMotionTokens.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/SongPlayerOrigin.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/SourceReturnHandoff.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/SourceSurfaceMotion.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/SurfaceAndPageMotion.kt",
+      "app/src/main/java/com/songguomusic/app/ui/motion/SurfaceIdentity.kt"
+    ],
+    "glass_and_sampling": [
+      "app/src/main/java/com/songguomusic/app/ui/components/BoundedBackdropRasterLease.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/ButtonGlassExpansion.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/CardTransitionBackdrop.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/CoverAmbientGlass.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/DemoGlassOpticalProfile.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/DemoGlassShader.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/DemoLiquidGlass.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/DemoProgressiveGlass.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogAndSceneHelpers.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogPageHandoff.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogSiblingOverlay.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogWindow.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/GlassOpticsAndBackdrop.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/GlassPanelMotion.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/GlassPressContactTracker.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/GlassPressFeedback.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/GlassSwitch.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassDropdownMenu.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassMaterial.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassPlaylistPicker.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/PlayerMenuGlassCarrier.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/SettingsReferenceGlass.kt",
+      "app/src/main/java/com/songguomusic/app/ui/components/TintedGlassCard.kt",
+      "app/src/main/java/com/songguomusic/app/ui/glass/DemoGlassSegmentBounds.java",
+      "app/src/main/java/com/songguomusic/app/ui/glass/DemoGlassStraightEdgeProof.java",
+      "app/src/main/java/com/songguomusic/app/ui/glass/GlassConfig.kt",
+      "app/src/main/java/com/songguomusic/app/ui/glass/GlassMotionAndShapes.kt",
+      "app/src/main/java/com/songguomusic/app/ui/glass/GlassTuningViewModel.kt",
+      "app/src/main/java/com/songguomusic/app/ui/glass/SmoothShape.java",
+      "app/src/main/java/com/songguomusic/app/ui/glass/UiLayerSpec.kt"
+    ],
+    "home_flow_and_walls": [
+      "app/src/main/java/com/songguomusic/app/ui/components/HomeFlowBackground.kt",
+      "app/src/main/java/com/songguomusic/app/ui/screens/home/RecommendationMosaicCache.kt",
+      "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistWallArtwork.kt",
+      "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistWallPreparation.kt"
+    ],
+    "navidrome_identity_and_loading": [
+      "app/src/main/java/com/songguomusic/app/data/sources/NavidromeRepository.kt",
+      "app/src/main/java/com/songguomusic/app/data/sources/NavidromeRecommendations.kt",
+      "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeViewModel.kt",
+      "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt"
+    ]
+  },
+  "files": {
+    "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt",
+      "sha256": {
+        "round20": "01381eaf927a61a3bfb4d5cc7ebcf178ed800b7317d16822a144b324597f5281",
+        "original": "e6fb88ef0463ba05ed90f8e013b5b4ddcdc21f8a52a61a4b9fb64accea746118",
+        "current": "f915acfa978715b92491dfd46dd074571ad8e3f8f2e5465b635b2fb0ac3462de"
+      },
+      "round20VsOriginal": {
+        "status": "modified",
+        "addedLines": 39,
+        "removedLines": 23
+      },
+      "currentVsRound20": {
+        "status": "modified",
+        "addedLines": 4,
+        "removedLines": 3
+      },
+      "currentVsOriginal": {
+        "status": "modified",
+        "addedLines": 40,
+        "removedLines": 23
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeViewModel.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeViewModel.kt",
+      "sha256": {
+        "round20": "1409171ecb3625673df749c27268c106241dc671b7699265ec1d9eec90424f02",
+        "original": "ff97bc588883f38d4d006872474a6b9a2cd2df6335da338aae354adb0ec5c52f",
+        "current": "7329bdb11dd1fefe3af7fe8846b23d5f1b3765380d79866d9e1c58a0a63f3026"
+      },
+      "round20VsOriginal": {
+        "status": "modified",
+        "addedLines": 252,
+        "removedLines": 174
+      },
+      "currentVsRound20": {
+        "status": "modified",
+        "addedLines": 11,
+        "removedLines": 3
+      },
+      "currentVsOriginal": {
+        "status": "modified",
+        "addedLines": 260,
+        "removedLines": 174
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/screens/home/NavidromeHomeRecommendation.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/NavidromeHomeRecommendation.kt",
+      "sha256": {
+        "round20": null,
+        "original": null,
+        "current": "761c7d374bdc805ae6d7197dce64156fa95fa88fc8c9652fd87519f61fe6df80"
+      },
+      "round20VsOriginal": {
+        "status": "absent",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "added"
+      },
+      "currentVsOriginal": {
+        "status": "added"
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/screens/home/RecommendationMosaicCache.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/RecommendationMosaicCache.kt",
+      "sha256": {
+        "round20": "7e1b78d0e19f4a3ab20e9f4c2d7588b633ec90ff34fd3729bf3fba8b6199bea2",
+        "original": "7e1b78d0e19f4a3ab20e9f4c2d7588b633ec90ff34fd3729bf3fba8b6199bea2",
+        "current": "79c2cfbdc0f0ac4836b0536f552563e108f53d94a577ba2b26500ee865c611a9"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "modified",
+        "addedLines": 6,
+        "removedLines": 2
+      },
+      "currentVsOriginal": {
+        "status": "modified",
+        "addedLines": 6,
+        "removedLines": 2
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsCacheSection.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsCacheSection.kt",
+      "sha256": {
+        "round20": "0f87fa07deda4d4c1eb3810de10d36fae5eec657f1dac7c9abd11321c59dcf87",
+        "original": null,
+        "current": "70d2ed0355ab584e0c754c7ba8809089b6898926c5a55f007b26eb10d6cabd0b"
+      },
+      "round20VsOriginal": {
+        "status": "added"
+      },
+      "currentVsRound20": {
+        "status": "modified",
+        "addedLines": 10,
+        "removedLines": 3
+      },
+      "currentVsOriginal": {
+        "status": "added"
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/util/ArtworkAndCacheUtils.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/util/ArtworkAndCacheUtils.kt",
+      "sha256": {
+        "round20": "29fe36c4026a43e0c50c3995558674b67d7008b3c6675bc063f6e0bad0d497e2",
+        "original": "52e9dea98f8be81b366a6adb2756123c78ef035313fdc4a5bd94336a4f566626",
+        "current": "6298d5a39c2e5a085bbd42a488895cfab9f17785b0926a42a0909601ca0e9732"
+      },
+      "round20VsOriginal": {
+        "status": "modified",
+        "addedLines": 2,
+        "removedLines": 6
+      },
+      "currentVsRound20": {
+        "status": "modified",
+        "addedLines": 22,
+        "removedLines": 1
+      },
+      "currentVsOriginal": {
+        "status": "modified",
+        "addedLines": 24,
+        "removedLines": 7
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/util/ArtworkImageLoader.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/util/ArtworkImageLoader.kt",
+      "sha256": {
+        "round20": "61f1dd2d8cbfa1f3219e3e91a07e1d7ad38152165eba13b65ebac94ec36ea273",
+        "original": "ee81784c9378cca9047a68bbbc1f03f4f87379140bf1cc0f645e7eed74a41096",
+        "current": "72681a834753eae20b6c8bf2e9478a4e21e50a4fe179ba91e76bcb0e097982fd"
+      },
+      "round20VsOriginal": {
+        "status": "modified",
+        "addedLines": 28,
+        "removedLines": 12
+      },
+      "currentVsRound20": {
+        "status": "modified",
+        "addedLines": 16,
+        "removedLines": 8
+      },
+      "currentVsOriginal": {
+        "status": "modified",
+        "addedLines": 44,
+        "removedLines": 20
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/AlbumCoverEntry.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/AlbumCoverEntry.kt",
+      "sha256": {
+        "round20": "3864f2cfc57c25925b0f2a4b9459b7d07c9c03cbed7aa0832b0905c65db7a5f0",
+        "original": "3864f2cfc57c25925b0f2a4b9459b7d07c9c03cbed7aa0832b0905c65db7a5f0",
+        "current": "3864f2cfc57c25925b0f2a4b9459b7d07c9c03cbed7aa0832b0905c65db7a5f0"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/ImmersivePageMotion.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ImmersivePageMotion.kt",
+      "sha256": {
+        "round20": "c1729782441bfe974fc147cf4cde15d506006c48d76b2487a92a14b540a26a0c",
+        "original": "c1729782441bfe974fc147cf4cde15d506006c48d76b2487a92a14b540a26a0c",
+        "current": "c1729782441bfe974fc147cf4cde15d506006c48d76b2487a92a14b540a26a0c"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/ImmersivePlaybackBarLink.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ImmersivePlaybackBarLink.kt",
+      "sha256": {
+        "round20": "f10e62548b567725bb001e4a1b72a2260cdbbdb753a5adf211a2168696ac3d62",
+        "original": "f10e62548b567725bb001e4a1b72a2260cdbbdb753a5adf211a2168696ac3d62",
+        "current": "f10e62548b567725bb001e4a1b72a2260cdbbdb753a5adf211a2168696ac3d62"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/MiniPlayerSwipeMotion.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/MiniPlayerSwipeMotion.kt",
+      "sha256": {
+        "round20": "5de2f7f16e80a193844eec27fdb2a21efa2056f8f62ec8aa5c45fde669e076a6",
+        "original": "5de2f7f16e80a193844eec27fdb2a21efa2056f8f62ec8aa5c45fde669e076a6",
+        "current": "5de2f7f16e80a193844eec27fdb2a21efa2056f8f62ec8aa5c45fde669e076a6"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/MotionFrameRate.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/MotionFrameRate.kt",
+      "sha256": {
+        "round20": "231f9a7095cbb8391a23b97c48155e9f43a6deaba1e26bef984154f36e507ff4",
+        "original": "231f9a7095cbb8391a23b97c48155e9f43a6deaba1e26bef984154f36e507ff4",
+        "current": "231f9a7095cbb8391a23b97c48155e9f43a6deaba1e26bef984154f36e507ff4"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/MotionPrimitives.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/MotionPrimitives.kt",
+      "sha256": {
+        "round20": "434b3cf9b83bfb8120ac365825def8f277c82ee8d10ff9199cd39b07b52f5b51",
+        "original": "434b3cf9b83bfb8120ac365825def8f277c82ee8d10ff9199cd39b07b52f5b51",
+        "current": "434b3cf9b83bfb8120ac365825def8f277c82ee8d10ff9199cd39b07b52f5b51"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/OwnerInlineMenuHost.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/OwnerInlineMenuHost.kt",
+      "sha256": {
+        "round20": "7e549a2e10737c4bacd469dfd1146c1532a18761fe7ab6cdc0d2821e7fb3695d",
+        "original": "7e549a2e10737c4bacd469dfd1146c1532a18761fe7ab6cdc0d2821e7fb3695d",
+        "current": "7e549a2e10737c4bacd469dfd1146c1532a18761fe7ab6cdc0d2821e7fb3695d"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/PageReturnMotion.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/PageReturnMotion.kt",
+      "sha256": {
+        "round20": "224a1ad3756ac8c10194e41cbd2dfb9aa27d1b4f4b9e520b8616a492b7c9332a",
+        "original": "224a1ad3756ac8c10194e41cbd2dfb9aa27d1b4f4b9e520b8616a492b7c9332a",
+        "current": "224a1ad3756ac8c10194e41cbd2dfb9aa27d1b4f4b9e520b8616a492b7c9332a"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/PagerTapRecovery.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/PagerTapRecovery.kt",
+      "sha256": {
+        "round20": "2b6152c4ba4487c9ded15af553739dc340156744eebde2265b03aa43a20aa963",
+        "original": "2b6152c4ba4487c9ded15af553739dc340156744eebde2265b03aa43a20aa963",
+        "current": "2b6152c4ba4487c9ded15af553739dc340156744eebde2265b03aa43a20aa963"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/PlayerCoverMotion.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/PlayerCoverMotion.kt",
+      "sha256": {
+        "round20": "615471d40aa6e7941907b01e217daaf1c94ff03255d7f286c4a5ac3018b53d77",
+        "original": "615471d40aa6e7941907b01e217daaf1c94ff03255d7f286c4a5ac3018b53d77",
+        "current": "615471d40aa6e7941907b01e217daaf1c94ff03255d7f286c4a5ac3018b53d77"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/PlayerSurfaceMotion.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/PlayerSurfaceMotion.kt",
+      "sha256": {
+        "round20": "b357c34b095c79b92056ceb51b2f261ce6c639cd0d62aca5e78acbfab1ac29f3",
+        "original": "b357c34b095c79b92056ceb51b2f261ce6c639cd0d62aca5e78acbfab1ac29f3",
+        "current": "b357c34b095c79b92056ceb51b2f261ce6c639cd0d62aca5e78acbfab1ac29f3"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/ProgressivePagerMotion.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ProgressivePagerMotion.kt",
+      "sha256": {
+        "round20": "02fc843f7fb02a90e6aa486a9f80d9c45992d209e2ec6f1dce2abce4b6fa30f1",
+        "original": "02fc843f7fb02a90e6aa486a9f80d9c45992d209e2ec6f1dce2abce4b6fa30f1",
+        "current": "02fc843f7fb02a90e6aa486a9f80d9c45992d209e2ec6f1dce2abce4b6fa30f1"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/QueueReturnTransition.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/QueueReturnTransition.kt",
+      "sha256": {
+        "round20": "51df2571865edf611d2c51ef3ca2c165e8e0bcf08ce2057acac8cb7d652b3388",
+        "original": "51df2571865edf611d2c51ef3ca2c165e8e0bcf08ce2057acac8cb7d652b3388",
+        "current": "51df2571865edf611d2c51ef3ca2c165e8e0bcf08ce2057acac8cb7d652b3388"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/ReducedBackPreview.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ReducedBackPreview.kt",
+      "sha256": {
+        "round20": "b54f9a92419ee5e919bbed293b4c92448817fb7ee8cd8ac9ed9b780c975e182a",
+        "original": "b54f9a92419ee5e919bbed293b4c92448817fb7ee8cd8ac9ed9b780c975e182a",
+        "current": "b54f9a92419ee5e919bbed293b4c92448817fb7ee8cd8ac9ed9b780c975e182a"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/ReferenceCardMorph.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ReferenceCardMorph.kt",
+      "sha256": {
+        "round20": "8b0de871485027a0482582b52c3d6fa643819b48c73316505b08b0654a71a288",
+        "original": "8b0de871485027a0482582b52c3d6fa643819b48c73316505b08b0654a71a288",
+        "current": "8b0de871485027a0482582b52c3d6fa643819b48c73316505b08b0654a71a288"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/ReferenceCardSourceIdentity.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ReferenceCardSourceIdentity.kt",
+      "sha256": {
+        "round20": "cea111d43959f312313667c33286e99dfb097ebd93129866031426acb0358bd5",
+        "original": "cea111d43959f312313667c33286e99dfb097ebd93129866031426acb0358bd5",
+        "current": "cea111d43959f312313667c33286e99dfb097ebd93129866031426acb0358bd5"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/ResponseSpringSpec.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/ResponseSpringSpec.kt",
+      "sha256": {
+        "round20": "6501c8eb86227d90e798b80f864abd279d6c5478a4285dabe98baaca49bc5a26",
+        "original": "6501c8eb86227d90e798b80f864abd279d6c5478a4285dabe98baaca49bc5a26",
+        "current": "6501c8eb86227d90e798b80f864abd279d6c5478a4285dabe98baaca49bc5a26"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/RootArchiveRetention.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/RootArchiveRetention.kt",
+      "sha256": {
+        "round20": "efe92e1b522b64a8efbd6fa9b84d630b9966d74cb986502e225075a2c21cbf25",
+        "original": "efe92e1b522b64a8efbd6fa9b84d630b9966d74cb986502e225075a2c21cbf25",
+        "current": "efe92e1b522b64a8efbd6fa9b84d630b9966d74cb986502e225075a2c21cbf25"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/RootPagerTapAlignment.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/RootPagerTapAlignment.kt",
+      "sha256": {
+        "round20": "ddeebb058d091b0f9096219139596c01a7b6f60fa254cdcf2434f2a635bfd456",
+        "original": "ddeebb058d091b0f9096219139596c01a7b6f60fa254cdcf2434f2a635bfd456",
+        "current": "ddeebb058d091b0f9096219139596c01a7b6f60fa254cdcf2434f2a635bfd456"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/RoundedBackMotion.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/RoundedBackMotion.kt",
+      "sha256": {
+        "round20": "399e03f23597414e807fbdad23e1f225bfeaea4411e9ebb496c2d4c9ec581425",
+        "original": "399e03f23597414e807fbdad23e1f225bfeaea4411e9ebb496c2d4c9ec581425",
+        "current": "399e03f23597414e807fbdad23e1f225bfeaea4411e9ebb496c2d4c9ec581425"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SettingsLiquidLight.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SettingsLiquidLight.kt",
+      "sha256": {
+        "round20": "a3b27c82d04c316e95a1329fa66c41053d703bb8e9935937a2997d40e410b537",
+        "original": "a3b27c82d04c316e95a1329fa66c41053d703bb8e9935937a2997d40e410b537",
+        "current": "a3b27c82d04c316e95a1329fa66c41053d703bb8e9935937a2997d40e410b537"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SongMotion.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SongMotion.kt",
+      "sha256": {
+        "round20": "b95eaea1495f50127cbbc693d7c31777675aa6230cd12b3ac81e1ca6e3980978",
+        "original": "b95eaea1495f50127cbbc693d7c31777675aa6230cd12b3ac81e1ca6e3980978",
+        "current": "b95eaea1495f50127cbbc693d7c31777675aa6230cd12b3ac81e1ca6e3980978"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SongMotionTokens.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SongMotionTokens.kt",
+      "sha256": {
+        "round20": "f729f7f0a01259b6559b0fb8021455d0dc17c0756c97fa880045b9f21d355491",
+        "original": "f729f7f0a01259b6559b0fb8021455d0dc17c0756c97fa880045b9f21d355491",
+        "current": "f729f7f0a01259b6559b0fb8021455d0dc17c0756c97fa880045b9f21d355491"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SongPlayerOrigin.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SongPlayerOrigin.kt",
+      "sha256": {
+        "round20": "b7389c5d0dfcf55185f093b3251e92b20d5303f253e95adc7c5b07d3f5539b75",
+        "original": "b7389c5d0dfcf55185f093b3251e92b20d5303f253e95adc7c5b07d3f5539b75",
+        "current": "b7389c5d0dfcf55185f093b3251e92b20d5303f253e95adc7c5b07d3f5539b75"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SourceReturnHandoff.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SourceReturnHandoff.kt",
+      "sha256": {
+        "round20": "bc412ed8bd96e023f2e7bad2771e2cfde00484ae45daee2554631201850538ef",
+        "original": "bc412ed8bd96e023f2e7bad2771e2cfde00484ae45daee2554631201850538ef",
+        "current": "bc412ed8bd96e023f2e7bad2771e2cfde00484ae45daee2554631201850538ef"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SourceSurfaceMotion.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SourceSurfaceMotion.kt",
+      "sha256": {
+        "round20": "1d82b0d5081d5821ad5a97af814e3d70568dd1fe52b6c2425a2a974b5effff93",
+        "original": "1d82b0d5081d5821ad5a97af814e3d70568dd1fe52b6c2425a2a974b5effff93",
+        "current": "1d82b0d5081d5821ad5a97af814e3d70568dd1fe52b6c2425a2a974b5effff93"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SurfaceAndPageMotion.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SurfaceAndPageMotion.kt",
+      "sha256": {
+        "round20": "426eeb433da323f468cc39bd488bae24f53f280f7f4d8f57c8124c67fb4a381c",
+        "original": "b2a462c0f1f8017e4d72797338f3b0dd3b8df20faee41fc4fd01de561a651f2b",
+        "current": "426eeb433da323f468cc39bd488bae24f53f280f7f4d8f57c8124c67fb4a381c"
+      },
+      "round20VsOriginal": {
+        "status": "modified",
+        "addedLines": 1,
+        "removedLines": 1
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "modified",
+        "addedLines": 1,
+        "removedLines": 1
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SurfaceIdentity.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/motion/SurfaceIdentity.kt",
+      "sha256": {
+        "round20": "3b99b08646a9e3c0d79bc311e1879bab4d7a4280ff3fb3d789d015431cafd659",
+        "original": "3b99b08646a9e3c0d79bc311e1879bab4d7a4280ff3fb3d789d015431cafd659",
+        "current": "3b99b08646a9e3c0d79bc311e1879bab4d7a4280ff3fb3d789d015431cafd659"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/BoundedBackdropRasterLease.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/BoundedBackdropRasterLease.kt",
+      "sha256": {
+        "round20": "84911315e6a9a91c94eb2ffc9f0561773846572d90e14b59b7b187b7cc2f4cf9",
+        "original": "84911315e6a9a91c94eb2ffc9f0561773846572d90e14b59b7b187b7cc2f4cf9",
+        "current": "84911315e6a9a91c94eb2ffc9f0561773846572d90e14b59b7b187b7cc2f4cf9"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/ButtonGlassExpansion.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/ButtonGlassExpansion.kt",
+      "sha256": {
+        "round20": "70804f59c97bfea5e49e7871962cb24f7cb89768b968136be4b6f7f848700bc2",
+        "original": "70804f59c97bfea5e49e7871962cb24f7cb89768b968136be4b6f7f848700bc2",
+        "current": "70804f59c97bfea5e49e7871962cb24f7cb89768b968136be4b6f7f848700bc2"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/CardTransitionBackdrop.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/CardTransitionBackdrop.kt",
+      "sha256": {
+        "round20": "20749f74438c28fc5cc840674e5d2e5254136688c00c58bc48e6803a766b4ea0",
+        "original": "20749f74438c28fc5cc840674e5d2e5254136688c00c58bc48e6803a766b4ea0",
+        "current": "20749f74438c28fc5cc840674e5d2e5254136688c00c58bc48e6803a766b4ea0"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/CoverAmbientGlass.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/CoverAmbientGlass.kt",
+      "sha256": {
+        "round20": "6b9bee122036e19eea2080eb43053256dfae3438f5090ea4214abe7a41209888",
+        "original": "6b9bee122036e19eea2080eb43053256dfae3438f5090ea4214abe7a41209888",
+        "current": "6b9bee122036e19eea2080eb43053256dfae3438f5090ea4214abe7a41209888"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/DemoGlassOpticalProfile.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/DemoGlassOpticalProfile.kt",
+      "sha256": {
+        "round20": "49a9038dfc59fbc2f7ade61407adee659566fe48b2a03a4a6681abf32872f028",
+        "original": "49a9038dfc59fbc2f7ade61407adee659566fe48b2a03a4a6681abf32872f028",
+        "current": "49a9038dfc59fbc2f7ade61407adee659566fe48b2a03a4a6681abf32872f028"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/DemoGlassShader.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/DemoGlassShader.kt",
+      "sha256": {
+        "round20": "184b0dd1144bc5855289e2eec227bb583bc2629e36257f9a8bd70799630bb547",
+        "original": "184b0dd1144bc5855289e2eec227bb583bc2629e36257f9a8bd70799630bb547",
+        "current": "184b0dd1144bc5855289e2eec227bb583bc2629e36257f9a8bd70799630bb547"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/DemoLiquidGlass.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/DemoLiquidGlass.kt",
+      "sha256": {
+        "round20": "1e784b2bcce27880e4599bec9dcf4c5faf9dce1728926a7c06628a4b8562d8a9",
+        "original": "fe77de2a716ffa8eb40c3fcbdab8a7037f4bd42a2ec04d917ea15de71ed7705a",
+        "current": "1e784b2bcce27880e4599bec9dcf4c5faf9dce1728926a7c06628a4b8562d8a9"
+      },
+      "round20VsOriginal": {
+        "status": "whitespace_only",
+        "addedLines": 0,
+        "removedLines": 1
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "whitespace_only",
+        "addedLines": 0,
+        "removedLines": 1
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/DemoProgressiveGlass.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/DemoProgressiveGlass.kt",
+      "sha256": {
+        "round20": "fa15b611dc1a1500777f3ae3b90e1fd115c9a9125e108cd5ef18f18d3b9ff053",
+        "original": "fa15b611dc1a1500777f3ae3b90e1fd115c9a9125e108cd5ef18f18d3b9ff053",
+        "current": "fa15b611dc1a1500777f3ae3b90e1fd115c9a9125e108cd5ef18f18d3b9ff053"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogAndSceneHelpers.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogAndSceneHelpers.kt",
+      "sha256": {
+        "round20": "d07d9e1e97bb50b0449c3b1e848e43a3e0d9d79c9dbfabf41b4906a0cf64a764",
+        "original": "c1d3da8784d19db26a2b14132e19eeb75861c7b41b42769167c32546bd3c017d",
+        "current": "d07d9e1e97bb50b0449c3b1e848e43a3e0d9d79c9dbfabf41b4906a0cf64a764"
+      },
+      "round20VsOriginal": {
+        "status": "modified",
+        "addedLines": 1,
+        "removedLines": 2
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "modified",
+        "addedLines": 1,
+        "removedLines": 2
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogPageHandoff.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogPageHandoff.kt",
+      "sha256": {
+        "round20": "3687e608ee509df9745565bf862c8f67844c42f04823313c9b6d881138f6143e",
+        "original": "3687e608ee509df9745565bf862c8f67844c42f04823313c9b6d881138f6143e",
+        "current": "3687e608ee509df9745565bf862c8f67844c42f04823313c9b6d881138f6143e"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogSiblingOverlay.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogSiblingOverlay.kt",
+      "sha256": {
+        "round20": "6638bacb6f96984261f51cccca5f27e633f0ada4c7ed57f0d3c9767b3fb7c589",
+        "original": "6638bacb6f96984261f51cccca5f27e633f0ada4c7ed57f0d3c9767b3fb7c589",
+        "current": "6638bacb6f96984261f51cccca5f27e633f0ada4c7ed57f0d3c9767b3fb7c589"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogWindow.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassDialogWindow.kt",
+      "sha256": {
+        "round20": "6c8e0d8fb384a10e2223b19dbea181300f58024e6e93b2102d477ace425a3f83",
+        "original": "6c8e0d8fb384a10e2223b19dbea181300f58024e6e93b2102d477ace425a3f83",
+        "current": "6c8e0d8fb384a10e2223b19dbea181300f58024e6e93b2102d477ace425a3f83"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/GlassOpticsAndBackdrop.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassOpticsAndBackdrop.kt",
+      "sha256": {
+        "round20": "1f8f63d3c2fd39f0f9170565bf337cc38b6e5f5d3b4403c9e627c9eaf1902d9c",
+        "original": "1f8f63d3c2fd39f0f9170565bf337cc38b6e5f5d3b4403c9e627c9eaf1902d9c",
+        "current": "1f8f63d3c2fd39f0f9170565bf337cc38b6e5f5d3b4403c9e627c9eaf1902d9c"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/GlassPanelMotion.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassPanelMotion.kt",
+      "sha256": {
+        "round20": "3f00b573c52e8d1ecc33be567eecd243b0bbb781b1b23964d03dac7fd5af87ad",
+        "original": "3f00b573c52e8d1ecc33be567eecd243b0bbb781b1b23964d03dac7fd5af87ad",
+        "current": "3f00b573c52e8d1ecc33be567eecd243b0bbb781b1b23964d03dac7fd5af87ad"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/GlassPressContactTracker.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassPressContactTracker.kt",
+      "sha256": {
+        "round20": "87bd8f552bef7c4cda07a57f63c0b5887e07f73a6161af4f404bd74064d68175",
+        "original": "87bd8f552bef7c4cda07a57f63c0b5887e07f73a6161af4f404bd74064d68175",
+        "current": "87bd8f552bef7c4cda07a57f63c0b5887e07f73a6161af4f404bd74064d68175"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/GlassPressFeedback.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassPressFeedback.kt",
+      "sha256": {
+        "round20": "dd01e56af4f93c02493fcd72c8a3707f5470d5920739a6c446dc5022da447046",
+        "original": "dd01e56af4f93c02493fcd72c8a3707f5470d5920739a6c446dc5022da447046",
+        "current": "dd01e56af4f93c02493fcd72c8a3707f5470d5920739a6c446dc5022da447046"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/GlassSwitch.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/GlassSwitch.kt",
+      "sha256": {
+        "round20": "a62f015bc5348e1d5af22af4157264e2810c1bc215e4c67ea1fa505c49de5c6b",
+        "original": "a62f015bc5348e1d5af22af4157264e2810c1bc215e4c67ea1fa505c49de5c6b",
+        "current": "a62f015bc5348e1d5af22af4157264e2810c1bc215e4c67ea1fa505c49de5c6b"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassDropdownMenu.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassDropdownMenu.kt",
+      "sha256": {
+        "round20": "6f25cf44f02a7b148f40853cdf8ded58ea6ca458e8599c84f245049b36ba0ad8",
+        "original": "6f25cf44f02a7b148f40853cdf8ded58ea6ca458e8599c84f245049b36ba0ad8",
+        "current": "6f25cf44f02a7b148f40853cdf8ded58ea6ca458e8599c84f245049b36ba0ad8"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassMaterial.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassMaterial.kt",
+      "sha256": {
+        "round20": "4af138f3005a1b5f2e2c031bc17019552f714a5eafe5c23fbe36b91ce3a111fd",
+        "original": "4af138f3005a1b5f2e2c031bc17019552f714a5eafe5c23fbe36b91ce3a111fd",
+        "current": "4af138f3005a1b5f2e2c031bc17019552f714a5eafe5c23fbe36b91ce3a111fd"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassPlaylistPicker.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassPlaylistPicker.kt",
+      "sha256": {
+        "round20": "50399498e2a82aaa3a3605632fba4102ee2fca2173bbcc720b9dc8cea8d95c93",
+        "original": "50399498e2a82aaa3a3605632fba4102ee2fca2173bbcc720b9dc8cea8d95c93",
+        "current": "50399498e2a82aaa3a3605632fba4102ee2fca2173bbcc720b9dc8cea8d95c93"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/PlayerMenuGlassCarrier.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/PlayerMenuGlassCarrier.kt",
+      "sha256": {
+        "round20": "3ed7b173decf9d8637bb3c60f605066e002b1c456d23d6f9a3ece2487ebcab97",
+        "original": "3ed7b173decf9d8637bb3c60f605066e002b1c456d23d6f9a3ece2487ebcab97",
+        "current": "3ed7b173decf9d8637bb3c60f605066e002b1c456d23d6f9a3ece2487ebcab97"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/SettingsReferenceGlass.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/SettingsReferenceGlass.kt",
+      "sha256": {
+        "round20": "525f9c74c7ab80169761a2ad4cf8ac03df9bf419ea589dbcd5d75a46e24f7999",
+        "original": "525f9c74c7ab80169761a2ad4cf8ac03df9bf419ea589dbcd5d75a46e24f7999",
+        "current": "525f9c74c7ab80169761a2ad4cf8ac03df9bf419ea589dbcd5d75a46e24f7999"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/TintedGlassCard.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/TintedGlassCard.kt",
+      "sha256": {
+        "round20": "8ed44a0e48385b98aab4749ee9336cf36fd33ed252df03a6dee884b1f3fa8635",
+        "original": "8ed44a0e48385b98aab4749ee9336cf36fd33ed252df03a6dee884b1f3fa8635",
+        "current": "8ed44a0e48385b98aab4749ee9336cf36fd33ed252df03a6dee884b1f3fa8635"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/glass/DemoGlassSegmentBounds.java": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/DemoGlassSegmentBounds.java",
+      "sha256": {
+        "round20": "1f553604167c2cb8fe6f9173a1b28a95038cc4dda7ad280c4a48f718c126f1cd",
+        "original": "1f553604167c2cb8fe6f9173a1b28a95038cc4dda7ad280c4a48f718c126f1cd",
+        "current": "1f553604167c2cb8fe6f9173a1b28a95038cc4dda7ad280c4a48f718c126f1cd"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/glass/DemoGlassStraightEdgeProof.java": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/DemoGlassStraightEdgeProof.java",
+      "sha256": {
+        "round20": "72a464144e969ef9bbe3d1b552b3617665b5457def162c063f5272b06e9c218c",
+        "original": "72a464144e969ef9bbe3d1b552b3617665b5457def162c063f5272b06e9c218c",
+        "current": "72a464144e969ef9bbe3d1b552b3617665b5457def162c063f5272b06e9c218c"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/glass/GlassConfig.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/GlassConfig.kt",
+      "sha256": {
+        "round20": "6e1537153510de38fd8ceb24e0f2a318c4f15bf50b32c215b2bdd8457455f561",
+        "original": "6e1537153510de38fd8ceb24e0f2a318c4f15bf50b32c215b2bdd8457455f561",
+        "current": "6e1537153510de38fd8ceb24e0f2a318c4f15bf50b32c215b2bdd8457455f561"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/glass/GlassMotionAndShapes.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/GlassMotionAndShapes.kt",
+      "sha256": {
+        "round20": "3d2a78dae1e7daca15d1d0d46116d384de68fb6d0f82627779e386dab419dd4b",
+        "original": "3d2a78dae1e7daca15d1d0d46116d384de68fb6d0f82627779e386dab419dd4b",
+        "current": "3d2a78dae1e7daca15d1d0d46116d384de68fb6d0f82627779e386dab419dd4b"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/glass/GlassTuningViewModel.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/GlassTuningViewModel.kt",
+      "sha256": {
+        "round20": "5a93152feb7d57e6702c7b888ba4d2024db5e9508be27e40fd658bf9e8882bed",
+        "original": "5a93152feb7d57e6702c7b888ba4d2024db5e9508be27e40fd658bf9e8882bed",
+        "current": "5a93152feb7d57e6702c7b888ba4d2024db5e9508be27e40fd658bf9e8882bed"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/glass/SmoothShape.java": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/SmoothShape.java",
+      "sha256": {
+        "round20": "0150040e4950e6190be64908090650d0eb76e4e23457b36801615c30b9961e2d",
+        "original": "0150040e4950e6190be64908090650d0eb76e4e23457b36801615c30b9961e2d",
+        "current": "0150040e4950e6190be64908090650d0eb76e4e23457b36801615c30b9961e2d"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/glass/UiLayerSpec.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/glass/UiLayerSpec.kt",
+      "sha256": {
+        "round20": "2f0fe6a32aff49a3c168b026fc2993fd4e6c3f0b52a811cb2f1d9141f822afca",
+        "original": "2f0fe6a32aff49a3c168b026fc2993fd4e6c3f0b52a811cb2f1d9141f822afca",
+        "current": "2f0fe6a32aff49a3c168b026fc2993fd4e6c3f0b52a811cb2f1d9141f822afca"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/HomeFlowBackground.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/HomeFlowBackground.kt",
+      "sha256": {
+        "round20": "3e258890c3fafb0ee947b1bb5b6d721053eb545944e81f390124056e6dcbc6d3",
+        "original": "44506abb1e03fcc7e923463af6e4ae8b388a71a0c9b5266c2c3ae7b134f53ffd",
+        "current": "3e258890c3fafb0ee947b1bb5b6d721053eb545944e81f390124056e6dcbc6d3"
+      },
+      "round20VsOriginal": {
+        "status": "modified",
+        "addedLines": 5,
+        "removedLines": 1
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "modified",
+        "addedLines": 5,
+        "removedLines": 1
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistWallArtwork.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistWallArtwork.kt",
+      "sha256": {
+        "round20": "61ab7195098c5210270711af6e45679fafd7defd8eca215b2c15efd414cf2538",
+        "original": "61ab7195098c5210270711af6e45679fafd7defd8eca215b2c15efd414cf2538",
+        "current": "61ab7195098c5210270711af6e45679fafd7defd8eca215b2c15efd414cf2538"
+      },
+      "round20VsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistWallPreparation.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistWallPreparation.kt",
+      "sha256": {
+        "round20": "8071e72aaaae820346090268d9a133ec43b146d3f997fc5412dee75d52bcc528",
+        "original": "63a7b72b7722869c3e0193c20427711b7069fad22b617bbd03a743621e8808f7",
+        "current": "8071e72aaaae820346090268d9a133ec43b146d3f997fc5412dee75d52bcc528"
+      },
+      "round20VsOriginal": {
+        "status": "modified",
+        "addedLines": 1,
+        "removedLines": 1
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "modified",
+        "addedLines": 1,
+        "removedLines": 1
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/data/sources/NavidromeRepository.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/data/sources/NavidromeRepository.kt",
+      "sha256": {
+        "round20": "95faf07fe567e3190ff2e4cba14777b5db66a4013b17ecfbd76dc060623debc7",
+        "original": null,
+        "current": "95faf07fe567e3190ff2e4cba14777b5db66a4013b17ecfbd76dc060623debc7"
+      },
+      "round20VsOriginal": {
+        "status": "added"
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "added"
+      }
+    },
+    "app/src/main/java/com/songguomusic/app/data/sources/NavidromeRecommendations.kt": {
+      "file": "app/src/main/java/com/songguomusic/app/data/sources/NavidromeRecommendations.kt",
+      "sha256": {
+        "round20": "085e05880593f3710cefcd9bb8af3d09b2e65bca7d2b6701a944621b403cb331",
+        "original": null,
+        "current": "085e05880593f3710cefcd9bb8af3d09b2e65bca7d2b6701a944621b403cb331"
+      },
+      "round20VsOriginal": {
+        "status": "added"
+      },
+      "currentVsRound20": {
+        "status": "identical",
+        "addedLines": 0,
+        "removedLines": 0
+      },
+      "currentVsOriginal": {
+        "status": "added"
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "Navidrome receives the original mosaic identity",
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt",
+      "pattern": "mosaicIdentity = mosaic\\?\\.identity",
+      "matches": [
+        {
+          "line": 258,
+          "text": "mosaicIdentity = mosaic?.identity"
+        }
+      ],
+      "expectedCurrentMatch": true,
+      "passed": true
+    },
+    {
+      "name": "Navidrome does not force a null mosaic identity",
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt",
+      "pattern": "mosaicIdentity = null",
+      "matches": [],
+      "expectedCurrentMatch": false,
+      "passed": true
+    },
+    {
+      "name": "Navidrome stays out of the initial artwork gate",
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt",
+      "pattern": "val initialArtwork = remember\\([^)]*navidromeRecommendations",
+      "matches": [],
+      "expectedCurrentMatch": false,
+      "passed": true
+    },
+    {
+      "name": "Original per-card raster cache remains",
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt",
+      "pattern": "\\.cacheHomeCardRaster\\(\\)",
+      "matches": [
+        {
+          "line": 588,
+          "text": ".cacheHomeCardRaster()"
+        },
+        {
+          "line": 1092,
+          "text": ".cacheHomeCardRaster()"
+        },
+        {
+          "line": 1376,
+          "text": ".cacheHomeCardRaster()"
+        }
+      ],
+      "expectedCurrentMatch": true,
+      "passed": true
+    },
+    {
+      "name": "Subsonic auth is excluded from the durable mosaic key",
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/home/RecommendationMosaicCache.kt",
+      "pattern": "subsonicArtworkIdentity\\(uri\\) \\?: uri",
+      "matches": [
+        {
+          "line": 67,
+          "text": "subsonicArtworkIdentity(uri) ?: uri"
+        }
+      ],
+      "expectedCurrentMatch": true,
+      "passed": true
+    },
+    {
+      "name": "Cache size polling is removed",
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsCacheSection.kt",
+      "pattern": "while \\(true\\)|delay\\(2_000L\\)",
+      "matches": [],
+      "expectedCurrentMatch": false,
+      "passed": true
+    },
+    {
+      "name": "Cache size refresh is lifecycle bounded",
+      "file": "app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsCacheSection.kt",
+      "pattern": "repeatOnLifecycle\\(Lifecycle.State.RESUMED\\)",
+      "matches": [
+        {
+          "line": 94,
+          "text": "repeatOnLifecycle(Lifecycle.State.RESUMED)"
+        }
+      ],
+      "expectedCurrentMatch": true,
+      "passed": true
+    },
+    {
+      "name": "Subsonic cover buckets are present",
+      "file": "app/src/main/java/com/songguomusic/app/util/ArtworkAndCacheUtils.kt",
+      "pattern": "url\\.queryParameter\\(\"size\"\\) != \"300\"|pixels <= 160 -> 160|pixels <= 300 -> 300|pixels <= 600 -> 600",
+      "matches": [
+        {
+          "line": 145,
+          "text": "url.queryParameter(\"size\") != \"300\""
+        },
+        {
+          "line": 149,
+          "text": "pixels <= 160 -> 160"
+        },
+        {
+          "line": 150,
+          "text": "pixels <= 300 -> 300"
+        },
+        {
+          "line": 151,
+          "text": "pixels <= 600 -> 600"
+        },
+        {
+          "line": 173,
+          "text": "pixels <= 160 -> 160"
+        },
+        {
+          "line": 174,
+          "text": "pixels <= 300 -> 300"
+        },
+        {
+          "line": 175,
+          "text": "pixels <= 600 -> 600"
+        }
+      ],
+      "expectedCurrentMatch": true,
+      "passed": true
+    },
+    {
+      "name": "Subsonic original disk cache lookup uses its stable key",
+      "file": "app/src/main/java/com/songguomusic/app/util/ArtworkImageLoader.kt",
+      "pattern": "val resourceKey = subsonicResourceCacheKey\\(url\\)\\s+val cacheIdentity = resourceKey \\?: url",
+      "matches": [
+        {
+          "line": 279,
+          "text": "val resourceKey = subsonicResourceCacheKey(url)\n        val cacheIdentity = resourceKey ?: url"
+        }
+      ],
+      "expectedCurrentMatch": true,
+      "passed": true
+    }
+  ],
+  "requiredChecksPassed": true,
+  "package": {
+    "identity": {
+      "applicationId": "com.songguomusic.app",
+      "namespace": "com.songguomusic.app",
+      "versionName": "1.2.0",
+      "versionCode": "29"
+    },
+    "expectedIdentity": {
+      "applicationId": "com.songguomusic.app",
+      "namespace": "com.songguomusic.app",
+      "versionName": "1.2.0",
+      "versionCode": "29"
+    },
+    "identityMatches": true,
+    "debugR8ResourceShrink": true,
+    "buildCatalogAndRulesMatchRound20": true,
+    "apkSizeBytes": null,
+    "apkSha256": null,
+    "status": "待外层 mlh 终端编后核对"
+  },
+  "retiredFeatureReferences": [
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/OnboardingGuide.kt",
+      "line": 534,
+      "text": "* and a directional frosted-glass pointer bubble that morphs smoothly between steps."
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/OnboardingGuide.kt",
+      "line": 866,
+      "text": "// Light translucent warm-pearl glaze + specular top sheen + frosted rim"
+    },
+    {
+      "file": "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeReferenceMaterial.kt",
+      "line": 252,
+      "text": "// frosted sample in place as the recorded button changes shape."
+    }
+  ],
+  "limits": [
+    "Source identity does not prove 11.1ms or no >50ms transitions.",
+    "First Navidrome entry still follows original tile-then-cache behavior.",
+    "HTTP bind tests may be blocked by the sandbox; results are recorded separately."
+  ]
+}

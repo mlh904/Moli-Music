@@ -252,14 +252,15 @@ fun HomeScreen(
             listOf(RecommendationProvider.NETEASE to com.songguomusic.app.data.sources.NavidromeRecommendation.DAILY,
                 RecommendationProvider.NETEASE_RADAR to com.songguomusic.app.data.sources.NavidromeRecommendation.RADAR).associate { (slot, kind) ->
                 val failure = navidromeErrors[kind]
-                val loaded = navidromeRecommendations[kind]
+                val loaded = navidromeRecommendations[kind]?.takeIf { it.serverId == navidromeSource?.id }
+                val mosaic = loaded?.mosaic
                 slot to allRecommendationCards.getValue(slot).copy(name = "Navidrome", source = MusicSource.NAVIDROME,
-                    songs = loaded.orEmpty(), mosaicIdentity = null,
+                    songs = loaded?.songs.orEmpty(), mosaicIdentity = mosaic?.identity,
                     // A failure names its reason and offers a tap to load again; it never sticks
                     // once the collection has loaded.
                     status = when {
                         failure != null -> "$failure · 点击重试"
-                        loaded != null -> "${loaded.size} 首"
+                        loaded != null -> "${loaded.songs.size} 首"
                         navidromeSource == null -> "正在连接音源…"
                         else -> "正在加载…"
                     },
