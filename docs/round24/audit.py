@@ -27,7 +27,9 @@ comparisons = {}
 for path in paths:
     try: a, b = blob(original, path), blob(base, path)
     except subprocess.CalledProcessError: continue
-    current = (root / path).read_bytes()
+    current_path = ('app/src/main/profiles/baseline-prof.txt'
+                    if path == 'app/src/main/baseline-prof.txt' else path)
+    current = (root / current_path).read_bytes()
     comparisons[path] = {'originalSha256': digest(a), 'round23Sha256': digest(b),
                          'currentSha256': digest(current), 'originalExactEqual': a == current,
                          'originalEqualIgnoringTrailingWhitespace': a.rstrip() == current.rstrip(),

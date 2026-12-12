@@ -1,5 +1,7 @@
 # 第二十四轮：构建形态与卡顿核对
 
+**Profile 合并构建失败已追加修复，当前交接和重跑命令见 [fix/README.md](fix/README.md)。以下原轮次记录中的 `round24.bundle` 仅用于导入原始提交。**
+
 本轮从第二十三轮提交 `57f7a3f` 继续。未改模型或提供方配置，未读取或输出密钥；未 reset、push、tag 或建 Release。真机细日志仍待茉莉复测，本轮不宣称已经修复卡顿。
 
 ## 构建形态结论
@@ -8,7 +10,7 @@
 
 原版 `ac051fc` 源码的 release 是 non-debuggable + R8/shrink，debug 默认未 minify；原版也已有相同 67 行 Baseline Profile 与 profileinstaller。没有茉莉安装的原版 APK，不能从源码断言其实际 build type、签名、包大小或设备 dexopt 状态。
 
-新增 `optimized` build type：继承 release 的 R8/resource shrinking 和 release 编译行为，`isDebuggable=false`，强制使用同一个 Debug certificate，因此包名、版本和覆盖安装身份保持不变。按本地 AGP 9.3.2 字节码任务接线，non-debuggable、minified 变体应生成并打包 Binary ART Profile（最终仍由外层核验）；`profileinstaller` 的 manifest initializer/receiver 仍由依赖提供。`app/src/main/baseline-prof.txt` 保留原来的运行时路径，新增 `app/src/main/startup-prof.txt` 仅给 Application/MainActivity 启动入口（源码推导 hints，未经设备录制）；两个文本均用 AGP profgen 实际解析通过。没有开启未知的 R8 规则，现有规则继续保留 kotlinx.serialization、Retrofit、Room、OpenCC、Backdrop 和 WebView bridge 的反射面。
+新增 `optimized` build type：继承 release 的 R8/resource shrinking 和 release 编译行为，`isDebuggable=false`，强制使用同一个 Debug certificate，因此包名、版本和覆盖安装身份保持不变。按本地 AGP 9.3.2 字节码任务接线，non-debuggable、minified 变体应生成并打包 Binary ART Profile（最终仍由外层核验）；`profileinstaller` 的 manifest initializer/receiver 仍由依赖提供。Baseline Profile 与新增 startup hints 现位于专用目录 `app/src/main/profiles/`（修复前分别为 `app/src/main/baseline-prof.txt`、`app/src/main/startup-prof.txt`），后者仅给 Application/MainActivity 启动入口（源码推导 hints，未经设备录制）；两个文本均用 AGP profgen 实际解析通过。没有开启未知的 R8 规则，现有规则继续保留 kotlinx.serialization、Retrofit、Room、OpenCC、Backdrop 和 WebView bridge 的反射面。
 
 `optimized` 仍有 R8 反射/序列化风险；沿用规则不等于运行时验证通过。外层需验证 Navidrome 连接/推荐/歌单/播放/缓存恢复、Room 数据、插件 WebView 与恢复安装数据。原 Debug 也已有 R8，但 non-debuggable R8 会采用不同优化行为；未因体积继续扩大混淆。
 

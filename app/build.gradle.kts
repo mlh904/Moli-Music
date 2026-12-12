@@ -247,9 +247,9 @@ android {
     sourceSets.getByName("main").assets.directories +=
         layout.buildDirectory.dir("generated/privatePlaybackAssets").get().asFile.absolutePath
 
-    // Explicit HRF inputs: AGP expands wildcards and R8 rewrites method IDs.
+    // Keep HRF inputs separate: AGP recursively merges this directory's files.
     // Startup hints are consumed by release-style R8 builds, including optimized.
-    sourceSets.getByName("main").baselineProfiles.srcDir("src/main")
+    sourceSets.getByName("main").baselineProfiles.setSrcDirs(listOf("src/main/profiles"))
 
 
 
