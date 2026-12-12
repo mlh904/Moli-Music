@@ -64,7 +64,8 @@ val spotifyClientId = localProperties.getProperty("spotify.clientId", "")
 val embedPlaybackAccounts = providers.gradleProperty("song.embedPlaybackAccounts").map(String::toBoolean).getOrElse(false)
 
 // Round 19 Debug already uses R8/resource shrinking. Round 24 optimized keeps
-// that Debug configuration and certificate, changing only debuggability.
+// that Debug configuration and certificate, with non-debuggable ART profiles
+// and an explicit variant-scoped stored-DEX packaging policy.
 
 // Lossless ZIP compaction is independent of shrinking and retains every decoded entry.
 val compactDebugApk = providers.gradleProperty("song.compactDebugApk")
@@ -300,6 +301,16 @@ android {
 
 }
 
+
+
+androidComponents {
+    onVariants(selector().withBuildType("optimized")) { variant ->
+        // AGP 9.3.2: false stores DEX uncompressed; true uses DEFLATE.
+        // Match Debug's stored DEX without changing debuggability.
+        // Keep release/benchmark defaults and binary ART profile inputs intact.
+        variant.packaging.dex.useLegacyPackaging.set(false)
+    }
+}
 
 
 // Fast DEFLATE and incremental Zipflinger free records otherwise

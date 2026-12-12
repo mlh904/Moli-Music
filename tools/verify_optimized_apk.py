@@ -40,7 +40,7 @@ def verify(apk, sdk, mapping_dir, reference):
         raise RuntimeError('ProfileInstaller initializer missing from final manifest')
     if 'androidx.profileinstaller.ProfileInstallReceiver' not in manifest:
         raise RuntimeError('ProfileInstaller receiver missing from final manifest')
-    profiles, composition = {}, {}
+    profiles, composition, dex_entries = {}, {}, {}
     with zipfile.ZipFile(apk) as archive:
         for name, magic in [('assets/dexopt/baseline.prof', b'pro\x00'),
                             ('assets/dexopt/baseline.profm', b'prm\x00')]:
@@ -51,6 +51,10 @@ def verify(apk, sdk, mapping_dir, reference):
                               'sha256': hashlib.sha256(data).hexdigest()}
         for entry in archive.infolist():
             name = entry.filename
+            if re.fullmatch(r'classes\d*\.dex', name):
+                if entry.compress_type != zipfile.ZIP_STORED:
+                    raise RuntimeError('Optimized DEX must be ZIP_STORED: ' + name)
+                dex_entries[name] = {'method': 'stored', 'bytes': entry.file_size}
             group = ('dex' if re.fullmatch(r'classes\d*\.dex', name) else
                      'baselineProfile' if name.startswith('assets/dexopt/') else
                      'native' if name.startswith('lib/') else
@@ -62,6 +66,8 @@ def verify(apk, sdk, mapping_dir, reference):
             row['decodedBytes'] += entry.file_size
         if 'assets/private-playback-accounts.json' in archive.namelist():
             raise RuntimeError('Unexpected embedded private playback accounts')
+    if not dex_entries:
+        raise RuntimeError('Optimized APK has no classes DEX entries')
     mappings = {p.name: sha256(p) for name in ('mapping.txt', 'mapping.prt')
                 if (p := mapping_dir / name).is_file()}
     if not mappings:
@@ -71,7 +77,8 @@ def verify(apk, sdk, mapping_dir, reference):
                    'decimalMB': round(size / 1_000_000, 3),
                    'MiB': round(size / 1024**2, 3), 'sha256': sha256(apk),
                    'baselineProfiles': profiles, 'profileInstallerInManifest': True,
-                   'composition': composition, 'r8MappingSha256': mappings,
+                   'composition': composition, 'dexEntries': dex_entries,
+                   'r8MappingSha256': mappings,
                    'zipOverheadBytes': size - sum(v['zipPayloadBytes'] for v in composition.values()),
                    'deviceDexopt': 'Not measured; APK profile presence does not prove device AOT compilation',
                    'deviceValidation': '待真机细日志验证'})

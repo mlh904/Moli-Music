@@ -1,0 +1,10 @@
+PASS: inclusive 16–18 MB limits; 8,681,466-byte regression rejected; reference debuggability/package/version/signer, profiles, manifest and mapping checks.
+PASS: Debug block and both profile inputs unchanged; optimized overrides only debuggability and dependency fallback after initWith(debug).
+AGP API SHA256: 0906266b237039241e905c96880febb5784bb91e57ef0ef91de08eab8a329b21
+AGP builder SHA256: 20dd166889b8108243b019779bdfecf7a08208ae4165f88a2a3422f34ae9e282
+PASS: actual AGP 9.3.2: legacy=true -> COMPRESSED; false -> UNCOMPRESSED
+PASS: exact optimized variant callback compiles against cached AGP 9.3.2 APIs
+PASS: verifier accepts stored multi-DEX, rejects compressed secondary/missing DEX; compaction preserves entry bytes and methods
+Historical debug: 17358959 bytes; SHA256 0c953e85bec1038fe2e16f628d29b42f276371bfd16d2e13ea0251fafca6d8e9; DEX methods [8]; DEX compressed/decoded bytes 14053770/35273408
+Historical optimized: 8882170 bytes; SHA256 789996e78e83605615fc213acbb77c471d25837545c91a9c644db12c36b89609; DEX methods [8]; DEX compressed/decoded bytes 5675742/10973584
+PASS: actual 8,882,170-byte fix2 artifact rejected by retained size gate

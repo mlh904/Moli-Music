@@ -1,0 +1,46 @@
+AGP 9.3.2 PackageAndroidArtifact.CreationAction: variant property -> task property
+     274: aload_1
+     275: invokevirtual #190                // Method com/android/build/gradle/tasks/PackageAndroidArtifact.getDexUseLegacyPackaging:()Lorg/gradle/api/provider/Property;
+     278: aload_0
+     279: getfield      #75                 // Field creationConfig:Lcom/android/build/gradle/internal/component/TaskCreationConfig;
+     282: checkcast     #77                 // class com/android/build/gradle/internal/component/ApkCreationConfig
+     285: invokeinterface #176,  1          // InterfaceMethod com/android/build/gradle/internal/component/ApkCreationConfig.getPackaging:()Lcom/android/build/api/variant/ApkPackaging;
+     290: invokeinterface #194,  1          // InterfaceMethod com/android/build/api/variant/ApkPackaging.getDex:()Lcom/android/build/api/variant/DexPackagingOptions;
+     295: invokeinterface #197,  1          // InterfaceMethod com/android/build/api/variant/DexPackagingOptions.getUseLegacyPackaging:()Lorg/gradle/api/provider/Property;
+     300: checkcast     #154                // class org/gradle/api/provider/Provider
+     303: invokeinterface #65,  2           // InterfaceMethod org/gradle/api/provider/Property.set:(Lorg/gradle/api/provider/Provider;)V
+     308: aload_1
+     309: invokevirtual #190                // Method com/android/build/gradle/tasks/PackageAndroidArtifact.getDexUseLegacyPackaging:()Lorg/gradle/api/provider/Property;
+     312: invokeinterface #69,  1           // InterfaceMethod org/gradle/api/provider/Property.disallowChanges:()V
+
+AGP 9.3.2 PackageAndroidArtifact.Companion: arguments are useEmbeddedDex then useLegacyPackaging
+     221: aload         17
+     223: invokevirtual #422                // Method com/android/build/gradle/internal/manifest/ManifestData.getUseEmbeddedDex:()Ljava/lang/Boolean;
+     226: astore        20
+     228: aload         20
+     230: aload         14
+     232: invokevirtual #425                // Method com/android/build/gradle/tasks/PackageAndroidArtifact$SplitterParams.getDexUseLegacyPackaging:()Lorg/gradle/api/provider/Property;
+     235: invokeinterface #310,  1          // InterfaceMethod org/gradle/api/provider/Property.get:()Ljava/lang/Object;
+     240: dup
+     241: ldc           #91                 // String get(...)
+     243: invokestatic  #59                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+     246: checkcast     #400                // class java/lang/Boolean
+     249: invokevirtual #403                // Method java/lang/Boolean.booleanValue:()Z
+     252: invokestatic  #429                // Method com/android/builder/packaging/PackagingUtils.getDexPackagingMode:(Ljava/lang/Boolean;Z)Lcom/android/builder/packaging/DexPackagingMode;
+     255: astore        21
+
+AGP 9.3.2 PackagingUtils: true -> COMPRESSED, false -> UNCOMPRESSED (unless manifest useEmbeddedDex=true)
+  public static com.android.builder.packaging.DexPackagingMode getDexPackagingMode(java.lang.Boolean, boolean);
+    Code:
+       0: getstatic     #235                // Field java/lang/Boolean.TRUE:Ljava/lang/Boolean;
+       3: aload_0
+       4: invokevirtual #231                // Method java/lang/Boolean.equals:(Ljava/lang/Object;)Z
+       7: ifeq          14
+      10: getstatic     #238                // Field com/android/builder/packaging/DexPackagingMode.UNCOMPRESSED:Lcom/android/builder/packaging/DexPackagingMode;
+      13: areturn
+      14: iload_1
+      15: ifeq          22
+      18: getstatic     #115                // Field com/android/builder/packaging/DexPackagingMode.COMPRESSED:Lcom/android/builder/packaging/DexPackagingMode;
+      21: areturn
+      22: getstatic     #238                // Field com/android/builder/packaging/DexPackagingMode.UNCOMPRESSED:Lcom/android/builder/packaging/DexPackagingMode;
+      25: areturn

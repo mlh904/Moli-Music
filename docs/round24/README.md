@@ -1,8 +1,33 @@
 # 第二十四轮：构建形态与卡顿核对
 
-**当前交接以 fix2 为准：optimized 已改为继承 Debug，硬性核验最终 APK 为 16–18 MB。Profile 目录隔离的前次修复见 [fix/README.md](fix/README.md)，以下历史验证不代表 fix2 已构建。**
+**当前交接以 fix3 为准：仅 optimized 使用 variant API 显式 stored DEX，16–18 MB 门槛保留。沙箱未能构建新 APK，现有证据表明单改 DEX 压缩仍可能不达标。Profile 目录隔离见 [fix/README.md](fix/README.md)，下文 fix2/原始轮次均为历史记录。**
 
-## fix2：隔离构建变量与体积门槛
+## fix3：optimized 专用 DEX packaging 与实际证据
+
+外层 fix2 `BUILD SUCCESSFUL`，但 APK 为 **8,882,170 bytes**，SHA-256 `789996e78e83605615fc213acbb77c471d25837545c91a9c644db12c36b89609`，verify 大小门槛失败。仅 `initWith(debug)` 与 `isDebuggable=false` 没有恢复大小。
+
+任务文件将 `useLegacyPackaging=true` 等同于 stored DEX；本地 **AGP 9.3.2 实现恰好相反**。`PackagingUtils.getDexPackagingMode(useEmbeddedDex, useLegacyPackaging)` 在没有 manifest `useEmbeddedDex=true` 时，第二参数 `true` 返回 `COMPRESSED`，`false` 返回 `UNCOMPRESSED`。已直接运行缓存 builder JAR 验证两种返回值，且以真实 AGP/Gradle API 编译实际 variant 回调通过；字节码接线见 [fix3/agp-evidence.txt](fix3/agp-evidence.txt)，可复验脚本和结果见 [fix3/check-packaging.py](fix3/check-packaging.py) / [fix3/checks.log](fix3/checks.log)。因此为实现任务的“不压缩 DEX”目的，采用 `androidComponents.onVariants(selector().withBuildType("optimized"))` 中的 `variant.packaging.dex.useLegacyPackaging.set(false)`。没有使用全局 DSL 或 manifest 替代方案；release、benchmark、debug 的 packaging 默认行为均不受此回调影响。
+
+**本地真实 APK 不支持“Debug DEX stored、体积差只来自压缩”的假设。** 参考 Debug 为 17,358,959 bytes，但 DEX 方法是 **8（DEFLATE）**，DEX 压缩/解压合计 14,053,770 / 35,273,408 bytes；fix2 optimized 同样为方法 8，合计 5,675,742 / 10,973,584 bytes。故不能声称 stored 与现有 Debug ZIP 方法一致，也不能承诺恢复约 17 MB。保留 optimized 当前 DEX 内容，仅改 stored 预计增加 5,297,842 bytes，总计约 **14,180,012 bytes**（未计重编、对齐、签名开销变化），仍低于 16 MB。这说明尚有 DEX 内容/优化输出差异；本次按范围保持 Debug minify/shrink/ProGuard 与 non-debuggable，不修改优化规则或加填充来凑体积。
+
+`isDebuggable=false`、Debug 签名、`com.songguomusic.app`、`1.2.0 (29)`、Baseline/Startup Profile 输入、继承 Debug 的 minify/shrink/ProGuard 均保持不变；未加依赖，未改动画、玻璃、Navidrome。Startup Profile 仍作为 R8 布局输入，Baseline Profile 仍沿 AGP non-debuggable 路径打包；最终产物须外层核验。既有 ZIP compaction 保留每个条目的压缩方法，已用 ZIP fixture 验证 stored DEX 不会被二次压缩。核验器在保留 16,000,000–18,000,000 bytes 硬门槛及原有身份/Profile/签名检查之外，新增所有 `classes*.dex` 必须 ZIP_STORED 且至少存在一个 DEX，报告各 DEX 方法与大小；压缩的 secondary DEX 和缺失 DEX 均会被拒绝。fixture 仅为回归测试，不是交付包。
+
+完整构建尝试：`testOptimizedUnitTest compileOptimizedKotlin assembleOptimized --offline --no-daemon` 在 Gradle 启动阶段仍报 `Could not determine a usable wildcard IP for this machine`，退出 1，见 [fix3/gradle.log](fix3/gradle.log)。**未生成 fix3 APK，不能宣称 assemble、16–18 MB、最终 Profile 或真机验证通过。** 离线 API 编译/行为与核验器回归通过，不等于完整 Gradle 构建通过。
+
+主仓库 `.git` 在沙箱中只读；在隔离仓库本地提交后交接 `.codex-work/round24-fix3.bundle`，仅包含以 `2123b61a590d6e698c553c74b3184868ad8b7645` 为父的一条提交。提交号与 bundle SHA-256 见 `.codex-work/round24-fix3-local-commit.json`。当前外层工作区保留准备文件时：
+
+```sh
+bash docs/round24/import-dex-fix.sh --prepared
+# 保留历史 Debug 参考包（已有则不覆盖）：
+test -f /tmp/moli-round23-reference.apk || cp app/build/outputs/apk/debug/app-debug.apk /tmp/moli-round23-reference.apk
+GRADLE_USER_HOME=.codex-work/cache/gradle-user ./gradlew testOptimizedUnitTest compileOptimizedKotlin assembleOptimized --offline --no-daemon
+PYTHONDONTWRITEBYTECODE=1 python3 tools/verify_optimized_apk.py --reference-apk /tmp/moli-round23-reference.apk
+```
+
+从干净 `2123b61` 工作区导入时，将 `import-dex-fix.sh` 复制到仓库外，从仓库根目录执行 `bash /tmp/import-dex-fix.sh .codex-work/round24-fix3.bundle`。导入脚本只做校验和本地导入，不 push/tag/创建 Release；已有未跟踪 `tools/__pycache__/*.pyc` 不提交。若外层体积仍不足，核验器必须失败，并据最终 DEX 构成另行判断所需优化配置调整；本次没有擅改这些约束。
+
+
+## fix2 历史：隔离构建变量与体积门槛
 
 外层前次成功构建的 optimized APK 为 8,681,466 bytes，SHA-256 `4d4920d0aacb6d362c7f381bd7208562ec616d9fd5c783bd70fa2381614287a5`；虽然身份、non-debuggable 和 Profile 检查通过，但不满足约 17 MB 要求，该包不能作为本次交付。
 
