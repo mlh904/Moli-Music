@@ -1,64 +1,69 @@
-# 第二十四轮：复刻 Debug 的 R8 保留设置（fix8）
+# 第二十四轮：optimized 回归正式版构建形态（fix9）
 
-**当前交接以 fix8 为准。** optimized 保留 `initWith(debug)`、`isMinifyEnabled=true`、`isDebuggable=false`、Debug 签名、包名 `com.songguomusic.app`、版本 `1.2.0 (29)` 和 Baseline/Startup Profile。专用 `app/proguard-optimized.pro` 同时指定 `-dontshrink`、`-dontobfuscate`、`-dontoptimize`，复刻 Debug 不收缩、不混淆、不优化但仍经过 R8 合并 DEX 的有效设置。保留继承的 keep 规则和 `SourceFile,LineNumberTable,Signature,InnerClasses,EnclosingMethod,*Annotation*` 等属性。`isShrinkResources=false` 对齐 Debug 被 AGP 跳过的资源收缩。
+**当前交接以 fix9 为准。** optimized 使用 `initWith(release)`，`isDebuggable=false`，继承 release 的 `minify=true`、`shrinkResources=true` 和 `proguard-android-optimize.txt`；代码收缩、混淆、优化均启用。唯一的正式构建配置差异是改用已有 **Debug 签名**，便于覆盖安装并保留数据；包名 `com.songguomusic.app`、版本 `1.2.0 (29)` 不变，依赖回退使用 release。release 未配置私有签名时可能无签名，optimized 始终明确使用 Debug 签名。
 
-撤销 fix7 的 DEX stored variant 回调及 `useLegacyPackaging` 覆盖，恢复默认 **DEX DEFLATE（ZIP method 8）**；ZIP compaction 继续保持解码内容和压缩方法。不填充、不增加依赖。Debug/release/benchmark、共享 ProGuard、业务/UI、两份 HRF 输入及专用输入目录保持原样。
+删除 `app/proguard-optimized.pro`，不再使用专用 `-dontoptimize/-dontshrink/-dontobfuscate`。没有 stored DEX 或 `useLegacyPackaging` 覆盖，DEX 使用默认 **DEFLATE（ZIP method 8）**。optimized 同时退出仅供 Debug 的额外 ZIP compaction/re-sign hook，直接保留 AGP 的正式构建打包形态，使其与 release 的差异仅为签名配置。不填充、不加依赖；Debug/release/benchmark 本身、共享 ProGuard、动画/玻璃/Navidrome 及所有业务源码和资源不变。
 
-## 依据与验收目标
+## 为什么约 8.7 MB 是正常结果
 
-外层实测：fix5（minify + `-dontoptimize` + 不收缩资源 + DEFLATE）11,732,610 bytes，仍收缩、混淆代码；fix6（no minify / D8）22,906,735 bytes；fix7（fix5 + stored DEX）21,546,626 bytes。参考 Debug 为 **17,358,959 bytes**，DEX 压缩/原始合计 **14,053,770 / 35,273,408 bytes**，实际使用 DEFLATE。本轮通过保留代码与名称对齐 Debug 的 R8 有效设置，继续使用 R8 而非切换 D8。
+外层多轮实测（历史数据，**不是本沙箱 fix9 构建结果**）：
 
-**optimized 与 Debug 的预期差异只有 `debuggable=false` + Baseline/Startup Profile。** 不把 stored DEX、收缩、混淆或资源减少作为额外差异。非 debuggable 构建仍可能有 BuildConfig/Manifest 与 R8 模式产生的 DEX 布局差异，因此不要求两份 APK/DEX 逐字节相同。**大小必须在外层重编后验证为 16,000,000–18,000,000 bytes（十进制 MB，含边界）**；该目标不是沙箱构建结果。
+| 构建设置 | APK bytes |
+| --- | ---: |
+| release 基底 optimized | 8,681,466 |
+| debug 基底 + debuggable=false | 8,882,170 |
+| 再关闭资源 shrink | 9,438,733 |
+| 再加 `-dontoptimize` | 11,732,610 |
+| no-minify | 22,906,735 |
+| stored DEX 组合 | 21,546,626 |
+| R8 三项保留规则 | 20,858,735 |
+| 参考 Debug | 17,358,959 |
+
+Debug 虽声明 minify/resource shrink，但 debuggable 模式使 AGP/R8 跳过通常的优化/混淆及资源收缩；non-debuggable 的正式构建模式激活 R8 代码 shrink/optimize/obfuscate 和资源 shrink，体积自然下降到约 8.7 MB。**这是构建模式产生的体积差，不是业务内容缺失的证据。** 不应靠 stored DEX、关闭 minify 或禁止 shrink 等方式把正式构建人为放大到 17 MB。
+
+相对 Debug，optimized 除不可调试外，还启用正式 R8/资源收缩及混淆、ART Profile 打包和正式 ZIP 打包路径（Debug 保留其历史 compaction）。BuildConfig、Manifest、DEX 布局/名称和无用库资源可相应变化；两包无需逐字节相同或条目数相同。相对 release，optimized 使用同样的源码、规则、依赖、Profile 和打包路径，差异只有 Debug 签名。
 
 ## Profile 与 verify
 
-保持 `app/src/main/profiles/baseline-prof.txt`、`startup-prof.txt`。二者作为 AGP 的 ART Profile 输入，Startup 同时提供 R8 启动布局提示；最终 ZIP 必须含有效的 `assets/dexopt/baseline.prof` 与 `baseline.profm`，不要求独立 `startup.prof` 条目。
+保留 `app/src/main/profiles/{baseline-prof.txt,startup-prof.txt}` 及专用输入目录配置。两份 HRF 均送入 AGP ART Profile 流程，Startup 另提供 R8 启动布局提示。最终 APK 必须含有效 `assets/dexopt/baseline.prof` 和 `baseline.profm`，无需独立 `startup.prof`。
 
-`tools/verify_optimized_apk.py` 强制检查：
+`tools/verify_optimized_apk.py` 不启动 Gradle、不签名、不安装，也不读取密钥：
 
-- APK 大小 16–18 MB、`debuggable=false`，与保存的历史 Debug 相同的包名/版本/Debug 证书/v2 签名；
-- ProfileInstaller initializer/receiver、ZIP 对齐、两个有效编译 Profile 条目，且至少存在一个 DEX，所有 `classes*.dex` 均为 **ZIP_DEFLATED**；
-- 真实 AGP profgen 校验 Profile/DEX checksum、源 Baseline/Startup 规则与标志，以及两个启动类和 `onCreate`；拒绝嵌入私有播放账号。
+- **记录实际 bytes、MB/MiB、SHA-256、与 Debug 的体积差和缩小原因，取消 16–18 MB 门槛**；8,681,466 bytes 不再仅因体积被拒绝。
+- 强制 `debuggable=false`、`com.songguomusic.app / 1.2.0 (29)`、与保存的历史 Debug 相同的原 Debug 证书和 v2 签名策略，检查 ZIP 对齐。
+- 检查 ProfileInstaller initializer/receiver、两个编译 Profile 条目、非空 DEX 集和所有 DEX 的 DEFLATE 方法。使用**同次构建**的 `mapping.txt` 或 `mapping.prt`，经真实 AGP profgen 校验 Profile/DEX checksum、源规则及标志、两个启动类与 `onCreate`。分区映射临时转换为文本供 profgen 使用；记录原映射哈希，缺失映射必须失败。
+- 读取全部 ZIP 条目验证 CRC，拒绝重名/加密条目，记录两包条目数、差值及每类压缩/解压 bytes。核对全部原生库路径/ABI/解压哈希与参考 Debug 完全一致；Profile 以外 assets、字典和 NLP 数据亦须一致，禁止私有播放账号条目。
+- 用 aapt2 解码两包资源表，记录资源名/文件数量、增加与删除的名称，强制每个资源文件引用均存在；检查参考包中的启动图标、XML 配置、应用主题、soft_liquid、音源和通知资源名均保留。允许 shrink 移除无用库资源，因此条目数/资源总数不要求等于 Debug。检查不替代真机运行验证。
 
-本轮禁止混淆，Profile 校验直接匹配原始 DEX 名称，不再强制 `mapping.txt`。当前 AGP 可能只产生分区映射 `mapping.prt`；若同次构建目录含 `mapping.txt` / `mapping.prt`，verify 仅记录其哈希。ZIP compaction 保持原有 R8 输出映射存在性检查。verify 还输出 SHA-256、ZIP 构成、每个 DEX 的压缩方法及参考 Debug 的实际 DEX 压缩方法，不启动 Gradle 或下载依赖。
-
-## 已验证与构建限制
+## 已验证与沙箱限制
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python3 docs/round24/fix8/check-config.py
+PYTHONDONTWRITEBYTECODE=1 python3 docs/round24/fix9/check-config.py
 PYTHONDONTWRITEBYTECODE=1 python3 docs/round24/fix/check-profile-config.py
 ```
 
-[fix8/checks.log](fix8/checks.log) 覆盖大小上下边界与越界拒绝、包名/版本/签名和 debuggable、Profile 缺失/损坏、无文本 mapping、DEFLATE multi-DEX、stored DEX/无 DEX 拒绝及 compaction 内容/压缩方法保持。使用缓存 AGP 9.3.2 编译实际 optimized DSL，并以真实 R8 执行生产的三个禁止规则，确认未使用类和原始类名保留。使用生产 HRF 编译临时 Profile 并匹配该 R8 DEX（10 条解析规则），拒绝 checksum 错配及缺失源规则。临时 ZIP 是夹具，不是交付 APK。HRF 输入选择和语法验证见 [fix8/profile-config.log](fix8/profile-config.log)。
+[fix9/checks.log](fix9/checks.log) 验证 release 继承、无专用 R8/DEX/ZIP 覆盖、业务/UI/Navidrome/依赖/共享规则/HRF 与 fix8 一致；实际 optimized DSL 在缓存 AGP 9.3.2 上编译通过。真实 R8 夹具开启收缩/混淆/优化，删除未使用类；生产 HRF 在混淆 DEX 和分区映射上完成真实 profgen 校验（8 条解析规则），拒绝 checksum 错配和源规则缺失。临时 ZIP 都是夹具，不是交付 APK。
 
-已尝试 `testOptimizedUnitTest compileOptimizedKotlin assembleOptimized --offline --no-daemon`；Gradle 启动阶段报 `Could not determine a usable wildcard IP for this machine`，退出 1，见 [fix8/gradle.log](fix8/gradle.log)。**沙箱未生成 fix8 APK，未完成 assemble/单元测试/Kotlin 项目编译，最终大小、签名与 Profile 打包须由外层重编确认。** 现存 APK 均为历史产物。没有真机安装、dexopt 或性能测试结果。
+[fix9/verifier.log](fix9/verifier.log) 覆盖任意实际体积记录、包名/版本/签名/debuggable、Profile 缺失/损坏/DEX 不符、映射必需及分区转换、DEFLATE multi-DEX、stored/无 DEX 拒绝、条目/原生库/assets/字典/资源引用和关键资源缺失拒绝。两份 HRF 的输入目录和语法检查见 [fix9/profile-config.log](fix9/profile-config.log)。
+
+已执行 `testOptimizedUnitTest compileOptimizedKotlin assembleOptimized --offline --no-daemon`，但 Gradle 启动阶段报 `Could not determine a usable wildcard IP for this machine`，退出 1，见 [fix9/gradle.log](fix9/gradle.log)。**本沙箱未生成 fix9 APK，未完成项目 assemble/单元测试/Kotlin 编译。现存 APK 为历史产物，不能用作本轮构建成功证据。** 最终体积、签名、Profile 和完整性必须由外层终端重新构建后验证。没有真机安装、dexopt 或性能结果。
 
 ## 本地提交与 bundle 交接
 
-主工作区 `.git` 只读，在 `.codex-work/round24-fix8-local.git` 隔离仓库本地提交；交接 `.codex-work/round24-fix8.bundle`，仅包含以 `918366c5b46b0ed9dea9a012beddaeb70837f7ad`（fix7）为父的一条提交。提交号、bundle SHA-256 和 clean/prepared 导入验证记录见 `.codex-work/round24-fix8-local-commit.json`、`.codex-work/round24-fix8-import-checks.log`。未 push/tag/创建 Release，未输出密钥。
+主工作区 `.git` 只读，在 `.codex-work/round24-fix9-local.git` 隔离仓库完成本地提交。`.codex-work/round24-fix9.bundle` 仅含以 fix8 `6e8c804c3e504dad20518a92ccff1c0fdc9aaa1f` 为父的一条提交；提交号、bundle SHA-256 和导入验证见 `.codex-work/round24-fix9-local-commit.json`、`.codex-work/round24-fix9-import-checks.log`。未 push/tag/创建 Release，未输出密钥。
 
-外层工作区已保留本轮修改且 HEAD 仍为 fix7，从仓库根目录执行：
+当前外层工作区已保留修改且 HEAD 仍为 fix8，从仓库根目录执行：
 
 ```sh
-bash docs/round24/import-r8-mode-fix.sh --prepared
-# 仅在参考包尚不存在时保存历史 Debug，不能换成本轮新编的 Debug。
+bash docs/round24/import-release-fix.sh --prepared
+# 首次保存历史 Debug；不能换成本轮新编的 Debug。
 test -f /tmp/moli-round23-reference.apk || cp app/build/outputs/apk/debug/app-debug.apk /tmp/moli-round23-reference.apk
 GRADLE_USER_HOME=.codex-work/cache/gradle-user ./gradlew testOptimizedUnitTest compileOptimizedKotlin assembleOptimized --offline --no-daemon
 PYTHONDONTWRITEBYTECODE=1 python3 tools/verify_optimized_apk.py --reference-apk /tmp/moli-round23-reference.apk
 ```
 
-从干净 fix7 工作区导入：先把本轮 `import-r8-mode-fix.sh` 复制到仓库外，再从仓库根目录执行：
+从干净 fix8 工作区导入：把本轮 `import-release-fix.sh` 复制到仓库外，从仓库根目录执行 `bash /tmp/import-release-fix.sh .codex-work/round24-fix9.bundle`。helper 检查父提交、单提交 bundle、工作区/index 与目标树一致后才移动 HEAD，支持专用 ProGuard 文件删除；不 reset/push/tag，也不提交既有 Python 字节码。
 
-```sh
-bash /tmp/import-r8-mode-fix.sh .codex-work/round24-fix8.bundle
-```
+产物路径：`app/build/outputs/apk/optimized/app-optimized.apk`；校验报告为同目录 `app-optimized.apk.verification.json`。verify 默认使用 `.codex-work/cache/gradle-user` 或 `GRADLE_USER_HOME` 缓存，可用 `--gradle-user-home`、`--sdk`、`--mapping-dir` 指定外层路径。身份/Profile/DEX/完整性失败必须停止交付；体积只记录和解释。
 
-脚本检查父提交、单提交 bundle 和工作区/index 与目标树一致，再移动 HEAD；不 reset/push/tag，不提交既有 Python 字节码。verify 默认使用 `.codex-work/cache/gradle-user` 或 `GRADLE_USER_HOME` 中的缓存；可用 `--gradle-user-home` 和 `--sdk` 指定外层路径。`--mapping-dir` 可指定同次构建的映射目录（可选哈希记录）。
-
-产物预期路径：`app/build/outputs/apk/optimized/app-optimized.apk`。大小或 Profile/DEX 不合格必须失败。通过后再覆盖安装，复测 Navidrome、推荐/歌单/播放/缓存恢复、Room、插件 WebView 和安装数据保留。
-
-## 性能结论边界
-
-UI、推荐数量、封面限制、玻璃与动画沿用第 23 轮；静态对照见 `audit.py` / `audit.json`。没有设备 trace，不能把 `UNKNOWN_DELAY` / `COMMAND_ISSUE` 直接归因于 Debug，也不宣称卡顿已修复。
-
-真机安装后正常启动以触发 ProfileInstaller，设备支持时执行 `adb shell cmd package compile -m speed-profile -f com.songguomusic.app` 并查看 dexopt 输出。APK 含 Profile 或 adb 成功均不等于所有方法已 AOT；需在相同设备/刷新率/源/操作/缓存和热身条件下记录启动与性能细日志，必要时检查 Perfetto Main/RenderThread 与 ART JIT/GC。
+通过后再覆盖安装，复测 Navidrome、推荐/歌单/播放/缓存恢复、Room、插件 WebView 和安装数据保留。正常启动触发 ProfileInstaller 后，设备支持时可执行 `adb shell cmd package compile -m speed-profile -f com.songguomusic.app` 并查看 dexopt。APK 含 Profile 或 adb 成功均不等于所有方法已 AOT；需在相同设备/刷新率/源/操作/缓存/热身条件下采集细日志与 Perfetto Main/RenderThread、ART JIT/GC。没有设备 trace，不宣称卡顿已修复，也不能把 `UNKNOWN_DELAY` / `COMMAND_ISSUE` 直接归因于 Debug。

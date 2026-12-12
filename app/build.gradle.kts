@@ -63,9 +63,8 @@ val spotifyClientId = localProperties.getProperty("spotify.clientId", "")
 // Open-source distribution: never embed private playback account credentials by default.
 val embedPlaybackAccounts = providers.gradleProperty("song.embedPlaybackAccounts").map(String::toBoolean).getOrElse(false)
 
-// Debug declares resource shrinking, but AGP skips it for debuggable builds.
-// Optimized retains Debug resources/signing and runs R8 without shrinking,
-// obfuscation or optimization. Keep the default compressed DEX packaging.
+// Optimized inherits release R8/resource shrinking and compressed DEX packaging.
+// Only its signing identity is changed to Debug for data-preserving device tests.
 
 // Lossless ZIP compaction is independent of shrinking and retains every decoded entry.
 val compactDebugApk = providers.gradleProperty("song.compactDebugApk")
@@ -226,15 +225,10 @@ android {
         }
 
         create("optimized") {
-            // Inherit Debug minify/ProGuard/signing settings.
-            // Non-debuggable packaging enables AGP's binary ART profile inputs.
-            initWith(getByName("debug"))
+            initWith(getByName("release"))
             isDebuggable = false
-            isMinifyEnabled = true
-            proguardFile("proguard-optimized.pro")
-            // Match Debug's effective resource content: debuggable builds skip shrinking.
-            isShrinkResources = false
-            matchingFallbacks += "debug"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
         }
 
     }
@@ -313,7 +307,7 @@ android {
 // CLEAN package execution so AGP never reuses caches from the rewritten ZIP;
 // Kotlin, resources and R8 retain their ordinary incremental/up-to-date checks.
 if (compactDebugApk) {
-    for ((variant, packageTask) in mapOf("debug" to "packageDebug", "optimized" to "packageOptimized")) {
+    for ((variant, packageTask) in mapOf("debug" to "packageDebug")) {
         val compactScript = rootProject.layout.projectDirectory.file("tools/compact_debug_apk.py")
         val compactSdk = androidComponents.sdkComponents.sdkDirectory
         val compactApk = layout.buildDirectory.file("outputs/apk/$variant/app-$variant.apk")

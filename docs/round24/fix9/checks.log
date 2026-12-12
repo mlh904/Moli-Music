@@ -1,0 +1,10 @@
+PASS: records actual size including 8,681,466 bytes without size gate; reference identity, profiles, manifest, Profile/DEX errors, required text/partition mapping.
+PASS: verifier accepts DEFLATE multi-DEX, rejects stored secondary/missing DEX; compaction preserves entry bytes and methods
+PASS: actual identity helper rejects debuggable optimized, wrong version and wrong certificate.
+PASS: actual ZIP counts/CRC/native ABI/hash/assets/data inventory; resource table file references and required resource names; missing/changed content rejected.
+PASS: release inheritance, Debug signer only, no optimized R8/DEX/ZIP overrides; Debug/release/benchmark, runtime/UI/Navidrome, dependencies, shared rules and HRF unchanged.
+PASS: exact optimized build type compiles against cached AGP 9.3.2 DSL.
+PASS: real release-mode R8 shrinks unused class and obfuscates startup fixture; optimization enabled.
+PASS: compiled baseline.prof/profm match APK DEX checksums and 8 resolved Baseline/Startup rules with source names and flags; mapping-aware verification.
+PASS: real profgen rejects Profile/DEX checksum mismatch.
+PASS: real profgen rejects valid binary Profile missing production rules/flags.
