@@ -114,7 +114,7 @@ Android compile 级替代检查通过：**413 个当前主 Kotlin + 6 个缓存 
 
 建议本地提交信息：`第十四轮：清理无入口插件旧页与死成员，后台合并日历缓存`
 
-仅外部 mlh 正常终端完成标准编译/测试与 Debug APK，核对后再本地提交：
+仅外部 构建主机 正常终端完成标准编译/测试与 Debug APK，核对后再本地提交：
 
 ```sh
 ./gradlew compileDebugKotlin testDebugUnitTest compileDebugAndroidTestKotlin --offline
@@ -140,12 +140,12 @@ python3 docs/round14/verify-apk.py
 
 基线来自本轮开始前已存在的 APK，stat、摘要、badging、来源说明和外部第十三轮成功构建日志片段保留在 `.codex-work/round14-validation/baseline-apk*`、`round13-build-tail.txt`。mtime 与外部第十三轮成功构建相符；APK 未嵌入源码 commit，不能只靠 APK 完全证明源提交。原 APK 没有被本轮编译替换，不能冒充第十四轮产物。
 
-## 9. 外部 mlh 终端补测（2026-12-11，Codex 结束后）
+## 9. 外部 构建主机 终端补测（2026-12-11，Codex 结束后）
 
 本节补齐第 7、8 条的待外部占位；与前文占位冲突时以本节为准。
 
-- 离线编译与测试：`./gradlew compileDebugKotlin testDebugUnitTest compileDebugAndroidTestKotlin --offline` 在 mlh 终端 BUILD SUCCESSFUL（52s）；测试报告合计 38 个 suite、131 项，failures=0、errors=0、skipped=0。Codex 沙箱里受环境限制的 2 项在终端也通过。
-- Debug APK：mlh 终端直接 `./gradlew assembleDebug` BUILD SUCCESSFUL（30s），未在 Codex 沙箱里编。
+- 离线编译与测试：`./gradlew compileDebugKotlin testDebugUnitTest compileDebugAndroidTestKotlin --offline` 在 构建主机 终端 BUILD SUCCESSFUL（52s）；测试报告合计 38 个 suite、131 项，failures=0、errors=0、skipped=0。Codex 沙箱里受环境限制的 2 项在终端也通过。
+- Debug APK：构建主机 终端直接 `./gradlew assembleDebug` BUILD SUCCESSFUL（30s），未在 Codex 沙箱里编。
 - APK 路径：`app/build/outputs/apk/debug/app-debug.apk`；大小 46,872,245 字节。删前基线 46,872,195 字节，删后反而多 50 字节（约 +0.000107%），没有变小，如实记录：本轮删除主要是无入口 Kotlin 代码，未删资源/依赖，包体没有减负效果。
 - APK SHA256：`602089d4fce4d511ec62fa7e71198e4252b6e3c35dbae9d28a9aebac4e51ba4`。
 - 包名/版本：aapt2 实测 `com.songguomusic.app`，versionCode 29，versionName 1.2.0。

@@ -34,7 +34,7 @@
 | ui/motion/PagerForegroundDrawNestingTest.kt | 3 | 自加前景淡出绘制 |
 | ChromeDisplayCadencePropertiesTest.kt | 2 | 第十七轮取消原版采样间隔 |
 
-删除 Android 设备测试 2 个文件、2 项：`PersonalizationGlassDeviceTest`（专测已删的强制深色底栏选中体）与 `Round12PagerPropertiesTest`（专测已删的页面准备/邻页预算/工作门控）。`tools/verify-round13-device.sh` 删除这两类测试的失效调用；保留抽屉、adaptive-icon、真实切页 FrameMetrics 测试。`Round9DevicePropertiesTest` 移除已删除 RenderAblation 的包装器与输出字段，原有设备测试断言/采样继续保留。本轮未运行设备测试，真机帧数据：**未测得**；闪白和切页手感需茉莉真机验。
+删除 Android 设备测试 2 个文件、2 项：`PersonalizationGlassDeviceTest`（专测已删的强制深色底栏选中体）与 `Round12PagerPropertiesTest`（专测已删的页面准备/邻页预算/工作门控）。`tools/verify-round13-device.sh` 删除这两类测试的失效调用；保留抽屉、adaptive-icon、真实切页 FrameMetrics 测试。`Round9DevicePropertiesTest` 移除已删除 RenderAblation 的包装器与输出字段，原有设备测试断言/采样继续保留。本轮未运行设备测试，真机帧数据：**未测得**；闪白和切页手感需测试人员真机验。
 
 为保留 `Round9DevicePropertiesTest.round13MeasureRealRootTabTransitions` 的真实定位等待，`AppRoot` 的原版 `HorizontalPager` 额外保留纯测量 `root_pager_settled_*` / `root_pager_moving` semantics 标记。标记仅在 semantics lambda 中调用原版 `exactlySettledPage()`：必须停止滚动、`currentPage == settledPage` 且 `currentPageOffsetFraction == 0f` 才报告稳定，不把底栏选中态当作分页稳定。状态读取不放进 composition，不修改原版布局、绘制、触摸、分页范围或动画；该标记也不能证明数据/封面已停止变化。
 

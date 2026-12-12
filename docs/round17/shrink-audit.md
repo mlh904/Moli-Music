@@ -1,6 +1,6 @@
 # 第十七轮瘦身与 R8 审计
 
-本轮从 `d8536baf355412614d467d4845fabbdf0788167c` 继续，没有 reset、push、tag 或 Release，**没有在沙箱运行 `assembleDebug`**。外层 mlh 终端已成功完成标准 Gradle 检查、普通 Debug 和显式 shrink Debug 的 `assembleDebug`；本文件区分这两份原始外层包、随后在沙箱对其 `/tmp` 副本完成的重压缩/对齐/同证书重签，以及仍待外层重编验证的最终 Gradle 打包 hook。
+本轮从 `d8536baf355412614d467d4845fabbdf0788167c` 继续，没有 reset、push、tag 或 Release，**没有在沙箱运行 `assembleDebug`**。外层 构建主机 终端已成功完成标准 Gradle 检查、普通 Debug 和显式 shrink Debug 的 `assembleDebug`；本文件区分这两份原始外层包、随后在沙箱对其 `/tmp` 副本完成的重压缩/对齐/同证书重签，以及仍待外层重编验证的最终 Gradle 打包 hook。
 
 当前默认值为 **`song.debugShrink=false`、`song.compactDebugApk=true`**：普通 Debug 保持代码/资源压缩关闭，默认启用保持解压内容的 ZIP 紧凑打包。完整 R8 的 17 项静态审计已通过，但动态功能与设备验收未完成，不能把静态通过写成默认开启 R8 已验证安全。真机帧数据和玻璃弹闪结果均 **未测得**，不声称已经不闪。
 
@@ -114,7 +114,7 @@ hook 使用公开的 `outputs.upToDateWhen { false }`，只强制 `packageDebug`
 
 全轮离线 JVM、Android Kotlin/Java 编译与功能清单由 [README.md](README.md) 统一报告；本文件不重复推定测试数量或把静态检查标为真机通过。
 
-外层 mlh 终端保存当前调查产物后，普通默认包按新 hook 重编：
+外层 构建主机 终端保存当前调查产物后，普通默认包按新 hook 重编：
 
 ```bash
 round17_build_started=$(date +%s)

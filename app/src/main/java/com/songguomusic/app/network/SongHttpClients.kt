@@ -95,7 +95,7 @@ class SongHttpClients @Inject constructor() {
     companion object {
         internal const val API_USER_AGENT =
             "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36"
-        internal const val LYRICS_USER_AGENT = "MoliMusic/1.2.0 (Android; personal use)"
+        internal const val LYRICS_USER_AGENT = "MoliMusic/1.2.1 (Android; personal use)"
     }
 }
 

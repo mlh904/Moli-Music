@@ -145,7 +145,7 @@ report = {
                 "buildCatalogAndRulesMatchRound20": all(
                     compare(read(path, BASE), read(path))["status"] in ("identical", "whitespace_only")
                     for path in ("app/build.gradle.kts", "gradle/libs.versions.toml", "app/proguard-rules.pro")),
-                "apkSizeBytes": None, "apkSha256": None, "status": "待外层 mlh 终端编后核对"},
+                "apkSizeBytes": None, "apkSha256": None, "status": "待外层 build host 终端编后核对"},
     "retiredFeatureReferences": retired,
     "limits": ["Source identity does not prove 11.1ms or no >50ms transitions.",
                "First Navidrome entry still follows original tile-then-cache behavior.",

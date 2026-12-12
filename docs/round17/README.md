@@ -69,7 +69,7 @@ packageDebug的outputs.upToDateWhen(false)强制该任务非增量/CLEAN，隔�
 
 输出为mapping.prt分片ZIP（25,335条映射），非mapping.txt；更新验证器兼容两者并按打包报告SHA匹配。DEX定义39,769→25,276类，原始字节71,767,688→35,713,984。详见 [r8-full-audit.md](r8-full-audit.md)、[r8-full-audit.json](r8-full-audit.json)、[audit_r8_apk.py](audit_r8_apk.py)；早期23-class缓存探针仅为历史记录。
 
-**仍不能默认开**：账号登录/播放、WebView桥回调、插件安装、Room旧数据迁移/恢复和设备全清单未验。共享Log.v/d无副作用规则还会影响shrink Debug调试日志。默认无损方案保留全部业务字节，比默认裁剪风险小；实验候选继续由外层和茉莉验收。
+**仍不能默认开**：账号登录/播放、WebView桥回调、插件安装、Room旧数据迁移/恢复和设备全清单未验。共享Log.v/d无副作用规则还会影响shrink Debug调试日志。默认无损方案保留全部业务字节，比默认裁剪风险小；实验候选继续由外层和测试人员验收。
 
 14张图标exact lossless WebP改动保留：165,119→107,628字节，减57,491（34.8179%），资源名/尺寸及含透明RGB的全部RGBA一致；收益已包含外层现包，不再用其预测最终APK。详见 [shrink-audit.md](shrink-audit.md)。
 
@@ -136,7 +136,7 @@ packageDebug的outputs.upToDateWhen(false)强制该任务非增量/CLEAN，隔�
 
 最新提交号：[round17-commit.hash](../../.codex-work/round17-commit.hash)，更新完整增量 [bundle](../../.codex-work/round17-commit.bundle)，相对d8536ba含二进制的完整 [diff](../../.codex-work/round17.patch)，树/父链/摘要验证 [local-commit.json](../../.codex-work/round17-local-commit.json)。bundle包含首版及续轮，完整diff用git apply，不是仅最新一笔format-patch。副本提交不等于主分支已提交。
 
-以下仅外层mlh终端执行；先保存现有样本/R8输出，应用更新提交后运行：
+以下仅外层构建主机终端执行；先保存现有样本/R8输出，应用更新提交后运行：
 
 ```bash
 ./gradlew compileDebugKotlin testDebugUnitTest compileDebugAndroidTestKotlin --offline
@@ -157,11 +157,11 @@ python3 docs/round17/verify-apk.py --build-started-at "$round17_shrink_started" 
 
 保存APK、packaging.json及完整outputs/mapping/debug（含mapping.prt或mapping.txt），验证器按报告SHA匹配。拼写为 **--expect-shrunk**；早先外层写成--expect-shrink造成验证命令exit2，不能记为构建失败。
 
-两种包均需核对身份/Debug证书、4 ABI、关键assets/图标、实际覆盖安装和原数据保留。逐项跑16项功能；shrink另验旧库迁移/恢复及插件/汽水/Emily/Daily CD桥。BASIC/LIGHT_REFRACTION×深浅色×自定义背景下做连续/远页/反向/打断切页、日历交接和底栏拖动，采集逐帧视频、设备实际刷新率、帧时间及超预算比例。**当前全部真机结果仍为未测得，等茉莉真机看。**
+两种包均需核对身份/Debug证书、4 ABI、关键assets/图标、实际覆盖安装和原数据保留。逐项跑16项功能；shrink另验旧库迁移/恢复及插件/汽水/Emily/Daily CD桥。BASIC/LIGHT_REFRACTION×深浅色×自定义背景下做连续/远页/反向/打断切页、日历交接和底栏拖动，采集逐帧视频、设备实际刷新率、帧时间及超预算比例。**当前全部真机结果仍为未测得，等测试人员真机看。**
 
-## 外层 mlh 终端实测（2026-12-11）
+## 外层 构建主机 终端实测（2026-12-11）
 
 - compileDebugKotlin、testDebugUnitTest（169 项）、compileDebugAndroidTestKotlin、assembleDebug 均成功。
 - 默认交付包（紧凑打包、无 R8）：29,174,562 字节，较基线 32,208,066 减少 3,033,504 字节（9.417%）；重复构建大小一致、条目间未用字节 0。
 - R8 候选包（-Psong.debugShrink=true + 紧凑打包）：17,522,722 字节，较基线减少 45.595%；静态核对通过，但未经真机全功能验收，不作为默认交付包。
-- 真机帧数据：未测得；不声称已不闪，等茉莉真机看。
+- 真机帧数据：未测得；不声称已不闪，等测试人员真机看。

@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 import sys
+from compact_debug_apk import PACKAGE
 
 root = Path(__file__).resolve().parents[1]
 apk = root / 'app/build/outputs/apk/debug/app-debug.apk'
@@ -15,7 +16,7 @@ build_tools = next(p for p in versions if (p / 'aapt').is_file() and (p / 'apksi
 badging = subprocess.check_output([str(build_tools / 'aapt'), 'dump', 'badging', str(apk)], text=True)
 signature = subprocess.check_output([str(build_tools / 'apksigner'), 'verify', '--verbose', '--print-certs', str(apk)], text=True)
 fields = re.search(r"package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'", badging)
-if not fields or fields.groups() != ('com.songguomusic.app', '29', '1.2.0'):
+if not fields or fields.groups() != (PACKAGE['name'], PACKAGE['versionCode'], PACKAGE['versionName']):
     raise SystemExit('Package/version verification failed')
 if 'application-debuggable' not in badging:
     raise SystemExit('Expected Debug APK')

@@ -19,7 +19,7 @@ import subprocess
 import tempfile
 import zipfile
 
-PACKAGE = {'name': 'com.songguomusic.app', 'versionName': '1.2.0', 'versionCode': '29'}
+PACKAGE = {'name': 'com.songguomusic.app', 'versionName': '1.2.1', 'versionCode': '30'}
 DEBUG_CERT = '2612029d65f3b3004982f045a709fca6be740d31fa5e4a799c57ad37780213af'
 SIGNATURE_ENTRY = re.compile(r'META-INF/(?:MANIFEST\.MF|[^/]+\.(?:SF|RSA|DSA|EC))', re.I)
 
@@ -45,14 +45,18 @@ def sdk_tools(sdk):
     raise RuntimeError('SDK build-tools with zipalign/apksigner/aapt2 required')
 
 
-def identity(apk, tools, *, debuggable=True):
+def identity(apk, tools, *, debuggable=True, check_version=True):
     badging = run([tools['aapt2'], 'dump', 'badging', apk])
     package = dict(re.findall(r"(\w+)='([^']*)'", next(
         line for line in badging.splitlines() if line.startswith('package:'))))
-    if (any(package.get(k) != v for k, v in PACKAGE.items()) or
+    expected = PACKAGE if check_version else {'name': PACKAGE['name']}
+    if (any(package.get(k) != v for k, v in expected.items()) or
             ('application-debuggable' in badging) != debuggable):
-        raise RuntimeError(f'Expected com.songguomusic.app / 1.2.0 (29) / debuggable={debuggable}')
+        raise RuntimeError(f'Expected {expected} / debuggable={debuggable}')
     signature = run([tools['apksigner'], 'verify', '--verbose', '--print-certs', apk])
+    subjects = re.findall(r'^Signer #\d+ certificate DN: (.+)$', signature, re.M)
+    if len(subjects) != 1 or not re.search(r'(?:^|,\s*)CN=Android Debug(?:,|$)', subjects[0]):
+        raise RuntimeError('Expected an Android Debug certificate subject')
     certificates = re.findall(r'^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]+)$', signature, re.M)
     if [v.lower() for v in certificates] != [DEBUG_CERT]:
         raise RuntimeError('Expected the original single Debug signing certificate')
@@ -63,8 +67,8 @@ def identity(apk, tools, *, debuggable=True):
         raise RuntimeError('Only the current v2-only Debug signing policy is supported')
     if 'Verified for SourceStamp: true' in signature:
         raise RuntimeError('Source-stamped APK is outside this Debug-only tool')
-    return {'package': PACKAGE, 'debuggable': debuggable, 'certificateSha256': DEBUG_CERT,
-            'signatureSchemes': ['v2']}
+    return {'package': {k: package[k] for k in PACKAGE}, 'debuggable': debuggable, 'certificateSha256': DEBUG_CERT,
+            'certificateSubject': subjects[0], 'signatureSchemes': ['v2']}
 
 
 def inventory(path):

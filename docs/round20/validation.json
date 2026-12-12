@@ -64,7 +64,7 @@
     "sizeBytes": null,
     "sha256": null,
     "signerVerified": false,
-    "status": "外层 mlh 终端待编后核对"
+    "status": "外层 构建主机 终端待编后核对"
   },
   "device": {
     "postChangeFrameLog": null,

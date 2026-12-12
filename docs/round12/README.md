@@ -47,7 +47,7 @@
 
 ## 4. 实际验证与未完成项
 
-最终结果：19 个主代码文件、全部 33 个 JVM 测试源及 4 个 Android 测试文件编译通过；JUnit 116 项实际执行，114 项通过、0 项产品失败、2 项本地 HTTP 用例因 `ServerSocket: Operation not permitted` 受环境阻断（不计通过），ignore/assumption skip 均为 0。详情见 [validation.json](validation.json)。使用项目缓存 Kotlin/Compose 编译器与已解析依赖，复用未修改的主类；**不是全量 Gradle 构建，不生成 APK**。Android 用例只编译。XML 语法检查、崩溃 fixture 字节核对、`git diff --check`、mlh 脚本 `bash -n` 已执行。
+最终结果：19 个主代码文件、全部 33 个 JVM 测试源及 4 个 Android 测试文件编译通过；JUnit 116 项实际执行，114 项通过、0 项产品失败、2 项本地 HTTP 用例因 `ServerSocket: Operation not permitted` 受环境阻断（不计通过），ignore/assumption skip 均为 0。详情见 [validation.json](validation.json)。使用项目缓存 Kotlin/Compose 编译器与已解析依赖，复用未修改的主类；**不是全量 Gradle 构建，不生成 APK**。Android 用例只编译。XML 语法检查、崩溃 fixture 字节核对、`git diff --check`、构建主机 脚本 `bash -n` 已执行。
 
 设备抽屉完整序列、切页实际画面和修改后的平均/最大/超预算、底部实景效果、4 页保留的内存/GC 成本、APK 产物核验均未完成。代码层修复不能代替这些验收。
 
@@ -59,4 +59,4 @@
 
 **第十二轮 APK 未构建，大小和 SHA256 未取得，APK 内包名/版本/签名未核验。** 源配置仍为 `com.songguomusic.app` / `1.2.0 (29)`；源配置不等于产物验证。目录里已有 05:08 的旧 APK 早于本轮修改，不能作为本轮交付产物报告。
 
-已准备 [build-on-mlh.sh](build-on-mlh.sh)，仅供 mlh 正常终端执行 JVM 测试、Android 测试编译、`./gradlew assembleDebug`，随后核对 APK 字节数、SHA256、包名/版本、签名有效性并记录证书指纹。与此前可信安装包是否同一签名仍需对比可信指纹。脚本不安装、不推送、不打 tag，不在本轮沙箱执行。
+已准备 [build-on-host.sh](build-on-host.sh)，仅供 构建主机 正常终端执行 JVM 测试、Android 测试编译、`./gradlew assembleDebug`，随后核对 APK 字节数、SHA256、包名/版本、签名有效性并记录证书指纹。与此前可信安装包是否同一签名仍需对比可信指纹。脚本不安装、不推送、不打 tag，不在本轮沙箱执行。

@@ -110,7 +110,7 @@
 
 在允许写入的 `.codex-work/round16-local-checkout` 建立保留完整基底历史的独立本地副本，将最终源码/文档同步后本地提交；提交号写入 `.codex-work/round16-commit.hash`，bundle 在 `.codex-work/round16-commit.bundle`，补丁在 `.codex-work/round16.patch`，主工作树/提交树逐路径摘要另核对。**这不是主仓库分支已前进的声明。** 不对当前已含改动的工作树重复应用补丁。
 
-外层 mlh 终端在主工作树运行并核对：
+外层 构建主机 终端在主工作树运行并核对：
 
 ```bash
 ./gradlew compileDebugKotlin testDebugUnitTest compileDebugAndroidTestKotlin --offline
@@ -129,11 +129,11 @@ python3 docs/round16/verify-apk.py
 
 真实账号、播放、抽屉完整序列、玻璃像素、覆盖安装和系统不同刷新率下的帧数据均未测得。保留现有设备验证入口，不把编译、JVM 属性或动画时长当作真机帧结果。
 
-## 外层 mlh 终端实测（2026-12-11）
+## 外层 构建主机 终端实测（2026-12-11）
 - Codex：gpt-6.1-sol + model_reasoning_effort=ultra，任务 /tmp/moli-round16.md，日志 /tmp/moli-round16-codex.log。沙箱内主仓 .git 只读，Codex 在独立副本提交 cf22b31（父 d2d6656）并留 bundle；主工作树改动由外层终端本地提交，未 push、未打 tag、未建 Release。
-- ./gradlew assembleDebug（mlh 终端，非 Codex 沙箱）：BUILD SUCCESSFUL。
+- ./gradlew assembleDebug（构建主机 终端，非 Codex 沙箱）：BUILD SUCCESSFUL。
 - ./gradlew testDebugUnitTest --offline：BUILD SUCCESSFUL，153 项测试，0 失败/错误。
 - APK：app/build/outputs/apk/debug/app-debug.apk，32,208,066 字节；砍前 46,874,750 字节，减少 14,666,684 字节（31.289%），未达减半（减半目标 23,437,375 字节）。
 - APK SHA256：7ddc882a75447db408e01120caf8a2fae44ecbe95d3988a4fe8eb606caecd266
 - 包名 com.songguomusic.app，版本 1.2.0 (29)；apksigner verify 通过，Android Debug 证书 SHA256 2612029d65f3b3004982f045a709fca6be740d31fa5e4a799c57ad37780213af，与第十五轮一致，可覆盖安装。
-- 真机帧数据：未测得；不声称切页已跟手流畅，待茉莉真机验。
+- 真机帧数据：未测得；不声称切页已跟手流畅，待测试人员真机验。

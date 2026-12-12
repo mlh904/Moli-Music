@@ -63,7 +63,7 @@
       }
     },
     "scriptSyntax": {
-      "docs/round13/build-on-mlh.sh": "Bash syntax and embedded Python parse passed; not executed",
+      "docs/round13/build-on-host.sh": "Bash syntax and embedded Python parse passed; not executed",
       "tools/verify-round13-device.sh": "Bash syntax and embedded Python parse passed; not executed"
     },
     "deviceResultParserCases": 5,
@@ -107,7 +107,7 @@
     "sourceOnlyPackage": "com.songguomusic.app",
     "sourceOnlyVersionName": "1.2.0",
     "sourceOnlyVersionCode": 29,
-    "externalBuildScript": "docs/round13/build-on-mlh.sh"
+    "externalBuildScript": "docs/round13/build-on-host.sh"
   },
   "evidenceDirectory": ".codex-work/round13-validation",
   "localCommitRecord": ".codex-work/round13-local-commit.json"

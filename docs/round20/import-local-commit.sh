@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run in the outer mlh terminal: only imports the prepared local commit, never resets or builds.
+# Run in the outer build host terminal: only imports the prepared local commit, never resets or builds.
 set -euo pipefail
 round20_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 cd -- "$round20_root"

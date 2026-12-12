@@ -6,7 +6,7 @@ Server had pid: 4
 12-12 03:43:06.476     4     4 I adb     : main.cpp:65 Android Debug Bridge version 1.0.41
 12-12 03:43:06.476     4     4 I adb     : main.cpp:65 Version 37.0.3-16887417
 12-12 03:43:06.476     4     4 I adb     : main.cpp:65 Installed as /data/workspace/android-sdk/platform-tools/adb
-12-12 03:43:06.476     4     4 I adb     : main.cpp:65 Running on Linux 6.18.60-instabox (x86_64)
+[Build-environment banner removed for release privacy]
 12-12 03:43:06.476     4     4 I adb     : main.cpp:65
 12-12 03:43:06.983     4     4 F adb     : main.cpp:172 could not install *smartsocket* listener: Operation not permitted
 

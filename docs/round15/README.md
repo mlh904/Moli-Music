@@ -2,7 +2,7 @@
 
 本轮从第十四轮本地提交 `2e2f74e0b931d97a1707bd88cce8bd05b709a3bb` 继续，保留既有历史。代码、对照表、功能证据和检查脚本已完成，但**本地提交被环境阻断，本轮没有新提交号**：执行明确列举28个预期文件的 `git add` 时，报 `fatal: Unable to create '/data/workspace/Moli-Music/.git/index.lock': Read-only file system`；未成功暂存，HEAD仍是第十四轮。当前策略禁止提权，无法从沙箱写入只读 `.git`。没有 push、tag 或 Release。外部可在可写终端复核 `git status` 后本地暂存/提交，建议提交信息“第十五轮：恢复原版邻页切换，删除整表封面预取并减轻毛玻璃”。
 
-包名仍为 `com.songguomusic.app`，版本仍为 `1.2.0 (29)`，构建/签名配置未修改。本轮没有执行 `assembleDebug`，没有生成 APK。APK 大小、SHA256、安装包身份和签名均待外部在 **mlh 终端**执行 `./gradlew assembleDebug` 后核验补录。
+包名仍为 `com.songguomusic.app`，版本仍为 `1.2.0 (29)`，构建/签名配置未修改。本轮没有执行 `assembleDebug`，没有生成 APK。APK 大小、SHA256、安装包身份和签名均待外部在 **构建主机 终端**执行 `./gradlew assembleDebug` 后核验补录。
 
 ## 原版基准与结论边界
 
@@ -84,16 +84,16 @@
 
 主要可能回归：远页第一次进入和冷封面显示更晚；原版远距离切页配置时长增加；异步最近队列恢复失败或网络慢时播放器稍后打开；半尺寸模糊细边更软、缩放/错切 fallback 仍重；图标缓存配置/主题切换仍需设备核对。旧 `ablation PAGER` 开发参数随重复动画删除，现会明确失败；其余消融和帧率显示开关保留，不能拿失效消融推断性能。
 
-外部下一步：在 mlh 完整构建并核对 APK 大小/SHA256/包名/1.2.0(29)/签名，茉莉在系统实际刷新率下复验全部必保功能及上述点击/滑动场景，同时采集同设备同条件帧数据和 CPU/GPU trace。所有 APK 数字和真机结果留待该步骤补录。
+外部下一步：在 构建主机 完整构建并核对 APK 大小/SHA256/包名/1.2.0(29)/签名，测试人员在系统实际刷新率下复验全部必保功能及上述点击/滑动场景，同时采集同设备同条件帧数据和 CPU/GPU trace。所有 APK 数字和真机结果留待该步骤补录。
 
 提交阻塞补充：源码工作树保留全部28个预期变更/新文件，包含本报告、对照、核对、验证和脚本；没有 `/tmp` 原版克隆、原始日志、编译产物或APK。完整补丁另导出到 `/tmp/moli-round15.patch`，不纳入应用仓库；当前工作树已包含补丁内容，不应在同一工作树重复应用。外部先核对变更范围，再执行 `git add -- app/src docs/round15` 和上述本地提交；此步骤尚未完成，不能将本轮报告当作已提交证据。
 
-## 外部终端补记（提交前，mlh 终端实测）
+## 外部终端补记（提交前，构建主机 终端实测）
 
-- Codex 沙箱内 Gradle 起不来（wildcard IP）且 .git 只读、无法提交；以下由外部在 mlh 现有终端补跑，工作树内容未改。
+- Codex 沙箱内 Gradle 起不来（wildcard IP）且 .git 只读、无法提交；以下由外部在 构建主机 现有终端补跑，工作树内容未改。
 - 离线检查：./gradlew compileDebugKotlin testDebugUnitTest compileDebugAndroidTestKotlin --offline 成功；41 个测试套件、145 项 JVM 测试，0 失败、0 错误、0 跳过。
 - Debug APK：./gradlew assembleDebug 成功；app/build/outputs/apk/debug/app-debug.apk，46874750 字节，SHA256 5638df7f6c7de3d7066bf274e0667117ac0179fa116b0fb1fd8be6b7e91644472。
 - 包名 com.songguomusic.app，versionName 1.2.0，versionCode 29（aapt dump badging 与 output-metadata.json 一致）。
 - 签名：apksigner verify 通过，v2 scheme，1 个签名者，Android Debug 证书 SHA-256 2612029d65f3b3004982f045a709fca6be740d31fa5e4a799c57ad37780213af。
 - 本地提交由外部终端完成（提交号见 git log，本文无法自含）；未 push、未打 tag、未建 Release。
-- 真机帧数据：未测得。等茉莉真机验，不宣称已经流畅。
+- 真机帧数据：未测得。等测试人员真机验，不宣称已经流畅。

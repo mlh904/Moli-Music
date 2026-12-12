@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Outer mlh terminal only: import the prepared local commit; never reset, build, push or tag.
+# Outer build host terminal only: import the prepared local commit; never reset, build, push or tag.
 set -euo pipefail
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 cd -- "$repo"

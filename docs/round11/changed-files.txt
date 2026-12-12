@@ -33,7 +33,7 @@ app/src/test/java/com/songguomusic/app/FramePerformanceBudgetPropertiesTest.kt
 app/src/test/java/com/songguomusic/app/LocalCrashExceptionHandlerTest.kt
 app/src/test/java/com/songguomusic/app/SourceListPresentationPropertiesTest.kt
 docs/round11/README.md
-docs/round11/build-on-mlh.sh
+docs/round11/build-on-host.sh
 docs/round11/changed-files.txt
 docs/round11/drawer-comparison.md
 docs/round11/performance.md

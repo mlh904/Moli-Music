@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""外层 mlh 编完后核对新 Debug APK；不构建、安装、签名或发布。
+"""外层 build host 编完后核对新 Debug APK；不构建、安装、签名或发布。
 
 默认拒绝基线及修复前两个 APK，并要求本次无损打包报告。--build-started-at 必须传外层构建前保存的
 Unix 时间，防止误把旧路径下别轮产物当作本轮。--allow-baseline 仅用于
@@ -39,7 +39,7 @@ def main():
         sha256 = hashlib.file_digest(stream, 'sha256').hexdigest()
     is_baseline = sha256 == BASELINE_SHA256
     if is_baseline and not args.allow_baseline:
-        raise SystemExit('拒绝旧第十六轮 APK：请先在外层 mlh 终端编本轮 Debug APK。')
+        raise SystemExit('拒绝旧第十六轮 APK：请先在外层 build host 终端编本轮 Debug APK。')
     if args.allow_baseline and not is_baseline:
         raise SystemExit('--allow-baseline 仅用于已知第十六轮 APK。')
     if sha256 in PRE_FIX_SHA256:

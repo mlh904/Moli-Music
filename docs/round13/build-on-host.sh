@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from mlh's normal terminal. Do not run this APK build through Codex's sandbox.
+# Run from build host's normal terminal. Do not run this APK build through Codex's sandbox.
 # Optional: MOLI_TRUSTED_APK=/path/to/prior-trusted.apk or MOLI_EXPECTED_CERT_SHA256=<fingerprint>.
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."

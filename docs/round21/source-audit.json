@@ -1860,7 +1860,7 @@
     "buildCatalogAndRulesMatchRound20": true,
     "apkSizeBytes": null,
     "apkSha256": null,
-    "status": "待外层 mlh 终端编后核对"
+    "status": "待外层 构建主机 终端编后核对"
   },
   "retiredFeatureReferences": [
     {

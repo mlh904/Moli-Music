@@ -3,7 +3,7 @@
 
 Optimized inherits release R8/resource shrinking, with Debug signing.
 Record actual size; require debuggable=false, valid Profiles and DEFLATE DEX.
-Compare package/version/Debug signing against the preserved reference APK.
+Compare package/Debug signing and versionCode upgrade against the preserved reference APK.
 """
 from pathlib import Path
 from contextlib import contextmanager
@@ -110,10 +110,12 @@ def verify(apk, sdk, mapping_dir, reference, gradle_home=None):
     size = apk.stat().st_size
     tools = sdk_tools(sdk)
     result = identity(apk, tools, debuggable=False)
-    previous = identity(reference, tools, debuggable=True)
+    previous = identity(reference, tools, debuggable=True, check_version=False)
     if any(result[key] != previous[key] for key in
-           ('package', 'certificateSha256', 'signatureSchemes')):
-        raise RuntimeError('Optimized/reference package, version or signing identity mismatch')
+           ('certificateSha256', 'signatureSchemes')) or result['package']['name'] != previous['package']['name']:
+        raise RuntimeError('Optimized/reference package or signing identity mismatch')
+    if int(result['package']['versionCode']) <= int(previous['package']['versionCode']):
+        raise RuntimeError('Optimized versionCode must be higher than the preserved reference APK')
     if previous['certificateSha256'] != DEBUG_CERT:
         raise RuntimeError('Reference certificate mismatch')
     assert_alignment(apk)
@@ -180,7 +182,9 @@ def verify(apk, sdk, mapping_dir, reference, gradle_home=None):
         reference_dex = {e.filename: e.compress_type for e in archive.infolist()
                          if re.fullmatch(r'classes\d*\.dex', e.filename)}
     result['referenceDebugApk'] = {'path': str(reference.resolve()), 'sha256': sha256(reference),
-                                   'bytes': reference.stat().st_size, 'samePackageVersionSigner': True,
+                                   'bytes': reference.stat().st_size, 'samePackageSigner': True,
+                                   'package': previous['package'],
+                                   'versionCodeIncreased': int(result['package']['versionCode']) > int(previous['package']['versionCode']),
                                    'sizeDeltaBytes': size - reference.stat().st_size,
                                    'dexZipMethods': reference_dex,
                                    'dexDeflateMatchesOptimized': bool(reference_dex) and all(

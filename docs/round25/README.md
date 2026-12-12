@@ -55,7 +55,7 @@ GRADLE_USER_HOME=.codex-work/cache/gradle-user ./gradlew testOptimizedUnitTest c
 
 Gradle 在 FileLockContentionHandler 初始化时失败：`Could not determine a usable wildcard IP for this machine`，见 `optimized-build.log`。没有修改模型/提供方配置，也没有规避执行器限制。因此本轮 APK 大小、SHA256、覆盖安装、签名/debuggable/Profile 验收均**待构建后确认**。`apk-status.json` 仅记录旧包以便识别误交付，不是本轮通过凭证。
 
-主 `.git` 只读；本轮单个子提交保存在 `.codex-work/round25-local.git`，供导入的 `.codex-work/round25.bundle` 和提交号/哈希见 `.codex-work/round25-local-commit.json`。源码已在主工作树，主 HEAD 仍为 `e82735b`。在可写仓库的 mlh 外层终端执行：
+主 `.git` 只读；本轮单个子提交保存在 `.codex-work/round25-local.git`，供导入的 `.codex-work/round25.bundle` 和提交号/哈希见 `.codex-work/round25-local-commit.json`。源码已在主工作树，主 HEAD 仍为 `e82735b`。在可写仓库的 构建主机 外层终端执行：
 
 ```sh
 bash docs/round25/import-local-commit.sh --prepared
@@ -63,4 +63,4 @@ GRADLE_USER_HOME=.codex-work/cache/gradle-user ./gradlew testOptimizedUnitTest c
 PYTHONDONTWRITEBYTECODE=1 python3 tools/verify_optimized_apk.py --reference-apk /tmp/moli-round23-reference.apk
 ```
 
-构建配置与第二十四轮相同：release 基底 optimized、Debug 签名、com.songguomusic.app、1.2.0 (29)、debuggable=false、R8/资源收缩及 Baseline/Startup Profile 输入保留。最终 APK 必须重新核对包身份/Debug 签名一致/v2/zipalign、baseline.prof/profm/DEX checksum。真机交给茉莉验，未宣称流畅性修复或满帧通过；仍需复测连续切歌、Navidrome/其他音源音质行、各缓存限制、清除后再增长、玻璃切页与安装数据保留。
+构建配置与第二十四轮相同：release 基底 optimized、Debug 签名、com.songguomusic.app、1.2.0 (29)、debuggable=false、R8/资源收缩及 Baseline/Startup Profile 输入保留。最终 APK 必须重新核对包身份/Debug 签名一致/v2/zipalign、baseline.prof/profm/DEX checksum。真机交给测试人员验，未宣称流畅性修复或满帧通过；仍需复测连续切歌、Navidrome/其他音源音质行、各缓存限制、清除后再增长、玻璃切页与安装数据保留。

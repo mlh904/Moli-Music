@@ -1,6 +1,6 @@
 # 第十一轮抽屉对照与崩溃记录
 
-基底为 `0a3f432`；工作前已核对 `git log` 和 `git status`。本轮没有 reset。**茉莉报告的真机闪退仍未证实修复**：没有该次 FATAL EXCEPTION、机型、Android/API 或 native tombstone，也没有可用于本轮验收的真机。
+基底为 `0a3f432`；工作前已核对 `git log` 和 `git status`。本轮没有 reset。**测试人员报告的真机闪退仍未证实修复**：没有该次 FATAL EXCEPTION、机型、Android/API 或 native tombstone，也没有可用于本轮验收的真机。
 
 ## 历史证据
 

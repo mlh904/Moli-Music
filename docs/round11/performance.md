@@ -57,7 +57,7 @@ App 只能请求自己的窗口采用系统提供的刷新模式，不能修改�
 
 在同一设备、相同数据/缓存、构建类型和温度下，r10/r11 各档预热后连续滑动至少三轮。通过系统选择 60/90/120 档并核实实际 display 值；不支持的档位记“不支持”，不能伪造频率。正式测量时关闭悬浮读数以降低诊断 UI 的影响；全程采 Perfetto FrameTimeline 和 Window.FrameMetrics。
 
-沿用现有设备采集入口（须先在 mlh 终端准备 app/test APK，本轮没有构建）：
+沿用现有设备采集入口（须先在 构建主机 终端准备 app/test APK，本轮没有构建）：
 
 ```sh
 adb shell am instrument -w \

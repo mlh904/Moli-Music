@@ -56,7 +56,7 @@
   "environmentBlockers": {
     "gradle": "Could not determine a usable wildcard IP for this machine (before tasks; not an Android build pass)",
     "httpTests": "Existing NavidromeLocalHttpTest: ServerSocket.bind Operation not permitted (3 tests, not skipped)",
-    "apk": "Not built in Codex by instruction; size, SHA256, identity, signature and overwrite install await outer mlh build."
+    "apk": "Not built in Codex by instruction; size, SHA256, identity, signature and overwrite install await outer 构建主机 build."
   },
   "gradleTasks": [
     {

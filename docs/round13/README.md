@@ -62,10 +62,10 @@ Compose 的组合、布局、绘制必须在 UI 线程执行，插件 WebView AP
 
 **本轮 APK 未构建；大小、SHA256、APK 内包名/版本和签名均未测得。** 源配置为 `com.songguomusic.app` / `1.2.0 (29)`，源配置核对不代替产物核对，旧 APK 不作为本轮产物。
 
-仅在 mlh 外部正常终端运行：
+仅在 构建主机 外部正常终端运行：
 
 ```sh
-bash docs/round13/build-on-mlh.sh
+bash docs/round13/build-on-host.sh
 ```
 
 该脚本执行 JVM 测试、Android 测试编译及 `./gradlew assembleDebug`，然后核对大小、SHA256、包名、版本与签名有效性。通过 `MOLI_TRUSTED_APK` 或 `MOLI_EXPECTED_CERT_SHA256` 可核验与此前可信包的证书是否一致；未提供时不会声称签名延续性已验证。当前仓库不含私有签名配置。

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mlh terminal: inspect a newly built APK; never builds, signs or installs."""
+"""build host terminal: inspect a newly built APK; never builds, signs or installs."""
 from pathlib import Path
 import datetime
 import hashlib
@@ -15,7 +15,7 @@ DEBUG_CERT = '2612029d65f3b3004982f045a709fca6be740d31fa5e4a799c57ad37780213af'
 apk = ROOT / 'app/build/outputs/apk/debug/app-debug.apk'
 sha256 = hashlib.file_digest(apk.open('rb'), 'sha256').hexdigest()
 if sha256 == BASELINE_SHA256:
-    raise SystemExit('APK is still the round15 baseline; run assembleDebug in the outer mlh terminal first')
+    raise SystemExit('APK is still the round15 baseline; run assembleDebug in the outer build host terminal first')
 sdk = Path(next(line.removeprefix('sdk.dir=') for line in
                 (ROOT / 'local.properties').read_text().splitlines() if line.startswith('sdk.dir=')))
 build_tools = next(folder for folder in sorted((sdk / 'build-tools').iterdir(), reverse=True)

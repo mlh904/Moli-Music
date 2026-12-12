@@ -329,7 +329,7 @@
     "actualApkSha256": null,
     "apkIdentityAndSignatureVerified": false,
     "overwriteInstallVerified": false,
-    "status": "Outer mlh build and verification required; historical ~17MB APK is not this round output."
+    "status": "Outer 构建主机 build and verification required; historical ~17MB APK is not this round output."
   },
   "apkBuiltInCodex": false,
   "apkSizeBytes": null,

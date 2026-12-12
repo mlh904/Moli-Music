@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# External mlh terminal only. Requires the matching app + androidTest APKs already installed
+# External build host terminal only. Requires the matching app + androidTest APKs already installed
 # on a prepared real device: onboarding complete, two signed-in account rows, real cached data.
 # Does not install, build, clear data/logcat, add accounts, or log out accounts.
 set -euo pipefail

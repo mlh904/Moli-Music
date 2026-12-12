@@ -1,6 +1,6 @@
 # Moli Music 第九轮本地验收记录
 
-本轮按要求只在 `/data/workspace/Moli-Music` 的 `main` 做一次本地提交，不 push、不打 tag、不建 Release。Debug 包仍用包名 `com.songguomusic.app`、版本 `1.2.0`、versionCode `29`，等待茉莉真机验收。
+本轮按要求只在 `/data/workspace/Moli-Music` 的 `main` 做一次本地提交，不 push、不打 tag、不建 Release。Debug 包仍用包名 `com.songguomusic.app`、版本 `1.2.0`、versionCode `29`，等待测试人员真机验收。
 
 ## 基线顺序证据
 

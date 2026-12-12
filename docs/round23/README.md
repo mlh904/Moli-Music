@@ -6,7 +6,7 @@
 
 **本轮没有证明性能已经修好，也没有达到任务 1 的删层/采样目标。** 静态核对没有找到可直接删掉的本轮多余同屏玻璃层；因此没有为了交差去删原版玻璃、阴影、拼贴、背景墙或藏馆墙，也没有改动画实现。本轮实际收敛的是两类有源码证据的主线程初始化工作：设置音源 VM 延迟创建、音源图标资源预热；Navidrome 推荐投影保持原样。
 
-Codex 沙箱内**没有编 Debug APK、没有跑真机**。APK 大小、SHA256、实际包名、版本、Debug 签名及覆盖安装全部待外层 mlh 终端编后核对；历史约 17MB 产物不是本轮包。`command_issue`、GPU、`unknown_delay`、切页动画、白闪和玻璃顺滑均**未重新实测**。
+Codex 沙箱内**没有编 Debug APK、没有跑真机**。APK 大小、SHA256、实际包名、版本、Debug 签名及覆盖安装全部待外层 构建主机 终端编后核对；历史约 17MB 产物不是本轮包。`command_issue`、GPU、`unknown_delay`、切页动画、白闪和玻璃顺滑均**未重新实测**。
 
 ## 任务 1：图层、采样、阴影、裁剪、封面、shader 对比
 
@@ -155,7 +155,7 @@ Codex 沙箱内**没有编 Debug APK、没有跑真机**。APK 大小、SHA256�
 
 主仓库 `.git` 只读（index 和 blob 对象均不可写），沿用前几轮方式，在可写 checkout 中生成树，再于 `.codex-work/round23-local.git` 准备父提交精确为 `8f8a474eea2adc5068f1cfc2481bd418437bf925` 的单个本地提交，并导出 `.codex-work/round23.bundle`。提交号与 bundle SHA256 以 `.codex-work/round23-local-commit.json` 为准；该元数据文件不进入提交，避免自引用。
 
-外层 mlh 终端先导入同一个提交，再编包核对：
+外层 构建主机 终端先导入同一个提交，再编包核对：
 
 导入脚本会校验 HEAD、bundle、单提交、精确父提交、路径与 tree，不 reset、不 push、不打 tag。若外层工作区已包含本轮准备文件（HEAD 仍为 r22），用 `--prepared`；脚本会拒绝任何不属于本提交的额外改动。若要从干净基底导入，先把脚本复制到仓库外，再不带参数运行；`read-tree -u` 会从 bundle 写入完整提交树（含新增文件），不使用 reset。
 
@@ -170,7 +170,7 @@ bash docs/round23/import-local-commit.sh --prepared
 python3 tools/verify_debug_apk.py
 ```
 
-## 待茉莉复测
+## 待测试人员复测
 
 同一台设备、90Hz、同一操作顺序重新录细日志，比较：
 

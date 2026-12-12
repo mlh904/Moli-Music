@@ -2,7 +2,7 @@
 
 ## 结论边界
 
-本轮从本地提交 `cd57a6567f607d60054f1de0aa6e0384537e175f` 继续，**只扩展操作日志，不猜修性能、不改渲染或交互**。没有在 Codex 沙箱内编 APK，没有新真机日志，也没有证据表明已经恢复原版流畅。需要茉莉在同一台设备、同一路线重新录制，再按 SESSION / PAGE / FRAME 的阶段占比分析。
+本轮从本地提交 `cd57a6567f607d60054f1de0aa6e0384537e175f` 继续，**只扩展操作日志，不猜修性能、不改渲染或交互**。没有在 Codex 沙箱内编 APK，没有新真机日志，也没有证据表明已经恢复原版流畅。需要测试人员在同一台设备、同一路线重新录制，再按 SESSION / PAGE / FRAME 的阶段占比分析。
 
 模型与提供方保持外层已核对的 `workbuddy` / `cn:step-5` / `max`，没有修改模型或提供方配置。
 
@@ -60,7 +60,7 @@ FRAME index=0 at_ms=0.000 frame_ms=30.000 vsync_interval_ms=unmeasured jank=true
 FRAME index=1 at_ms=40.000 frame_ms=50.000 vsync_interval_ms=40.000 jank=true dropped_reports=0 input_handling_ms=7.000 animation_ms=5.000 layout_measure_ms=8.000 draw_ms=12.000 sync_ms=4.000 command_issue_ms=2.000 swap_buffers_ms=7.000 gpu_ms=20.000 unknown_delay_ms=2.000 first_draw_frame=false vsync_timestamp_ms=40.000 deadline_timestamp_ms=60.000 frame_timeline_vsync_id=43
 ```
 
-`PAGE` 的 `finger_ms=unmeasured` 是因为该测试没有手指事件；真机滑动日志会按原有规则给出时长。此示例是离线格式化用例，不是茉莉的真机测量结果。
+`PAGE` 的 `finger_ms=unmeasured` 是因为该测试没有手指事件；真机滑动日志会按原有规则给出时长。此示例是离线格式化用例，不是测试人员的真机测量结果。
 
 完整离线示例另存为 [example.txt](example.txt)，README 中的 14 行与当前格式化器实际输出逐行一致。
 
@@ -104,11 +104,11 @@ python3 .codex-work/round22/offline-check.py
 
 ## 包与本地提交
 
-**本轮 Debug APK 未由 Codex 编译：APK 大小、SHA256、实际包名、版本、签名和覆盖安装均待外层 mlh 终端编后核对。** 不拿历史约 17MB 产物冒充本轮产物；本轮没有新增依赖或资源，但只有外层编后才能报告实际大小。
+**本轮 Debug APK 未由 Codex 编译：APK 大小、SHA256、实际包名、版本、签名和覆盖安装均待外层 构建主机 终端编后核对。** 不拿历史约 17MB 产物冒充本轮产物；本轮没有新增依赖或资源，但只有外层编后才能报告实际大小。
 
 主仓库 `.git` 在沙箱内只读，沿用前几轮的可写本地 git/bundle 方式，在 `.codex-work/round22-local.git` 准备以 `cd57a656` 为父的单个提交，并导出 `.codex-work/round22.bundle`。最终提交号与 bundle SHA256 以 `.codex-work/round22-local-commit.json` 为准；该文件不进入提交，避免 amend 自引用。没有 push、tag、Release 或 reset。
 
-外层 mlh 终端先导入准备好的同一个提交，再编包和核对：
+外层 构建主机 终端先导入准备好的同一个提交，再编包和核对：
 
 ```sh
 bash docs/round22/import-local-commit.sh
@@ -120,7 +120,7 @@ python3 tools/verify_debug_apk.py
 
 ## 真机待验收
 
-- 茉莉重新录制，覆盖首页静止、进入/离开封面墙、连续水平切页、深色与浅色切换。
+- 测试人员重新录制，覆盖首页静止、进入/离开封面墙、连续水平切页、深色与浅色切换。
 - 比较平均帧、p90、长帧和切页最大帧，再按 SESSION / PAGE 的阶段平均、最大、占比与 `dominant_stage` 定位；同时查看 FRAME 长帧落在哪个阶段。
 - 注意 `dropped_reports` 是系统帧报告积压数，不是渲染器丢帧数；阶段耗时可能重叠；低版本或系统未测字段会是 `unmeasured`。
 - 在获得新日志前，本轮只能声称“已加细日志”，不能声称流畅度已修复。

@@ -1,0 +1,27 @@
+490e165 round25: finish Moli branding, real audio details and live cache controls
+e82735b fix: verify profile wildcard origins with R8 retrace metadata
+a6a3224 fix: restore release-based optimized build and explain APK size
+6e8c804 fix: preserve Debug R8 code and names with compressed optimized DEX
+918366c fix: combine optimized R8 settings with stored DEX for 17MB target
+fb7cfe1 fix: disable optimized minify and verify unminified ART profiles
+5ded722 fix: disable optimized R8 optimization to match Debug behavior and size
+d8d3851 fix: retain Debug resources and restore compressed DEX in optimized
+2b73106 fix: scope stored DEX packaging to optimized variant
+2123b61 fix: base optimized on debug and enforce APK size parity
+87a5b96 fix: isolate baseline and startup profile merge inputs
+a88efaa round24: add development-signed optimized build and profile verification
+57f7a3f round23: defer music source setup and prewarm source artwork
+8f8a474 round22: add FrameMetrics stage operation logging
+cd57a65 round21: restore Navidrome mosaic cache and bound artwork work
+0a7f664 round20: restore single Navidrome playlist covers and reuse artwork work
+1e0f4e1 round19: restore follow-hand page flow, add cache and operation log, slim debug APK
+110b879 第十八轮：恢复原版动画玻璃、融合Navidrome并删除帧数/毛玻璃/降帧
+2b49e5a round17: page transitions, retained glass, compact debug packaging
+d8536ba 第十六轮：切页跟手门控与包体积删减
+d2d6656 第十五轮：恢复原版邻页切换，删除整表封面预取并减轻毛玻璃
+2e2f74e 第十四轮：清理无入口插件旧页与死成员，后台合并日历缓存
+b19c1e0 第十三轮：个性化玻璃滑块改回深色半透明、恢复短切页动画与后台加载
+4f2b832 第十二轮：修复抽屉 adaptive 图标加载、即时切页与底部深色玻璃
+cf0ece3 第十一轮：本机崩溃诊断、抽屉状态隔离与最高刷新率请求
+0a3f432 第十轮：抽屉对照与毛玻璃缓冲修复、卡顿路径优化、图标再缩小 5%
+3021d5c 第九轮：重置第七版基线、主题切换保留界面与图标安全区、推荐缓存和帧调度回归

@@ -15,15 +15,15 @@
 | 列表/本地库 | 最新新增 `LocalCatalogCache` 的权限、卷/generation、Mutex、60 秒快照共享；`LibraryViewModel` 在 Default 构造 `localLibraryContent`，整套本地专辑/歌手与扫描设置更新。 | 仍是旧本地模型，但我们已有 `MusicRepository` 60秒+Mutex 进程扫描缓存，`projectLocalLibraryAlbums/Artists`、`LibraryPlaylistProjection.flowOn(Default)`、首页 recent 的 mapLatest/Default。不能说我们连共享缓存都没有。 | 保留我们已有后台投影，不退回 Main。最新版权限/卷失效、扫描设置、详情/目录模型联动尚未整包移植：会改变功能和数据契约，需要单独端到端验证。不是把旧实现说成最新版。 |
 | 歌单列表/本地拼墙 | 最新 `PlaylistWallPreparation.loadLocalPlaylistWallCovers` 在 Default 按每批4图处理至多17张真实封面；验证本地封面可读性，过滤移除/失败项，分离搜索与浏览标题状态。最新部分歌单预热仍 `songs.take(16)`。 | 普通歌单仍用 `LazyColumn`、稳定 key/contentType；没有本地图库新模型。我们的 Navidrome 推荐预取扩大了原来有界封面工作量（已删）。 | 未整包迁入本地扫描/墙模型，避免破坏现有各音源歌单。原有有界封面准备仍保留，也仍有解码/GPU 成本。没有给歌单/搜索/库列表加固定帧率门槛。 |
 | 背景、拼图 | `HomeFlowBackground`、`RecommendationMosaicCache` 自 v1.0.27 至最新相同；缓存 IO 读取、Default 合图原本已有。原版流动背景保留28ms固定等待。 | 我们已删除28ms等待，`withFrameNanos` 更新；`MosaicPresentation` 为防空白，合图未解码前仍留瓦片，短时存在两组图层。原有 root scene、cover、popup 多层捕获不可统称我们新增。 | 保留系统帧时钟，**不搬回原版28ms限速**，因为违反本轮边界。保留防空白交接，承认瓦片/合图过渡仍会短时占额外内存。没有声称背景零重复录制。 |
-| 个性化玻璃 | `DemoLiquidGlass`、`GlassOpticsAndBackdrop`、chrome 光学/history 自 v1.0.27 至最新版未变，没有“最新版新换轻玻璃”的证据。 | 我们保留核心并增加材质参数投影、深色半透明滑块/底栏等；GPU history、几何映射、滤镜均可能重。 | 保留茉莉要求的个性化玻璃和已确认外观。不把它偷偷改成纯底色；尚未测出其设备 GPU 成本。 |
+| 个性化玻璃 | `DemoLiquidGlass`、`GlassOpticsAndBackdrop`、chrome 光学/history 自 v1.0.27 至最新版未变，没有“最新版新换轻玻璃”的证据。 | 我们保留核心并增加材质参数投影、深色半透明滑块/底栏等；GPU history、几何映射、滤镜均可能重。 | 保留测试人员要求的个性化玻璃和已确认外观。不把它偷偷改成纯底色；尚未测出其设备 GPU 成本。 |
 | 毛玻璃（BASIC） | 原版缺少我们后来增加的 BASIC 20dp 独立采样链，不能机械删回原版。 | 第八至十轮新增 `frostedGlass → observeGlassGeometry → mappingCache.read → layer.record/RenderEffect`；第十轮加 `GlassBackgroundSurface → SharedFrostedBackdrop.prepare` 全场景共享模糊，但每卡仍先建局部层，缩放/错切回局部原尺寸模糊。 | 共享场景纹理宽高/模糊半径均为0.5，消费端逆缩放还原；共享成功不再先建每卡局部 layer/effect，非共享路径按需分配。1080×2400、60px 半径：1320×2640→660×1320，理论 RGBA 13,939,200→3,484,800 字节，**不是设备内存实测**。保留磨砂/底色/边缘/噪点与 fallback。像素量降低不降低帧率；细边可能更软，须真机看图。 |
 | 抽屉音源图标 | 最新一般资源 painter 路径；原版 launcher/资源更换不适合直接覆盖我们的品牌及 adaptive 兜底。 | 第十二轮 `MusicSourceResourceImage → remember → loadMusicSourceArtwork` 同步 XML 解析、bitmap 解码、adaptive Drawable 栅格化；原先每个挂载点各解一次。 | 保留 adaptive 与 Generic fallback，成功资源按弱 Resources/Theme、Configuration副本、ID/adaptive 标志共享缓存，每主题上限32。为不引入首次占位图闪换，首次解码仍同步；只消除相同资源反复挂载的重复工作。 |
 | 播放页目录订阅 | 最新 `PlayerCloudPlaylistDialog` 将云端歌单目录订阅集中到实际弹窗。 | 仍由播放页直接订阅若干平台目录；PlayerController 仍在 Main 整批修改队列、操作 Media3。 | 没有迁入整套跨平台收藏/目录 API；仍是未消除重活。播放 API 必须按线程约束执行，后台队列查找不代表播放队列写入也已后台化。 |
-| 开发消融探针 | 原版切页实现不含我们的旧 `PAGER` 动画消融。 | 第十轮历史设备参数可选 `ablation PAGER`，第十三轮切页算法内检查；恢复原版后继续保留枚举会成为静默无效参数。 | 删除孤立的 `RenderAblation.Factor.PAGER`，旧参数会明确失败，避免错误性能结论；其余消融与茉莉要求的设置帧率显示开关均保留。第十轮文档是历史记录，不代表本轮仍支持该参数。 |
+| 开发消融探针 | 原版切页实现不含我们的旧 `PAGER` 动画消融。 | 第十轮历史设备参数可选 `ablation PAGER`，第十三轮切页算法内检查；恢复原版后继续保留枚举会成为静默无效参数。 | 删除孤立的 `RenderAblation.Factor.PAGER`，旧参数会明确失败，避免错误性能结论；其余消融与测试人员要求的设置帧率显示开关均保留。第十轮文档是历史记录，不代表本轮仍支持该参数。 |
 
 ## 归因边界与没删掉的成本
 
-以上新增工作量有代码/历史依据，不能单凭静态审计宣布它们就是茉莉设备卡顿的全部元凶。没有 CPU/GPU trace，不能将本轮纹理像素减少换算为帧时间或 APK 减少。
+以上新增工作量有代码/历史依据，不能单凭静态审计宣布它们就是测试人员设备卡顿的全部元凶。没有 CPU/GPU trace，不能将本轮纹理像素减少换算为帧时间或 APK 减少。
 
 仍保留：原版当前封面派生/相邻曲预热与其设置、有界拼墙、个性化折射/history、root/cover/popup 录制、毛玻璃非共享局部滤镜、首次图标同步解码、Main 播放队列操作，以及相邻页首次组合/布局。这些均可能贡献实际卡顿。复杂度来自原版还是我们，均应按实测继续定位；本轮优先移除确定由我们扩大的全页/整表工作。
 

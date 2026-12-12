@@ -255,7 +255,7 @@ package_config = {
     "dependencyCatalog": file_evidence("gradle/libs.versions.toml"),
     "proguardRules": file_evidence("app/proguard-rules.pro"),
     "signingLimit": "Only signing configuration source is checked. No private key is read and no APK certificate is measured.",
-    "apkSizeBytes": None, "apkSha256": None, "apkStatus": "待外层 mlh 终端编包后核对",
+    "apkSizeBytes": None, "apkSha256": None, "apkStatus": "待外层 build host 终端编包后核对",
 }
 
 # Reuse only literal token/scope definitions; never execute the old script or

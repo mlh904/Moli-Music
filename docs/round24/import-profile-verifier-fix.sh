@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Outer mlh terminal only: import one prepared local commit. No reset, build, push or tag.
+# Outer build host terminal only: import one prepared local commit. No reset, build, push or tag.
 set -euo pipefail
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 if git -C "$script_dir/../.." rev-parse --show-toplevel >/dev/null 2>&1; then

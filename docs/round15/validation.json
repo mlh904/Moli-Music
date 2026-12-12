@@ -92,7 +92,7 @@
     "assembleDebugExecuted": false,
     "sizeBytes": null,
     "sha256": null,
-    "externalBuild": "待外部在 mlh 终端 ./gradlew assembleDebug 后核对大小、SHA256、包名、版本和签名"
+    "externalBuild": "待外部在 构建主机 终端 ./gradlew assembleDebug 后核对大小、SHA256、包名、版本和签名"
   },
   "deviceAcceptance": {
     "executed": false,

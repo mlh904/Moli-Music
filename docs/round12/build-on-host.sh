@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run only in mlh's normal terminal, never through the Codex restricted sandbox.
+# Run only in build host's normal terminal, never through the Codex restricted sandbox.
 set -euo pipefail
 cd /data/workspace/Moli-Music
 ./gradlew testDebugUnitTest compileDebugAndroidTestKotlin

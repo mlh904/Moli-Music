@@ -6279,7 +6279,7 @@
     "signingLimit": "Only signing configuration source is checked. No private key is read and no APK certificate is measured.",
     "apkSizeBytes": null,
     "apkSha256": null,
-    "apkStatus": "待外层 mlh 终端编包后核对"
+    "apkStatus": "待外层 构建主机 终端编包后核对"
   },
   "exactChecks": [
     {
