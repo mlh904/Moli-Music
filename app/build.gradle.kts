@@ -64,8 +64,9 @@ val spotifyClientId = localProperties.getProperty("spotify.clientId", "")
 val embedPlaybackAccounts = providers.gradleProperty("song.embedPlaybackAccounts").map(String::toBoolean).getOrElse(false)
 
 // Debug declares resource shrinking, but AGP skips it for debuggable builds.
-// Optimized keeps Debug's resources, R8 rules, certificate and default DEX
-// compression while enabling non-debuggable ART profile packaging.
+// Optimized keeps Debug's resources, R8 shrink/obfuscation rules, certificate
+// and default DEX compression. Disable R8 optimization separately to retain
+// Debug-like DEX behavior/size while enabling non-debuggable ART profiles.
 
 // Lossless ZIP compaction is independent of shrinking and retains every decoded entry.
 val compactDebugApk = providers.gradleProperty("song.compactDebugApk")
@@ -232,6 +233,8 @@ android {
             isDebuggable = false
             // Match Debug's effective resource content: debuggable builds skip shrinking.
             isShrinkResources = false
+            // Isolate debuggability/Profile changes without R8 optimization's DEX reduction.
+            proguardFile("proguard-optimized.pro")
             matchingFallbacks += "debug"
         }
 

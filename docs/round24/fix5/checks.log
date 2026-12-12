@@ -1,0 +1,10 @@
+PASS: inclusive 16–18 MB limits; 8,681,466-byte regression rejected; reference debuggability/package/version/signer, profiles, manifest and mapping checks.
+PASS: Debug block and both profile inputs unchanged; optimized overrides only debuggability, effective resource shrinking/R8 optimization and dependency fallback after initWith(debug).
+PASS: only effective resource shrinking/R8 optimization differs from fix2; no DEX override.
+PASS: verifier accepts DEFLATE multi-DEX, rejects stored secondary/missing DEX; compaction preserves entry bytes and methods
+PASS: actual identity helper rejects debuggable optimized, wrong version and wrong certificate.
+Historical debug: file=17358959, compress_sum=17235519, raw_sum=41559842, dex_compress_sum=14053770, dex_raw_sum=35273408, dex_methods=[8]
+Historical optimized: file=9438733, compress_sum=9325184, raw_sum=17761732, dex_compress_sum=5676815, dex_raw_sum=10972776, dex_methods=[8]
+PASS: historical undersized optimized rejected by size gate.
+PASS: exact optimized build type compiles against cached AGP 9.3.2 DSL.
+PASS: cached R8 accepts production -dontoptimize; shrinking/obfuscation remain active; fixture runs.

@@ -106,9 +106,10 @@ optimized = config.split('        create("optimized") {', 1)[1].split('\n       
 settings = [line.strip() for line in optimized.splitlines()
             if line.strip() and not line.strip().startswith('//')]
 assert settings == ['initWith(getByName("debug"))', 'isDebuggable = false', 'isShrinkResources = false',
+                    'proguardFile("proguard-optimized.pro")',
                     'matchingFallbacks += "debug"']
 for profile in ('baseline-prof.txt', 'startup-prof.txt'):
     path = 'app/src/main/profiles/' + profile
     assert (ROOT / path).read_bytes() == subprocess.check_output(['git', 'show', '87a5b96:' + path], cwd=ROOT)
 print('PASS: Debug block and both profile inputs unchanged; optimized overrides only '
-      'debuggability, effective resource shrinking and dependency fallback after initWith(debug).')
+      'debuggability, effective resource shrinking/R8 optimization and dependency fallback after initWith(debug).')

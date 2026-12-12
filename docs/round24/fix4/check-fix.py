@@ -18,14 +18,15 @@ runpy.run_path(str(ROOT / 'docs/round24/fix2/check-verifier.py'))
 config = (ROOT / 'app/build.gradle.kts').read_text()
 assert 'useLegacyPackaging' not in config
 assert 'useEmbeddedDex' not in (ROOT / 'app/src/main/AndroidManifest.xml').read_text()
-# Besides comments and the optimized shrink flag, production Gradle returns to fix2.
+# Besides comments and explicit Debug-parity overrides, Gradle returns to fix2.
 base = subprocess.check_output(['git', 'show', '2123b61:app/build.gradle.kts'], cwd=ROOT, text=True)
 def settings(text):
     return [line.strip() for line in text.splitlines()
             if line.strip() and not line.strip().startswith('//')
-            and line.strip() != 'isShrinkResources = false']
+            and line.strip() not in ('isShrinkResources = false',
+                                     'proguardFile("proguard-optimized.pro")')]
 assert settings(config) == settings(base)
-print('PASS: only effective resource shrinking differs from fix2 build settings; no DEX override.', flush=True)
+print('PASS: only effective resource shrinking/R8 optimization differs from fix2; no DEX override.', flush=True)
 
 with tempfile.TemporaryDirectory(prefix='moli-fix4-') as directory:
     work = Path(directory)

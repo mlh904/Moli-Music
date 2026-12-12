@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Verify a built optimized APK against preserved Debug identity (no APK writes).
 
-Debug skips resource shrinking despite its DSL flag; optimized disables it
-explicitly to retain resources and target 16–18 decimal MB. Expected behavior
+Debug skips resource shrinking and R8 optimization; optimized disables both
+explicitly to retain Debug-like DEX/resources and target 16–18 decimal MB. Expected behavior
 changes are debuggable=false and Baseline/Startup Profile support. DEX stays
 DEFLATE-compressed; Startup Profile is an R8 layout input, not a ZIP entry.
 """
