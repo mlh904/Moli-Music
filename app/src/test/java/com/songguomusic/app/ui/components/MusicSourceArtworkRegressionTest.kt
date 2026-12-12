@@ -90,6 +90,38 @@ class MusicSourceArtworkRegressionTest {
         }
     }
 
+    @Test fun prewarmPlanIsBoundedDistinctAndCoversEverySynchronousResource() {
+        val plan = musicSourceArtworkPrewarmPlan()
+        assertEquals(10, plan.size)
+        assertEquals(plan.size, plan.map { it.resourceId to it.allowAdaptiveIcon }.toSet().size)
+        assertTrue(plan.all { it.resourceId > 0 })
+        assertEquals(1, plan.count { it.resourceId == com.songguomusic.app.R.mipmap.ic_launcher })
+        assertTrue(plan.single { it.resourceId == com.songguomusic.app.R.mipmap.ic_launcher }.allowAdaptiveIcon)
+        val expectedMarks = setOf(
+            com.songguomusic.app.R.drawable.netease_cloud_music_logo,
+            com.songguomusic.app.R.drawable.kugou_music_mark,
+            com.songguomusic.app.R.drawable.qq_music_mark,
+            com.songguomusic.app.R.drawable.qishui_music_mark,
+            com.songguomusic.app.R.drawable.spotify_music_logo,
+            com.songguomusic.app.R.drawable.navidrome_music_source_mark,
+            com.songguomusic.app.R.drawable.local_music_source_mark,
+        )
+        assertEquals(expectedMarks, plan.filterNot { it.allowAdaptiveIcon }.take(7).map { it.resourceId }.toSet())
+        assertTrue(plan.any { it.resourceId == com.songguomusic.app.R.drawable.navidrome_music_source_mark })
+        assertTrue(plan.any { it.resourceId == com.songguomusic.app.R.drawable.local_music_source_logo })
+        assertTrue(plan.any { it.resourceId == com.songguomusic.app.R.drawable.youtube_music_source_mark })
+    }
+
+    @Test fun visibleImagePathKeepsSynchronousFallbackAndResourceFreeFallback() {
+        val source = File("src").takeIf(File::isDirectory)
+            ?.let { File(it, "main/java/com/songguomusic/app/ui/components/MusicSourceArtwork.kt") }
+            ?: File("app/src/main/java/com/songguomusic/app/ui/components/MusicSourceArtwork.kt")
+        val text = source.readText()
+        assertTrue(text.contains("MusicSourceArtworkCache.load(resources, theme,"))
+        assertTrue(text.contains("allowAdaptiveIcon && root == \"adaptive-icon\""))
+        assertTrue(text.contains("null -> GenericMusicSourceIcon(modifier, contentDescription, fallbackTint)"))
+    }
+
     private fun xml(relative: String): Element =
         DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(resources, relative)).documentElement
 

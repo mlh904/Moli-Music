@@ -131,6 +131,7 @@ import com.songguomusic.app.ui.screens.player.ImmersivePlaybackCard
 import com.songguomusic.app.ui.components.miniPlayerProgressFraction
 import com.songguomusic.app.ui.components.AnchoredQueueCard
 import com.songguomusic.app.ui.components.prepareSoftLiquidPlaybackArtwork
+import com.songguomusic.app.ui.components.prepareMusicSourceArtwork
 import com.songguomusic.app.ui.components.deriveBarColor
 import com.songguomusic.app.ui.screens.home.HomeScreen
 import com.songguomusic.app.ui.screens.home.HomeListeningWallViewModel
@@ -1332,6 +1333,12 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
             !queueOwnsInput && !playerTransitionVisible && !immersiveRouteVisible && pendingSongPlayerOpen == null,
         pager = topLevelPagerState,
         viewModel = immersiveViewModel,
+    )
+    PrepareMusicSourceArtwork(
+        eligible = startupVisualReady && isTopLevelRoute &&
+            !rootCardState.present && !homeSearchActive && !accountOwnsInput &&
+            !queueOwnsInput && !playerTransitionVisible && !immersiveRouteVisible && pendingSongPlayerOpen == null,
+        pager = topLevelPagerState,
     )
     // The durable startup song arrives before the full queue/favourites are restored. Its exact
     // URI preview can paint Home immediately; a genuinely empty session still waits for restore.
@@ -3646,6 +3653,33 @@ private fun PrepareImmersiveEnvironment(
         attempted = true
         launch(Dispatchers.Default) { prepareSoftLiquidPlaybackArtwork(resources) }
         com.songguomusic.app.visual.emily.EmilySceneRetainer.prewarm(context, viewModel.emilyHttpClient)
+    }
+}
+
+@Composable
+private fun PrepareMusicSourceArtwork(
+    eligible: Boolean,
+    pager: androidx.compose.foundation.pager.PagerState,
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    val lifecycleState by lifecycle.currentStateAsState()
+    val homeSettled by remember(pager) {
+        derivedStateOf {
+            pager.currentPage == 0 && !pager.isScrollInProgress && pager.currentPageOffsetFraction == 0f
+        }
+    }
+    var attempted by remember(context, resources, configuration) { mutableStateOf(false) }
+    LaunchedEffect(eligible, homeSettled, lifecycleState, context, resources, configuration) {
+        if (!eligible || !homeSettled || attempted || lifecycleState != androidx.lifecycle.Lifecycle.State.RESUMED)
+            return@LaunchedEffect
+        // Source marks are decoded into the existing bounded cache only after Home is idle.
+        // Any route, pager, overlay or lifecycle change cancels this pending warmup.
+        kotlinx.coroutines.delay(1_200L)
+        attempted = true
+        launch(Dispatchers.Default) { prepareMusicSourceArtwork(resources, context.theme, configuration) }
     }
 }
 

@@ -27,6 +27,23 @@ class NavidromeHomeRenderPathTest {
         assertTrue(source.contains("if (uri != null && uri in initialArtwork)"))
     }
 
+    @Test fun musicSourceArtworkPrewarmRunsOnlyAfterHomeSettlesAndNeverSwapsTheVisibleImage() {
+        val appRoot = File(main, "ui/AppRoot.kt").readText()
+        assertTrue(appRoot.contains("PrepareMusicSourceArtwork("))
+        val prewarm = appRoot.substringAfter("private fun PrepareMusicSourceArtwork(")
+            .substringBefore("/** Keep physical screen corners")
+        assertTrue(prewarm.contains("pager.currentPage == 0 && !pager.isScrollInProgress && pager.currentPageOffsetFraction == 0f"))
+        assertTrue(prewarm.contains("delay(1_200L)"))
+        assertTrue(prewarm.contains("launch(Dispatchers.Default) { prepareMusicSourceArtwork(resources, context.theme, configuration) }"))
+        assertTrue(prewarm.contains("attempted"))
+        val artwork = File(main, "ui/components/MusicSourceArtwork.kt").readText()
+        val decode = artwork.substringAfter("fun load(resource: Resources")
+            .substringBefore("private fun cacheFor")
+        assertTrue(decode.indexOf("loadMusicSourceArtwork(") > decode.indexOf("synchronized(this)"))
+        assertTrue(decode.indexOf("loadMusicSourceArtwork(") < decode.indexOf("return synchronized(this)"))
+        assertTrue(artwork.contains("MusicSourceArtworkCache.load(resources, theme,"))
+    }
+
     @Test fun cacheSizeIsReadOnResumeInsteadOfPollingTheDisk() {
         val source = File(main, "ui/screens/settings/SettingsCacheSection.kt").readText()
         assertTrue(source.contains("repeatOnLifecycle(Lifecycle.State.RESUMED)"))

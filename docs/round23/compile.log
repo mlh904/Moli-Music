@@ -1,0 +1,738 @@
+app/src/main/java/com/songguomusic/app/data/cache/FavoriteSnapshotStore.kt:99:13: warning: expression is unused.
+            Unit
+            ^^^^
+app/src/main/java/com/songguomusic/app/data/cache/PlaylistAndFavoriteCaches.kt:96:5: warning: this class or interface requires opt-in to be implemented: Inheriting from this kotlinx.coroutines API is unstable. Either new methods may be added in the future, which would break the inheritance, or correctly inheriting from it requires fulfilling contracts that may change in the future.
+) : StateFlow<Map<K, V>> by state {
+    ^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/data/listening/ListeningRecordRepository.kt:22:100: warning: expression is unused.
+        ListeningHistoryReader(RoomListeningHistorySource(database) { initializeAndImportLegacy(); Unit })
+                                                                                                   ^^^^
+app/src/main/java/com/songguomusic/app/data/plugins/MusicPluginRuntime.kt:418:48: warning: the corresponding parameter in the supertype 'Callback' is named 'e'. This may cause problems when calling this function with named arguments.
+            override fun onFailure(call: Call, error: java.io.IOException) { if (continuation.isActive) continuation.resumeWithException(error) }
+                                               ^^^^^
+app/src/main/java/com/songguomusic/app/data/plugins/MusicPluginRuntime.kt:423:45: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+                            require((it.body?.contentLength() ?: 0) <= MAX_RESPONSE) { "插件响应过大" }
+                                            ^^
+app/src/main/java/com/songguomusic/app/data/plugins/MusicPluginRuntime.kt:425:36: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+                            it.body?.byteStream()?.use { input ->
+                                   ^^
+app/src/main/java/com/songguomusic/app/data/plugins/MusicPluginStore.kt:95:38: warning: elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+            val body = response.body ?: error("插件下载内容为空")
+                                     ^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/data/plugins/MusicPluginStore.kt:419:42: warning: elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+                val body = response.body ?: return null
+                                         ^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/data/prefs/PlaybackSessionRepository.kt:442:9: warning: expression is unused.
+        Unit
+        ^^^^
+app/src/main/java/com/songguomusic/app/data/remote/ExperimentalMusicProviders.kt:606:41: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+                val body = response.body?.string().orEmpty()
+                                        ^^
+app/src/main/java/com/songguomusic/app/data/remote/KugouLyricsProvider.kt:97:26: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            response.body?.string()?.let(json::parseToJsonElement) as? JsonObject
+                         ^^
+app/src/main/java/com/songguomusic/app/data/remote/NeteaseAccountRepository.kt:2021:37: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            val body = response.body?.string().orEmpty()
+                                    ^^
+app/src/main/java/com/songguomusic/app/data/remote/NeteaseAccountRepository.kt:2063:37: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            val body = response.body?.string().orEmpty()
+                                    ^^
+app/src/main/java/com/songguomusic/app/data/remote/NeteaseComments.kt:464:9: warning: 'when' is exhaustive so 'else' is redundant here.
+        else -> Unit
+        ^^^^
+app/src/main/java/com/songguomusic/app/data/remote/NeteaseComments.kt:784:9: warning: 'when' is exhaustive so 'else' is redundant here.
+        else -> null
+        ^^^^
+app/src/main/java/com/songguomusic/app/data/remote/NeteaseLyricsProvider.kt:295:45: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            val responseBody = response.body?.string().orEmpty()
+                                            ^^
+app/src/main/java/com/songguomusic/app/data/remote/NeteaseXeapiClient.kt:127:37: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            val body = response.body?.string().orEmpty()
+                                    ^^
+app/src/main/java/com/songguomusic/app/data/remote/NeteaseXeapiClient.kt:212:46: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            val responseBytes = response.body?.bytes() ?: ByteArray(0)
+                                             ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformAccountRepository.kt:961:45: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+                    val body = response.body?.string().orEmpty()
+                                            ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformAccountRepository.kt:1693:37: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            val text = response.body?.string() ?: error("平台未返回专辑收藏确认")
+                                    ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformAccountRepository.kt:2228:73: warning: elvis operator (?:) always returns the left operand of non-nullable type 'Long'.
+            if (loadedAt == null || MetadataSnapshot(snapshot, loadedAt ?: 0L).isFresh()) return snapshot
+                                                                        ^^^^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformAccountRepository.kt:3160:34: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+                    response.body?.string().orEmpty()
+                                 ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformAccountRepository.kt:3490:42: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            val encrypted = response.body?.bytes() ?: byteArrayOf()
+                                         ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformAccountRepository.kt:3819:36: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            val raw = response.body?.string().orEmpty().trim()
+                                   ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformAccountRepository.kt:3839:40: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+                val raw = response.body?.string().orEmpty().trim()
+                                       ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformQrLoginRepository.kt:277:38: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            val image = response.body?.bytes() ?: byteArrayOf()
+                                     ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformQrLoginRepository.kt:307:36: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            val raw = response.body?.string().orEmpty()
+                                   ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformQrLoginRepository.kt:420:44: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+                    val raw = response.body?.string().orEmpty()
+                                           ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformQrLoginRepository.kt:451:42: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            parseWechatUuid(response.body?.string().orEmpty())
+                                         ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformQrLoginRepository.kt:458:26: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            response.body?.bytes() ?: byteArrayOf()
+                         ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformQrLoginRepository.kt:469:36: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            val raw = response.body?.string().orEmpty()
+                                   ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformQrLoginRepository.kt:506:69: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+                    val root = json.parseToJsonElement(response.body?.string().orEmpty()) as JsonObject
+                                                                    ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformQrLoginRepository.kt:511:35: warning: unnecessary safe call on a non-null receiver of type 'JsonObject'.
+                    val data = req?.get("data") as? JsonObject ?: JsonObject(emptyMap())
+                                  ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformQrLoginRepository.kt:674:36: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            val raw = response.body?.string().orEmpty()
+                                   ^^
+app/src/main/java/com/songguomusic/app/data/remote/PlatformQrLoginRepository.kt:706:38: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            var bytes = response.body?.bytes() ?: byteArrayOf()
+                                     ^^
+app/src/main/java/com/songguomusic/app/data/remote/QishuiLyricsProvider.kt:105:26: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            response.body?.string()?.takeIf(String::isNotBlank)?.let(json::parseToJsonElement)
+                         ^^
+app/src/main/java/com/songguomusic/app/data/remote/QishuiPassportWebRuntime.kt:218:22: warning: 'var databaseEnabled: Boolean' is deprecated. Deprecated in Java.
+            settings.databaseEnabled = true
+                     ^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/data/remote/QqLyricsProvider.kt:121:33: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+        val body = response.body?.string()?.takeIf(String::isNotBlank) ?: return@readCancellable null
+                                ^^
+app/src/main/java/com/songguomusic/app/data/remote/RemoteMusicRepository.kt:490:62: warning: unnecessary safe call on a non-null receiver of type 'NeteaseFreeTrialInfo'.
+                    val trialDurationMs = (data.freeTrialInfo?.end ?: 0L) -
+                                                             ^^
+app/src/main/java/com/songguomusic/app/data/remote/RemoteMusicRepository.kt:491:44: warning: unnecessary safe call on a non-null receiver of type 'NeteaseFreeTrialInfo'.
+                        (data.freeTrialInfo?.start ?: 0L)
+                                           ^^
+app/src/main/java/com/songguomusic/app/data/remote/RemoteMusicSupport.kt:107:19: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+    val raw = body?.string().orEmpty().trim()
+                  ^^
+app/src/main/java/com/songguomusic/app/data/remote/RemoteMusicSupport.kt:167:48: warning: the corresponding parameter in the supertype 'Callback' is named 'e'. This may cause problems when calling this function with named arguments.
+            override fun onFailure(call: Call, error: IOException) {
+                                               ^^^^^
+app/src/main/java/com/songguomusic/app/data/remote/SpotifyRepository.kt:131:31: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            val text = it.body?.string().orEmpty()
+                              ^^
+app/src/main/java/com/songguomusic/app/data/remote/SpotifyRepository.kt:147:31: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            val text = it.body?.string().orEmpty()
+                              ^^
+app/src/main/java/com/songguomusic/app/data/remote/SpotifyRepository.kt:184:31: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+            val text = it.body?.string().orEmpty()
+                              ^^
+app/src/main/java/com/songguomusic/app/data/remote/SpotifyRepository.kt:287:33: warning: unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+        val text = response.body?.string().orEmpty()
+                                ^^
+app/src/main/java/com/songguomusic/app/data/remote/catalog/CatalogHttp.kt:68:48: warning: the corresponding parameter in the supertype 'Callback' is named 'e'. This may cause problems when calling this function with named arguments.
+            override fun onFailure(call: Call, error: IOException) {
+                                               ^^^^^
+app/src/main/java/com/songguomusic/app/data/remote/catalog/CatalogHttp.kt:80:44: warning: elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+                        val body = it.body ?: throw CatalogLoadException("平台未返回资料，请稍后重试")
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/data/remote/catalog/CatalogMetadataDiskCache.kt:154:18: warning: unnecessary safe call on a non-null receiver of type 'MetadataSnapshotFiles'.
+            files?.remove(key.source.name, PUBLIC_OWNER, resourceId(key))
+                 ^^
+app/src/main/java/com/songguomusic/app/data/repository/LyricsDiskCache.kt:245:13: warning: expression is unused.
+            Unit
+            ^^^^
+app/src/main/java/com/songguomusic/app/data/repository/LyricsRepository.kt:387:51: warning: unnecessary safe call on a non-null receiver of type 'PlatformSession'.
+            account != null -> "$account:${session?.loggedIn}:${session?.vipKnown}:${session?.vipType}"
+                                                  ^^
+app/src/main/java/com/songguomusic/app/data/repository/LyricsRepository.kt:387:72: warning: unnecessary safe call on a non-null receiver of type 'PlatformSession'.
+            account != null -> "$account:${session?.loggedIn}:${session?.vipKnown}:${session?.vipType}"
+                                                                       ^^
+app/src/main/java/com/songguomusic/app/data/repository/LyricsRepository.kt:387:93: warning: unnecessary safe call on a non-null receiver of type 'PlatformSession'.
+            account != null -> "$account:${session?.loggedIn}:${session?.vipKnown}:${session?.vipType}"
+                                                                                            ^^
+app/src/main/java/com/songguomusic/app/diagnostics/CrashReportFormatter.kt:75:38: warning: Java type mismatch: inferred type is 'Array<StackTraceElement>?', but 'Array<StackTraceElement>' was expected.
+    val common = commonFrames(stack, enclosing)
+                                     ^^^^^^^^^
+app/src/main/java/com/songguomusic/app/player/PlaybackService.kt:287:50: warning: 'constructor(p0: MediaSession): MediaSession.ConnectionResult.AcceptedResultBuilder' is deprecated. Deprecated in Java.
+            return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+                                                 ^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/player/PlayerController.kt:1249:26: warning: 'fun setPcmBufferMultiplicationFactor(p0: Int): DefaultAudioTrackBufferSizeProvider.Builder' is deprecated. Deprecated in Java.
+                        .setPcmBufferMultiplicationFactor(4)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/player/PlayerController.kt:1250:26: warning: 'fun setMinPcmBufferDurationUs(p0: Int): DefaultAudioTrackBufferSizeProvider.Builder' is deprecated. Deprecated in Java.
+                        .setMinPcmBufferDurationUs(250_000)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/player/PlayerController.kt:1251:26: warning: 'fun setMaxPcmBufferDurationUs(p0: Int): DefaultAudioTrackBufferSizeProvider.Builder' is deprecated. Deprecated in Java.
+                        .setMaxPcmBufferDurationUs(750_000)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/player/PlayerController.kt:2816:40: warning: condition is always 'true'.
+                if (actuallyPlaying && p != null) publishPlayingProgress(p)
+                                       ^^^^^^^^^
+app/src/main/java/com/songguomusic/app/player/RhythmTransientAnalyzer.kt:153:60: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'RhythmPercussiveEvidence'.
+        val separationApplied = separationReady && spectral!!.confidence >= .15f
+                                                           ^^
+app/src/main/java/com/songguomusic/app/player/RhythmTransientAnalyzer.kt:154:54: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'RhythmPercussiveEvidence'.
+        val support = if (separationApplied) spectral!!.percussiveRatio * spectral.confidence else 0f
+                                                     ^^
+app/src/main/java/com/songguomusic/app/player/RhythmTransientAnalyzer.kt:170:78: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'RhythmPercussiveEvidence'.
+            separationReady, separationApplied, if (separationReady) spectral!!.sampleTimeUs else Long.MIN_VALUE,
+                                                                             ^^
+app/src/main/java/com/songguomusic/app/player/RhythmTransientAnalyzer.kt:171:42: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'RhythmPercussiveEvidence'.
+            if (separationReady) spectral!!.percussiveRatio else 0f,
+                                         ^^
+app/src/main/java/com/songguomusic/app/player/RhythmTransientAnalyzer.kt:172:42: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'RhythmPercussiveEvidence'.
+            if (separationReady) spectral!!.harmonicRatio else 0f,
+                                         ^^
+app/src/main/java/com/songguomusic/app/player/RhythmTransientAnalyzer.kt:173:42: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'RhythmPercussiveEvidence'.
+            if (separationReady) spectral!!.residualRatio else 1f,
+                                         ^^
+app/src/main/java/com/songguomusic/app/player/RhythmTransientAnalyzer.kt:174:42: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'RhythmPercussiveEvidence'.
+            if (separationReady) spectral!!.confidence else 0f)
+                                         ^^
+app/src/main/java/com/songguomusic/app/player/SpectrumProcessor.kt:133:18: warning: this declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+    override fun onFlush() = resetObservation()
+                 ^^^^^^^
+app/src/main/java/com/songguomusic/app/player/SpectrumProcessor.kt:311:28: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'TimedStereoAnalysisPcmDecoder'.
+                    decoder!!.decode(packet.bytes, packet.size, packet.startBytePosition, packet.presentationTimeUs,
+                           ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:268:78: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val glassViewModel: com.songguomusic.app.ui.glass.GlassTuningViewModel = hiltViewModel()
+                                                                             ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:325:39: warning: 'static fun getWindowInsetsController(p0: View): WindowInsetsControllerCompat?' is deprecated. Deprecated in Java.
+        androidx.core.view.ViewCompat.getWindowInsetsController(chromeView)?.let {
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:397:92: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val immersiveViewModel: com.songguomusic.app.ui.screens.immersive.ImmersiveViewModel = hiltViewModel()
+                                                                                           ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:398:98: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val immersivePlaybackViewModel: com.songguomusic.app.ui.screens.player.NowPlayingViewModel = hiltViewModel()
+                                                                                                 ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:602:44: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val playerViewModel: PlayerViewModel = hiltViewModel()
+                                           ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:603:44: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val updateViewModel: UpdateViewModel = hiltViewModel()
+                                           ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:604:53: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val statementViewModel: AppStatementViewModel = hiltViewModel()
+                                                    ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:605:62: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val onboardingGuideViewModel: OnboardingGuideViewModel = hiltViewModel()
+                                                             ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:606:56: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val uiBackgroundViewModel: UiBackgroundViewModel = hiltViewModel()
+                                                       ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:614:91: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val topLevelSearchViewModel: com.songguomusic.app.ui.screens.search.SearchViewModel = hiltViewModel()
+                                                                                          ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:622:102: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val rootAccountViewModel: com.songguomusic.app.ui.screens.mine.MineViewModel? = rootEntry?.let { hiltViewModel(viewModelStoreOwner = it) }
+                                                                                                     ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:636:98: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val navidromeSourceModel: com.songguomusic.app.ui.screens.sources.NavidromeSourceViewModel = hiltViewModel(key = "root-navidrome-source")
+                                                                                                 ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:861:37: warning: unnecessary safe call on a non-null receiver of type 'Uri'.
+        val uri = actual.albumArtUri?.toString()
+                                    ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:919:103: warning: unnecessary safe call on a non-null receiver of type 'Uri'.
+                songPlayerOrigins.launchCollection(playerOwner, current.stableKey, current.albumArtUri?.toString())
+                                                                                                      ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1460:59: warning: unnecessary safe call on a non-null receiver of type 'Rect'.
+                                        stageBoundsAtStart?.contains(it.position + rootGestureOrigin) != true }) {
+                                                          ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1489:17: warning: condition is always 'true'.
+                commentsBodyEntry != null && visibleEntries.isNotEmpty() &&
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1601:54: warning: unnecessary safe call on a non-null receiver of type 'NavBackStackEntry'.
+                        val barTransfer = sourceEntry?.takeIf { it.destination.route == Routes.IMMERSIVE &&
+                                                     ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1613:88: warning: condition is always 'true'.
+                            if (returnSource?.menuHandoff?.retainForReturn == false && sourceEntry != null &&
+                                                                                       ^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1841:45: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+                                viewModel = hiltViewModel(sessionOwner),
+                                            ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1951:44: warning: unnecessary safe call on a non-null receiver of type 'NavBackStackEntry'.
+                val coverReader = rootEntry?.let { hiltViewModel<HomeListeningWallViewModel>(viewModelStoreOwner = it) }
+                                           ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:1951:52: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+                val coverReader = rootEntry?.let { hiltViewModel<HomeListeningWallViewModel>(viewModelStoreOwner = it) }
+                                                   ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2348:34: warning: unnecessary safe call on a non-null receiver of type 'View'.
+                        ownerView?.isAttachedToWindow == true
+                                 ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2349:58: warning: unnecessary safe call on a non-null receiver of type 'LayoutCoordinates'.
+                    val basis = if (attached) coordinates?.liveMenuBasis(commentsBodyBasisCache[0]).also { commentsBodyBasisCache[0] = it } else null
+                                                         ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2353:63: warning: unnecessary safe call on a non-null receiver of type 'LayoutCoordinates'.
+                    val sourceSize = if (attached) coordinates?.size else null
+                                                              ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2356:44: warning: unnecessary safe call on a non-null receiver of type 'View'.
+                    if (attached) ownerView?.getLocationOnScreen(commentsBodyOwnerLocation)
+                                           ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2359:34: warning: unnecessary safe call on a non-null receiver of type 'View'.
+                        ownerView?.width?.toFloat() == width && ownerView?.height?.toFloat() == height
+                                 ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2359:74: warning: unnecessary safe call on a non-null receiver of type 'View'.
+                        ownerView?.width?.toFloat() == width && ownerView?.height?.toFloat() == height
+                                                                         ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2397:94: warning: 'fun SemanticsPropertyReceiver.invisibleToUser(): Unit' is deprecated. Use `hideFromAccessibility()` instead.
+                    .then(if (rootInteractive) Modifier else Modifier.clearAndSetSemantics { invisibleToUser() })) {
+                                                                                             ^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2749:45: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+                                viewModel = hiltViewModel(),
+                                            ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2775:45: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+                                viewModel = hiltViewModel(),
+                                            ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2805:45: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+                                viewModel = hiltViewModel(),
+                                            ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:2821:63: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+                    val catalogModel: CatalogEntryViewModel = hiltViewModel()
+                                                              ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3043:63: warning: unnecessary safe call on a non-null receiver of type 'NavBackStackEntry'.
+                    val chromeOwner = "root-chrome:${rootEntry?.id}"
+                                                              ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3104:50: warning: unnecessary safe call on a non-null receiver of type 'NavBackStackEntry'.
+                                        rootEntry?.let { playerSessions[it.id]?.takeIf { session -> session.present }?.progress } ?: 0f,
+                                                 ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3142:54: warning: 'val LocalSavedStateRegistryOwner: ProvidableCompositionLocal<SavedStateRegistryOwner>' is deprecated. Moved to savedstate-compose library in androidx.savedstate.compose package.
+                        androidx.compose.ui.platform.LocalSavedStateRegistryOwner provides entry,
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3388:58: warning: 'val LocalSavedStateRegistryOwner: ProvidableCompositionLocal<SavedStateRegistryOwner>' is deprecated. Moved to savedstate-compose library in androidx.savedstate.compose package.
+                            androidx.compose.ui.platform.LocalSavedStateRegistryOwner provides parkedEntry,
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3412:50: warning: 'val LocalSavedStateRegistryOwner: ProvidableCompositionLocal<SavedStateRegistryOwner>' is deprecated. Moved to savedstate-compose library in androidx.savedstate.compose package.
+                    androidx.compose.ui.platform.LocalSavedStateRegistryOwner provides entry,
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3426:28: warning: unnecessary safe call on a non-null receiver of type 'String'.
+                playerOwner?.let { surfaceSource.inlineMenus.bodyBackdrop(it to "player") }
+                           ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3428:28: warning: unnecessary safe call on a non-null receiver of type 'String'.
+                playerOwner?.let(immersiveStageBackdrops::get)
+                           ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3596:74: warning: unnecessary safe call on a non-null receiver of type 'LayoutCoordinates'.
+                        val basis = if (sourceAttached) sourceCoordinates?.liveMenuBasis(stableRootBasisCache[0]).also { stableRootBasisCache[0] = it } else null
+                                                                         ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3600:75: warning: unnecessary safe call on a non-null receiver of type 'LayoutCoordinates'.
+                        val sameSize = sourceAttached && sourceCoordinates?.size?.let {
+                                                                          ^^
+app/src/main/java/com/songguomusic/app/ui/AppRoot.kt:3624:60: warning: condition is always 'true'.
+            if (!inlineChromeOutside && (!playerVisible || owner != null && LocalPlayerSurfaceNavigationHost.current(owner)))
+                                                           ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/AddToPlaylistDialogs.kt:123:57: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    creationViewModel: CloudPlaylistCreationViewModel = hiltViewModel(),
+                                                        ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/Artwork.kt:649:73: warning: unnecessary safe call on a non-null receiver of type 'PreparedPlayerArtworkLoad'.
+        preparation?.artwork?.asLayer(requestKey, alignment, preparation?.uri?.toString())
+                                                                        ^^
+app/src/main/java/com/songguomusic/app/ui/components/Artwork.kt:807:36: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Size'.
+                    clearSourceSize!!.width, clearSourceSize.height) }
+                                   ^^
+app/src/main/java/com/songguomusic/app/ui/components/Artwork.kt:1165:67: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'PlayerArtworkFeatherPose'.
+                                for (band in listOfNotNull(feather!!.top, feather.bottom)) {
+                                                                  ^^
+app/src/main/java/com/songguomusic/app/ui/components/BoundedBackdropRasterLease.kt:104:45: warning: unnecessary safe call on a non-null receiver of type 'LayoutCoordinates'.
+        val size = if (attached) coordinates?.size else null
+                                            ^^
+app/src/main/java/com/songguomusic/app/ui/components/BoundedBackdropRasterLease.kt:105:46: warning: unnecessary safe call on a non-null receiver of type 'LayoutCoordinates'.
+        val basis = if (attached) coordinates?.liveMenuBasis(lastBasis).also { lastBasis = it } else null
+                                             ^^
+app/src/main/java/com/songguomusic/app/ui/components/CloudPlaylistCreationViewModel.kt:71:17: warning: expression is unused.
+                Unit
+                ^^^^
+app/src/main/java/com/songguomusic/app/ui/components/CloudPlaylistCreationViewModel.kt:82:17: warning: expression is unused.
+                Unit
+                ^^^^
+app/src/main/java/com/songguomusic/app/ui/components/DemoLiquidGlass.kt:657:62: warning: unnecessary safe call on a non-null receiver of type 'CoverBackdrop'.
+            return reducedAllowed && p.opacity > 0f && source?.layer?.isReleased == false &&
+                                                             ^^
+app/src/main/java/com/songguomusic/app/ui/components/GlassDialogAndSceneHelpers.kt:673:40: warning: 'var exit: (FocusDirection) -> FocusRequester' is deprecated. Use onExit instead.
+                    .focusProperties { exit = { FocusRequester.Cancel } }
+                                       ^^^^
+app/src/main/java/com/songguomusic/app/ui/components/GlassDialogSiblingOverlay.kt:83:54: warning: no cast needed.
+        if (candidate is Activity) return (candidate as Activity).window
+                                                     ^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/GlassDialogWindow.kt:118:70: warning: 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+            setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/GlassDialogWindow.kt:120:64: warning: 'static field FLAG_TRANSLUCENT_STATUS: Int' is deprecated. Deprecated in Java.
+            clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/GlassDialogWindow.kt:121:57: warning: 'static field FLAG_TRANSLUCENT_NAVIGATION: Int' is deprecated. Deprecated in Java.
+                android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/GlassDialogWindow.kt:122:13: warning: 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+            statusBarColor = android.graphics.Color.TRANSPARENT
+            ^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/GlassDialogWindow.kt:123:13: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+            navigationBarColor = android.graphics.Color.TRANSPARENT
+            ^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/GlassDialogWindow.kt:125:17: warning: 'var isStatusBarContrastEnforced: Boolean' is deprecated. Deprecated in Java.
+                isStatusBarContrastEnforced = false; isNavigationBarContrastEnforced = false
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/HomeFlowBackground.kt:245:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Brush'.
+                translate(c1x, c1y) { drawCircle(cachedBrush1!!, radius, Offset.Zero) }
+                                                             ^^
+app/src/main/java/com/songguomusic/app/ui/components/HomeFlowBackground.kt:248:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Brush'.
+                translate(c2x, c2y) { drawCircle(cachedBrush2!!, radius, Offset.Zero) }
+                                                             ^^
+app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassMaterial.kt:35:50: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val viewModel: PlayerMenuMaterialViewModel = hiltViewModel()
+                                                 ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassPlaylistPicker.kt:412:60: warning: unnecessary safe call on a non-null receiver of type 'GlassPanelInputHandoff'.
+    val paintOnly = canReturnInput && effectiveInputHandoff?.returningToBrowse == true
+                                                           ^^
+app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassPlaylistPicker.kt:452:53: warning: unnecessary safe call on a non-null receiver of type 'GlassPanelInputHandoff'.
+        if (!canReturnInput || effectiveInputHandoff?.owns(panelMotion) != true ||
+                                                    ^^
+app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassPlaylistPicker.kt:453:34: warning: unnecessary safe call on a non-null receiver of type 'GlassPanelInputHandoff'.
+            effectiveInputHandoff?.returningToBrowse != true || !currentReopenAllowed ||
+                                 ^^
+app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassPlaylistPicker.kt:478:66: warning: unnecessary safe call on a non-null receiver of type 'GlassPanelInputHandoff'.
+                else if (!returnToSource || effectiveInputHandoff?.reclaimAfterTransfer(panelMotion) {
+                                                                 ^^
+app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassPlaylistPicker.kt:507:54: warning: unnecessary safe call on a non-null receiver of type 'GlassPanelInputHandoff'.
+            if (canReturnInput) effectiveInputHandoff?.returnToBrowse(panelMotion)
+                                                     ^^
+app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassPlaylistPicker.kt:600:80: warning: unnecessary safe call on a non-null receiver of type 'GlassPanelInputHandoff'.
+                        Modifier.paintOnlyRetiringScene { effectiveInputHandoff?.returningToBrowse == true }
+                                                                               ^^
+app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassPlaylistPicker.kt:793:40: warning: 'var exit: (FocusDirection) -> FocusRequester' is deprecated. Use onExit instead.
+                    .focusProperties { exit = { FocusRequester.Cancel } }
+                                       ^^^^
+app/src/main/java/com/songguomusic/app/ui/components/LiquidGlassPlaylistPicker.kt:802:45: warning: unnecessary safe call on a non-null receiver of type 'GlassPanelInputHandoff'.
+                    ({ effectiveInputHandoff?.returningToBrowse == true }) else null,
+                                            ^^
+app/src/main/java/com/songguomusic/app/ui/components/NeteaseCommentsSheet.kt:420:71: warning: 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+        softInputAdjustMode = android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE,
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/NeteaseCommentsSheet.kt:1368:9: warning: expression is unused.
+        Unit
+        ^^^^
+app/src/main/java/com/songguomusic/app/ui/components/NeteaseCommentsSheet.kt:1405:71: warning: 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+        softInputAdjustMode = android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE,
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/NeteaseCommentsSheet.kt:2024:40: warning: condition is always 'true'.
+            modifier = if (canRetry && onRetry != null) Modifier.clickable(onClick = onRetry).padding(12.dp)
+                                       ^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/PlayerMenuGlassCarrier.kt:233:44: warning: condition is always 'true'.
+                    if (mapping != null && backdrop != null && !backdrop.layer.isReleased) {
+                                           ^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/PlaylistCreationForm.kt:40:49: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: CloudPlaylistCreationViewModel = hiltViewModel(),
+                                                ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/ReorderableCardColumn.kt:554:43: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+                position.snapTo(releaseTop!!)
+                                          ^^
+app/src/main/java/com/songguomusic/app/ui/components/ReorderableLazyColumn.kt:430:18: warning: this declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+    override fun stickyHeader(key: Any?, contentType: Any?, content: @Composable LazyItemScope.() -> Unit) {
+                 ^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/RootAccountSettingsCardHost.kt:219:28: warning: 'var exit: (FocusDirection) -> FocusRequester' is deprecated. Use onExit instead.
+        .focusProperties { exit = { FocusRequester.Cancel } }
+                           ^^^^
+app/src/main/java/com/songguomusic/app/ui/components/RootAccountSettingsState.kt:137:58: warning: unnecessary safe call on a non-null receiver of type 'SurfaceAnchor'.
+            (previous?.bounds != valid.bounds || previous?.radius != valid.radius)) retargetCurrent()
+                                                         ^^
+app/src/main/java/com/songguomusic/app/ui/components/SleepTimerSheet.kt:316:39: warning: condition is always 'true'.
+    val lens = if (recordSelection && material != null && lensSource != null) {
+                                      ^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/SleepTimerSheet.kt:332:32: warning: condition is always 'true'.
+        if (recordSelection && material != null) {
+                               ^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/SourceModalSheet.kt:336:74: warning: 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+                setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/SourceModalSheet.kt:338:68: warning: 'static field FLAG_TRANSLUCENT_STATUS: Int' is deprecated. Deprecated in Java.
+                clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or
+                                                                   ^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/SourceModalSheet.kt:339:61: warning: 'static field FLAG_TRANSLUCENT_NAVIGATION: Int' is deprecated. Deprecated in Java.
+                    android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/SourceModalSheet.kt:348:17: warning: 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+                statusBarColor = android.graphics.Color.TRANSPARENT
+                ^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/SourceModalSheet.kt:349:17: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+                navigationBarColor = android.graphics.Color.TRANSPARENT
+                ^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/SourceModalSheet.kt:351:21: warning: 'var isStatusBarContrastEnforced: Boolean' is deprecated. Deprecated in Java.
+                    isStatusBarContrastEnforced = false
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/chrome/RootArchivePage.kt:67:55: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val homeCoverReader: HomeListeningWallViewModel = hiltViewModel()
+                                                      ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeNavigationLens.kt:473:36: warning: condition is always 'true'.
+            if (recordSelection && material != null) {
+                                   ^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeNavigationLens.kt:488:114: warning: condition is always 'true'.
+            val lensOptics = if (fullyCompact) Modifier else if (recordSelection && selectionBackdrop != null && material != null)
+                                                                                                                 ^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/motion/ProgressivePagerMotion.kt:116:13: warning: expression is unused.
+            Unit
+            ^^^^
+app/src/main/java/com/songguomusic/app/ui/motion/SongPlayerOrigin.kt:97:85: warning: unnecessary safe call on a non-null receiver of type 'Uri'.
+            owner?.let { origins?.launch(it, scope, song.stableKey, song.albumArtUri?.toString(), originInstance) }
+                                                                                    ^^
+app/src/main/java/com/songguomusic/app/ui/motion/SongPlayerOrigin.kt:139:47: warning: unnecessary safe call on a non-null receiver of type 'Uri'.
+                    val uri = song.albumArtUri?.toString()
+                                              ^^
+app/src/main/java/com/songguomusic/app/ui/motion/SurfaceAndPageMotion.kt:123:9: warning: 'val LocalSavedStateRegistryOwner: ProvidableCompositionLocal<SavedStateRegistryOwner>' is deprecated. Moved to savedstate-compose library in androidx.savedstate.compose package.
+        LocalSavedStateRegistryOwner provides entry,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogAlbumScreen.kt:76:40: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: CatalogAlbumViewModel = hiltViewModel(),
+                                       ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogAlbumScreen.kt:77:60: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    collectionViewModel: CatalogAlbumCollectionViewModel = hiltViewModel(),
+                                                           ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogArtistScreen.kt:47:41: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: CatalogArtistViewModel = hiltViewModel(),
+                                        ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogNavigation.kt:221:54: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val artistPicker: CatalogArtistPickerViewModel = hiltViewModel(key = "catalog_artist_picker")
+                                                     ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogSongScreen.kt:35:50: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+            val detail: CatalogArtistViewModel = hiltViewModel(key = target.value.stableKey)
+                                                 ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogSongScreen.kt:41:49: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+            val detail: CatalogAlbumViewModel = hiltViewModel(key = target.value.stableKey)
+                                                ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/catalog/CatalogViewModel.kt:815:17: warning: 'when' is exhaustive so 'else' is redundant here.
+                else -> Unit
+                ^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveCalendarMovingTile.kt:117:47: warning: unnecessary safe call on a non-null receiver of type 'MusicArchiveTrackReference'.
+    val pixelsReady = !hasArtwork || reference?.metadata?.coverUri.isNullOrBlank() || artworkStore == null ||
+                                              ^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveCalendarMovingTile.kt:118:60: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'MusicArchiveTrackReference'.
+        artworkStore.isSettled(calendarArtworkKey(reference!!, decodeSide))
+                                                           ^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveCalendarMovingTile.kt:208:57: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'MusicArchiveTrackReference'.
+        if (hasArtwork) ArchiveCalendarArtwork(reference!!, decodeSide,
+                                                        ^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/ArchiveTwoSectionContent.kt:255:26: warning: unnecessary safe call on a non-null receiver of type 'ArchiveDetailSession'.
+                dayDetail?.scroll?.scrollToItem(1 + index)
+                         ^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/DailyCdSceneRetainer.kt:132:47: warning: 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+        else if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) trimForMemoryPressure()
+                                              ^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/DailyCdSceneRetainer.kt:135:18: warning: this declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+    override fun onLowMemory() = trimForMemoryPressure()
+                 ^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/DailyCdSceneView.kt:713:13: warning: 'var databaseEnabled: Boolean' is deprecated. Deprecated in Java.
+            databaseEnabled = false
+            ^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/DailyCdSceneView.kt:716:13: warning: 'var allowFileAccessFromFileURLs: Boolean' is deprecated. Deprecated in Java.
+            allowFileAccessFromFileURLs = false
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/DailyCdSceneView.kt:717:13: warning: 'var allowUniversalAccessFromFileURLs: Boolean' is deprecated. Deprecated in Java.
+            allowUniversalAccessFromFileURLs = false
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/DailyCdShelfScene.kt:377:48: warning: condition is always 'true'.
+                            if (drawContact && contactInAlbum != null) {
+                                               ^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/DailyRecommendationScreen.kt:660:47: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: DailyRecommendationViewModel = hiltViewModel(),
+                                              ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt:148:32: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: HomeViewModel = hiltViewModel(),
+                               ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt:149:40: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    searchViewModel: SearchViewModel = hiltViewModel(),
+                                       ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt:156:39: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    accountViewModel: MineViewModel = hiltViewModel(),
+                                      ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt:368:62: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val listeningWallViewModel: HomeListeningWallViewModel = hiltViewModel()
+                                                             ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/HomeScreen.kt:1037:76: warning: unnecessary safe call on a non-null receiver of type 'Uri'.
+                        ?: card.songs.firstNotNullOfOrNull { it.albumArtUri?.toString() },
+                                                                           ^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/MusicTimeArchiveScreen.kt:63:40: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: MusicArchiveViewModel = hiltViewModel(),
+                                       ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/MusicTimeArchiveScreen.kt:64:57: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    historyViewModel: ListeningHistoryDetailViewModel = hiltViewModel(),
+                                                        ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/home/MusicTimeArchiveScreen.kt:71:53: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val listeningWall: HomeListeningWallViewModel = hiltViewModel(key = "archive_listening_wall")
+                                                    ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/immersive/ImmersiveScreen.kt:157:37: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: ImmersiveViewModel = hiltViewModel(),
+                                    ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/immersive/ImmersiveScreen.kt:219:46: warning: unnecessary safe call on a non-null receiver of type 'WindowInsetsControllerCompat'.
+                lightStatus?.let { controller?.isAppearanceLightStatusBars = it }
+                                             ^^
+app/src/main/java/com/songguomusic/app/ui/screens/immersive/ImmersiveScreen.kt:220:43: warning: unnecessary safe call on a non-null receiver of type 'WindowInsetsControllerCompat'.
+                lightNav?.let { controller?.isAppearanceLightNavigationBars = it }
+                                          ^^
+app/src/main/java/com/songguomusic/app/ui/screens/library/LibraryScreen.kt:73:35: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: LibraryViewModel = hiltViewModel(),
+                                  ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/mine/ModularMineScreen.kt:96:32: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: MineViewModel = hiltViewModel(),
+                               ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/mine/ModularMineScreen.kt:97:48: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    collections: LibraryCollectionsViewModel = hiltViewModel(),
+                                               ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/mine/ModularMineScreen.kt:100:40: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    searchViewModel: SearchViewModel = hiltViewModel(),
+                                       ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/mine/MusicSourceSwitcher.kt:130:51: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val viewModel: MusicSourceSwitcherViewModel = hiltViewModel(key = "source-switcher")
+                                                  ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/mine/MusicSourceSwitcher.kt:131:54: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val pluginViewModel: PluginManagementViewModel = hiltViewModel(key = "source-switcher-plugin")
+                                                     ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/player/ImmersivePlaybackCard.kt:89:38: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: NowPlayingViewModel = hiltViewModel(),
+                                     ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/player/ImmersivePlaybackCard.kt:528:25: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+            viewModel = hiltViewModel(key = "immersive-kugou-comments"),
+                        ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/player/KugouSongCommentsSheet.kt:39:41: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: KugouCommentsViewModel = hiltViewModel(),
+                                        ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/player/NowPlayingScreen.kt:313:38: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: NowPlayingViewModel = hiltViewModel(),
+                                     ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/player/NowPlayingScreen.kt:314:40: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    playerViewModel: PlayerViewModel = hiltViewModel(),
+                                       ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/player/SelectedSongCommentsSheet.kt:17:38: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: NowPlayingViewModel = hiltViewModel(key = "list-song-comments"),
+                                     ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/player/SelectedSongCommentsSheet.kt:27:25: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+            viewModel = hiltViewModel(key = "catalog-kugou-comments"),
+                        ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/playlist/NeteasePlaylistScreen.kt:490:43: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: NeteasePlaylistViewModel = hiltViewModel(),
+                                          ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlatformPlaylistScreen.kt:524:44: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: PlatformPlaylistViewModel = hiltViewModel(),
+                                           ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistBatchControls.kt:125:34: warning: unnecessary safe call on a non-null receiver of type 'NavBackStackEntry'.
+            val arguments = entry?.arguments
+                                 ^^
+app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistBatchControls.kt:127:26: warning: unnecessary safe call on a non-null receiver of type 'Bundle'.
+                arguments?.getString("collection") == NeteaseRecommendationCollection.RADAR.name
+                         ^^
+app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistScreen.kt:48:36: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: PlaylistViewModel = hiltViewModel(),
+                                   ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistScreen.kt:68:41: warning: condition is always 'true'.
+    val refreshEnabled = refreshing || (resolvedSongs != null && !loading && !selection.active && !batchBusy && !deletingPlaylist)
+                                        ^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistScreen.kt:86:28: warning: condition is always 'true'.
+        artworkDataReady = resolvedSongs != null,
+                           ^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistScreen.kt:168:17: warning: condition is always 'false'.
+                resolvedSongs == null || (loading && !refreshing && songs.isEmpty()) -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                ^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/playlist/PlaylistWallArtwork.kt:602:61: warning: condition is always 'true'.
+    LaunchedEffect(entry, preview) { if (preview != null && entry != null) entry.targetReady = true }
+                                                            ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/search/SearchFloatingTypeNavigation.kt:302:40: warning: condition is always 'true'.
+                if (recordSelection && material != null) {
+                                       ^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/search/SearchFloatingTypeNavigation.kt:313:67: warning: condition is always 'true'.
+                val lensOptics = if (selectionBackdrop != null && material != null &&
+                                                                  ^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/search/SearchScreen.kt:935:34: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: SearchViewModel = hiltViewModel(),
+                                 ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/search/SearchScreen.kt:1118:34: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: SearchViewModel = hiltViewModel(),
+                                 ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/settings/BackgroundCropDialog.kt:251:51: warning: 'static field FLAG_TRANSLUCENT_STATUS: Int' is deprecated. Deprecated in Java.
+            clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/settings/BackgroundCropDialog.kt:252:44: warning: 'static field FLAG_TRANSLUCENT_NAVIGATION: Int' is deprecated. Deprecated in Java.
+                WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/settings/BackgroundCropDialog.kt:255:13: warning: 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+            statusBarColor = android.graphics.Color.TRANSPARENT
+            ^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/settings/BackgroundCropDialog.kt:256:13: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+            navigationBarColor = android.graphics.Color.TRANSPARENT
+            ^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/settings/BackgroundCropDialog.kt:258:17: warning: 'var isStatusBarContrastEnforced: Boolean' is deprecated. Deprecated in Java.
+                isStatusBarContrastEnforced = false
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/settings/DataBackupSection.kt:152:38: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: DataBackupViewModel = hiltViewModel(),
+                                     ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/settings/HomeBackgroundSection.kt:123:50: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: HomeBackgroundSettingsViewModel = hiltViewModel(),
+                                                 ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/settings/ListeningRecordSection.kt:73:43: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: ListeningRecordViewModel = hiltViewModel(),
+                                          ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsCacheSection.kt:84:41: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: CacheSettingsViewModel = hiltViewModel(),
+                                        ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsScreen.kt:257:36: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    viewModel: SettingsViewModel = hiltViewModel(),
+                                   ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/ui/screens/settings/SettingsScreen.kt:649:48: warning: 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+    val viewModel: MusicDataSourcesViewModel = hiltViewModel(key = "settings-music-data-sources")
+                                               ^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/update/AppUpdateRepository.kt:63:42: warning: elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+                val body = response.body ?: throw UpdateNetworkException("更新信息为空")
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/update/AppUpdateRepository.kt:96:42: warning: elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+                val body = response.body ?: throw UpdateNetworkException("安装包为空")
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/update/AppUpdateRepository.kt:152:90: warning: 'field versionCode: Int' is deprecated. Deprecated in Java.
+        val code = if (Build.VERSION.SDK_INT >= 28) archive.longVersionCode else archive.versionCode.toLong()
+                                                                                         ^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/visual/emily/EmilySceneRetainer.kt:212:47: warning: 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+        else if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) trimForMemoryPressure()
+                                              ^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/visual/emily/EmilySceneRetainer.kt:214:18: warning: this declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+    override fun onLowMemory() = trimForMemoryPressure()
+                 ^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/visual/emily/EmilySceneView.kt:1145:41: warning: unnecessary safe call on a non-null receiver of type 'MediaItem'.
+                key.isNotBlank() && item?.localConfiguration?.drmConfiguration == null &&
+                                        ^^
+app/src/main/java/com/songguomusic/app/visual/emily/VerifiedAnalysisMediaGateway.kt:53:40: warning: condition is always 'false'.
+            if (!reply.isSuccessful || body == null || body.contentLength() > 96L * 1024 * 1024) {
+                                       ^^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/visual/emily/VerifiedAnalysisMediaGateway.kt:67:53: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+                store.tee(raw, key, etag!!, identity!!, mime, size, current)
+                                                    ^^
+app/src/main/java/com/songguomusic/app/visual/emily/VerifiedAnalysisMediaStore.kt:31:26: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+    data class Candidate internal constructor(
+                         ^^^^^^^^
+app/src/main/java/com/songguomusic/app/visual/immersive/ImmersiveSceneView.kt:206:28: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+        private val gate = Object()
+                           ^^^^^^
+app/src/main/java/com/songguomusic/app/visual/immersive/StageFramePacer.kt:14:24: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+    private val gate = Object()
+                       ^^^^^^
+app/src/main/java/com/songguomusic/app/visual/immersive/StageShelfGlassFaces.kt:124:26: warning: this declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+            override fun onLowMemory() = trim()
+                         ^^^^^^^^^^^
+app/src/main/java/com/songguomusic/app/visual/immersive/StageShelfGlassFaces.kt:126:50: warning: 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+                if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) trim()
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^

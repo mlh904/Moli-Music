@@ -298,14 +298,16 @@ internal fun SettingsScreen(
         }
     }
     val category = expansion.category
-    val musicSourcesViewModel: MusicDataSourcesViewModel = hiltViewModel(key = "settings-music-data-sources")
-    val musicSourcesState by musicSourcesViewModel.state.collectAsStateWithLifecycle()
-    val pluginOwnsBack = category == SettingsCategory.MUSIC_SOURCES && musicSourcesState.draft != null
-    val navigateSettingsBack = {
-        if (pluginOwnsBack) musicSourcesViewModel.back() else expansion.close()
+    // Creating this ViewModel starts the encrypted-source DataStore subscription. Keep that
+    // work out of the Settings menu/first page transition until its detail is actually visited.
+    var musicSourcesBackAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val pluginOwnsBack = category == SettingsCategory.MUSIC_SOURCES && musicSourcesBackAction != null
+    val onMusicSourcesBackActionChanged: (((() -> Unit)?) -> Unit) = remember {
+        { action -> musicSourcesBackAction = action }
     }
-    LaunchedEffect(category, pageActive) {
-        if (category != SettingsCategory.MUSIC_SOURCES || !pageActive) musicSourcesViewModel.back()
+    val navigateSettingsBack = {
+        val backAction = musicSourcesBackAction
+        if (backAction != null) backAction() else expansion.close()
     }
     val appearancePrepared = rememberSettingsCategoryVisited(category == SettingsCategory.APPEARANCE)
     val listeningPrepared = rememberSettingsCategoryVisited(category == SettingsCategory.LISTENING)
@@ -412,10 +414,13 @@ internal fun SettingsScreen(
             onScrollAtTopChanged)
         Box(Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }) {
         if (selectedCategory == SettingsCategory.MUSIC_SOURCES) {
-            Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(vertical = 8.dp)) {
-                MusicDataSourcesSection(musicSourcesViewModel, updateButtonContainerColor, updateButtonBorderColor,
-                    interactive = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
-            }
+            MusicDataSourcesDetail(updateButtonContainerColor, updateButtonBorderColor, scroll,
+                interactive = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category,
+                pageActive = pageActive,
+                category = category,
+                expansion = expansion,
+                onBackActionChanged = onMusicSourcesBackActionChanged,
+            )
         } else Column(
             modifier = Modifier.fillMaxWidth()
                 .then(if (topLevelPage) Modifier else Modifier.heightIn(max = 540.dp))
@@ -627,6 +632,45 @@ internal fun SettingsScreen(
                 windowOverlay = windowOverlay,
             ) { settingsContent() }
         }
+    }
+}
+
+@Composable
+private fun MusicDataSourcesDetail(
+    buttonContainerColor: Color,
+    buttonBorderColor: Color,
+    scroll: ScrollState,
+    interactive: Boolean,
+    pageActive: Boolean,
+    category: SettingsCategory?,
+    expansion: SettingsCategoryExpansionState,
+    onBackActionChanged: (((() -> Unit)?) -> Unit),
+) {
+    val viewModel: MusicDataSourcesViewModel = hiltViewModel(key = "settings-music-data-sources")
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val backAction = remember(viewModel) { { viewModel.back() } }
+    val ownsBack = state.draft != null
+    // In the old page-scope owner, leaving the detail resets the draft as soon as the
+    // closing animation starts. Keep that timing; a draft must never migrate to another detail.
+    val resetDraft by remember(category, pageActive, expansion) {
+        derivedStateOf { category != SettingsCategory.MUSIC_SOURCES || !pageActive || expansion.isClosing }
+    }
+    LaunchedEffect(viewModel, resetDraft) {
+        if (resetDraft) viewModel.back()
+    }
+    DisposableEffect(viewModel, ownsBack, backAction) {
+        onBackActionChanged(backAction.takeIf { ownsBack })
+        onDispose { onBackActionChanged(null) }
+    }
+    DisposableEffect(viewModel) {
+        onDispose {
+            onBackActionChanged(null)
+            // Match the previous category-scope reset without creating the VM on the menu.
+            viewModel.back()
+        }
+    }
+    Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(vertical = 8.dp)) {
+        MusicDataSourcesSection(viewModel, buttonContainerColor, buttonBorderColor, interactive = interactive)
     }
 }
 

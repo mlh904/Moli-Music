@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas as AndroidCanvas
 import android.util.TypedValue
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
@@ -27,6 +28,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import com.songguomusic.app.R
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import org.xmlpull.v1.XmlPullParser
 import java.util.WeakHashMap
 
@@ -37,21 +41,61 @@ internal sealed interface MusicSourceArtwork {
 
 private data class MusicSourceArtworkKey(val resourceId: Int, val adaptive: Boolean, val configuration: Configuration)
 
+internal data class MusicSourceArtworkPrewarm(
+    @DrawableRes val resourceId: Int,
+    val allowAdaptiveIcon: Boolean = false,
+)
+
+/** The complete synchronous-resource set used by source marks, LOCAL artwork and playback badges. */
+internal fun musicSourceArtworkPrewarmPlan(): List<MusicSourceArtworkPrewarm> = listOf(
+    MusicSourceArtworkPrewarm(R.drawable.netease_cloud_music_logo),
+    MusicSourceArtworkPrewarm(R.drawable.kugou_music_mark),
+    MusicSourceArtworkPrewarm(R.drawable.qq_music_mark),
+    MusicSourceArtworkPrewarm(R.drawable.qishui_music_mark),
+    MusicSourceArtworkPrewarm(R.drawable.spotify_music_logo),
+    MusicSourceArtworkPrewarm(R.drawable.navidrome_music_source_mark),
+    MusicSourceArtworkPrewarm(R.drawable.local_music_source_mark),
+    MusicSourceArtworkPrewarm(R.drawable.local_music_source_logo),
+    MusicSourceArtworkPrewarm(R.drawable.youtube_music_source_mark),
+    MusicSourceArtworkPrewarm(R.mipmap.ic_launcher, allowAdaptiveIcon = true),
+).distinctBy { it.resourceId to it.allowAdaptiveIcon }
+
 /** Remounts reuse completed icons without retaining an Activity or its resource theme. */
 private object MusicSourceArtworkCache {
     private val resources = WeakHashMap<Resources, WeakHashMap<Resources.Theme,
         LinkedHashMap<MusicSourceArtworkKey, MusicSourceArtwork>>>()
 
-    @Synchronized fun load(resource: Resources, theme: Resources.Theme, key: MusicSourceArtworkKey): MusicSourceArtwork? {
-        val cache = resources.getOrPut(resource) { WeakHashMap() }.getOrPut(theme) {
+    fun load(resource: Resources, theme: Resources.Theme, key: MusicSourceArtworkKey): MusicSourceArtwork? {
+        synchronized(this) { cacheFor(resource, theme)[key] }?.let { return it }
+        // Decode outside the monitor: a background prewarm must not make an early drawer tap wait
+        // behind unrelated XML parsing or adaptive-icon rasterization. The synchronous fallback
+        // remains in place, so no destination ever swaps from a placeholder.
+        val artwork = loadMusicSourceArtwork(resource, theme, key.resourceId, key.adaptive) ?: return null
+        return synchronized(this) {
+            val cache = cacheFor(resource, theme)
+            val cached = cache.getOrPut(key) { artwork }
+            while (cache.size > 32) cache.remove(cache.keys.first())
+            cached
+        }
+    }
+
+    private fun cacheFor(resource: Resources, theme: Resources.Theme) =
+        resources.getOrPut(resource) { WeakHashMap() }.getOrPut(theme) {
             LinkedHashMap(32, .75f, true)
         }
-        cache[key]?.let { return it }
-        // Keep the first icon synchronous: the drawer must never swap from a placeholder.
-        val artwork = loadMusicSourceArtwork(resource, theme, key.resourceId, key.adaptive) ?: return null
-        cache[key] = artwork
-        while (cache.size > 32) cache.remove(cache.keys.first())
-        return artwork
+}
+
+/** Bounded, cancellation-aware warmup; the visible image path still performs its safe sync fallback. */
+internal suspend fun prepareMusicSourceArtwork(
+    resources: Resources,
+    theme: Resources.Theme,
+    configuration: Configuration,
+) {
+    val keyConfiguration = Configuration(configuration)
+    for (entry in musicSourceArtworkPrewarmPlan()) {
+        currentCoroutineContext().ensureActive()
+        MusicSourceArtworkCache.load(resources, theme,
+            MusicSourceArtworkKey(entry.resourceId, entry.allowAdaptiveIcon, keyConfiguration))
     }
 }
 
