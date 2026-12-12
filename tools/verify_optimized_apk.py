@@ -10,15 +10,28 @@ import zipfile
 
 from compact_debug_apk import DEBUG_CERT, identity, sdk_tools, assert_alignment
 
+MIN_APK_BYTES = 16_000_000
+MAX_APK_BYTES = 18_000_000
+
 
 def sha256(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def verify(apk, sdk, mapping_dir, reference=None):
+def verify(apk, sdk, mapping_dir, reference):
+    size = apk.stat().st_size
+    if not MIN_APK_BYTES <= size <= MAX_APK_BYTES:
+        raise RuntimeError(f'Optimized APK size {size:,} bytes is outside '
+                           f'{MIN_APK_BYTES:,}–{MAX_APK_BYTES:,} bytes (16–18 decimal MB)')
     tools = sdk_tools(sdk)
     result = identity(apk, tools, debuggable=False)
+    previous = identity(reference, tools, debuggable=True)
+    if any(result[key] != previous[key] for key in
+           ('package', 'certificateSha256', 'signatureSchemes')):
+        raise RuntimeError('Optimized/reference package, version or signing identity mismatch')
+    if previous['certificateSha256'] != DEBUG_CERT:
+        raise RuntimeError('Reference certificate mismatch')
     assert_alignment(apk)
     manifest = subprocess.check_output([
         str(tools['aapt2']), 'dump', 'xmltree', str(apk), '--file', 'AndroidManifest.xml'
@@ -53,20 +66,17 @@ def verify(apk, sdk, mapping_dir, reference=None):
                 if (p := mapping_dir / name).is_file()}
     if not mappings:
         raise RuntimeError('R8 mapping missing for optimized variant')
-    result.update({'apk': str(apk.resolve()), 'bytes': apk.stat().st_size,
-                   'decimalMB': round(apk.stat().st_size / 1_000_000, 3),
-                   'MiB': round(apk.stat().st_size / 1024**2, 3), 'sha256': sha256(apk),
+    result.update({'apk': str(apk.resolve()), 'bytes': size,
+                   'sizeRangeBytes': {'min': MIN_APK_BYTES, 'max': MAX_APK_BYTES},
+                   'decimalMB': round(size / 1_000_000, 3),
+                   'MiB': round(size / 1024**2, 3), 'sha256': sha256(apk),
                    'baselineProfiles': profiles, 'profileInstallerInManifest': True,
                    'composition': composition, 'r8MappingSha256': mappings,
-                   'zipOverheadBytes': apk.stat().st_size - sum(v['zipPayloadBytes'] for v in composition.values()),
+                   'zipOverheadBytes': size - sum(v['zipPayloadBytes'] for v in composition.values()),
                    'deviceDexopt': 'Not measured; APK profile presence does not prove device AOT compilation',
                    'deviceValidation': '待真机细日志验证'})
-    if reference is not None:
-        previous = identity(reference, tools, debuggable=True)
-        if previous['certificateSha256'] != DEBUG_CERT:
-            raise RuntimeError('Reference certificate mismatch')
-        result['referenceDebugApk'] = {'path': str(reference.resolve()), 'sha256': sha256(reference),
-                                       'bytes': reference.stat().st_size, 'samePackageVersionSigner': True}
+    result['referenceDebugApk'] = {'path': str(reference.resolve()), 'sha256': sha256(reference),
+                                   'bytes': reference.stat().st_size, 'samePackageVersionSigner': True}
     return result
 
 
@@ -76,7 +86,8 @@ def main():
     parser.add_argument('--apk', type=Path, default=root / 'app/build/outputs/apk/optimized/app-optimized.apk')
     parser.add_argument('--sdk', type=Path, default=Path('/data/workspace/android-sdk'))
     parser.add_argument('--mapping-dir', type=Path, default=root / 'app/build/outputs/mapping/optimized')
-    parser.add_argument('--reference-apk', type=Path)
+    parser.add_argument('--reference-apk', type=Path, required=True,
+                        help='Preserved round23 Debug APK for package/version/signer comparison')
     args = parser.parse_args()
     report = verify(args.apk, args.sdk, args.mapping_dir, args.reference_apk)
     report['commit'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()

@@ -1,0 +1,14 @@
+PASS: inclusive 16–18 MB limits; 8,681,466-byte regression rejected; reference debuggability/package/version/signer, profiles, manifest and mapping checks.
+PASS: actual previous 8,681,466-byte optimized APK rejected.
+PASS: Debug block and both profile inputs unchanged; optimized overrides only debuggability and dependency fallback after initWith(debug).
+PASS: actual reference Debug APK package/version/certificate/v2/debuggable verified by SDK tools.
+Configuration Kotlin compile exit: 0
+.codex-work/round24-fix-validation/ProfileConfig.kt:4:47: warning: 'fun setSrcDirs(srcDirs: Iterable<*>): Any' is deprecated. Use `directories` mutable set instead.
+sourceSets.getByName("main").baselineProfiles.setSrcDirs(listOf("src/main/profiles"))
+                                              ^^^^^^^^^^
+
+Harness compile exit: 0
+
+app/src/main/profiles/baseline-prof.txt: AGP profgen parse OK
+app/src/main/profiles/startup-prof.txt: AGP profgen parse OK
+AGP 9.3.2 DSL configuration compiled and executed; exactly two HRF files selected.

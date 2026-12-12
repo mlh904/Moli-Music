@@ -63,8 +63,8 @@ val spotifyClientId = localProperties.getProperty("spotify.clientId", "")
 // Open-source distribution: never embed private playback account credentials by default.
 val embedPlaybackAccounts = providers.gradleProperty("song.embedPlaybackAccounts").map(String::toBoolean).getOrElse(false)
 
-// Round 19 Debug already uses R8/resource shrinking. Round 24 optimized uses
-// release compiler/runtime behavior with the same development certificate.
+// Round 19 Debug already uses R8/resource shrinking. Round 24 optimized keeps
+// that Debug configuration and certificate, changing only debuggability.
 
 // Lossless ZIP compaction is independent of shrinking and retains every decoded entry.
 val compactDebugApk = providers.gradleProperty("song.compactDebugApk")
@@ -225,20 +225,18 @@ android {
         }
 
         create("optimized") {
-            initWith(getByName("release"))
-            // Always use the existing development certificate, even on machines
-            // that also have a private release key. No applicationId suffix.
-            signingConfig = signingConfigs.getByName("debug")
+            // Inherit Debug minify/shrink/ProGuard/signing settings unchanged.
+            // Non-debuggable packaging enables AGP's binary ART profile inputs.
+            initWith(getByName("debug"))
             isDebuggable = false
-            isJniDebuggable = false
-            matchingFallbacks += "release"
+            matchingFallbacks += "debug"
         }
 
     }
 
 
 
-    // Allows data-preserving device tests against the development-signed release-like APK.
+    // Allows data-preserving device tests against the non-debuggable development APK.
 
     testBuildType = providers.gradleProperty("song.testBuildType").getOrElse("debug")
 
