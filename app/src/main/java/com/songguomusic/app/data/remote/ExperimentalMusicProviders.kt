@@ -540,6 +540,7 @@ class ExperimentalMusicProviders @Inject constructor(
                                 // Some Kugou legacy media CDNs still return signed HTTP URLs.
                                 // Upgrading them to HTTPS breaks hostname verification.
                                 remoteStreamUrl = url, remoteArtworkUrl = artwork ?: resolvedSong.remoteArtworkUrl,
+                                platformData = (resolvedSong.platformData - com.songguomusic.app.data.model.audioFileFieldKeys) + kugouAudioFields(root),
                                 durationMs = root.long("timeLength")?.times(1_000L)?.takeIf { it > 0 }
                                     ?: resolvedSong.durationMs,
                             ).withPlaybackQuality(
@@ -683,6 +684,7 @@ class ExperimentalMusicProviders @Inject constructor(
         return RemoteMusicRepository.PlaybackResolution(
             song.copy(
                 remoteStreamUrl = playbackUrl,
+                platformData = (song.platformData - com.songguomusic.app.data.model.audioFileFieldKeys) + kugouAudioFields(root),
                 remoteArtworkUrl = artwork ?: song.remoteArtworkUrl,
             ).withPlaybackQuality(
                 requested = requestedQuality,
@@ -764,6 +766,7 @@ class ExperimentalMusicProviders @Inject constructor(
         return RemoteMusicRepository.PlaybackResolution(
             song.copy(
                 remoteStreamUrl = playbackUrl,
+                platformData = (song.platformData - com.songguomusic.app.data.model.audioFileFieldKeys) + kugouAudioFields(root),
                 remoteArtworkUrl = artwork ?: song.remoteArtworkUrl,
             ).withPlaybackQuality(
                 requested = requestedQuality,
@@ -851,6 +854,7 @@ class ExperimentalMusicProviders @Inject constructor(
         return RemoteMusicRepository.PlaybackResolution(
             song.copy(
                 remoteStreamUrl = playbackUrl,
+                platformData = (song.platformData - com.songguomusic.app.data.model.audioFileFieldKeys) + kugouAudioFields(root),
                 remoteArtworkUrl = artwork ?: song.remoteArtworkUrl,
             ).withPlaybackQuality(
                 requested = requestedQuality,
@@ -895,6 +899,25 @@ class ExperimentalMusicProviders @Inject constructor(
         } ?: element.values.firstNotNullOfOrNull { findLong(it, keys) }
         is JsonArray -> element.firstNotNullOfOrNull { findLong(it, keys) }
         else -> null
+    }
+
+    /** Read only the selected playback response, never a sibling quality/candidate array. */
+    private fun kugouAudioFields(root: JsonObject): Map<String, String> = buildMap {
+        val payload = (root["data"] as? JsonObject) ?: root
+        fun field(vararg names: String): String? = names.firstNotNullOfOrNull { name ->
+            (payload[name] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
+                ?.takeIf(String::isNotBlank)
+        }
+        fun positive(vararg names: String): Double? = names.firstNotNullOfOrNull { name ->
+            field(name)?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 }
+        }
+        positive("sampleRate", "samplingRate", "sample_rate", "samplerate")
+            ?.let { put("audioSampleRate", it.toString()) }
+        positive("bitrate", "bit_rate", "Bitrate", "BitRate", "br")
+            ?.let { put("audioBitRateKbps", (if (it < 10_000) it else it / 1000).toString()) }
+        positive("filesize", "fileSize", "file_size", "audio_size")
+            ?.let { put("audioSizeBytes", it.toString()) }
+        field("extName", "extname", "suffix", "format")?.let { put("audioFormat", it) }
     }
 
     private fun kugouReportedBitrate(root: JsonObject): Long {

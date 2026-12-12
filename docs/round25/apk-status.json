@@ -1,0 +1,13 @@
+{
+  "round25ApkBuilt": false,
+  "round25ApkBytes": null,
+  "round25ApkSha256": null,
+  "reason": "Gradle startup sandbox wildcard IP failure; existing APK is round24, not round25",
+  "existingRound24Apk": {
+    "path": "app/build/outputs/apk/optimized/app-optimized.apk",
+    "bytes": 8712830,
+    "sha256": "4d4420aa5f09e456ba51070a5133e6d97ad6d46652fe94299231b3b2f6204a15"
+  },
+  "round25ApkIdentitySignatureDebuggableProfileVerified": false,
+  "deviceTested": false
+}

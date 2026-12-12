@@ -44,6 +44,17 @@ class CacheFileOperationsTest {
         assertEquals(5L, CacheFileOperations.size(missing))
     }
 
+    @Test fun manualCoverFilesAreCountedSeparatelyAndSurviveDisposableCacheClear() = temporary { root ->
+        val manual = File(root, "files/manual_covers").apply { mkdirs() }
+        File(manual, "cover.jpg").writeBytes(ByteArray(73))
+        val disposable = File(root, "cache/coil3_disk_cache").apply { mkdirs() }
+        File(disposable, "entry").writeBytes(ByteArray(19))
+        assertEquals(1, CacheFileOperations.count(manual))
+        assertTrue(CacheFileOperations.clearContents(disposable))
+        assertEquals(73L, CacheFileOperations.size(manual))
+        assertEquals(1, CacheFileOperations.count(manual))
+    }
+
     private fun temporary(block: (File) -> Unit) {
         val directory = Files.createTempDirectory("moli-cache-test").toFile()
         try { block(directory) } finally { directory.deleteRecursively() }

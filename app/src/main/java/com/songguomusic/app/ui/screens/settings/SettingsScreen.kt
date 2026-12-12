@@ -440,7 +440,7 @@ internal fun SettingsScreen(
             settingsSection(selectedCategory, "private-playback", 12.dp) {
                 val privatePlaybackEnabled by viewModel.privatePlaybackEnabled.collectAsStateWithLifecycle()
                 PlaybackSettingSwitch(
-                    title = "神奇的松果之力",
+                    title = "神奇的 Moli 之力",
                     checked = privatePlaybackEnabled && viewModel.privatePlaybackSources.isNotEmpty(),
                     tag = "settings_private_playback_account",
                     palette = palette,

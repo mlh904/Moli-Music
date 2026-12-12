@@ -1317,7 +1317,15 @@ internal fun SongInformationRow(
                             SongVipBadge(song = song)
                         }
                     }
-
+                    val fileInfo = remember(song?.stableKey, song?.platformData) {
+                        song?.let { com.songguomusic.app.data.model.audioFileInfo(it.platformData - "audioQuality") }
+                    }
+                    if (fileInfo != null) {
+                        Text(fileInfo, Modifier.padding(top = 4.dp).testTag("player_audio_file_info"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = .56f), maxLines = 1,
+                            overflow = TextOverflow.Ellipsis)
+                    }
                 }
                 if (showInlineActions && song?.supportsSongComments() == true) {
                     val commentVisual = rememberSurfaceVisual(commentGlyph = true)

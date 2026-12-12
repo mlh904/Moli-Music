@@ -156,6 +156,8 @@ data class NeteasePlaybackData(
     val url: String? = null,
     val br: Long = 0,
     val size: Long = 0,
+    val sampleRate: Long = 0,
+    val samplingRate: Long = 0,
     val code: Int = 0,
     val expi: Int = 0,
     val type: String? = null,

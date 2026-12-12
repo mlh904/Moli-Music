@@ -27,6 +27,8 @@ class MediaStoreDataSource @Inject constructor(
             MediaStore.Audio.Media.DATA,
             MediaStore.Audio.Media.DATE_ADDED,
             MediaStore.Audio.Media.TRACK,
+            MediaStore.Audio.Media.SIZE,
+            MediaStore.Audio.Media.MIME_TYPE,
         )
         try {
             context.contentResolver.query(
@@ -45,6 +47,8 @@ class MediaStoreDataSource @Inject constructor(
                 val dataCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
                 val dateCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
                 val trackCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
+                val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
+                val mimeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.MIME_TYPE)
                 while (cursor.moveToNext()) {
                     val id = cursor.getLong(idCol)
                     val duration = cursor.getLong(durationCol)
@@ -61,6 +65,12 @@ class MediaStoreDataSource @Inject constructor(
                         path = if (cursor.isNull(dataCol)) null else cursor.getString(dataCol),
                         dateAddedSec = cursor.getLong(dateCol),
                         track = if (cursor.isNull(trackCol)) 0 else cursor.getInt(trackCol),
+                        platformData = buildMap {
+                            if (!cursor.isNull(sizeCol) && cursor.getLong(sizeCol) > 0)
+                                put("audioSizeBytes", cursor.getLong(sizeCol).toString())
+                            com.songguomusic.app.data.model.audioFormatFromMime(cursor.getString(mimeCol))
+                                ?.let { put("audioFormat", it) }
+                        },
                     )
                 }
             } ?: return@withContext null

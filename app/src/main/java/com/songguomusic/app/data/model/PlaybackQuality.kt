@@ -335,7 +335,7 @@ fun Song.withPlaybackQuality(
 fun Song.withoutResolvedPlaybackQuality(): Song = copy(
     remoteStreamUrl = null,
     remoteHeaders = emptyMap(),
-    platformData = platformData - setOf(
+    platformData = platformData - audioFileFieldKeys.takeUnless { isLocal }.orEmpty() - setOf(
         PLAYBACK_REQUESTED_QUALITY_KEY,
         PLAYBACK_RESOLVED_QUALITY_KEY,
         PLAYBACK_QUALITY_LABEL_KEY,

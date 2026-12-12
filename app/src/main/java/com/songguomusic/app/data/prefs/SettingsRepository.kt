@@ -159,14 +159,27 @@ class SettingsRepository internal constructor(
         store.edit { it[Keys.NEIGHBOR_PREFETCH_COUNT] = value.coerceIn(0, MAX_NEIGHBOR_PREFETCH_COUNT) }
     }
     val playbackCacheEnabled: Flow<Boolean> = store.data.map { it[Keys.PLAYBACK_CACHE_ENABLED] ?: true }.distinctUntilChanged()
-    val audioCacheCapacityMb: Flow<Int> = store.data.map { (it[Keys.AUDIO_CACHE_CAPACITY_MB] ?: 1024).coerceIn(512, 4096) }
+    val audioCacheCapacityMb: Flow<Int> = store.data.map { cacheCapacityMb(it[Keys.AUDIO_CACHE_CAPACITY_MB]) }.distinctUntilChanged()
+    val artworkCacheCapacityMb: Flow<Int> = store.data.map { cacheCapacityMb(it[CachePreferenceKeys.artworkCapacity] ?: 512) }.distinctUntilChanged()
+    val artworkRequestConcurrency: Flow<Int> = store.data.map { artworkConcurrency(it[CachePreferenceKeys.artworkConcurrency]) }.distinctUntilChanged()
+
+    suspend fun setArtworkCacheCapacityMb(value: Int) {
+        require(value in cacheCapacityChoicesMb)
+        store.edit { it[CachePreferenceKeys.artworkCapacity] = value }
+    }
+
+    suspend fun setArtworkRequestConcurrency(value: Int) {
+        require(value in artworkConcurrencyChoices)
+        store.edit { it[CachePreferenceKeys.artworkConcurrency] = value }
+    }
 
     suspend fun setPlaybackCacheEnabled(enabled: Boolean) {
         store.edit { it[Keys.PLAYBACK_CACHE_ENABLED] = enabled }
     }
 
     suspend fun setAudioCacheCapacityMb(value: Int) {
-        store.edit { it[Keys.AUDIO_CACHE_CAPACITY_MB] = value.coerceIn(512, 4096) }
+        require(value in cacheCapacityChoicesMb)
+        store.edit { it[Keys.AUDIO_CACHE_CAPACITY_MB] = value }
     }
 
     val navidromeWifiQuality: Flow<NavidromeStreamQuality> = store.data.map {

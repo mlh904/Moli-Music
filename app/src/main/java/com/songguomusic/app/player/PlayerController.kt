@@ -474,6 +474,11 @@ class PlayerController @Inject constructor(
             }
         }
         val modeRestoreVersion = explicitPlayModeVersion
+        scope.launch(Dispatchers.IO) {
+            settingsRepository.audioCacheCapacityMb.collect { capacity ->
+                configureAudioCache(context, capacity.toLong() * 1024L * 1024L)
+            }
+        }
         playModeRestoreJob = scope.launch {
             val restoredMode = decodePlayMode(settingsRepository.playModeName.first())
             if (explicitPlayModeVersion != modeRestoreVersion) return@launch
@@ -1319,6 +1324,22 @@ class PlayerController @Inject constructor(
                     override fun onEvents(player: Player, events: Player.Events) {
                         if (qualityMediaItemMutationDepth > 0) return
                         if (playerInstance === p) {
+                            if (events.contains(Player.EVENT_TRACKS_CHANGED)) {
+                                val song = _currentSong.value
+                                // Read the selected track in this event, never a retiring renderer's format.
+                                val format = p.currentTracks.groups.firstNotNullOfOrNull { group ->
+                                    if (group.type != C.TRACK_TYPE_AUDIO) null else
+                                        (0 until group.length).firstOrNull(group::isTrackSelected)?.let(group::getTrackFormat)
+                                }
+                                if (song != null && p.currentMediaItem?.mediaId == song.stableKey && format != null) {
+                                    val fields = com.songguomusic.app.data.model.measuredAudioFields(
+                                        song.platformData, format.sampleRate, format.bitrate, format.sampleMimeType)
+                                    val annotated = song.copy(platformData = fields)
+                                    _currentSong.value = annotated
+                                    val index = currentQueueIndex()
+                                    if (queueSongs.getOrNull(index)?.stableKey == song.stableKey) queueSongs[index] = annotated
+                                }
+                            }
                             publishMiniPlayPause(p)
                             if (events.containsAny(
                                     Player.EVENT_TIMELINE_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION,
@@ -2556,8 +2577,7 @@ class PlayerController @Inject constructor(
         val cacheKey = neighborAudioKey(playable, authority) ?: return@withContext false
         val uri = playable.contentUri
         val headers = playable.remoteHeaders.takeIf { playable.source == MusicSource.PLUGIN }.orEmpty()
-        val cacheLimit = settingsRepository.audioCacheCapacityMb.first().toLong() * 1024L * 1024L
-        val download: suspend () -> Boolean = { cacheNeighborAudio(context, httpClients, uri, headers, cacheKey, cacheLimit) }
+        val download: suspend () -> Boolean = { cacheNeighborAudio(context, httpClients, uri, headers, cacheKey) }
         val cached = neighborAudioTransfer.withLock {
             if (readNeighborAudioAuthority(playable) != authority || !stillANeighbor() || !neighborAudioHasBufferHeadroom()) {
                 return@withLock false

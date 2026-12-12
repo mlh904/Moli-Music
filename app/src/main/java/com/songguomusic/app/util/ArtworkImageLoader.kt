@@ -34,6 +34,22 @@ import okhttp3.CacheControl
 import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
+import com.songguomusic.app.data.prefs.CachePreferenceKeys
+import com.songguomusic.app.data.prefs.artworkConcurrency
+import com.songguomusic.app.data.prefs.cacheCapacityMb
+import com.songguomusic.app.data.prefs.dataStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.catch
+import androidx.datastore.preferences.core.emptyPreferences
+import java.io.IOException
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** Opt in only cover/portrait requests. Attachments and full-screen artwork keep their URLs. */
 data class ArtworkRequest(val uri: Uri)
@@ -53,6 +69,7 @@ internal fun createArtworkImageLoader(
     legacyCacheDirectory: File? = File(context.cacheDir, "image_cache"),
     configure: ImageLoader.Builder.() -> Unit = {},
 ): ImageLoader {
+    ArtworkCacheRuntime.initialize(context.applicationContext)
     lateinit var loader: ImageLoader
     val importer = LegacyArtworkCacheImporter(legacyCacheDirectory) { loader.diskCache }
     val memoryKeys = KnownMemoryKeyIndex()
@@ -79,19 +96,70 @@ internal fun createArtworkImageLoader(
 }
 
 /** Preserve the old singleton disk ownership, but never open v2's directory as v3. */
-private object SongArtworkDiskCache {
-    private var instance: DiskCache? = null
+internal object SongArtworkDiskCache {
+    private var instance: ReusableArtworkDiskCache? = null
 
-    @Synchronized fun get(context: Context): DiskCache = instance ?: ReusableArtworkDiskCache(
+    @Synchronized fun get(context: Context): ReusableArtworkDiskCache = instance ?: ReusableArtworkDiskCache(
         File(context.cacheDir, "coil3_disk_cache").toOkioPath(),
     ).also { instance = it }
 }
 
+internal object ArtworkCacheRuntime {
+    val networkLimit = ArtworkNetworkLimit()
+    val maintenance = Mutex()
+    @Volatile var capacityBytes = 512L * 1024 * 1024
+        private set
+    private val ready = MutableStateFlow(false)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var started = false
+
+    @Synchronized fun initialize(context: Context) {
+        if (started) return
+        started = true
+        scope.launch {
+            context.dataStore.data.catch { failure ->
+                if (failure is IOException) emit(emptyPreferences()) else throw failure
+            }.map {
+                cacheCapacityMb(it[CachePreferenceKeys.artworkCapacity] ?: 512) to
+                    artworkConcurrency(it[CachePreferenceKeys.artworkConcurrency])
+            }.distinctUntilChanged().collect { (capacity, concurrency) ->
+                networkLimit.resize(concurrency)
+                ready.value = true
+                try { configureCapacity(context, capacity.toLong() * 1024 * 1024) }
+                catch (_: IOException) { /* Preserve the live cache; settings actions report retryable errors. */ }
+            }
+        }
+    }
+
+    suspend fun awaitReady() { ready.first { it } }
+
+    suspend fun configureCapacity(context: Context, value: Long) = withContext(Dispatchers.IO) {
+        maintenance.withLock {
+            val legacy = File(context.cacheDir, "image_cache")
+            var legacyBytes = com.songguomusic.app.data.cache.CacheFileOperations.size(legacy)
+            // The retired Coil 2 store shares the disk budget. Keep it reusable when it fits;
+            // drop it only when it alone exceeds the chosen limit.
+            if (legacyBytes >= value) {
+                check(com.songguomusic.app.data.cache.CacheFileOperations.clearContents(legacy))
+                legacyBytes = 0
+            }
+            SongArtworkDiskCache.get(context).resize(value - legacyBytes)
+            SongArtworkDiskCache.get(context).awaitMaintenance()
+            capacityBytes = value
+        }
+    }
+}
+
 /** Use the live cache API, never recursively delete Coil's open journal directory. */
-internal fun clearArtworkCache(context: Context) {
-    coil3.SingletonImageLoader.get(context).memoryCache?.clear()
-    SongArtworkDiskCache.get(context).clear()
-    com.songguomusic.app.data.cache.CacheFileOperations.clearContents(File(context.cacheDir, "image_cache"))
+internal suspend fun clearArtworkCache(context: Context) {
+    ArtworkCacheRuntime.maintenance.withLock {
+        coil3.SingletonImageLoader.get(context).memoryCache?.clear()
+        SongArtworkDiskCache.get(context).clear()
+        SongArtworkDiskCache.get(context).awaitMaintenance()
+        check(com.songguomusic.app.data.cache.CacheFileOperations.clearContents(File(context.cacheDir, "image_cache")))
+        SongArtworkDiskCache.get(context).resize(ArtworkCacheRuntime.capacityBytes)
+        SongArtworkDiskCache.get(context).awaitMaintenance()
+    }
 }
 
 /** Coil 2 rejected failed responses before writing them to disk. */

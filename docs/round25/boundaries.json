@@ -1,0 +1,428 @@
+{
+  "base": "e82735b",
+  "status": "pass",
+  "protectedFileCount": 105,
+  "files": {
+    "LICENSE": {
+      "gitBlob": "6a9759041f3d27ab357eb80c24689feaea7c533b",
+      "sha256": "c4d8bfbb3a560aebaa544ad5e7b34513f9f3322d15d8860622f8065702b48c58"
+    },
+    "app/build.gradle.kts": {
+      "gitBlob": "89d54b279d088ee29a4f8ccaf5b7194ab774973a",
+      "sha256": "6f5066a55ea295017a6fc7a96561576eef4d4206a2c2dfb38770b2f658b2a72c"
+    },
+    "app/proguard-rules.pro": {
+      "gitBlob": "cbc5e44745841464f9daede4f3adb52551c0e8fa",
+      "sha256": "7c7ae8055597a9f767dd551ccfcfe32255bb6fea7a85b336c0260b8bdda96d83"
+    },
+    "app/src/main/AndroidManifest.xml": {
+      "gitBlob": "a844de9ea1acb4367054f60cfcd4bba212d3b7a3",
+      "sha256": "46c093984e06b0d625aa73acf2565a8afaa4e8680f3b507f2227bb01920d84a0"
+    },
+    "app/src/main/assets/emily/licenses/DEMO-NOTICE.md": {
+      "gitBlob": "8aa3faa24eec653b5e38877fe5b17e2523f0dcb2",
+      "sha256": "f15af6fba3d7b0894ab18bcb4788da16c3c4c30152e6ac91e7a7891837cec96e"
+    },
+    "app/src/main/assets/emily/licenses/GPL-3.0-only.txt": {
+      "gitBlob": "6a9759041f3d27ab357eb80c24689feaea7c533b",
+      "sha256": "c4d8bfbb3a560aebaa544ad5e7b34513f9f3322d15d8860622f8065702b48c58"
+    },
+    "app/src/main/assets/emily/licenses/SONG-ADAPTATION-NOTICE.md": {
+      "gitBlob": "d8bbe701ca9352a4b469cac6d0da1cc0935519ad",
+      "sha256": "54410dc1324193ea478f70b7742265f39396595ab450db31a64b2bf3ca6e555d"
+    },
+    "app/src/main/assets/emily/licenses/UPSTREAM-NOTICE.md": {
+      "gitBlob": "ba47896b24ad713c75e1f3292feec1b9d09adf26",
+      "sha256": "a45d07bcb985513bf59389708e13910f9ea80d57af402c9b8d6c30368d664e60"
+    },
+    "app/src/main/assets/emily/licenses/androidx-webkit-LICENSE-APACHE-2.0.txt": {
+      "gitBlob": "e454a52586f29b8ce8a6799163eac1f875e9ac01",
+      "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0"
+    },
+    "app/src/main/assets/emily/licenses/music-tempo-LICENSE-MIT.txt": {
+      "gitBlob": "0c8defd8e138952af9a146d30c06dc0373300fed",
+      "sha256": "74b5c2717b3ad10603d6609dcbab705ddd37968be33533351a1cbf9995241065"
+    },
+    "app/src/main/assets/emily/licenses/three-LICENSE-MIT.txt": {
+      "gitBlob": "5303437e406ed22d8cb0b4c12398870792a25878",
+      "sha256": "7dddf7c5b8fd10ee654db8857d75d104b5557889aa5a91fc4ca545ea7c07062f"
+    },
+    "app/src/main/assets/licenses/Apache-2.0-Backdrop-Shapes.txt": {
+      "gitBlob": "7b5fb5ba7cfb5bffa01cbcf80a7551705327a35b",
+      "sha256": "484c025e1d3a2932bdc49c40c51aa745004008966dc44b820fba1c19f83b6077"
+    },
+    "app/src/main/assets/licenses/Glass-HQ-liquid-glass-MIT.txt": {
+      "gitBlob": "8966ac46dafa12fffe590f9f2d34060fc0490070",
+      "sha256": "824ad877e50458670134b1030b14714f7c48da0e74222d0fb44b0cafb69639c1"
+    },
+    "app/src/main/assets/licenses/Glass-Island-1.4-SONG-chrome-Apache-2.0.txt": {
+      "gitBlob": "1bfdb9a2736a24df0a17a2bcfb192b443953b151",
+      "sha256": "536a3ac7363c9adfccb51edfddb02cf9f33717f4b30a30d6cedad34da2ed9814"
+    },
+    "app/src/main/assets/licenses/LiquidGlassDemo-MIT.txt": {
+      "gitBlob": "54efa543721795c3c320953e362fd4d8327ed3b1",
+      "sha256": "da42a563faf2439d56b7b14261a96e94dc55bacdc05c8a706966261a5aff9122"
+    },
+    "app/src/main/assets/licenses/Lisse-MIT.txt": {
+      "gitBlob": "4227fe33bbc1b5d48175f74117c77e264ab551ae",
+      "sha256": "d2aae7357b679a9d5c1e913712b36d109402e19fe99c95abacaff5d4b7dc87fc"
+    },
+    "app/src/main/assets/licenses/androidx-kotlin-foundation-NOTICE.txt": {
+      "gitBlob": "628c0d1fabe4ffd8868b2360322091eb965b577d",
+      "sha256": "2feb084a87abed7bf5505552592715455c1c921df80843ab35a9d7422795ce63"
+    },
+    "app/src/main/assets/licenses/coil-3.6.3-LICENSE-Apache-2.0.txt": {
+      "gitBlob": "ebd16d9f5bb5f7b5a944f4d969e493e05e398f32",
+      "sha256": "d44a18f12b0f5a494ddc3ba0e980ae8b0936d938c611a518e80f2f1405098893"
+    },
+    "app/src/main/assets/licenses/coil-3.6.3-NOTICE.txt": {
+      "gitBlob": "900e9d3c2a40c63bd7fd8c0f558b0567a996973c",
+      "sha256": "d87e733eab18ca281110cd3453d9bcd38f73b05119bf4bf7bc34ea3e5b362794"
+    },
+    "app/src/main/assets/licenses/datastore-protobuf-LICENSE-BSD-3-Clause.txt": {
+      "gitBlob": "372122bb7e2e466a5d0c996c436a607096373740",
+      "sha256": "a01b712fbb30f80b86851468b6fa58e80eab68f69f325e88bbc7ddf47cf1b063"
+    },
+    "app/src/main/assets/licenses/material-icons-NOTICE.txt": {
+      "gitBlob": "aeb4221a77b4af9449b591171292a24e0bae08f0",
+      "sha256": "d65631b24ab78485816cc7a532206d6fb295f78944f942d0f696c9ce0a4e55ba"
+    },
+    "app/src/main/assets/licenses/media3-LICENSE-APACHE-2.0.txt": {
+      "gitBlob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "app/src/main/assets/licenses/network-LICENSE-APACHE-2.0.txt": {
+      "gitBlob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "app/src/main/assets/licenses/network-LICENSE-MPL-2.0.txt": {
+      "gitBlob": "d0a1fa1482eea82e19510e7920cbe3a03e41f691",
+      "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"
+    },
+    "app/src/main/assets/licenses/network-NOTICE.txt": {
+      "gitBlob": "c628556935e0ea8a3b2e0521f8d97567f9bee0bd",
+      "sha256": "846892ced6977932661df6c46d563ee804556fb7706cb2ba32288fd2176e0d88"
+    },
+    "app/src/main/assets/licenses/protobuf-v36.1-LICENSE.txt": {
+      "gitBlob": "19b305b00060a774a9180fb916c14b49edb2008f",
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+    },
+    "app/src/main/java/com/songguomusic/app/diagnostics/AppCrashDiagnostics.kt": {
+      "gitBlob": "d627278683bea6b5b4bbcf16467519b874fc7ac7",
+      "sha256": "f5c7dee0dda1b962ab4d49b13d5aebcffe8d374db34097a83d2d9978d964bb17"
+    },
+    "app/src/main/java/com/songguomusic/app/diagnostics/CrashReportFileProvider.kt": {
+      "gitBlob": "15b4c861c10d9f41d0337c301b1df7dee5d7bb9c",
+      "sha256": "95235c70f80c32fefc651995cc91ec7bdf40ab30682f68d1b88d2ac6bcf4aaee"
+    },
+    "app/src/main/java/com/songguomusic/app/diagnostics/CrashReportFormatter.kt": {
+      "gitBlob": "e38eea51dbd2888ab3c0b0acea610e00e7d78b89",
+      "sha256": "1cea683f36989b21040baa056308f152b299a2d97067997493faa009e9951c43"
+    },
+    "app/src/main/java/com/songguomusic/app/diagnostics/CrashReportStore.kt": {
+      "gitBlob": "5bfd91711124637b69fc5991f9503d0f0515ea6d",
+      "sha256": "2415921cb2272b5dde3f91313526590a7131e3848e949829a4a6870c1845ccdc"
+    },
+    "app/src/main/java/com/songguomusic/app/diagnostics/LocalCrashExceptionHandler.kt": {
+      "gitBlob": "036cdcf86142efc83d406b5175247f57d051f8e1",
+      "sha256": "5cb7fde052758ff79cfd775317e139e0ec13a42311ea5922f82e6af820c059ae"
+    },
+    "app/src/main/java/com/songguomusic/app/diagnostics/OperationLog.kt": {
+      "gitBlob": "7443562b703a8b18c5c36ab01c6aab9d25b75814",
+      "sha256": "2ed9550f753f0076ccc9f0928d8e52cf7131cc0685ba37beeee0e24a827356b1"
+    },
+    "app/src/main/java/com/songguomusic/app/diagnostics/OperationLogFileProvider.kt": {
+      "gitBlob": "f17b64c817a9798d70e0feae181f2f76de2d292d",
+      "sha256": "855ca84ec959187846b59dab42c2e1417faf01ae060a10b9069e753c840ee19e"
+    },
+    "app/src/main/java/com/songguomusic/app/diagnostics/OperationLogHost.kt": {
+      "gitBlob": "1e9fe11ec6a172de224ca81278e99c3773eb381f",
+      "sha256": "d33f173c284f0282db364bc00d047dd90786dc626fe463ef8ee9b48323e109ba"
+    },
+    "app/src/main/java/com/songguomusic/app/diagnostics/RenderPipelineDiagnostics.kt": {
+      "gitBlob": "0465705f8f747c01a7cb86665fafafeff271d0f2",
+      "sha256": "972c64a59975c69d745b0584c85f02bdec714769e4a057bb85dff20a58f5fdcd"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/AccountButtonHalo.kt": {
+      "gitBlob": "134dd1009f192a25dd4a5b4e3ddd1a0540073fee",
+      "sha256": "cbc5f28ff83716e905c5b1b673d7060a6ca03082aacf00fda4b034f3b733d971"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/LICENSE-APACHE-2.0.txt": {
+      "gitBlob": "e29d7cc03d2595fe32466a3ff9f3d7bc75d56339",
+      "sha256": "4b9f7e7c2821a5a1822a6cf1e4a34e877bba48a99b9bba1f03e5e2eccf6dec56"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/NOTICE.txt": {
+      "gitBlob": "ad540fb638fbf2d3bb602a6bdbe11b2649662e8f",
+      "sha256": "6d321d7ca6b6bfde45907a54cdac87e05becdc957c6aaf4899e8ec0969a999b8"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/RootArchivePage.kt": {
+      "gitBlob": "6adc93385760f48a7ed99976a7818d0e0ce1f691",
+      "sha256": "45b7dae45169bf30ed9d72a2ff04bf9ed445111124f05a6b5d905a33e4a72877"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeAppearance.kt": {
+      "gitBlob": "9a1e9c52316ed7f9fbb17205defc1e982d217b55",
+      "sha256": "f92aae298819d5fde6cdd8b66b9d44efdc883f230c003530b25d9ed195271a0b"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeBottomNavigation.kt": {
+      "gitBlob": "f8a28f867ff9ffd5daa55d6a4d2b6e3c2b542c93",
+      "sha256": "b061f3f5c8c6356aa6fd5a856f175a57ced924ee5a38b246d0a66419a0caa70e"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeControlFusion.kt": {
+      "gitBlob": "25b9f51b117f18f5d2b2b1e09867112e37abc0d9",
+      "sha256": "23c9004cd1f7bf2940b9c655a5a7c386f7bb55c6f547c37d781838e7d85b0b0d"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeGpuHistory.kt": {
+      "gitBlob": "31f5a1712853be61c6168a2b24bea1853ca401b6",
+      "sha256": "dc15ef2dd7be33ca4b540147b677b7aa3b425ee29faab0dd5fa804c060c17663"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeNavigationLens.kt": {
+      "gitBlob": "522ddf8050ed44ecae29733279c0b333b9c0f1ad",
+      "sha256": "a5aac8717dcb8bd1cff6d16b38901dcccc44841963eb301e64b6d6e50f605e3d"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeNavigationMotion.kt": {
+      "gitBlob": "ac0ff672fb671929ee3d544dac54c5e5a3af9abf",
+      "sha256": "155383cbde7f275f7f488046fd2245a23ffa19f5f728308f7a484f786e2e06c3"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromePlaybackMaterial.kt": {
+      "gitBlob": "d56be774a817107d5fca714ff301a76fedf19ccc",
+      "sha256": "859b73e254299aae0eb63e84fc00abf2c0952333b0636cbd8e7ea422d8848dc7"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromePolicies.kt": {
+      "gitBlob": "d826bb48b577d4c1c6d6810223a1b511dba71aa6",
+      "sha256": "e5074d4be53a3a2ba05f03d8ce67b560ecf7445946ff328da4d71790c7de34e9"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeReferenceMaterial.kt": {
+      "gitBlob": "01c283da62068abb37b24e695eb38733363a4d2c",
+      "sha256": "3f449412e117d295ff57af857da0f563b1b19f898f038ceadb2f2176c7bead0e"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeRouteMotion.kt": {
+      "gitBlob": "6457b7e453cc767f42b00d4fba12a7195f41d003",
+      "sha256": "74a337d0918863f1f2c49fdf78382dff068b9ff2b3460ac56414aa344fc250dd"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/chrome/SongChromeScrollMotion.kt": {
+      "gitBlob": "06167a163284b362a949639114c2f6529ad03a4b",
+      "sha256": "db03d623ea028c378da272447149e45e54e9d6fa443629d34aebfedc88938de9"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/AlbumCoverEntry.kt": {
+      "gitBlob": "0d78f8de2c2c5753cc6943311f3fe7a648c9cab4",
+      "sha256": "3864f2cfc57c25925b0f2a4b9459b7d07c9c03cbed7aa0832b0905c65db7a5f0"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/ImmersivePageMotion.kt": {
+      "gitBlob": "f761f36bc6fd649f4ea651dcc9a4573454eb6416",
+      "sha256": "c1729782441bfe974fc147cf4cde15d506006c48d76b2487a92a14b540a26a0c"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/ImmersivePlaybackBarLink.kt": {
+      "gitBlob": "fff8d27e21b3a4aaf48a368137199d4660122679",
+      "sha256": "f10e62548b567725bb001e4a1b72a2260cdbbdb753a5adf211a2168696ac3d62"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/MiniPlayerSwipeMotion.kt": {
+      "gitBlob": "51770c5ce895fa146ac255b3300a1c37599f505e",
+      "sha256": "5de2f7f16e80a193844eec27fdb2a21efa2056f8f62ec8aa5c45fde669e076a6"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/MotionFrameRate.kt": {
+      "gitBlob": "f1d390e77d56b5ca49a90ba0255c823cf22196bc",
+      "sha256": "231f9a7095cbb8391a23b97c48155e9f43a6deaba1e26bef984154f36e507ff4"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/MotionPrimitives.kt": {
+      "gitBlob": "011de84c070b5c8559ffe40f7e81cbf43624b9d4",
+      "sha256": "434b3cf9b83bfb8120ac365825def8f277c82ee8d10ff9199cd39b07b52f5b51"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/OwnerInlineMenuHost.kt": {
+      "gitBlob": "a1fc7af7787a60ad8bcd05fc541c8d19425bf44a",
+      "sha256": "7e549a2e10737c4bacd469dfd1146c1532a18761fe7ab6cdc0d2821e7fb3695d"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/PageReturnMotion.kt": {
+      "gitBlob": "42979ecdcbcde446697fa161c0d13ebd9a859cb4",
+      "sha256": "224a1ad3756ac8c10194e41cbd2dfb9aa27d1b4f4b9e520b8616a492b7c9332a"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/PagerTapRecovery.kt": {
+      "gitBlob": "aa816cce02d10694147c6be3f92f179ad31092ca",
+      "sha256": "2b6152c4ba4487c9ded15af553739dc340156744eebde2265b03aa43a20aa963"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/PlayerCoverMotion.kt": {
+      "gitBlob": "8cdb1c618f2fb6182baa66ffd4722ddec2135a18",
+      "sha256": "615471d40aa6e7941907b01e217daaf1c94ff03255d7f286c4a5ac3018b53d77"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/PlayerSurfaceMotion.kt": {
+      "gitBlob": "70ceff5985f4e81a8b797302389e23810c69a6a0",
+      "sha256": "b357c34b095c79b92056ceb51b2f261ce6c639cd0d62aca5e78acbfab1ac29f3"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/ProgressivePagerMotion.kt": {
+      "gitBlob": "91fbedb0d17135372b758edb2d9c4afbc7f917d6",
+      "sha256": "02fc843f7fb02a90e6aa486a9f80d9c45992d209e2ec6f1dce2abce4b6fa30f1"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/QueueReturnTransition.kt": {
+      "gitBlob": "15d76104ee00f76f6a5e86b5d88af547492e26ae",
+      "sha256": "51df2571865edf611d2c51ef3ca2c165e8e0bcf08ce2057acac8cb7d652b3388"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/ReducedBackPreview.kt": {
+      "gitBlob": "3fb0ec273ce403b620264eb90b028a53e7a5bf39",
+      "sha256": "b54f9a92419ee5e919bbed293b4c92448817fb7ee8cd8ac9ed9b780c975e182a"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/ReferenceCardMorph.kt": {
+      "gitBlob": "b697262c4767e6c283159c482ce3e243b8e86da4",
+      "sha256": "8b0de871485027a0482582b52c3d6fa643819b48c73316505b08b0654a71a288"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/ReferenceCardSourceIdentity.kt": {
+      "gitBlob": "1d08e77a2c38b149e249941309f1870b57a04126",
+      "sha256": "cea111d43959f312313667c33286e99dfb097ebd93129866031426acb0358bd5"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/ResponseSpringSpec.kt": {
+      "gitBlob": "6584b0443eceab954f22dae42afce7782e83fb9f",
+      "sha256": "6501c8eb86227d90e798b80f864abd279d6c5478a4285dabe98baaca49bc5a26"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/RootArchiveRetention.kt": {
+      "gitBlob": "972c8a9fc26bbbe59a51f81a88bc5ca3e91522d8",
+      "sha256": "efe92e1b522b64a8efbd6fa9b84d630b9966d74cb986502e225075a2c21cbf25"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/RootPagerTapAlignment.kt": {
+      "gitBlob": "e3f9beeace1b1fbc6b0521bdce83c9690027957d",
+      "sha256": "ddeebb058d091b0f9096219139596c01a7b6f60fa254cdcf2434f2a635bfd456"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/RoundedBackMotion.kt": {
+      "gitBlob": "39d4a54b4660b2bb84f788b1e7c4b4fa6d26b132",
+      "sha256": "399e03f23597414e807fbdad23e1f225bfeaea4411e9ebb496c2d4c9ec581425"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SettingsLiquidLight.kt": {
+      "gitBlob": "657bd3183f46bae03e65b83193538e7f67a73378",
+      "sha256": "a3b27c82d04c316e95a1329fa66c41053d703bb8e9935937a2997d40e410b537"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SongMotion.kt": {
+      "gitBlob": "56b6c5eab18008af36c0951f945868f1ccd7da55",
+      "sha256": "b95eaea1495f50127cbbc693d7c31777675aa6230cd12b3ac81e1ca6e3980978"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SongMotionTokens.kt": {
+      "gitBlob": "d127964fdf1834c35b695f258e8d33428d9978c0",
+      "sha256": "f729f7f0a01259b6559b0fb8021455d0dc17c0756c97fa880045b9f21d355491"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SongPlayerOrigin.kt": {
+      "gitBlob": "0cd9100c88b03f3f5b88dd856bfe8e2606970252",
+      "sha256": "b7389c5d0dfcf55185f093b3251e92b20d5303f253e95adc7c5b07d3f5539b75"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SourceReturnHandoff.kt": {
+      "gitBlob": "edc1d405f39e34560c6023b9b8a7732147c9d58f",
+      "sha256": "bc412ed8bd96e023f2e7bad2771e2cfde00484ae45daee2554631201850538ef"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SourceSurfaceMotion.kt": {
+      "gitBlob": "c1e33cdb0509dc5b6f498d6d5fa97ca5a4042417",
+      "sha256": "1d82b0d5081d5821ad5a97af814e3d70568dd1fe52b6c2425a2a974b5effff93"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SurfaceAndPageMotion.kt": {
+      "gitBlob": "11c9becb2919446dbd4f8ddcdae672ea19a0b7ce",
+      "sha256": "426eeb433da323f468cc39bd488bae24f53f280f7f4d8f57c8124c67fb4a381c"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/motion/SurfaceIdentity.kt": {
+      "gitBlob": "b7df07c5c3356ce6891d2dbe6ab6fecf55ae42e1",
+      "sha256": "3b99b08646a9e3c0d79bc311e1879bab4d7a4280ff3fb3d789d015431cafd659"
+    },
+    "app/src/main/java/com/songguomusic/app/ui/screens/settings/OperationLogSettingsCard.kt": {
+      "gitBlob": "a1addee24df71b39f614997f77e8ec47e03094f0",
+      "sha256": "e41f32abf6def0392cfb3ff1bbff370ae21eb14374595b5f62123c21b29bf933"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/emily/EmilyHelpers.kt": {
+      "gitBlob": "64f83227d5bcbfe1aad02aea5843451c807e7ffb",
+      "sha256": "b17b1c7c15ad53eb7c80f6f476934255604384589cf669d0f428e024f54e06bd"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/emily/EmilySceneRetainer.kt": {
+      "gitBlob": "1e10bb661ff6e31c954067cc49f5083baea5bbf3",
+      "sha256": "7bdc3def32ad4a43649ca5613abd9901bb125d19cd98b37167ef3d8deee57cdf"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/emily/EmilySceneView.kt": {
+      "gitBlob": "f05172df780a4f3e091b4dc950ed58fcba0d28a7",
+      "sha256": "990d1e27a20eabfe8ac24b82e840b38f6da858fa4b246fa9d51333c66578f752"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/emily/EmilyStageLayout.kt": {
+      "gitBlob": "b53257aa6249eae7fc66b863c6b7282a523e075c",
+      "sha256": "17020172f2ce66a0eddb65e837586efa4cdc5921bb18b40c7dfe216743a12264"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/emily/EmilySupport.kt": {
+      "gitBlob": "d06f6a1743314bd4e1b637b953f00073465e2051",
+      "sha256": "3543e0c7116f1d335dc4a8573d8403f2f2e49cf7100a11cd82adb548e36de404"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/emily/VerifiedAnalysisMediaGateway.kt": {
+      "gitBlob": "0923ebc1c042367b1e74579d6e58f0ea11e0307a",
+      "sha256": "bc007d84a6e6a4cda930ded37c994e4de9702463d97382ff54d9d3b884011fab"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/emily/VerifiedAnalysisMediaStore.kt": {
+      "gitBlob": "f8efac2e1eb848950e15a2d7892ed08ff2d98e6d",
+      "sha256": "33e905f1177348491dbb35558e51570c06aa1d50e82762ee764205d46a1987aa"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/immersive/ImmersiveRenderer.kt": {
+      "gitBlob": "2e5b3cd04af18a103ebe6c33eff11ddabd5ff078",
+      "sha256": "6bf4f97dedb7368bd2a4186cf1fba3e6b7672ac81cf0ce29b2141d74366a8422"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/immersive/ImmersiveSceneView.kt": {
+      "gitBlob": "226fb659b7d3e860a452e315b9a0b09823705636",
+      "sha256": "2d8e7ff7262560bbe690e1d98b843daeeb64d0020a1961099ea0209019ee5a6b"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/immersive/StageFrame.kt": {
+      "gitBlob": "911533ae858c34f2caac703fb882f6bc171d96fd",
+      "sha256": "3e83440cd2b2f497b2afa2a968f729f3b88905af802f079b1d5aa47b0424205b"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/immersive/StageFramePacer.kt": {
+      "gitBlob": "b90bf24d9f25cda0f567d272fee8cae9921ec03c",
+      "sha256": "d16d8b31d81e4727cab98e9e112ee45b8174e35721888bff1eaa9323cdf43d82"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/immersive/StageMusicMotion.kt": {
+      "gitBlob": "6213618cd53db619fe2067e63acac9deec5036ee",
+      "sha256": "2312b07f44fff554b72bd727c5a3a9d9cc714265892b3902aff2703919479435"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/immersive/StagePipelineDiagnostics.kt": {
+      "gitBlob": "29e984e56ce6ccacda1823f96c245e5bdc0e3415",
+      "sha256": "77e4429e12b1c29217d8272763fcb2ff8a56033017d96582c5c294453230f1db"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/immersive/StagePlaybackMotion.kt": {
+      "gitBlob": "149feed1c5cd3a8ca558f786ec06852bef5d4754",
+      "sha256": "2cc03f1a283e1b8b8933b814242e515a7083c87ef1c43e3760b13f2082176a1e"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/immersive/StageShaders.kt": {
+      "gitBlob": "948fd83372b24a20989e1bcca1afc61dd1ea866e",
+      "sha256": "acd7fad1d4c6587a8721770e4faf75c19aac73a811ed562ba4bd591d8db8fa55"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/immersive/StageShelfGlassFaces.kt": {
+      "gitBlob": "e28f633ed9f998b8e7b3d59540e410401a8d0a0a",
+      "sha256": "97e529bd22697b23a2a53f906169beed0b23986784b6d100390c6561526888de"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/immersive/StageTextures.kt": {
+      "gitBlob": "706bca38c36209a1bd5e0f2c55d769a9e5c109fe",
+      "sha256": "7717a510d8444f7e26623d5a586d9380e7cad19a1efd84f8d9c9e1fe3773fd21"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/immersive/StageVisualHelpers.kt": {
+      "gitBlob": "77955a24295fc5b46ca2f860c947d64526bbf180",
+      "sha256": "4f4cc4a5eaa67e13b868e28ed4dbd97da2398c6054a902ec8348a61595a9b552"
+    },
+    "app/src/main/java/com/songguomusic/app/visual/immersive/StageVisualSupport.kt": {
+      "gitBlob": "7f2aa8eb6e46ce6bb250216dba53c1217a08dbc4",
+      "sha256": "9e084f24fae167466969302c8791f20dd9335f81575844d8e7269493c648a444"
+    },
+    "app/src/main/profiles/baseline-prof.txt": {
+      "gitBlob": "32c6c881e4162a3b0f5c37ad2530081f60961b7b",
+      "sha256": "ed877955b091767d85ac0f2921629efe219d8a473ee7a37b51d4cdd7438cbecf"
+    },
+    "app/src/main/profiles/startup-prof.txt": {
+      "gitBlob": "c0e36f9e95acbbd636cb7f9bcdc2291d059fc458",
+      "sha256": "ff2ea54102c38c1845525a30315ed9b3ae50212f8ef15dea19146aa74b80f1ec"
+    },
+    "app/src/test/java/com/songguomusic/app/diagnostics/OperationLogTest.kt": {
+      "gitBlob": "0b18e3448c70e5a42a055d9e5609c98b910b34dd",
+      "sha256": "6226240624cd0ecc4bbd076cc0ce3a4ee8bb677183fb197bbf501e2e60a0cb5d"
+    },
+    "app/src/test/java/com/songguomusic/app/ui/motion/SurfaceFrameCrashRegressionTest.kt": {
+      "gitBlob": "81791c796b402d606b05262dfa4cb2037abbe8c6",
+      "sha256": "b2f14285020f38c747070ff423ad3f6a6a9c06f0a58f4dc1b61565b36f935391"
+    },
+    "build.gradle.kts": {
+      "gitBlob": "d1e106c1627ec68572361a03bbf9b7ab73197f1d",
+      "sha256": "52f12028cd15fdb5e8eb7ad52e0fd4064d22d90aa22dd9dd65bc91973ff068cb"
+    },
+    "gradle.properties": {
+      "gitBlob": "7d1f7f2689fc6335e3d65a25eb1c535705b0c7f6",
+      "sha256": "4627366748f3d51d731d175f92c9619f6cf4ec35047a3885d4bc1b3f7fac5b08"
+    },
+    "settings.gradle.kts": {
+      "gitBlob": "156871372067be1685ca8411e1149e7373cf1b3a",
+      "sha256": "b6cb1e978dca47e7dc9031f4c2b06ce36fa942287f209b6c80daa5bd93d4554f"
+    }
+  },
+  "limitations": "Source boundary comparison only; no new APK, device or frame-rate verification."
+}

@@ -12,6 +12,7 @@ import coil3.network.ConnectivityChecker
 import coil3.network.NetworkFetcher
 import coil3.network.NetworkRequest
 import coil3.network.NetworkResponse
+import coil3.network.NetworkClient
 import coil3.network.okhttp.asNetworkClient
 import coil3.request.Options
 import okhttp3.Call
@@ -26,7 +27,15 @@ internal class ArtworkNetworkFetcherFactory(
     context: Context,
     client: Call.Factory,
 ) : Fetcher.Factory<Uri> {
-    private val networkClient = lazy { client.asNetworkClient() }
+    private val networkClient = lazy {
+        val delegate = client.asNetworkClient()
+        object : NetworkClient {
+            override suspend fun <T> executeRequest(request: NetworkRequest, block: suspend (NetworkResponse) -> T): T {
+                ArtworkCacheRuntime.awaitReady()
+                return ArtworkCacheRuntime.networkLimit.withPermit { delegate.executeRequest(request, block) }
+            }
+        }
+    }
     private val connectivityChecker = lazy { ConnectivityChecker(context) }
     private val cacheStrategy: CacheStrategy = ArtworkCacheStrategy()
 

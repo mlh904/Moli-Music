@@ -5,6 +5,12 @@ import java.nio.file.Files
 
 /** Disposable files only. Never follows symlinks out of a cache directory. Call on IO. */
 internal object CacheFileOperations {
+    fun count(directory: File, include: (File) -> Boolean = { true }): Int {
+        if (Files.isSymbolicLink(directory.toPath())) return 0
+        if (directory.isFile) return if (include(directory)) 1 else 0
+        return directory.listFiles().orEmpty().sumOf { count(it, include) }
+    }
+
     fun size(directory: File): Long {
         if (Files.isSymbolicLink(directory.toPath())) return 0L
         if (directory.isFile) return directory.length()

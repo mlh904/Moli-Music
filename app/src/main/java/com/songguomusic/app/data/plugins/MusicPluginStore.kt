@@ -88,7 +88,7 @@ class MusicPluginStore @Inject constructor(
         val assetUrl = latestReleaseArchive(repository)
             ?: "https://codeload.github.com/$repository/zip/HEAD"
         val request = Request.Builder().url(assetUrl)
-            .header("User-Agent", "SONG-Music-Plugins")
+            .header("User-Agent", "Moli-Music-Plugins")
             .build()
         httpClients.updates.newCall(request).execute().use { response ->
             require(response.isSuccessful) { "插件下载失败（HTTP ${response.code}）" }
@@ -411,7 +411,7 @@ class MusicPluginStore @Inject constructor(
     private fun latestReleaseArchive(repository: String): String? {
         val request = Request.Builder().url("https://api.github.com/repos/$repository/releases/latest")
             .header("Accept", "application/vnd.github+json")
-            .header("User-Agent", "SONG-Music-Plugins")
+            .header("User-Agent", "Moli-Music-Plugins")
             .build()
         return try {
             httpClients.updates.newCall(request).execute().use { response ->
