@@ -1,0 +1,9 @@
+PASS: inclusive 16–18 MB limits; 8,681,466-byte regression rejected; reference debuggability/package/version/signer, profiles, manifest, Profile/DEX failure propagation; no mapping needed.
+PASS: verifier accepts DEFLATE multi-DEX, rejects stored secondary/missing DEX; compaction preserves entry bytes and methods
+PASS: actual identity helper rejects debuggable optimized, wrong version and wrong certificate.
+PASS: optimized disables minify/resource shrinking; Debug/release/benchmark and HRF unchanged; no DEX override; optimized compaction requires no R8 mapping.
+PASS: cached AGP supports MERGED_ART_PROFILE + empty obfuscation map with minify=false, binary profile outputs and D8 startup layout input.
+PASS: exact optimized build type compiles against cached AGP 9.3.2 DSL.
+PASS: compiled baseline.prof/profm match APK DEX checksums and 72435 resolved Baseline/Startup rules with original class names and flags; no R8 mapping used.
+PASS: real profgen verification rejects Profile/DEX checksum mismatch.
+PASS: real profgen verification rejects valid binary Profile missing production rules.

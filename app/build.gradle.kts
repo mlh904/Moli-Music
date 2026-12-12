@@ -64,9 +64,8 @@ val spotifyClientId = localProperties.getProperty("spotify.clientId", "")
 val embedPlaybackAccounts = providers.gradleProperty("song.embedPlaybackAccounts").map(String::toBoolean).getOrElse(false)
 
 // Debug declares resource shrinking, but AGP skips it for debuggable builds.
-// Optimized keeps Debug's resources, R8 shrink/obfuscation rules, certificate
-// and default DEX compression. Disable R8 optimization separately to retain
-// Debug-like DEX behavior/size while enabling non-debuggable ART profiles.
+// Optimized keeps Debug's code/resources, certificate and default DEX compression.
+// Disable minify entirely: -dontoptimize still shrinks/obfuscates non-debuggable code.
 
 // Lossless ZIP compaction is independent of shrinking and retains every decoded entry.
 val compactDebugApk = providers.gradleProperty("song.compactDebugApk")
@@ -227,14 +226,13 @@ android {
         }
 
         create("optimized") {
-            // Inherit Debug minify/ProGuard/signing settings.
+            // Inherit Debug configuration and signing, then match its effective code/resources.
             // Non-debuggable packaging enables AGP's binary ART profile inputs.
             initWith(getByName("debug"))
             isDebuggable = false
+            isMinifyEnabled = false
             // Match Debug's effective resource content: debuggable builds skip shrinking.
             isShrinkResources = false
-            // Isolate debuggability/Profile changes without R8 optimization's DEX reduction.
-            proguardFile("proguard-optimized.pro")
             matchingFallbacks += "debug"
         }
 
@@ -252,7 +250,7 @@ android {
         layout.buildDirectory.dir("generated/privatePlaybackAssets").get().asFile.absolutePath
 
     // Keep HRF inputs separate: AGP recursively merges this directory's files.
-    // Startup hints are consumed by release-style R8 builds, including optimized.
+    // Both HRF inputs feed binary ART profiles without minify; D8 also consumes startup layout hints.
     sourceSets.getByName("main").baselineProfiles.setSrcDirs(listOf("src/main/profiles"))
 
 
@@ -340,7 +338,9 @@ if (compactDebugApk) {
                         "--apk", compactApk.get().asFile.absolutePath,
                         "--sdk", compactSdk.get().asFile.absolutePath,
                         "--keystore", compactStore.absolutePath, "--alias", compactAlias)
-                    args("--shrink-enabled", "--mapping-dir", compactMapping.get().asFile.absolutePath)
+                    if (variant == "debug") {
+                        args("--shrink-enabled", "--mapping-dir", compactMapping.get().asFile.absolutePath)
+                    }
                     args("--build-type", variant)
                     environment("MOLI_APK_STORE_PASSWORD", compactStorePassword)
                     environment("MOLI_APK_KEY_PASSWORD", compactKeyPassword)

@@ -1,0 +1,4 @@
+com.android.build.gradle.internal.tasks.CompileArtProfileTask$CreationAction: getMinifiedEnabled, MERGED_ART_PROFILE, BINARY_ART_PROFILE, BINARY_ART_PROFILE_METADATA
+com.android.build.gradle.internal.tasks.CompileArtProfileTask$CompileArtProfileWorkAction: getObfuscationMappingFile, getEmpty, ArtProfile$default
+com.android.build.gradle.internal.tasks.DexMergingTask$CreationAction: getInputProfileForDexStartupOptimization, MERGED_STARTUP_PROFILE
+com.android.build.gradle.internal.tasks.ApplicationTaskManager: CompileArtProfileTask$CreationAction, MergeStartupProfileTask$CreationAction
