@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Outer terminal: verify an already-built optimized APK, without modifying it."""
+"""Verify a built optimized APK against preserved Debug identity (no APK writes).
+
+Debug skips resource shrinking despite its DSL flag; optimized disables it
+explicitly to retain resources and target 16–18 decimal MB. Expected behavior
+changes are debuggable=false and Baseline/Startup Profile support. DEX stays
+DEFLATE-compressed; Startup Profile is an R8 layout input, not a ZIP entry.
+"""
 from pathlib import Path
 import argparse
 import hashlib
@@ -52,9 +58,10 @@ def verify(apk, sdk, mapping_dir, reference):
         for entry in archive.infolist():
             name = entry.filename
             if re.fullmatch(r'classes\d*\.dex', name):
-                if entry.compress_type != zipfile.ZIP_STORED:
-                    raise RuntimeError('Optimized DEX must be ZIP_STORED: ' + name)
-                dex_entries[name] = {'method': 'stored', 'bytes': entry.file_size}
+                if entry.compress_type != zipfile.ZIP_DEFLATED:
+                    raise RuntimeError('Optimized DEX must be ZIP_DEFLATED: ' + name)
+                dex_entries[name] = {'method': 'deflated', 'bytes': entry.file_size,
+                                     'zipPayloadBytes': entry.compress_size}
             group = ('dex' if re.fullmatch(r'classes\d*\.dex', name) else
                      'baselineProfile' if name.startswith('assets/dexopt/') else
                      'native' if name.startswith('lib/') else

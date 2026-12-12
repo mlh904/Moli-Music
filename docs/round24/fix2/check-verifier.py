@@ -39,7 +39,8 @@ with tempfile.TemporaryDirectory(prefix='round24-verifier-') as directory:
                     if name != missing:
                         archive.writestr('assets/dexopt/' + name,
                                          (b'bad!' if corrupt else magic) + b'015\0payload')
-                archive.writestr('classes.dex', b'dex\n035\0fixture')
+                archive.writestr('classes.dex', b'dex\n035\0fixture',
+                                 compress_type=zipfile.ZIP_DEFLATED)
                 archive.writestr('fixture-padding', b'\0' * padding)
         write(0)
         write(size - apk.stat().st_size)
@@ -104,10 +105,10 @@ assert debug_block(config) == debug_block(base)
 optimized = config.split('        create("optimized") {', 1)[1].split('\n        }', 1)[0]
 settings = [line.strip() for line in optimized.splitlines()
             if line.strip() and not line.strip().startswith('//')]
-assert settings == ['initWith(getByName("debug"))', 'isDebuggable = false',
+assert settings == ['initWith(getByName("debug"))', 'isDebuggable = false', 'isShrinkResources = false',
                     'matchingFallbacks += "debug"']
 for profile in ('baseline-prof.txt', 'startup-prof.txt'):
     path = 'app/src/main/profiles/' + profile
     assert (ROOT / path).read_bytes() == subprocess.check_output(['git', 'show', '87a5b96:' + path], cwd=ROOT)
 print('PASS: Debug block and both profile inputs unchanged; optimized overrides only '
-      'debuggability and dependency fallback after initWith(debug).')
+      'debuggability, effective resource shrinking and dependency fallback after initWith(debug).')
