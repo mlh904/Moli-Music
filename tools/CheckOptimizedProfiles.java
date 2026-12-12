@@ -4,7 +4,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.zip.ZipFile;
 
-/** Uses the build's cached AGP profgen, with an empty map for unminified DEX. */
+/** Uses the build's cached AGP profgen, with the matching R8 map for minified DEX. */
 public class CheckOptimizedProfiles {
     static Map<String, Set<Character>> rules(String dump) {
         var result = new HashMap<String, Set<Character>>();
@@ -21,7 +21,8 @@ public class CheckOptimizedProfiles {
     public static void main(String[] args) throws Exception {
         var apkFile = new File(args[0]);
         var apk = DexDataKt.Apk(apkFile, "");
-        var empty = ObfuscationMap.Companion.getEmpty();
+        var mapping = args.length > 3 ? ObfuscationMapKt.ObfuscationMap(new File(args[3]))
+            : ObfuscationMap.Companion.getEmpty();
         ArtProfile packaged;
         try (var zip = new ZipFile(apkFile);
              var baseline = zip.getInputStream(zip.getEntry("assets/dexopt/baseline.prof"));
@@ -40,16 +41,16 @@ public class CheckOptimizedProfiles {
                 throw new IllegalStateException("Profile/DEX checksum mismatch: " + entry);
         }
         var dump = new StringBuilder();
-        ProfileDumperKt.dumpProfile(dump, packaged, apk, empty, true);
+        ProfileDumperKt.dumpProfile(dump, packaged, apk, mapping, true);
         var actual = rules(dump.toString());
         int matched = 0;
-        for (int i = 1; i < args.length; i++) {
+        for (int i = 1; i < 3; i++) {
             var hrf = HumanReadableProfileKt.HumanReadableProfile(new File(args[i]),
                 message -> { throw new IllegalArgumentException(message); });
             if (hrf == null) throw new IllegalStateException("Invalid HRF");
-            var expected = ArtProfileKt.ArtProfile(hrf, empty, apk);
+            var expected = ArtProfileKt.ArtProfile(hrf, mapping, apk);
             var expectedDump = new StringBuilder();
-            ProfileDumperKt.dumpProfile(expectedDump, expected, apk, empty, true);
+            ProfileDumperKt.dumpProfile(expectedDump, expected, apk, mapping, true);
             var expectedRules = rules(expectedDump.toString());
             // Every resolved source rule must survive in the packaged profile,
             // including the exact startup classes/onCreate methods and S flags.
@@ -72,6 +73,6 @@ public class CheckOptimizedProfiles {
             matched += expectedRules.size();
         }
         System.out.println("PASS: compiled baseline.prof/profm match APK DEX checksums and " + matched
-            + " resolved Baseline/Startup rules with original class names and flags; no R8 mapping used.");
+            + " resolved Baseline/Startup rules with source names and flags; mapping-aware verification.");
     }
 }

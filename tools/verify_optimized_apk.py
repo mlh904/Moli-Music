@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Verify a built optimized APK against preserved Debug identity (no APK writes).
 
-Optimized disables minify and resource shrinking to retain Debug code/resources
-and target 16–18 decimal MB. Expected behavior
-changes are debuggable=false and Baseline/Startup Profile support. DEX stays
-DEFLATE-compressed; Startup rules feed D8 layout and the binary ART profile.
+Optimized enables minify with -dontoptimize and disables resource shrinking.
+Target: 16–18 decimal MB, debuggable=false, Baseline/Startup Profiles and stored DEX.
+Compare package/version/Debug signing against the preserved reference APK.
 """
 from pathlib import Path
 import argparse
@@ -59,9 +58,9 @@ def verify(apk, sdk, mapping_dir, reference, gradle_home=None):
         for entry in archive.infolist():
             name = entry.filename
             if re.fullmatch(r'classes\d*\.dex', name):
-                if entry.compress_type != zipfile.ZIP_DEFLATED:
-                    raise RuntimeError('Optimized DEX must be ZIP_DEFLATED: ' + name)
-                dex_entries[name] = {'method': 'deflated', 'bytes': entry.file_size,
+                if entry.compress_type != zipfile.ZIP_STORED:
+                    raise RuntimeError('Optimized DEX must be ZIP_STORED: ' + name)
+                dex_entries[name] = {'method': 'stored', 'bytes': entry.file_size,
                                      'zipPayloadBytes': entry.compress_size}
             group = ('dex' if re.fullmatch(r'classes\d*\.dex', name) else
                      'baselineProfile' if name.startswith('assets/dexopt/') else
@@ -76,21 +75,29 @@ def verify(apk, sdk, mapping_dir, reference, gradle_home=None):
             raise RuntimeError('Unexpected embedded private playback accounts')
     if not dex_entries:
         raise RuntimeError('Optimized APK has no classes DEX entries')
-    # mapping_dir is retained only for callers using the previous API. Old R8
-    # outputs can remain on disk; never use them to validate this unminified APK.
-    profile_check = check_profiles(apk, Path(__file__).resolve().parents[1], gradle_home)
+    mapping = mapping_dir / 'mapping.txt' if mapping_dir else None
+    if mapping is None or not mapping.is_file() or not mapping.stat().st_size:
+        raise RuntimeError('R8 mapping missing: use the mapping.txt from this optimized build')
+    profile_check = check_profiles(apk, Path(__file__).resolve().parents[1], gradle_home, mapping)
     result.update({'apk': str(apk.resolve()), 'bytes': size,
                    'sizeRangeBytes': {'min': MIN_APK_BYTES, 'max': MAX_APK_BYTES},
                    'decimalMB': round(size / 1_000_000, 3),
                    'MiB': round(size / 1024**2, 3), 'sha256': sha256(apk),
                    'baselineProfiles': profiles, 'profileInstallerInManifest': True,
                    'composition': composition, 'dexEntries': dex_entries,
-                   'minifyEnabled': False, 'profileDexCheck': profile_check,
+                   'minifyEnabled': True, 'r8MappingSha256': sha256(mapping),
+                   'profileDexCheck': profile_check,
                    'zipOverheadBytes': size - sum(v['zipPayloadBytes'] for v in composition.values()),
                    'deviceDexopt': 'Not measured; APK profile presence does not prove device AOT compilation',
                    'deviceValidation': '待真机细日志验证'})
+    with zipfile.ZipFile(reference) as archive:
+        reference_dex = {e.filename: e.compress_type for e in archive.infolist()
+                         if re.fullmatch(r'classes\d*\.dex', e.filename)}
     result['referenceDebugApk'] = {'path': str(reference.resolve()), 'sha256': sha256(reference),
-                                   'bytes': reference.stat().st_size, 'samePackageVersionSigner': True}
+                                   'bytes': reference.stat().st_size, 'samePackageVersionSigner': True,
+                                   'dexZipMethods': reference_dex,
+                                   'dexStoredMatchesOptimized': bool(reference_dex) and all(
+                                       method == zipfile.ZIP_STORED for method in reference_dex.values())}
     return result
 
 
@@ -98,13 +105,15 @@ def main():
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apk', type=Path, default=root / 'app/build/outputs/apk/optimized/app-optimized.apk')
+    parser.add_argument('--mapping-dir', type=Path, default=root / 'app/build/outputs/mapping/optimized',
+                        help='R8 mapping directory from the same optimized build')
     parser.add_argument('--sdk', type=Path, default=Path('/data/workspace/android-sdk'))
     parser.add_argument('--gradle-user-home', type=Path,
                         help='Gradle cache containing the build AGP 9.3.2 jars (no Gradle invocation)')
     parser.add_argument('--reference-apk', type=Path, required=True,
                         help='Preserved round23 Debug APK for package/version/signer comparison')
     args = parser.parse_args()
-    report = verify(args.apk, args.sdk, None, args.reference_apk, args.gradle_user_home)
+    report = verify(args.apk, args.sdk, args.mapping_dir, args.reference_apk, args.gradle_user_home)
     report['commit'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
     output = args.apk.with_suffix('.apk.verification.json')
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')

@@ -1,0 +1,11 @@
+PASS: inclusive 16–18 MB limits; 8,681,466-byte regression rejected; reference debuggability/package/version/signer, profiles, manifest, Profile/DEX failure propagation; matching build mapping required.
+PASS: verifier accepts stored multi-DEX, rejects compressed secondary/missing DEX; compaction preserves entry bytes and methods
+PASS: actual identity helper rejects debuggable optimized, wrong version and wrong certificate.
+PASS: minify=true, -dontoptimize, resource shrink=false, optimized-only stored DEX; Debug/release/benchmark/shared rules/HRF unchanged; compaction requires R8 mapping.
+PASS: exact optimized build type compiles against cached AGP 9.3.2 DSL.
+PASS: actual AGP 9.3.2: legacy=false -> stored; true -> compressed; exact variant callback compiles.
+PASS: real R8 accepts production -dontoptimize, still shrinks and obfuscates startup DEX fixture.
+PASS: compiled baseline.prof/profm match APK DEX checksums and 8 resolved Baseline/Startup rules with source names and flags; mapping-aware verification.
+PASS: renamed DEX rejects empty/wrong mapping.
+PASS: real profgen rejects Profile/DEX checksum mismatch.
+PASS: real profgen rejects valid binary Profile missing production rules/flags.

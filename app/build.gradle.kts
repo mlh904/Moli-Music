@@ -64,8 +64,8 @@ val spotifyClientId = localProperties.getProperty("spotify.clientId", "")
 val embedPlaybackAccounts = providers.gradleProperty("song.embedPlaybackAccounts").map(String::toBoolean).getOrElse(false)
 
 // Debug declares resource shrinking, but AGP skips it for debuggable builds.
-// Optimized keeps Debug's code/resources, certificate and default DEX compression.
-// Disable minify entirely: -dontoptimize still shrinks/obfuscates non-debuggable code.
+// Optimized retains Debug resources/signing and disables R8 optimization.
+// Store optimized DEX explicitly to target 16–18 MB without padding.
 
 // Lossless ZIP compaction is independent of shrinking and retains every decoded entry.
 val compactDebugApk = providers.gradleProperty("song.compactDebugApk")
@@ -226,11 +226,12 @@ android {
         }
 
         create("optimized") {
-            // Inherit Debug configuration and signing, then match its effective code/resources.
+            // Inherit Debug minify/ProGuard/signing settings.
             // Non-debuggable packaging enables AGP's binary ART profile inputs.
             initWith(getByName("debug"))
             isDebuggable = false
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            proguardFile("proguard-optimized.pro")
             // Match Debug's effective resource content: debuggable builds skip shrinking.
             isShrinkResources = false
             matchingFallbacks += "debug"
@@ -250,7 +251,7 @@ android {
         layout.buildDirectory.dir("generated/privatePlaybackAssets").get().asFile.absolutePath
 
     // Keep HRF inputs separate: AGP recursively merges this directory's files.
-    // Both HRF inputs feed binary ART profiles without minify; D8 also consumes startup layout hints.
+    // Both HRF inputs feed compiled ART profiles; R8 also consumes startup layout hints.
     sourceSets.getByName("main").baselineProfiles.setSrcDirs(listOf("src/main/profiles"))
 
 
@@ -306,6 +307,13 @@ android {
 
 
 
+androidComponents {
+    onVariants(selector().withBuildType("optimized")) { variant ->
+        // AGP 9.3.2: false stores DEX; true compresses it (verified against builder).
+        variant.packaging.dex.useLegacyPackaging.set(false)
+    }
+}
+
 // Fast DEFLATE and incremental Zipflinger free records otherwise
 // hide the size savings. Keep AGP's signer/manifest/native packaging policy,
 // then compact, align and re-sign using that same Debug configuration. Force a
@@ -338,9 +346,7 @@ if (compactDebugApk) {
                         "--apk", compactApk.get().asFile.absolutePath,
                         "--sdk", compactSdk.get().asFile.absolutePath,
                         "--keystore", compactStore.absolutePath, "--alias", compactAlias)
-                    if (variant == "debug") {
-                        args("--shrink-enabled", "--mapping-dir", compactMapping.get().asFile.absolutePath)
-                    }
+                    args("--shrink-enabled", "--mapping-dir", compactMapping.get().asFile.absolutePath)
                     args("--build-type", variant)
                     environment("MOLI_APK_STORE_PASSWORD", compactStorePassword)
                     environment("MOLI_APK_KEY_PASSWORD", compactKeyPassword)
