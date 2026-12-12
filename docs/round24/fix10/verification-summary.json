@@ -1,0 +1,72 @@
+{
+  "bytes": 8712830,
+  "sha256": "21851b4d1b5bed37724ca059d61f56e6fbc8c18771b47813075dc2dd2f473fb2",
+  "package": {
+    "name": "com.songguomusic.app",
+    "versionName": "1.2.0",
+    "versionCode": "29"
+  },
+  "debuggable": false,
+  "certificateSha256": "2612029d65f3b3004982f045a709fca6be740d31fa5e4a799c57ad37780213af",
+  "signatureSchemes": [
+    "v2"
+  ],
+  "baselineProfiles": {
+    "assets/dexopt/baseline.prof": {
+      "bytes": 21176,
+      "formatVersion": "30313000",
+      "sha256": "8cc7ea78e8dddec7758991acbc5c2b049712615abb29cf8fcc638a1ba0712bda"
+    },
+    "assets/dexopt/baseline.profm": {
+      "bytes": 2469,
+      "formatVersion": "30303200",
+      "sha256": "1cb62b444070f9806507d2fbd9662690c0dc5ed910e20f4fb77c1be5f848fc62"
+    }
+  },
+  "r8MappingSha256": {
+    "mapping.prt": "45a2fa791d96ec869c1db7de0c28ae15ffeb51b71b1fbb915d1390c75aa81276"
+  },
+  "profileDexCheck": "EXEMPT: baseline-prof.txt: Lcom/songguomusic/app/SongguoMusicApp;->c()Ljava/lang/Object;; R8 original outside source HRF: Lcom/songguomusic/app/Hilt_SongguoMusicApp;->generatedComponent()Ljava/lang/Object;\nEXEMPT: baseline-prof.txt: Landroidx/media3/exoplayer/upstream/SlidingPercentile;-><init>(I)V; R8 original outside source HRF: Landroidx/collection/LruCache;-><init>(I)V\nEXEMPT: baseline-prof.txt: Landroidx/compose/runtime/external/kotlinx/collections/immutable/implementations/immutableMap/PersistentHashMap;->getValues()Ljava/util/Collection;; R8 original outside source HRF: Lkotlin/collections/AbstractMap;->values()Ljava/util/Collection;\nEXEMPT: baseline-prof.txt: Lcom/songguomusic/app/MainActivity;->d()Lcv8;; R8 original outside source HRF: Lcom/songguomusic/app/Hilt_MainActivity;->getDefaultViewModelProviderFactory()Landroidx/lifecycle/ViewModelProvider$Factory;\nEXEMPT: baseline-prof.txt: Landroidx/compose/runtime/external/kotlinx/collections/immutable/implementations/immutableMap/PersistentHashMapBuilder;->getKeys()Ljava/util/Set;; R8 original outside source HRF: Lkotlin/collections/AbstractMutableMap;->keySet()Ljava/util/Set;\nEXEMPT: baseline-prof.txt: Lcom/songguomusic/app/MainActivity;->c()Ljava/lang/Object;; R8 original outside source HRF: Lcom/songguomusic/app/Hilt_MainActivity;->generatedComponent()Ljava/lang/Object;\nEXEMPT: baseline-prof.txt: Lcom/songguomusic/app/MainActivity;->l()Lm5;; R8 original outside source HRF: Lcom/songguomusic/app/Hilt_MainActivity;->componentManager()Ldagger/hilt/android/internal/managers/ActivityComponentManager;\nEXEMPT: baseline-prof.txt: Landroidx/compose/runtime/external/kotlinx/collections/immutable/implementations/immutableMap/PersistentHashMapBuilder;->getEntries()Ljava/util/Set;; R8 original outside source HRF: Lkotlin/collections/AbstractMutableMap;->entrySet()Ljava/util/Set;\nEXEMPT: baseline-prof.txt: Landroidx/compose/runtime/external/kotlinx/collections/immutable/implementations/immutableMap/PersistentHashMapBuilder;->getValues()Ljava/util/Collection;; R8 original outside source HRF: Lkotlin/collections/AbstractMutableMap;->values()Ljava/util/Collection;\nEXEMPT: baseline-prof.txt: Lcom/songguomusic/app/MainActivity;->onDestroy()V; R8 original outside source HRF: Lcom/songguomusic/app/Hilt_MainActivity;->onDestroy()V\nEXEMPT: baseline-prof.txt: Lcoil3/target/ImageViewTarget;->onPause(Lzy3;)V; R8 original outside source HRF: Landroidx/lifecycle/DefaultLifecycleObserver;->onPause(Landroidx/lifecycle/LifecycleOwner;)V\nEXEMPT: baseline-prof.txt: Lcoil3/target/ImageViewTarget;->onCreate(Lzy3;)V; R8 original outside source HRF: Landroidx/lifecycle/DefaultLifecycleObserver;->onCreate(Landroidx/lifecycle/LifecycleOwner;)V\nEXEMPT: baseline-prof.txt: Lcoil3/target/ImageViewTarget;->onResume(Lzy3;)V; R8 original outside source HRF: Landroidx/lifecycle/DefaultLifecycleObserver;->onResume(Landroidx/lifecycle/LifecycleOwner;)V\nEXEMPT: baseline-prof.txt: Lcoil3/target/ImageViewTarget;->onDestroy(Lzy3;)V; R8 original outside source HRF: Landroidx/lifecycle/DefaultLifecycleObserver;->onDestroy(Landroidx/lifecycle/LifecycleOwner;)V\nEXEMPT: baseline-prof.txt: Lcom/songguomusic/app/SongguoMusicApp;->b()V; R8 original outside source HRF: Lcom/songguomusic/app/Hilt_SongguoMusicApp;->onCreate()V\nEXEMPT: baseline-prof.txt: Landroidx/compose/runtime/external/kotlinx/collections/immutable/implementations/immutableMap/PersistentHashMap;->getKeys()Ljava/util/Set;; R8 original outside source HRF: Lkotlin/collections/AbstractMap;->keySet()Ljava/util/Set;\nEXEMPT: baseline-prof.txt: Lcom/songguomusic/app/MainActivity;->m(Landroid/os/Bundle;)V; R8 original outside source HRF: Lcom/songguomusic/app/Hilt_MainActivity;->onCreate(Landroid/os/Bundle;)V\nPASS: compiled baseline.prof/profm match APK DEX checksums and 13484 valid resolved Baseline/Startup rules with source names and flags; 17 R8-proven wildcard overmatches exempted; mapping-aware verification.",
+  "dexEntries": {
+    "classes.dex": {
+      "method": "DEFLATE",
+      "bytes": 7756,
+      "zipPayloadBytes": 4118
+    },
+    "classes2.dex": {
+      "method": "DEFLATE",
+      "bytes": 10965828,
+      "zipPayloadBytes": 5682549
+    }
+  },
+  "profileInstallerInManifest": true,
+  "verifiedWorkingTreeBase": "a6a322477d70fed1c12ac9b4c5bb8fd274f311b0",
+  "contentIntegrity": {
+    "allEntriesReadAndCrcVerified": true,
+    "entryCount": 364,
+    "referenceEntryCount": 362,
+    "nativeLibrariesByteIdentical": true,
+    "nativeAbis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ],
+    "assetsAndDataByteIdentical": true,
+    "resourceReferencesPresent": true,
+    "requiredResourceNamesChecked": 50
+  },
+  "referenceDebugApk": {
+    "path": "/tmp/moli-round23-reference.apk",
+    "sha256": "0c953e85bec1038fe2e16f628d29b42f276371bfd16d2e13ea0251fafca6d8e9",
+    "bytes": 17358959,
+    "samePackageVersionSigner": true,
+    "sizeDeltaBytes": -8646129,
+    "dexZipMethods": {
+      "classes.dex": 8,
+      "classes2.dex": 8,
+      "classes3.dex": 8
+    },
+    "dexDeflateMatchesOptimized": true
+  }
+}

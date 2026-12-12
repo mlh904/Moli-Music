@@ -156,7 +156,11 @@ def verify(apk, sdk, mapping_dir, reference, gradle_home=None):
     mapping_hashes = {name: sha256(path) for name in ('mapping.txt', 'mapping.prt')
                       if mapping_dir and (path := mapping_dir / name).is_file()}
     with profile_mapping(mapping_dir) as mapping:
-        profile_check = check_profiles(apk, Path(__file__).resolve().parents[1], gradle_home, mapping)
+        # Retrace consumes the original partition metadata; profgen uses converted text.
+        retrace_mapping = (mapping_dir / 'mapping.txt' if (mapping_dir / 'mapping.txt').is_file()
+                           else mapping_dir / 'mapping.prt')
+        profile_check = check_profiles(apk, Path(__file__).resolve().parents[1], gradle_home, mapping,
+                                       retrace_mapping)
     integrity = check_contents(apk, reference, tools)
     result.update({'apk': str(apk.resolve()), 'bytes': size,
                    'sizePolicy': 'Record actual size; no artificial 16–18 MB limit',

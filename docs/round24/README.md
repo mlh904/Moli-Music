@@ -1,8 +1,50 @@
-# 第二十四轮：optimized 回归正式版构建形态（fix9）
+# 第二十四轮：R8 Profile 通配规则校验修正（fix10）
 
-**当前交接以 fix9 为准。** optimized 使用 `initWith(release)`，`isDebuggable=false`，继承 release 的 `minify=true`、`shrinkResources=true` 和 `proguard-android-optimize.txt`；代码收缩、混淆、优化均启用。唯一的正式构建配置差异是改用已有 **Debug 签名**，便于覆盖安装并保留数据；包名 `com.songguomusic.app`、版本 `1.2.0 (29)` 不变，依赖回退使用 release。release 未配置私有签名时可能无签名，optimized 始终明确使用 Debug 签名。
+**当前交接以 fix10 为准。** fix10 只修改 Profile 校验工具、回归夹具及交接文档；下述 fix9 正式版构建配置保持不变。 optimized 使用 `initWith(release)`，`isDebuggable=false`，继承 release 的 `minify=true`、`shrinkResources=true` 和 `proguard-android-optimize.txt`；代码收缩、混淆、优化均启用。唯一的正式构建配置差异是改用已有 **Debug 签名**，便于覆盖安装并保留数据；包名 `com.songguomusic.app`、版本 `1.2.0 (29)` 不变，依赖回退使用 release。release 未配置私有签名时可能无签名，optimized 始终明确使用 Debug 签名。
 
 删除 `app/proguard-optimized.pro`，不再使用专用 `-dontoptimize/-dontshrink/-dontobfuscate`。没有 stored DEX 或 `useLegacyPackaging` 覆盖，DEX 使用默认 **DEFLATE（ZIP method 8）**。optimized 同时退出仅供 Debug 的额外 ZIP compaction/re-sign hook，直接保留 AGP 的正式构建打包形态，使其与 release 的差异仅为签名配置。不填充、不加依赖；Debug/release/benchmark 本身、共享 ProGuard、动画/玻璃/Navidrome 及所有业务源码和资源不变。
+
+## fix10：来源、R8 关系与修复选择
+
+外层提供的最终 APK 在本沙箱也存在，大小 **8,712,830 bytes**、SHA-256 **21851b4d1b5bed37724ca059d61f56e6fbc8c18771b47813075dc2dd2f473fb2**，与任务给定值完全相同。本轮直接复核此产物，未重建 APK。外层报告的 208 项 JVM 测试通过是外层结果，本轮不重复宣称执行了项目构建或真机测试。
+
+报错描述符 `Lcom/songguomusic/app/SongguoMusicApp;->c()Ljava/lang/Object;` **不是源 HRF 中的显式规则，也不是已从最终 DEX 删除的方法**。其路径如下：
+
+1. 应用 `baseline-prof.txt` 第 7 行的 `HSPLcom/songguomusic/app/SongguoMusicApp;->**(**)**` 是来源；`startup-prof.txt` 仅含两个启动类和两个 `onCreate`，没有 `c()`。merged Profile 中保留该应用通配行；AGP 在 R8 前展开时包含应用声明的构造、生命周期、属性访问和图片加载方法，没有 `c()`/`generatedComponent()`。
+2. R8 将 `Hilt_SongguoMusicApp` 合并进 `SongguoMusicApp`。同次映射把原来的 `Hilt_SongguoMusicApp.generatedComponent(): Object` 改名为最终 `SongguoMusicApp.c(): Object`，并将 `Hilt_SongguoMusicApp.onCreate()` 改为 `b()`。这些是生成基类的方法，原始归属不在应用类通配范围内。库 Profile 不是 `SongguoMusicApp` 规则的来源。
+3. 旧 verifier 在最终 DEX 上用 profgen 反混淆再套源通配符。profgen 对限定原始 owner、内联及 `residualsignature` 的还原不完整，将合并后的 `c()` 当作应用源方法，从而增加构建时没有要求的条目。R8 实际输出及 packaged Profile 正确保留应用 `<init>`、`attachBaseContext`、图片加载方法和 `onCreate`。
+4. 同一问题共造成 **17 条误匹配**：Hilt 7 条、Compose/Kotlin 集合桥接 5 条、Coil 默认生命周期实现 4 条、Media3/LruCache 合并构造 1 条。完整描述符与 R8 原始归属见 [profile-regressions.log](fix10/profile-regressions.log)。例如最终 `SlidingPercentile.<init>(I)` 的真正原始 owner 是 `androidx.collection.LruCache`；原来的 `SlidingPercentile.<init>(I)` 已改写为 `()V`，不能仅按混淆后的类名和参数推断。
+
+**选择修复校验器的误匹配豁免，保留两份有效源 HRF。** 删除应用通配行会丢失有效覆盖，且无法解决其他库合并产生的同类问题。本轮不按方法名、synthetic 标志或“缺失就跳过”放行：只有当前通配匹配缺失时，才用同次构建的 R8 Retrace 确认对应的每个 DEX 方法；所有可追溯的原始方法均不匹配当前源 HRF，才逐条记录 `EXEMPT`。未知/歧义中任一有效匹配、显式源规则和启动类/`onCreate` 必须继续失败。有效合成方法同样不能仅凭 synthesized 元数据获得豁免。
+
+profgen 仍读取现有转换后的文本映射；R8 Retrace 直接读取原始 `mapping.prt` 和 `METADATA`，保留映射版本及 residual-signature 语义。原始 `mapping.txt` 亦支持。身份、debuggable、签名、DEX/CRC、baseline.prof/profm、启动 S 标志、原生库/assets/资源等原有检查均保留，没有改动动画/玻璃/Navidrome、源码/资源、构建配置或依赖。
+
+## fix10 验证与交接
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 docs/round24/fix10/check-profile.py
+PYTHONDONTWRITEBYTECODE=1 python3 docs/round24/fix9/check-config.py
+PYTHONDONTWRITEBYTECODE=1 python3 docs/round24/fix/check-profile-config.py
+PYTHONDONTWRITEBYTECODE=1 python3 tools/verify_optimized_apk.py --reference-apk /tmp/moli-round23-reference.apk
+```
+
+[verification-summary.json](fix10/verification-summary.json) 记录目标 APK 通过完整 verifier：**13,484 条有效 Baseline/Startup 规则及标志通过，17 条 R8 证据豁免**；包名/版本/Debug 证书/v2 签名、不可调试、DEFLATE DEX、两份编译 Profile、Profile/DEX checksum、原生库/assets/字典及关键资源均通过。该报告核验的是 fix10 工作树，`verifiedWorkingTreeBase` 为修改前 fix9 父提交，不是一次新构建。
+
+[profile-regressions.log](fix10/profile-regressions.log) 使用真实目标 APK 的临时副本，验证原始 text/partition 映射结果一致，并拒绝启动 `onCreate` 缺失、S/P 标志缺失、有效混淆 Baseline 方法缺失、显式残留方法规则缺失、源 HRF 新覆盖生成基类方法却未打包，以及 DEX checksum 不符；未知映射和有效 synthesized 方法不能豁免。测试副本不签名、不交付，原 APK 哈希不变。[previous-checks.log](fix10/previous-checks.log)、[verifier-regressions.log](fix10/verifier-regressions.log) 和 [profile-config.log](fix10/profile-config.log) 保留既有配置、真实 R8/profgen、身份/条目/资源反例与 HRF 语法校验结果。
+
+主工作区 `.git` 只读；本轮在 `.codex-work/round24-fix10-local.git` 隔离仓库创建本地提交，再导出 `.codex-work/round24-fix10.bundle`。bundle 仅含以 fix9 `a6a322477d70fed1c12ac9b4c5bb8fd274f311b0` 为父的一条提交；提交号及 SHA-256 写入 `.codex-work/round24-fix10-local-commit.json`，导入验证见 `.codex-work/round24-fix10-import-checks.log`。未 push/tag/创建 Release，未输出密钥。
+
+当前工作树已包含修改且 HEAD 仍为 fix9，在外层仓库根目录执行：
+
+```sh
+bash docs/round24/import-profile-verifier-fix.sh --prepared
+GRADLE_USER_HOME=.codex-work/cache/gradle-user ./gradlew testOptimizedUnitTest compileOptimizedKotlin assembleOptimized --offline --no-daemon
+PYTHONDONTWRITEBYTECODE=1 python3 tools/verify_optimized_apk.py --reference-apk /tmp/moli-round23-reference.apk
+```
+
+从干净 fix9 导入时，先把 helper 复制到仓库外，再在仓库根目录执行 `bash /tmp/import-profile-verifier-fix.sh /绝对路径/round24-fix10.bundle`。helper 校验父提交、单提交 bundle、工作树和 index 后才移动 HEAD；不 reset/push/tag，不把无关字节码加入提交。继续使用已保存的 round23 Debug 参考包；不要用新编的 Debug 替代。
+
+以下为 fix9 构建方案和历史验证记录；fix10 以本节的新交接命令为准。
 
 ## 为什么约 8.7 MB 是正常结果
 
@@ -48,7 +90,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 docs/round24/fix/check-profile-config.py
 
 已执行 `testOptimizedUnitTest compileOptimizedKotlin assembleOptimized --offline --no-daemon`，但 Gradle 启动阶段报 `Could not determine a usable wildcard IP for this machine`，退出 1，见 [fix9/gradle.log](fix9/gradle.log)。**本沙箱未生成 fix9 APK，未完成项目 assemble/单元测试/Kotlin 编译。现存 APK 为历史产物，不能用作本轮构建成功证据。** 最终体积、签名、Profile 和完整性必须由外层终端重新构建后验证。没有真机安装、dexopt 或性能结果。
 
-## 本地提交与 bundle 交接
+## fix9 历史提交与 bundle 交接（不用于本轮导入）
 
 主工作区 `.git` 只读，在 `.codex-work/round24-fix9-local.git` 隔离仓库完成本地提交。`.codex-work/round24-fix9.bundle` 仅含以 fix8 `6e8c804c3e504dad20518a92ccff1c0fdc9aaa1f` 为父的一条提交；提交号、bundle SHA-256 和导入验证见 `.codex-work/round24-fix9-local-commit.json`、`.codex-work/round24-fix9-import-checks.log`。未 push/tag/创建 Release，未输出密钥。
 

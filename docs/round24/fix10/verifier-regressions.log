@@ -1,0 +1,4 @@
+PASS: records actual size including 8,681,466 bytes without size gate; reference identity, profiles, manifest, Profile/DEX errors, required text/partition mapping.
+PASS: verifier accepts DEFLATE multi-DEX, rejects stored secondary/missing DEX; compaction preserves entry bytes and methods
+PASS: actual identity helper rejects debuggable optimized, wrong version and wrong certificate.
+PASS: actual ZIP counts/CRC/native ABI/hash/assets/data inventory; resource table file references and required resource names; missing/changed content rejected.

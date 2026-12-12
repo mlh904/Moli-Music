@@ -1,0 +1,28 @@
+Input APK SHA-256: 21851b4d1b5bed37724ca059d61f56e6fbc8c18771b47813075dc2dd2f473fb2
+EXEMPT: baseline-prof.txt: Lcom/songguomusic/app/SongguoMusicApp;->c()Ljava/lang/Object;; R8 original outside source HRF: Lcom/songguomusic/app/Hilt_SongguoMusicApp;->generatedComponent()Ljava/lang/Object;
+EXEMPT: baseline-prof.txt: Landroidx/media3/exoplayer/upstream/SlidingPercentile;-><init>(I)V; R8 original outside source HRF: Landroidx/collection/LruCache;-><init>(I)V
+EXEMPT: baseline-prof.txt: Landroidx/compose/runtime/external/kotlinx/collections/immutable/implementations/immutableMap/PersistentHashMap;->getValues()Ljava/util/Collection;; R8 original outside source HRF: Lkotlin/collections/AbstractMap;->values()Ljava/util/Collection;
+EXEMPT: baseline-prof.txt: Lcom/songguomusic/app/MainActivity;->d()Lcv8;; R8 original outside source HRF: Lcom/songguomusic/app/Hilt_MainActivity;->getDefaultViewModelProviderFactory()Landroidx/lifecycle/ViewModelProvider$Factory;
+EXEMPT: baseline-prof.txt: Landroidx/compose/runtime/external/kotlinx/collections/immutable/implementations/immutableMap/PersistentHashMapBuilder;->getKeys()Ljava/util/Set;; R8 original outside source HRF: Lkotlin/collections/AbstractMutableMap;->keySet()Ljava/util/Set;
+EXEMPT: baseline-prof.txt: Lcom/songguomusic/app/MainActivity;->c()Ljava/lang/Object;; R8 original outside source HRF: Lcom/songguomusic/app/Hilt_MainActivity;->generatedComponent()Ljava/lang/Object;
+EXEMPT: baseline-prof.txt: Lcom/songguomusic/app/MainActivity;->l()Lm5;; R8 original outside source HRF: Lcom/songguomusic/app/Hilt_MainActivity;->componentManager()Ldagger/hilt/android/internal/managers/ActivityComponentManager;
+EXEMPT: baseline-prof.txt: Landroidx/compose/runtime/external/kotlinx/collections/immutable/implementations/immutableMap/PersistentHashMapBuilder;->getEntries()Ljava/util/Set;; R8 original outside source HRF: Lkotlin/collections/AbstractMutableMap;->entrySet()Ljava/util/Set;
+EXEMPT: baseline-prof.txt: Landroidx/compose/runtime/external/kotlinx/collections/immutable/implementations/immutableMap/PersistentHashMapBuilder;->getValues()Ljava/util/Collection;; R8 original outside source HRF: Lkotlin/collections/AbstractMutableMap;->values()Ljava/util/Collection;
+EXEMPT: baseline-prof.txt: Lcom/songguomusic/app/MainActivity;->onDestroy()V; R8 original outside source HRF: Lcom/songguomusic/app/Hilt_MainActivity;->onDestroy()V
+EXEMPT: baseline-prof.txt: Lcoil3/target/ImageViewTarget;->onPause(Lzy3;)V; R8 original outside source HRF: Landroidx/lifecycle/DefaultLifecycleObserver;->onPause(Landroidx/lifecycle/LifecycleOwner;)V
+EXEMPT: baseline-prof.txt: Lcoil3/target/ImageViewTarget;->onCreate(Lzy3;)V; R8 original outside source HRF: Landroidx/lifecycle/DefaultLifecycleObserver;->onCreate(Landroidx/lifecycle/LifecycleOwner;)V
+EXEMPT: baseline-prof.txt: Lcoil3/target/ImageViewTarget;->onResume(Lzy3;)V; R8 original outside source HRF: Landroidx/lifecycle/DefaultLifecycleObserver;->onResume(Landroidx/lifecycle/LifecycleOwner;)V
+EXEMPT: baseline-prof.txt: Lcoil3/target/ImageViewTarget;->onDestroy(Lzy3;)V; R8 original outside source HRF: Landroidx/lifecycle/DefaultLifecycleObserver;->onDestroy(Landroidx/lifecycle/LifecycleOwner;)V
+EXEMPT: baseline-prof.txt: Lcom/songguomusic/app/SongguoMusicApp;->b()V; R8 original outside source HRF: Lcom/songguomusic/app/Hilt_SongguoMusicApp;->onCreate()V
+EXEMPT: baseline-prof.txt: Landroidx/compose/runtime/external/kotlinx/collections/immutable/implementations/immutableMap/PersistentHashMap;->getKeys()Ljava/util/Set;; R8 original outside source HRF: Lkotlin/collections/AbstractMap;->keySet()Ljava/util/Set;
+EXEMPT: baseline-prof.txt: Lcom/songguomusic/app/MainActivity;->m(Landroid/os/Bundle;)V; R8 original outside source HRF: Lcom/songguomusic/app/Hilt_MainActivity;->onCreate(Landroid/os/Bundle;)V
+PASS: compiled baseline.prof/profm match APK DEX checksums and 13484 valid resolved Baseline/Startup rules with source names and flags; 17 R8-proven wildcard overmatches exempted; mapping-aware verification.
+PASS: original mapping.txt and mapping.prt metadata give the same result.
+PASS: valid synthetic methods and unknown mappings cannot be exempted.
+PASS: rejects startup onCreate missing.
+PASS: rejects startup S/P flags missing.
+PASS: rejects valid obfuscated Baseline method missing.
+PASS: rejects missing explicit residual rule; exemption is not a name allowlist.
+PASS: rejects missing generated original now covered by source HRF; exemption is not a name allowlist.
+PASS: rejects Profile/DEX checksum mismatch.
+PASS: input APK unchanged; no signing, installation or build performed.

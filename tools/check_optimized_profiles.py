@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 
-def check_profiles(apk, root, gradle_home=None, mapping=None):
+def check_profiles(apk, root, gradle_home=None, mapping=None, retrace_mapping=None):
     cache = gradle_home or Path(os.environ.get('GRADLE_USER_HOME', root / '.codex-work/cache/gradle-user'))
     modules = cache / 'caches/modules-2/files-2.1'
     agp = list((modules / 'com.android.tools.build/gradle/9.3.2').glob('*/*.jar'))
@@ -26,4 +26,5 @@ def check_profiles(apk, root, gradle_home=None, mapping=None):
                     'CheckOptimizedProfiles', str(apk.resolve()),
                     str(root / 'app/src/main/profiles/baseline-prof.txt'),
                     str(root / 'app/src/main/profiles/startup-prof.txt')]
-                   + ([str(mapping.resolve())] if mapping else []))
+                   + ([str(mapping.resolve())] if mapping else [])
+                   + ([str(retrace_mapping.resolve())] if retrace_mapping else []))
