@@ -1,0 +1,7 @@
+4 verification checks passed:
+- Real historical Debug APK rejected as optimized (debuggable mismatch).
+- Synthetic ZIP profile headers/composition/mapping reporting accepted under mocked SDK identity.
+- Synthetic ZIP missing profile rejected.
+- Synthetic ZIP private playback account asset rejected.
+Synthetic checks do not validate final APK profile rewriting, dex checksums or device behavior.
+Historical ZIP probe: decoded bytes/names/compression methods preserved; alignment verified; no APK built/signed.

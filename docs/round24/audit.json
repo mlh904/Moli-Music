@@ -1,0 +1,99 @@
+{
+  "originalCommit": "ac051fc9d06412c5238e444256f8c22f0ab0aefd",
+  "baseCommit": "57f7a3fa274dceb196ffae9afd4d1452968ee3a4",
+  "files": {
+    "app/src/main/baseline-prof.txt": {
+      "originalSha256": "ed877955b091767d85ac0f2921629efe219d8a473ee7a37b51d4cdd7438cbecf",
+      "round23Sha256": "ed877955b091767d85ac0f2921629efe219d8a473ee7a37b51d4cdd7438cbecf",
+      "currentSha256": "ed877955b091767d85ac0f2921629efe219d8a473ee7a37b51d4cdd7438cbecf",
+      "originalExactEqual": true,
+      "originalEqualIgnoringTrailingWhitespace": true,
+      "round23ExactEqual": true
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/DemoLiquidGlass.kt": {
+      "originalSha256": "fe77de2a716ffa8eb40c3fcbdab8a7037f4bd42a2ec04d917ea15de71ed7705a",
+      "round23Sha256": "1e784b2bcce27880e4599bec9dcf4c5faf9dce1728926a7c06628a4b8562d8a9",
+      "currentSha256": "1e784b2bcce27880e4599bec9dcf4c5faf9dce1728926a7c06628a4b8562d8a9",
+      "originalExactEqual": false,
+      "originalEqualIgnoringTrailingWhitespace": true,
+      "round23ExactEqual": true
+    },
+    "app/src/main/java/com/songguomusic/app/ui/components/GlassOpticsAndBackdrop.kt": {
+      "originalSha256": "1f8f63d3c2fd39f0f9170565bf337cc38b6e5f5d3b4403c9e627c9eaf1902d9c",
+      "round23Sha256": "1f8f63d3c2fd39f0f9170565bf337cc38b6e5f5d3b4403c9e627c9eaf1902d9c",
+      "currentSha256": "1f8f63d3c2fd39f0f9170565bf337cc38b6e5f5d3b4403c9e627c9eaf1902d9c",
+      "originalExactEqual": true,
+      "originalEqualIgnoringTrailingWhitespace": true,
+      "round23ExactEqual": true
+    },
+    "app/src/main/java/com/songguomusic/app/ui/glass/GlassConfig.kt": {
+      "originalSha256": "6e1537153510de38fd8ceb24e0f2a318c4f15bf50b32c215b2bdd8457455f561",
+      "round23Sha256": "6e1537153510de38fd8ceb24e0f2a318c4f15bf50b32c215b2bdd8457455f561",
+      "currentSha256": "6e1537153510de38fd8ceb24e0f2a318c4f15bf50b32c215b2bdd8457455f561",
+      "originalExactEqual": true,
+      "originalEqualIgnoringTrailingWhitespace": true,
+      "round23ExactEqual": true
+    }
+  },
+  "functions": {
+    "RecommendationCoverMosaic": {
+      "originalSha256": "120c42ecfbcca493536d691c34ceb979193aceb6e177864cbcf25bbc48f8332f",
+      "round23Sha256": "120c42ecfbcca493536d691c34ceb979193aceb6e177864cbcf25bbc48f8332f",
+      "currentSha256": "120c42ecfbcca493536d691c34ceb979193aceb6e177864cbcf25bbc48f8332f",
+      "originalEqual": true,
+      "round23Equal": true
+    },
+    "RecommendationCoverTiles": {
+      "originalSha256": "33150110720c4151851455e1aad54b333c387685e0d9bba93fc5dde338be91bf",
+      "round23Sha256": "33150110720c4151851455e1aad54b333c387685e0d9bba93fc5dde338be91bf",
+      "currentSha256": "33150110720c4151851455e1aad54b333c387685e0d9bba93fc5dde338be91bf",
+      "originalEqual": true,
+      "round23Equal": true
+    }
+  },
+  "scope": "Static source and historical workspace artifact, not on-screen/runtime measurements",
+  "historicalDebugApk": {
+    "package": {
+      "name": "com.songguomusic.app",
+      "versionName": "1.2.0",
+      "versionCode": "29"
+    },
+    "debuggable": true,
+    "certificateSha256": "2612029d65f3b3004982f045a709fca6be740d31fa5e4a799c57ad37780213af",
+    "signatureSchemes": [
+      "v2"
+    ],
+    "historicalOnly": true,
+    "bytes": 17358959,
+    "sha256": "0c953e85bec1038fe2e16f628d29b42f276371bfd16d2e13ea0251fafca6d8e9",
+    "dexoptEntries": [],
+    "composition": {
+      "other": {
+        "entries": 124,
+        "zipPayloadBytes": 537903,
+        "decodedBytes": 1352008
+      },
+      "dex": {
+        "entries": 3,
+        "zipPayloadBytes": 14053770,
+        "decodedBytes": 35273408
+      },
+      "native": {
+        "entries": 8,
+        "zipPayloadBytes": 67480,
+        "decodedBytes": 67480
+      },
+      "assets": {
+        "entries": 51,
+        "zipPayloadBytes": 749791,
+        "decodedBytes": 2976248
+      },
+      "resources": {
+        "entries": 176,
+        "zipPayloadBytes": 1826575,
+        "decodedBytes": 1890698
+      }
+    },
+    "zipOverheadBytes": 123440
+  }
+}

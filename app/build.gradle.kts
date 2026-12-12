@@ -63,8 +63,8 @@ val spotifyClientId = localProperties.getProperty("spotify.clientId", "")
 // Open-source distribution: never embed private playback account credentials by default.
 val embedPlaybackAccounts = providers.gradleProperty("song.embedPlaybackAccounts").map(String::toBoolean).getOrElse(false)
 
-// Round 19 delivery uses R8 and resource shrinking for ordinary Debug builds.
-// This changes neither Debug signing nor the application identity/version.
+// Round 19 Debug already uses R8/resource shrinking. Round 24 optimized uses
+// release compiler/runtime behavior with the same development certificate.
 
 // Lossless ZIP compaction is independent of shrinking and retains every decoded entry.
 val compactDebugApk = providers.gradleProperty("song.compactDebugApk")
@@ -224,6 +224,16 @@ android {
 
         }
 
+        create("optimized") {
+            initWith(getByName("release"))
+            // Always use the existing development certificate, even on machines
+            // that also have a private release key. No applicationId suffix.
+            signingConfig = signingConfigs.getByName("debug")
+            isDebuggable = false
+            isJniDebuggable = false
+            matchingFallbacks += "release"
+        }
+
     }
 
 
@@ -236,6 +246,10 @@ android {
     // concrete directory here instead of a TaskProvider in the SourceSet DSL.
     sourceSets.getByName("main").assets.directories +=
         layout.buildDirectory.dir("generated/privatePlaybackAssets").get().asFile.absolutePath
+
+    // Explicit HRF inputs: AGP expands wildcards and R8 rewrites method IDs.
+    // Startup hints are consumed by release-style R8 builds, including optimized.
+    sourceSets.getByName("main").baselineProfiles.srcDir("src/main")
 
 
 
@@ -290,44 +304,47 @@ android {
 
 
 
-// Debug's fast DEFLATE level and incremental Zipflinger free records otherwise
+// Fast DEFLATE and incremental Zipflinger free records otherwise
 // hide the size savings. Keep AGP's signer/manifest/native packaging policy,
 // then compact, align and re-sign using that same Debug configuration. Force a
 // CLEAN package execution so AGP never reuses caches from the rewritten ZIP;
 // Kotlin, resources and R8 retain their ordinary incremental/up-to-date checks.
 if (compactDebugApk) {
-    val compactScript = rootProject.layout.projectDirectory.file("tools/compact_debug_apk.py")
-    val compactSdk = androidComponents.sdkComponents.sdkDirectory
-    val compactApk = layout.buildDirectory.file("outputs/apk/debug/app-debug.apk")
-    val compactSigning = android.signingConfigs.getByName("debug")
-    val compactStore = compactSigning.storeFile
-    val compactAlias = compactSigning.keyAlias
-    val compactStorePassword = compactSigning.storePassword
-    val compactKeyPassword = compactSigning.keyPassword ?: compactStorePassword
-    val compactMapping = layout.buildDirectory.dir("outputs/mapping/debug")
-    val compactExec = providers
-    tasks.matching { it.name == "packageDebug" }.configureEach {
-        inputs.file(compactScript)
-        inputs.property("song.compactDebugApk", true)
-        outputs.upToDateWhen { false }
-        doLast {
-            requireNotNull(compactStore) { "Debug keystore is required for ZIP compaction" }
-            requireNotNull(compactAlias) { "Debug key alias is required for ZIP compaction" }
-            requireNotNull(compactStorePassword) { "Debug store password is required" }
-            requireNotNull(compactKeyPassword) { "Debug key password is required" }
-            val execution = compactExec.exec {
-                isIgnoreExitValue = true
-                commandLine("python3", compactScript.asFile.absolutePath,
-                    "--apk", compactApk.get().asFile.absolutePath,
-                    "--sdk", compactSdk.get().asFile.absolutePath,
-                    "--keystore", compactStore.absolutePath, "--alias", compactAlias)
-                args("--shrink-enabled", "--mapping-dir", compactMapping.get().asFile.absolutePath)
-                environment("MOLI_APK_STORE_PASSWORD", compactStorePassword)
-                environment("MOLI_APK_KEY_PASSWORD", compactKeyPassword)
+    for ((variant, packageTask) in mapOf("debug" to "packageDebug", "optimized" to "packageOptimized")) {
+        val compactScript = rootProject.layout.projectDirectory.file("tools/compact_debug_apk.py")
+        val compactSdk = androidComponents.sdkComponents.sdkDirectory
+        val compactApk = layout.buildDirectory.file("outputs/apk/$variant/app-$variant.apk")
+        val compactSigning = android.signingConfigs.getByName("debug")
+        val compactStore = compactSigning.storeFile
+        val compactAlias = compactSigning.keyAlias
+        val compactStorePassword = compactSigning.storePassword
+        val compactKeyPassword = compactSigning.keyPassword ?: compactStorePassword
+        val compactMapping = layout.buildDirectory.dir("outputs/mapping/$variant")
+        val compactExec = providers
+        tasks.matching { it.name == packageTask }.configureEach {
+            inputs.file(compactScript)
+            inputs.property("song.compactDebugApk", true)
+            outputs.upToDateWhen { false }
+            doLast {
+                requireNotNull(compactStore) { "Debug keystore is required for ZIP compaction" }
+                requireNotNull(compactAlias) { "Debug key alias is required for ZIP compaction" }
+                requireNotNull(compactStorePassword) { "Debug store password is required" }
+                requireNotNull(compactKeyPassword) { "Debug key password is required" }
+                val execution = compactExec.exec {
+                    isIgnoreExitValue = true
+                    commandLine("python3", compactScript.asFile.absolutePath,
+                        "--apk", compactApk.get().asFile.absolutePath,
+                        "--sdk", compactSdk.get().asFile.absolutePath,
+                        "--keystore", compactStore.absolutePath, "--alias", compactAlias)
+                    args("--shrink-enabled", "--mapping-dir", compactMapping.get().asFile.absolutePath)
+                    args("--build-type", variant)
+                    environment("MOLI_APK_STORE_PASSWORD", compactStorePassword)
+                    environment("MOLI_APK_KEY_PASSWORD", compactKeyPassword)
+                }
+                logger.lifecycle(execution.standardOutput.asText.get())
+                logger.lifecycle(execution.standardError.asText.get())
+                execution.result.get().assertNormalExitValue()
             }
-            logger.lifecycle(execution.standardOutput.asText.get())
-            logger.lifecycle(execution.standardError.asText.get())
-            execution.result.get().assertNormalExitValue()
         }
     }
 }

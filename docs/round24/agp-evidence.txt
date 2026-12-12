@@ -1,0 +1,76 @@
+PackageAndroidArtifact$CreationAction (AGP 9.3.2)
+     803: aload_0
+     804: getfield      #75                 // Field creationConfig:Lcom/android/build/gradle/internal/component/TaskCreationConfig;
+     807: checkcast     #77                 // class com/android/build/gradle/internal/component/ApkCreationConfig
+     810: invokeinterface #312,  1          // InterfaceMethod com/android/build/gradle/internal/component/ApkCreationConfig.getDebuggable:()Z
+     815: ifne          958
+     818: aload_0
+     819: getfield      #75                 // Field creationConfig:Lcom/android/build/gradle/internal/component/TaskCreationConfig;
+     822: checkcast     #77                 // class com/android/build/gradle/internal/component/ApkCreationConfig
+     825: invokeinterface #204,  1          // InterfaceMethod com/android/build/gradle/internal/component/ApkCreationConfig.getArtifacts:()Lcom/android/build/api/artifact/impl/ArtifactsImpl;
+     830: getstatic     #334                // Field com/android/build/gradle/internal/scope/InternalArtifactType$BINARY_ART_PROFILE.INSTANCE:Lcom/android/build/gradle/internal/scope/InternalArtifactType$BINARY_ART_PROFILE;
+     833: checkcast     #212                // class com/android/build/api/artifact/Artifact$Single
+     836: aload_1
+     837: invokevirtual #337                // Method com/android/build/gradle/tasks/PackageAndroidArtifact.getMergedArtProfile:()Lorg/gradle/api/file/RegularFileProperty;
+     840: checkcast     #61                 // class org/gradle/api/provider/Property
+     843: invokevirtual #304                // Method com/android/build/api/artifact/impl/ArtifactsImpl.setTaskInputToFinalProduct:(Lcom/android/build/api/artifact/Artifact$Single;Lorg/gradle/api/provider/Property;)V
+     846: getstatic     #228                // Field Companion:Lcom/android/build/gradle/tasks/PackageAndroidArtifact$CreationAction$Companion;
+     849: aload_0
+     850: getfield      #75                 // Field creationConfig:Lcom/android/build/gradle/internal/component/TaskCreationConfig;
+     853: checkcast     #77                 // class com/android/build/gradle/internal/component/ApkCreationConfig
+     856: invokestatic  #326                // Method com/android/build/gradle/tasks/PackageAndroidArtifact$CreationAction$Companion.access$isDeterministic:(Lcom/android/build/gradle/tasks/PackageAndroidArtifact$CreationAction$Companion;Lcom/android/build/gradle/internal/component/ApkCreationConfig;)Z
+     859: ifeq          888
+     862: aload_1
+     863: invokevirtual #340                // Method com/android/build/gradle/tasks/PackageAndroidArtifact.getAllInputFilesWithRelativePathSensitivity:()Lorg/gradle/api/file/ConfigurableFileCollection;
+     866: iconst_1
+     867: anewarray     #225                // class java/lang/Object
+     870: astore        7
+     872: aload         7
+     874: iconst_0
+     875: aload_1
+     876: invokevirtual #337                // Method com/android/build/gradle/tasks/PackageAndroidArtifact.getMergedArtProfile:()Lorg/gradle/api/file/RegularFileProperty;
+     879: aastore
+     880: aload         7
+     882: invokeinterface #239,  2          // InterfaceMethod org/gradle/api/file/ConfigurableFileCollection.from:([Ljava/lang/Object;)Lorg/gradle/api/file/ConfigurableFileCollection;
+     887: pop
+     888: aload_0
+     889: getfield      #75                 // Field creationConfig:Lcom/android/build/gradle/internal/component/TaskCreationConfig;
+     892: checkcast     #77                 // class com/android/build/gradle/internal/component/ApkCreationConfig
+     895: invokeinterface #204,  1          // InterfaceMethod com/android/build/gradle/internal/component/ApkCreationConfig.getArtifacts:()Lcom/android/build/api/artifact/impl/ArtifactsImpl;
+     900: getstatic     #345                // Field com/android/build/gradle/internal/scope/InternalArtifactType$BINARY_ART_PROFILE_METADATA.INSTANCE:Lcom/android/build/gradle/internal/scope/InternalArtifactType$BINARY_ART_PROFILE_METADATA;
+     903: checkcast     #212                // class com/android/build/api/artifact/Artifact$Single
+     906: aload_1
+     907: invokevirtual #348                // Method com/android/build/gradle/tasks/PackageAndroidArtifact.getMergedArtProfileMetadata:()Lorg/gradle/api/file/RegularFileProperty;
+     910: checkcast     #61                 // class org/gradle/api/provider/Property
+     913: invokevirtual #304                // Method com/android/build/api/artifact/impl/ArtifactsImpl.setTaskInputToFinalProduct:(Lcom/android/build/api/artifact/Artifact$Single;Lorg/gradle/api/provider/Property;)V
+     916: getstatic     #228                // Field Companion:Lcom/android/build/gradle/tasks/PackageAndroidArtifact$CreationAction$Companion;
+     919: aload_0
+     920: getfield      #75                 // Field creationConfig:Lcom/android/build/gradle/internal/component/TaskCreationConfig;
+     923: checkcast     #77                 // class com/android/build/gradle/internal/component/ApkCreationConfig
+     926: invokestatic  #326                // Method com/android/build/gradle/tasks/PackageAndroidArtifact$CreationAction$Companion.access$isDeterministic:(Lcom/android/build/gradle/tasks/PackageAndroidArtifact$CreationAction$Companion;Lcom/android/build/gradle/internal/component/ApkCreationConfig;)Z
+     929: ifeq          958
+     932: aload_1
+     933: invokevirtual #340                // Method com/android/build/gradle/tasks/PackageAndroidArtifact.getAllInputFilesWithRelativePathSensitivity:()Lorg/gradle/api/file/ConfigurableFileCollection;
+     936: iconst_1
+     937: anewarray     #225                // class java/lang/Object
+     940: astore        7
+     942: aload         7
+     944: iconst_0
+     945: aload_1
+     946: invokevirtual #348                // Method com/android/build/gradle/tasks/PackageAndroidArtifact.getMergedArtProfileMetadata:()Lorg/gradle/api/file/RegularFileProperty;
+     949: aastore
+     950: aload         7
+     952: invokeinterface #239,  2          // InterfaceMethod org/gradle/api/file/ConfigurableFileCollection.from:([Ljava/lang/Object;)Lorg/gradle/api/file/ConfigurableFileCollection;
+     957: pop
+     958: aload_1
+
+
+R8 startup default
+      19: dup
+      20: ldc           #130                // String R8_DEX_STARTUP_OPTIMIZATION
+      22: iconst_1
+      23: ldc           #132                // String android.experimental.r8.dex-startup-optimization
+      25: iconst_1
+      26: invokespecial #129                // Method "<init>":(Ljava/lang/String;ILjava/lang/String;Z)V
+      29: putstatic     #96                 // Field R8_DEX_STARTUP_OPTIMIZATION:Lcom/android/build/gradle/internal/dsl/ModulePropertyKey$BooleanWithDefault;
+      32: new           #2                  // class com/android/build/gradle/internal/dsl/ModulePropertyKey$BooleanWithDefault

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Losslessly compact a Debug APK, then align and sign with its original key.
+"""Losslessly compact a development-signed APK, preserving its runtime build type.
 
-Called only by the outer Gradle packageDebug task. --probe-dir instead writes
+Called only by outer Gradle packageDebug/packageOptimized tasks. --probe-dir writes
 unsigned .zip evidence, never an APK, and requires no signing credentials.
 Stored entries stay stored (openFd/native mmap semantics); decoded bytes and
 compression methods must match before the original APK can be atomically replaced.
@@ -45,12 +45,13 @@ def sdk_tools(sdk):
     raise RuntimeError('SDK build-tools with zipalign/apksigner/aapt2 required')
 
 
-def identity(apk, tools):
+def identity(apk, tools, *, debuggable=True):
     badging = run([tools['aapt2'], 'dump', 'badging', apk])
     package = dict(re.findall(r"(\w+)='([^']*)'", next(
         line for line in badging.splitlines() if line.startswith('package:'))))
-    if any(package.get(k) != v for k, v in PACKAGE.items()) or 'application-debuggable' not in badging:
-        raise RuntimeError('Expected com.songguomusic.app / 1.2.0 (29) / debuggable')
+    if (any(package.get(k) != v for k, v in PACKAGE.items()) or
+            ('application-debuggable' in badging) != debuggable):
+        raise RuntimeError(f'Expected com.songguomusic.app / 1.2.0 (29) / debuggable={debuggable}')
     signature = run([tools['apksigner'], 'verify', '--verbose', '--print-certs', apk])
     certificates = re.findall(r'^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]+)$', signature, re.M)
     if [v.lower() for v in certificates] != [DEBUG_CERT]:
@@ -62,7 +63,7 @@ def identity(apk, tools):
         raise RuntimeError('Only the current v2-only Debug signing policy is supported')
     if 'Verified for SourceStamp: true' in signature:
         raise RuntimeError('Source-stamped APK is outside this Debug-only tool')
-    return {'package': PACKAGE, 'debuggable': True, 'certificateSha256': DEBUG_CERT,
+    return {'package': PACKAGE, 'debuggable': debuggable, 'certificateSha256': DEBUG_CERT,
             'signatureSchemes': ['v2']}
 
 
@@ -129,10 +130,12 @@ def main():
     parser.add_argument('--probe-dir', type=Path)
     parser.add_argument('--shrink-enabled', action='store_true')
     parser.add_argument('--mapping-dir', type=Path)
+    parser.add_argument('--build-type', choices=('debug', 'optimized'), default='debug')
     args = parser.parse_args()
     apk = args.apk.resolve()
     tools = sdk_tools(args.sdk)
-    before_identity = identity(apk, tools)
+    debuggable = args.build_type == 'debug'
+    before_identity = identity(apk, tools, debuggable=debuggable)
     before, before_payload, content_hash = inventory(apk)
     source_size, source_sha = apk.stat().st_size, sha256(apk)
     mapping_hashes = {}
@@ -185,19 +188,24 @@ def main():
                  '--v1-signing-enabled', 'false', '--v2-signing-enabled', 'true',
                  '--v3-signing-enabled', 'false', '--v4-signing-enabled', 'false',
                  '--out', signed, aligned])
-            if identity(signed, tools) != before_identity or inventory(signed)[0] != before:
+            if identity(signed, tools, debuggable=debuggable) != before_identity or inventory(signed)[0] != before:
                 raise RuntimeError('Final signed identity or contents changed')
             run([tools['zipalign'], '-c', '-P', '16', '4', signed])
             assert_alignment(signed)
-            if signed.stat().st_size >= source_size:
-                raise RuntimeError('Compaction did not reduce the source APK; original retained')
-            result.update({'signedApkProduced': True, 'finalBytes': signed.stat().st_size,
-                           'finalSha256': sha256(signed), 'signatureAndIdentityVerified': True,
-                           'bytesRemoved': source_size - signed.stat().st_size})
-            shutil.copymode(apk, signed)
+            # Release-style packaging can already be smaller. Keep the verified
+            # AGP artifact in that case, rather than failing a valid build.
+            use_compacted = signed.stat().st_size < source_size
+            final = signed if use_compacted else apk
+            result.update({'signedApkProduced': True,
+                           'finalSha256': sha256(final), 'signatureAndIdentityVerified': True,
+                           'finalBytes': final.stat().st_size,
+                           'bytesRemoved': source_size - final.stat().st_size,
+                           'compactedArtifactUsed': use_compacted})
             # APK replacement happens only after every content, signer and
             # alignment check. A failure leaves the original AGP output intact.
-            os.replace(signed, apk)
+            if use_compacted:
+                shutil.copymode(apk, signed)
+                os.replace(signed, apk)
             report = apk.with_suffix('.apk.packaging.json')
         report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
         print(json.dumps(result, ensure_ascii=False, indent=2))

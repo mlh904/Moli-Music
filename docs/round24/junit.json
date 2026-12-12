@@ -1,0 +1,14 @@
+{
+  "ignored": 0,
+  "failures": [
+    "standardSubsonicPingArtistsAndSongDoNotNeedExtensionDiscovery(com.songguomusic.app.data.sources.NavidromeLocalHttpTest): Operation not permitted",
+    "actualHttpAndSubsonicFailuresNeverBecomeSuccessfulConnections(com.songguomusic.app.data.sources.NavidromeLocalHttpTest): Operation not permitted",
+    "cancellingActualPendingHttpRemainsCoroutineCancellation(com.songguomusic.app.data.sources.NavidromeLocalHttpTest): Operation not permitted"
+  ],
+  "assumptionSkips": [],
+  "testDurationMs": 1578,
+  "testsRun": 208,
+  "passed": 205,
+  "failed": 3,
+  "runner": "Current main/test Kotlin + JUnitCore; cached dependencies/generated code; no Gradle or APK"
+}

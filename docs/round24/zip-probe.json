@@ -1,0 +1,33 @@
+{
+  "source": "/data/workspace/Moli-Music/app/build/outputs/apk/debug/app-debug.apk",
+  "sourceBytes": 17358959,
+  "sourceSha256": "0c953e85bec1038fe2e16f628d29b42f276371bfd16d2e13ea0251fafca6d8e9",
+  "sourcePayloadBytes": 17235519,
+  "entryCount": 362,
+  "decodedContentAndMethodsEqual": true,
+  "decodedContentAggregateSha256": "2834c38848810a68c1dab9928d94a2ac8cb71d670d4d4d1dc89f8204c824fbb7",
+  "alignedUnsignedZipBytes": 17353031,
+  "recompressedPayloadBytes": 17235519,
+  "nativeAlignmentBytes": 16384,
+  "otherStoredAlignmentBytes": 4,
+  "deflateLevel": 9,
+  "identityBefore": {
+    "package": {
+      "name": "com.songguomusic.app",
+      "versionName": "1.2.0",
+      "versionCode": "29"
+    },
+    "debuggable": true,
+    "certificateSha256": "2612029d65f3b3004982f045a709fca6be740d31fa5e4a799c57ad37780213af",
+    "signatureSchemes": [
+      "v2"
+    ]
+  },
+  "shrinkingEnabledByGradle": true,
+  "r8MappingSha256": {
+    "mapping.prt": "22c7df2e4c69dc8d6a975278285f931773949590c8183b0f9486b785d7cd723f"
+  },
+  "probeOnly": true,
+  "deviceValidation": "未测得",
+  "signedApkProduced": false
+}

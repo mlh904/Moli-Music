@@ -1,0 +1,7 @@
+# Narrow source-derived startup hints; not a device-recorded startup profile.
+# Keep browsing/playback out of the startup DEX layout; the main Baseline Profile
+# still covers those runtime paths. AGP/R8 rewrite these against the final DEX.
+Lcom/songguomusic/app/SongguoMusicApp;
+Lcom/songguomusic/app/MainActivity;
+SLcom/songguomusic/app/SongguoMusicApp;->onCreate()V
+SLcom/songguomusic/app/MainActivity;->onCreate(Landroid/os/Bundle;)V
