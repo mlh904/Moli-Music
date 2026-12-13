@@ -27,8 +27,10 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.Role
 import kotlinx.coroutines.delay
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
@@ -80,11 +82,14 @@ internal fun ImmersiveEntryCard(color: Color, active: Boolean, onClick: () -> Un
         }
     }
     val points = remember { Random(37).let { random -> List(68) { Offset(random.nextFloat(), random.nextFloat()) } } }
-    val shape = RoundedCornerShape(22.dp)
-    Box(Modifier.fillMaxWidth().padding(horizontal = PageCardMetrics.HorizontalPadding)
-        .height(72.dp).surfaceReturnTarget("immersive:home", cornerRadius = 22.dp).clearLiquidGlass(shape, role = GlassRenderRole.CONTENT)
-        .onGloballyPositioned { visible = !it.boundsInWindow().isEmpty }
-        .clickable(onClick = onClick).testTag("home_immersive_entry")) {
+    HomeEntryCard(
+        title = "沉浸·Enjoy",
+        tag = "home_immersive_entry",
+        enabled = active,
+        onClick = onClick,
+        modifier = Modifier.surfaceReturnTarget("immersive:home", cornerRadius = 22.dp)
+            .onGloballyPositioned { visible = !it.boundsInWindow().isEmpty },
+    ) {
         // Keep fixed native paths across phase ticks; only the sampled light changes.
         Box(Modifier.matchParentSize().graphicsLayer().drawWithCache {
             val geometry = ImmersiveEntryGeometry(size, this, points)
@@ -92,9 +97,27 @@ internal fun ImmersiveEntryCard(color: Color, active: Boolean, onClick: () -> Un
                 drawImmersiveEntryDecoration(geometry, color, phase.floatValue)
             }
         })
-        Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("沉浸·Enjoy", color = ClearGlassInk, fontSize = 20.sp,
-                fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+internal fun HomeEntryCard(
+    title: String,
+    tag: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    decoration: @Composable BoxScope.() -> Unit,
+) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = PageCardMetrics.HorizontalPadding)
+        .height(72.dp).then(modifier)
+        .clearLiquidGlass(RoundedCornerShape(22.dp), role = GlassRenderRole.CONTENT)
+        .clickable(enabled = enabled, role = Role.Button, onClick = onClick).testTag(tag)) {
+        decoration()
+        Row(Modifier.align(Alignment.CenterStart).fillMaxWidth(.66f).padding(start = 20.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(title, modifier = Modifier.weight(1f, fill = false), color = ClearGlassInk, fontSize = 20.sp,
+                fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(8.dp))
             Box(Modifier.size(22.dp).drawWithCache {
                 val ink = ClearGlassInk.copy(alpha = .80f)

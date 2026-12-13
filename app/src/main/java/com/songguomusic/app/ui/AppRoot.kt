@@ -136,6 +136,7 @@ import com.songguomusic.app.ui.components.deriveBarColor
 import com.songguomusic.app.ui.screens.home.HomeScreen
 import com.songguomusic.app.ui.screens.home.HomeListeningWallViewModel
 import com.songguomusic.app.ui.screens.immersive.ImmersiveScreen
+import com.songguomusic.app.ui.screens.christmas.ChristmasScreen
 import com.songguomusic.app.ui.screens.home.DailyRecommendationScreen
 import com.songguomusic.app.ui.screens.home.MusicTimeArchiveScreen
 import com.songguomusic.app.data.model.MusicSource
@@ -182,6 +183,7 @@ object Routes {
     const val SEARCH = "search"
     const val PLAYER = "player"
     const val IMMERSIVE = "immersive"
+    const val CHRISTMAS = "christmas"
     const val DAILY_PATTERN = "daily/{source}"
     const val DAILY_COLLECTION_PATTERN = "daily/{source}/{collection}"
     const val LISTENING_HISTORY = "listening_history"
@@ -219,6 +221,7 @@ private val CustomBackgroundPageRoutes = setOf(
 )
 
 internal fun usesCoverAmbientRoute(route: String?): Boolean = route in setOf(
+    Routes.CHRISTMAS,
     Routes.ROOT, Routes.LIBRARY, Routes.LOCAL_LIBRARY_DETAIL, Routes.SETTINGS, Routes.SEARCH, Routes.PLAYER, Routes.IMMERSIVE, Routes.DAILY_PATTERN, Routes.DAILY_COLLECTION_PATTERN, Routes.LISTENING_HISTORY,
     Routes.PLAYLIST_PATTERN, Routes.NETEASE_PLAYLIST_PATTERN, Routes.PLATFORM_PLAYLIST_PATTERN,
     CatalogRoutes.ARTIST_PATTERN, CatalogRoutes.ALBUM_PATTERN, CatalogRoutes.SONG_PATTERN,
@@ -237,8 +240,8 @@ internal fun shouldShowMiniPlayer(
     visibleRoutes: List<String?>,
     playerRoute: String,
 ): Boolean = currentRoute != null &&
-    currentRoute != playerRoute &&
-    visibleRoutes.none { it == playerRoute }
+    currentRoute != playerRoute && currentRoute != Routes.CHRISTMAS &&
+    visibleRoutes.none { it == playerRoute || it == Routes.CHRISTMAS }
 
 /** A popped page stays visible until its exit finishes. Keep the same Full in its
  * destination underlay until then, rather than lifting it above that departing page.
@@ -2055,6 +2058,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                     },
                                     onOpenListeningHistory = { openCardPage(Routes.LISTENING_HISTORY, ListeningCardSourceKey, bodyOwner) },
                                     onOpenImmersive = { openImmersive(fromPlayer = false, expectedOwner = bodyOwner) },
+                                    onChristmasClick = { navigateTo(Routes.CHRISTMAS, bodyOwner) },
                                     onContentReady = { homeContentReady = it },
                                     onSearchVisibilityChanged = { if (it) finishRetiringRootCard(); homeSearchActive = it },
                                     onTrayVisibilityChanged = { homeModuleTrayVisible = it },
@@ -2552,6 +2556,18 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                                     drawLayer(rootSceneLayer)
                                 }
                             })
+                    }
+                }
+                composable(Routes.CHRISTMAS) { entry ->
+                    val retired = allEntries.none { it.id == entry.id }
+                    NavigationDestinationSurface(ambientContent = true, drawBackground = false,
+                        modifier = Modifier.paintOnlyRetiringScene { retired && !nativeBackGesture.dragging }) {
+                        ChristmasScreen(
+                            home = hiltViewModel(viewModelStoreOwner = rootEntry ?: entry),
+                            player = playerViewModel,
+                            active = !retired && currentRoute == Routes.CHRISTMAS,
+                            onBack = { navigateBack(entry.id) },
+                        )
                     }
                 }
                 composable(Routes.IMMERSIVE,

@@ -152,6 +152,7 @@ fun HomeScreen(
     isPageActive: Boolean = true,
     isBackdropExposed: Boolean = isPageActive,
     onOpenImmersive: () -> Unit = {},
+    onChristmasClick: () -> Unit = {},
     onOpenMusicLibrary: () -> Unit = {},
     accountViewModel: MineViewModel = hiltViewModel(),
     onAccountVisibilityChanged: (Boolean) -> Unit = {},
@@ -620,12 +621,19 @@ fun HomeScreen(
                         onBrowseMonth = { curveMonth.value = it },
                     )
                 }
-                module == HomeModule.IMMERSIVE -> Box(Modifier.progressivePageItem()) {
+                module == HomeModule.IMMERSIVE -> Column(
+                    Modifier.progressivePageItem(),
+                    verticalArrangement = Arrangement.spacedBy(recommendationCardSpacing),
+                ) {
+                    val enabled = onHome && isPageActive && !retiring && !editingCards && !lifted && !searchVisible
                     AnimatedImmersiveEntryCard(
                         colorState = animatedPlaybackColorState,
-                        enabled = onHome && isPageActive && !retiring && !editingCards,
+                        enabled = enabled,
                     ) {
                         if (canOpen()) onOpenImmersive()
+                    }
+                    ChristmasEntryCard(enabled = enabled) {
+                        if (canOpen()) onChristmasClick()
                     }
                 }
                 module == HomeModule.RECENT_PLAYBACK -> {

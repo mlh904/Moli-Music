@@ -1575,6 +1575,33 @@ class PlayerController @Inject constructor(
             }
     }
 
+    internal fun pauseForPreview(): (replacedQueue: Boolean) -> Unit {
+        val wasPlaying = miniPlayPauseShowsPause.value || isPlaying.value
+        val original = queue.value
+        val index = currentQueueIndex()
+        val source = queueSource.value
+        val playlist = queuePlaylistKey.value
+        val artwork = queuePlaylistArtworkUrl
+        val orderedDay = historyDayOriginalPlayMode != null
+        val replay = historyReplayDay.value
+        val revision = recentAccountRevision.value
+        if (wasPlaying) pausePlayback()
+        val position = positionMs.value
+        val guard = captureHistoryPlaybackGuard()
+        return { replaced ->
+            if (replaced) {
+                pausePlayback()
+                if (index in original.indices && revision == recentAccountRevision.value) {
+                    playQueue(original, index, source = source, startPositionMs = position,
+                        playlistKey = playlist, orderedHistoryDay = orderedDay, playlistArtworkUrl = artwork,
+                        replayDay = replay, autoplay = wasPlaying)
+                }
+            } else if (wasPlaying && isHistoryPlaybackGuardCurrent(guard)) {
+                resumePlayback()
+            }
+        }
+    }
+
     /** 播放一个队列，从 startIndex 开始；shuffle 非空时先设置随机模式 */
     fun playQueue(
         songs: List<Song>,
@@ -1586,6 +1613,7 @@ class PlayerController @Inject constructor(
         orderedHistoryDay: Boolean = false,
         playlistArtworkUrl: String? = null,
         replayDay: LocalDate? = null,
+        autoplay: Boolean = true,
     ) {
         if (songs.isEmpty() || startIndex !in songs.indices) return
         replaceStartupRestoration()
@@ -1619,14 +1647,14 @@ class PlayerController @Inject constructor(
             lazyOnlineQueueIndex = startIndex
             _queue.value = songs
             resetOnlineShuffleNavigation()
-            playLazyOnlineQueueAt(startIndex, startPositionMs)
+            playLazyOnlineQueueAt(startIndex, startPositionMs, autoplay)
             return
         }
         val items = songs.map { it.toMediaItem() }
         Log.d(TAG, "playQueue: ${items.size} items, start=$startIndex, pos=$startPositionMs, uri=${items.getOrNull(startIndex)?.localConfiguration?.uri}")
         player.setMediaItems(items, startIndex, startPositionMs)
         player.prepare()
-        player.play()
+        if (autoplay) player.play() else player.pause()
         updateCurrentSong()
         _queue.value = songs
         // 本地与在线队列都持久化；在线播放 URL 会剥离，恢复时重新按账号权益解析。
@@ -1651,7 +1679,7 @@ class PlayerController @Inject constructor(
                 )
             )
         }
-        startPlaybackService()
+        if (autoplay) startPlaybackService()
     }
 
     /**

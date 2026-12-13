@@ -60,3 +60,12 @@ To respect third-party proprietary rights, ByteDance/Qishui proprietary web secu
 - **Coil 3.6.3** (`coil-compose`, `coil-network-okhttp`, `coil-network-cache-control`): Apache License 2.0. License and notices retained in `app/src/main/assets/licenses/coil-3.6.3-LICENSE-Apache-2.0.txt` and `coil-3.6.3-NOTICE.txt`.
 - **ZXing Core** (`com.google.zxing:core`): Apache License 2.0.
 - **OpenCC4J** (`com.github.houbb:opencc4j`): Apache License 2.0.
+
+---
+
+## 6. Octy-10/xmas — Christmas (MIT)
+
+The native Christmas scene adapts the tiered tree geometry, rotating tree/galaxy morph,
+light garlands, star sparks and synthesized bells from [Octy-10/xmas, src/page.html](https://github.com/Octy-10/xmas/blob/88eda728a331e36deafcd5948e81aeb0ee06e4bd/src/page.html).
+The [upstream license and copyright](app/src/main/assets/licenses/Octy-10-xmas-MIT.txt) are included in the APK.
+No upstream web bundle, third-party scripts, recordings or media are redistributed.

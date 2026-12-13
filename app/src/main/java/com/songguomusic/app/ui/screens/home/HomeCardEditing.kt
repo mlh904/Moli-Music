@@ -150,7 +150,7 @@ internal fun HomeModule.title(): String = when (this) {
     HomeModule.PLUGIN_RECOMMENDATIONS -> "插件推荐"
     HomeModule.WEEKLY_LISTENING -> "聆听墙"
     HomeModule.LISTENING_CURVE -> "聆听曲线"
-    HomeModule.IMMERSIVE -> "沉浸 · Enjoy"
+    HomeModule.IMMERSIVE -> "沉浸 · Enjoy 与 Christmas"
     HomeModule.RECENT_PLAYBACK -> "最近播放"
 }
 
