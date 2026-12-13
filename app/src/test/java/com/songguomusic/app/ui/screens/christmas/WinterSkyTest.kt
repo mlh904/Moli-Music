@@ -4,6 +4,42 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WinterSkyTest {
+    @Test fun nearerSnowFallsFasterAndSwingsWiderWithinBudget() {
+        val layers = snowLayers()
+        assertEquals(4, layers.size)
+        assertEquals(156, layers.sumOf { it.count })
+        for ((far, near) in layers.asList().zipWithNext()) {
+            assertTrue(far.rate.maxOrNull()!! < near.rate.minOrNull()!!)
+            assertTrue(far.sway < near.sway)
+            assertTrue(far.size < near.size)
+        }
+    }
+
+    @Test fun snowWrapsWithContinuousBoundedSwayAndIgnoresInvalidTime() {
+        for (layer in snowLayers()) {
+            val points = layer.points
+            val initial = layer.fall.copyOf()
+            layer.advance(Float.NaN)
+            layer.advance(Float.POSITIVE_INFINITY)
+            layer.advance(-1f)
+            assertArrayEquals(initial, layer.fall, 0f)
+            layer.fall[0] = 0f
+            val drift = layer.drift(0)
+            layer.fall[0] = 1f
+            assertEquals(drift, layer.drift(0), .00001f)
+            layer.advance(.5f)
+            assertEquals(.5f * layer.rate[0], layer.fall[0], .00001f)
+            repeat(100) {
+                layer.advance(.25f)
+                for (index in 0 until layer.count) {
+                    assertTrue(layer.fall[index] >= 0f && layer.fall[index] < 1f)
+                    assertTrue(layer.drift(index) in -layer.sway..layer.sway)
+                }
+            }
+            assertSame(points, layer.points)
+        }
+    }
+
     @Test fun reducedMotionOnlyAdvancesManualFireworksUntilTheyExpire() {
         val pool = FireworkPool(false)
         pool.advance(60f)
@@ -44,6 +80,7 @@ class WinterSkyTest {
         val pool = FireworkPool(false)
         val slots = pool.shells.copyOf()
         val buffers = slots.map { it.horizontal }
+        val verticalBuffers = slots.map { it.vertical }
         assertEquals(3, slots.size)
         repeat(1000) { index ->
             pool.advance(.01f)
@@ -52,6 +89,8 @@ class WinterSkyTest {
             val shell = pool.shells[slot]
             assertSame(slots[slot], shell)
             assertSame(buffers[slot], shell.horizontal)
+            assertSame(verticalBuffers[slot], shell.vertical)
+            assertEquals(40, shell.vertical.size)
             assertEquals(40, shell.horizontal.size)
             assertEquals(0f, shell.age, 0f)
         }
@@ -65,16 +104,18 @@ class WinterSkyTest {
         pool.launch(Float.NaN, .2f)
         pool.launch(.2f, Float.POSITIVE_INFINITY)
         assertFalse(pool.shells.any { it.active })
-        for (horizontal in listOf(-1f, .25f, .5f, .51f, 1.5f)) {
-            for (vertical in listOf(-1f, .25f, .5f, .8f, .95f, 2f)) {
+        for (horizontal in listOf(-1f, 0f, .001f, .25f, .5f, .51f, .999f, 1f, 1.5f)) {
+            for (vertical in listOf(-1f, 0f, .001f, .25f, .5f, .8f, .95f, .999f, 1f, 2f)) {
                 pool.launch(horizontal, vertical)
                 pool.advance(Float.NaN)
                 pool.advance(-1f)
                 val shell = pool.shells.single { it.active }
                 assertEquals(0f, shell.age, 0f)
-                assertEquals(horizontal.coerceIn(.04f, .96f), shell.targetX, .001f)
-                assertEquals(vertical.coerceIn(.04f, .96f), shell.targetY, .001f)
-                assertTrue(shell.startY > shell.targetY && shell.startY <= 1f)
+                assertTrue(shell.manual)
+                assertEquals(horizontal.coerceIn(0f, 1f), shell.targetX, 0f)
+                assertEquals(vertical.coerceIn(0f, 1f), shell.targetY, 0f)
+                if (shell.targetY < 1f) assertTrue(shell.startY > shell.targetY)
+                assertTrue(shell.startY in shell.targetY..1f)
                 if (vertical >= .95f) assertTrue(shell.riseTime in 0.1f..0.25f)
                 assertNotEquals(shell.color, shell.accent)
                 pool.advance(3f)

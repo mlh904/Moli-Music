@@ -8,6 +8,41 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ChristmasSceneTest {
+    @Test fun depthOrderIncludesEveryPointAndSortsInsideBinsAfterRotation() {
+        val points = createTree()
+        val order = DepthOrder(points)
+        val camera = TreeCamera()
+        for (step in 0..8) {
+            camera.yaw = step * .8f
+            camera.frame(950f, 1360f, step / 8f)
+            order.heads.fill(-1)
+            for (index in points.indices) order.insert(index, points[index].project(camera))
+            val seen = BooleanArray(points.size)
+            var last = Float.NEGATIVE_INFINITY
+            for (head in order.heads) {
+                var index = head
+                while (index >= 0) {
+                    assertFalse(seen[index])
+                    seen[index] = true
+                    assertTrue(points[index].distance >= last)
+                    last = points[index].distance
+                    index = points[index].next
+                }
+            }
+            assertTrue(seen.all { it })
+        }
+    }
+
+    @Test fun starRejectsEmptyCornersAndHonorsMinimumTouchRadius() {
+        val camera = TreeCamera()
+        camera.frame(950f, 1360f, 0f)
+        assertFalse(camera.hitsStar(camera.centerX + 90f, camera.starY + 90f, 25f))
+        assertTrue(camera.hitsStar(camera.centerX, camera.starY - 105f, 25f))
+        camera.frame(95f, 136f, 0f)
+        assertTrue(camera.hitsStar(camera.centerX + 24f, camera.starY, 25f))
+        assertFalse(camera.hitsStar(camera.centerX + 26f, camera.starY, 25f))
+    }
+
     private fun song(id: Long, server: String? = null) = Song(id, "song $id", "", "", 0, 1000, null, 0, 0,
         source = if (server == null) MusicSource.LOCAL else MusicSource.NAVIDROME, dataSourceId = server)
 

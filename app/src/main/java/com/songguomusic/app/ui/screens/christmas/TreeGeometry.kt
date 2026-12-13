@@ -13,7 +13,7 @@ internal const val TAU = (2 * PI).toFloat()
 internal const val TREE_HEIGHT = 9.8f
 internal const val TREE_RADIUS = 3.8f
 internal const val STAR_TOP = TREE_HEIGHT / 2 + .28f
-internal const val DEPTH_BINS = 16
+internal const val DEPTH_BINS = 128
 internal const val CARD_WIDTH = .72f
 internal const val CARD_HEIGHT = .86f
 
@@ -39,11 +39,12 @@ internal class TreePoint(
         val forward = depth + (galaxyZ - depth) * mix
         val up = vertical + (galaxyY - vertical) * mix
         distance = forward * camera.cosine - lateral * camera.sine
-        scale = camera.unit * 19f / (19f - distance)
+        val focal = 29f - 10f * mix
+        scale = camera.unit * focal / (focal - distance)
         screenX = camera.centerX + (lateral * camera.cosine + forward * camera.sine) * scale
-        val verticalScale = camera.unit + (scale - camera.unit) * mix
-        screenY = camera.centerY - (up - distance * .075f) * verticalScale
-        return ((distance + 5f) * DEPTH_BINS / 10f).toInt().coerceIn(0, DEPTH_BINS - 1)
+        val horizon = -3.5f * (1f - mix)
+        screenY = camera.centerY - horizon * camera.unit - (up - horizon - distance * .025f) * scale
+        return ((distance + 8f) * DEPTH_BINS / 16f).toInt().coerceIn(0, DEPTH_BINS - 1)
     }
 
     fun contains(touchX: Float, touchY: Float, tilt: Float): Boolean {
@@ -69,8 +70,10 @@ internal class TreeCamera {
     val starY get() = centerY - STAR_TOP * unit
 
     fun hitsStar(touchX: Float, touchY: Float, minRadius: Float): Boolean {
-        val radius = maxOf(minRadius, unit * .98f)
-        return abs(touchX - centerX) < radius && abs(touchY - starY) < radius
+        val radius = maxOf(minRadius, unit * 1.08f)
+        val dx = touchX - centerX
+        val dy = touchY - starY
+        return dx * dx + dy * dy <= radius * radius
     }
 
     fun transform(horizontal: Float, vertical: Float, factor: Float, width: Int, height: Int) {
@@ -86,6 +89,22 @@ internal class TreeCamera {
         cosine = cos(yaw)
         sine = sin(yaw)
         morph = spread * spread * (3f - 2f * spread)
+    }
+}
+
+internal class DepthOrder(private val points: Array<TreePoint>) {
+    val heads = IntArray(DEPTH_BINS) { -1 }
+
+    fun insert(index: Int, bin: Int) {
+        val point = points[index]
+        var previous = -1
+        var cursor = heads[bin]
+        while (cursor >= 0 && points[cursor].distance <= point.distance) {
+            previous = cursor
+            cursor = points[cursor].next
+        }
+        point.next = cursor
+        if (previous < 0) heads[bin] = index else points[previous].next = index
     }
 }
 
@@ -120,7 +139,7 @@ internal fun createTree(): Array<TreePoint> {
                 height = .87f - ring * .214f + .024f * (phase - .5f)
                 angle = (slot + .35f) * TAU / ringSizes[ring] + ring * 1.45f
                 radius = TREE_RADIUS * (1 - height) + .23f
-                style = ORNAMENT + ornament % Ornament.entries.size
+                style = ORNAMENT + if (slot % 3 == 0) Ornament.BAUBLE.ordinal else ornament % Ornament.entries.size
             }
             index >= PARTICLES -> {
                 val card = index - PARTICLES

@@ -43,7 +43,7 @@ internal class FireworkPool(private val motion: Boolean) {
             age = 0f
             targetX = horizontalFraction
             targetY = verticalFraction
-            startY = (targetY + .12f).coerceIn(.94f, .995f)
+            startY = (targetY + .12f).coerceIn(.94f, 1f)
             riseTime = min(RISE, .16f + (startY - targetY) * .88f)
             val inset = min(targetX, 1f - targetX)
             radius = min((inset - .008f).coerceAtLeast(.09f), .122f + random.nextFloat() * .035f)
@@ -87,7 +87,7 @@ internal class FireworkPool(private val motion: Boolean) {
 
     fun launch(xFraction: Float, yFraction: Float) {
         if (!xFraction.isFinite() || !yFraction.isFinite()) return
-        fire(xFraction.coerceIn(.04f, .96f), yFraction.coerceIn(.04f, .96f), manual = true)
+        fire(xFraction.coerceIn(0f, 1f), yFraction.coerceIn(0f, 1f), manual = true)
     }
 
     private fun fire(xFraction: Float, yFraction: Float, manual: Boolean) {
@@ -97,6 +97,38 @@ internal class FireworkPool(private val motion: Boolean) {
         nextLeft = if (xFraction == .5f) !nextLeft else xFraction > .5f
         countdown = 3.4f + 1.8f * random.nextFloat()
     }
+}
+
+internal class SnowLayer(
+    val count: Int, val size: Float, speed: Float, val sway: Float, val tint: Int, random: Random,
+) {
+    val start = FloatArray(count) { random.nextFloat() }
+    val phase = FloatArray(count) { random.nextFloat() }
+    val fall = FloatArray(count) { random.nextFloat() }
+    val rate = FloatArray(count) { speed * (.88f + random.nextFloat() * .24f) }
+    val points = FloatArray(count * 2)
+
+    fun advance(delta: Float) {
+        if (!delta.isFinite() || delta <= 0f) return
+        for (index in 0 until count) {
+            fall[index] = (fall[index] + delta * rate[index]) % 1f
+        }
+    }
+
+    fun drift(index: Int): Float {
+        val angle = TAU * (phase[index] + fall[index] * 2f)
+        return sway * (.76f * sin(angle) + .24f * sin(angle * 2f + TAU * start[index]))
+    }
+}
+
+internal fun snowLayers(): Array<SnowLayer> {
+    val random = Random(1224)
+    return arrayOf(
+        SnowLayer(84, .0026f, .028f, .009f, 0x61badbf8, random),
+        SnowLayer(46, .0042f, .052f, .023f, 0x97e6f6ff.toInt(), random),
+        SnowLayer(18, .0065f, .082f, .041f, 0xd7fff9ec.toInt(), random),
+        SnowLayer(8, .016f, .112f, .065f, 0xb6e3faff.toInt(), random),
+    )
 }
 
 internal class WinterSky(private val motion: Boolean) {
@@ -110,22 +142,7 @@ internal class WinterSky(private val motion: Boolean) {
     private val tails = FloatArray(RAYS * 4)
     private val wisps = FloatArray(RAYS * 4)
 
-    private class SnowLayer(val count: Int, val size: Float, speed: Float, val tint: Int, random: Random) {
-        val start = FloatArray(count) { random.nextFloat() }
-        val phase = FloatArray(count) { random.nextFloat() }
-        val fall = FloatArray(count) { random.nextFloat() }
-        val rate = FloatArray(count) { speed * (.75f + random.nextFloat() * .5f) }
-        val points = FloatArray(count * 2)
-    }
-
-    private val snow = Random(1224).let { random ->
-        arrayOf(
-            SnowLayer(84, .0026f, .032f, 0x61badbf8, random),
-            SnowLayer(46, .0042f, .058f, 0x97e6f6ff.toInt(), random),
-            SnowLayer(18, .0065f, .092f, 0xd7fff9ec.toInt(), random),
-            SnowLayer(8, .016f, .077f, 0xb6e3faff.toInt(), random),
-        )
-    }
+    private val snow = snowLayers()
     private val crystal = FloatArray(6 * 12).apply {
         for (arm in 0 until 6) {
             val angle = arm * TAU / 6
@@ -147,12 +164,7 @@ internal class WinterSky(private val motion: Boolean) {
 
     fun advance(delta: Float) {
         fireworks.advance(delta)
-        if (!motion || !delta.isFinite() || delta <= 0f) return
-        for (layer in snow) {
-            for (index in 0 until layer.count) {
-                layer.fall[index] = (layer.fall[index] + delta * layer.rate[index]) % 1f
-            }
-        }
+        if (motion) for (layer in snow) layer.advance(delta)
     }
 
     fun launch(xFraction: Float, yFraction: Float) = fireworks.launch(xFraction, yFraction)
@@ -179,14 +191,13 @@ internal class WinterSky(private val motion: Boolean) {
         val unit = min(width, height)
         for (layer in snow) {
             val size = unit * layer.size
-            val driftRange = min(size * 5f, .042f * unit)
             val crystals = layer === snow.last()
             ink.color = layer.tint
             ink.strokeWidth = if (crystals) .095f else size
             for (index in 0 until layer.count) {
                 val fall = layer.fall[index]
                 val phase = layer.phase[index]
-                val drift = sin(TAU * (phase + fall * 1.7f)) * driftRange
+                val drift = layer.drift(index) * unit
                 val left = layer.start[index] * width + drift
                 val top = fall * (height + size * 2) - size
                 if (crystals) {
@@ -220,7 +231,7 @@ internal class WinterSky(private val motion: Boolean) {
         height: Float, unit: Float) {
         val remaining = 1f - shell.age / shell.riseTime
         val rise = height * shell.startY - centerY
-        val drift = min(.09f * unit, rise * .28f)
+        val drift = (rise * .28f).coerceIn(.045f * unit, .09f * unit)
         val offset = when {
             shell.targetX < .1f || shell.targetX in .5f..0.9f -> drift
             else -> -drift
@@ -249,12 +260,16 @@ internal class WinterSky(private val motion: Boolean) {
     private fun drawBloom(canvas: Canvas, shell: FireworkPool.Shell, centerX: Float, centerY: Float, unit: Float) {
         val progress = (shell.age - shell.riseTime) / BLOOM
         val radius = shell.radius * unit
-        if (progress < .18f) {
-            glow(canvas, centerX, centerY, radius * (.24f + progress * 2), (230 * (1 - progress / .18f)).toInt())
+        if (progress < .24f) {
+            val flash = 1f - progress / .24f
+            glow(canvas, centerX, centerY, radius * (.32f + progress * 2), (245 * flash).toInt())
+            ink.color = CHAMPAGNE
+            ink.alpha = (255 * flash).toInt()
+            canvas.drawCircle(centerX, centerY, radius * .075f * flash, ink)
         }
         drawRing(canvas, shell, centerX, centerY, radius, progress, 0, RAYS, shell.color)
-        drawRing(canvas, shell, centerX, centerY, radius, progress * 1.13f, RAYS, INNER, shell.accent)
-        drawRing(canvas, shell, centerX, centerY, radius, progress * 1.42f, RAYS + INNER, CORE, CHAMPAGNE)
+        drawRing(canvas, shell, centerX, centerY, radius, (progress - .055f) * 1.13f, RAYS, INNER, shell.accent)
+        drawRing(canvas, shell, centerX, centerY, radius, (progress - .11f) * 1.42f, RAYS + INNER, CORE, CHAMPAGNE)
     }
 
     private fun reach(time: Float): Float {
@@ -264,7 +279,7 @@ internal class WinterSky(private val motion: Boolean) {
 
     private fun drawRing(canvas: Canvas, shell: FireworkPool.Shell, centerX: Float, centerY: Float,
         radius: Float, time: Float, start: Int, count: Int, color: Int) {
-        if (time >= 1f) return
+        if (time < 0f || time >= 1f) return
         val mid = (time - .052f).coerceAtLeast(0f)
         val end = (time - .13f).coerceAtLeast(0f)
         val headReach = radius * reach(time)
@@ -303,5 +318,11 @@ internal class WinterSky(private val motion: Boolean) {
         ink.strokeWidth = radius * (.018f + .024f * fade)
         ink.alpha = (248 * fade).toInt()
         canvas.drawPoints(heads, 0, count * 2, ink)
+        if (start == 0) {
+            ink.color = CHAMPAGNE
+            ink.strokeWidth = radius * .018f
+            ink.alpha = ((170f + 70f * cos(TAU * time * 5f)) * fade).toInt()
+            canvas.drawPoints(heads, 0, count * 2, ink)
+        }
     }
 }

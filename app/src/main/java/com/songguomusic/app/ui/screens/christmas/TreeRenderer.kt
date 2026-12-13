@@ -60,7 +60,7 @@ internal class TreeRenderer(private val motion: Boolean) {
     private var viewportHeight = 0f
     val photos = arrayOfNulls<Bitmap>(MAX_CARDS)
     private val points = createTree()
-    private val bins = IntArray(DEPTH_BINS)
+    private val order = DepthOrder(points)
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val destination = RectF()
     private val palette = intArrayOf(0xff40c7a8.toInt(), 0xffa2ead2.toInt(), ROSE, GOLD, IVORY)
@@ -68,16 +68,17 @@ internal class TreeRenderer(private val motion: Boolean) {
     private val seeds = FloatArray(640) { random.nextFloat() }
     private val bursts = floatArrayOf(10f, 10f)
     private val hitOrder = IntArray(MAX_CARDS)
-    private val cardOrder = IntArray(MAX_CARDS)
-    private val cardOpacity = FloatArray(MAX_CARDS)
     private var hitCount = 0
     private var seconds = 0f
     private var spread = if (motion) 1f else 0f
     private var idle = 0f
-    private val halo = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888).also { bitmap ->
+    private val halo = haloBitmap(intArrayOf(IVORY, 0x99ffcd70.toInt(), 0x33ff9342, 0x00ff8d57))
+    private val whiteHalo = haloBitmap(intArrayOf(-1, 0xd0ffffff.toInt(), 0x62ffffff, 0x00ffffff))
+
+    private fun haloBitmap(colors: IntArray) = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888).also { bitmap ->
         val light = Paint().apply {
             shader = RadialGradient(48f, 48f, 48f,
-                intArrayOf(IVORY, 0x99ffcd70.toInt(), 0x33ff9342, 0x00ff8d57),
+                colors,
                 floatArrayOf(0f, .13f, .38f, 1f), Shader.TileMode.CLAMP)
         }
         Canvas(bitmap).drawRect(0f, 0f, 96f, 96f, light)
@@ -124,24 +125,26 @@ internal class TreeRenderer(private val motion: Boolean) {
             val halfHeight = unit * 6.2f
             destination.set(camera.centerX - halfWidth, camera.centerY - halfHeight,
                 camera.centerX + halfWidth, camera.centerY + halfHeight)
+            canvas.save()
+            canvas.translate(0f, (camera.centerY + 5.9f * unit) * 1.12f)
+            canvas.scale(1f, -.12f)
+            ink.alpha = (40 * (1f - camera.morph)).toInt()
+            canvas.drawBitmap(assets.pine, null, destination, ink)
+            canvas.restore()
             ink.alpha = (255 * (1f - camera.morph)).toInt()
             canvas.drawBitmap(assets.pine, null, destination, ink)
         }
-        bins.fill(-1)
+        order.heads.fill(-1)
         hitCount = 0
-        var cardCount = 0
         for (index in points.indices) {
             if (index in PARTICLES + cards until FIRST_ORNAMENT) continue
             if (camera.morph == 0f && index in TREE_SPARKS until GALAXY_SPARKS) continue
             val point = points[index]
             val depth = point.project(camera)
-            if (point.style == RIBBON && camera.morph == 0f) continue
             if (point.distance < -.3f && camera.morph == 0f) continue
-            point.next = bins[depth]
-            bins[depth] = index
+            order.insert(index, depth)
         }
-        if (camera.morph < 1f) drawGarland(canvas)
-        for (bin in bins) {
+        for (bin in order.heads) {
             var index = bin
             while (index >= 0) {
                 val point = points[index]
@@ -151,42 +154,39 @@ internal class TreeRenderer(private val motion: Boolean) {
                     point.style == CARD -> {
                         val card = index - PARTICLES
                         if (photos[card] != null) {
-                            cardOrder[cardCount++] = card
-                            cardOpacity[card] = opacity * ((point.distance + 1.45f) / 1.9f).coerceIn(.19f, 1f)
-                            drawHook(canvas, point, cardOpacity[card])
+                            drawHook(canvas, point, opacity)
+                            drawCard(canvas, point, card, opacity)
                         }
                     }
                     point.style >= ORNAMENT -> if (assets != null) drawOrnament(canvas, point, assets, opacity)
-                    index in TREE_SPARKS until PARTICLES -> drawLight(canvas, point, opacity * camera.morph)
+                    index in TREE_SPARKS until PARTICLES -> {
+                        if (point.style == RIBBON) drawBulb(canvas, index)
+                        if (camera.morph > 0f) drawLight(canvas, point, opacity * camera.morph)
+                    }
                     else -> drawLight(canvas, point, opacity)
                 }
                 index = point.next
             }
         }
         sky.drawManualFireworks(canvas, width, height)
-        for (slot in 0 until cardCount) {
-            val card = cardOrder[slot]
-            drawCard(canvas, points[PARTICLES + card], card, cardOpacity[card])
-        }
         drawStar(canvas, assets)
         for (age in bursts) if (age < 3.5f) drawBurst(canvas, age)
     }
 
-    private fun drawGarland(canvas: Canvas) {
+    private fun drawBulb(canvas: Canvas, index: Int) {
         val fade = (1f - camera.morph * 3).coerceAtLeast(0f)
         if (fade == 0f) return
-        for (index in GALAXY_SPARKS until PARTICLES) {
-            val bulb = points[index]
-            val light = fade * ((bulb.distance + .2f) / .58f).coerceIn(0f, 1f)
-            if (light <= 0f) continue
-            if (index > GALAXY_SPARKS) {
-                val previous = points[index - 1]
-                ink.color = GOLD
-                ink.alpha = (235 * light).toInt()
-                ink.strokeWidth = bulb.scale * .024f
-                canvas.drawLine(previous.screenX, previous.screenY, bulb.screenX, bulb.screenY, ink)
-            }
-            if (index % 2 != 0) continue
+        val bulb = points[index]
+        val light = fade * ((bulb.distance + .2f) / .58f).coerceIn(0f, 1f)
+        if (light <= 0f) return
+        if (index > GALAXY_SPARKS) {
+            val previous = points[index - 1]
+            ink.color = GOLD
+            ink.alpha = (235 * light).toInt()
+            ink.strokeWidth = bulb.scale * .024f
+            canvas.drawLine(previous.screenX, previous.screenY, bulb.screenX, bulb.screenY, ink)
+        }
+        if (index % 2 == 0) {
             val flash = .76f + .24f * sin(seconds * 3.4f + index * .7f)
             glow(canvas, bulb.screenX, bulb.screenY, bulb.scale * .32f, (245 * light * flash).toInt())
             ink.color = IVORY
@@ -196,13 +196,15 @@ internal class TreeRenderer(private val motion: Boolean) {
     }
 
     private fun drawOrnament(canvas: Canvas, point: TreePoint, assets: TreeArt, opacity: Float) {
-        val size = (.23f + .14f * point.phase) * point.scale
-        val alpha = (255 * opacity * (.84f + .09f * point.distance).coerceIn(.48f, 1f)).toInt()
+        val ball = point.style == ORNAMENT + Ornament.BAUBLE.ordinal
+        val size = ((if (ball) .34f else .23f) + .14f * point.phase) * point.scale
+        val facing = (camera.centerX - point.screenX) / point.scale
+        val alpha = (255 * opacity * (.8f + .1f * point.distance + .05f * facing).coerceIn(.48f, 1f)).toInt()
         ink.color = GOLD
         ink.alpha = alpha
         ink.strokeWidth = point.scale * .014f
         canvas.drawLine(point.screenX, point.screenY - size * 1.54f, point.screenX, point.screenY - size * .6f, ink)
-        if (point.style == ORNAMENT + Ornament.BAUBLE.ordinal) {
+        if (ball) {
             ink.style = Paint.Style.STROKE
             canvas.drawCircle(point.screenX, point.screenY - size, size * .17f, ink)
             ink.style = Paint.Style.FILL
@@ -211,18 +213,20 @@ internal class TreeRenderer(private val motion: Boolean) {
         canvas.translate(point.screenX, point.screenY)
         canvas.rotate((point.phase - .5f) * 30f)
         destination.set(-size, -size, size, size)
-        canvas.drawBitmap(assets.ornaments[point.style - ORNAMENT], null, destination, ink)
+        val image = if (ball) assets.baubles[(point.phase * assets.baubles.size).toInt()]
+            else assets.ornaments[point.style - ORNAMENT]
+        canvas.drawBitmap(image, null, destination, ink)
         canvas.restore()
     }
 
     private fun drawStar(canvas: Canvas, assets: TreeArt?) {
         val pulse = .5f + .5f * sin(seconds * 2.7f)
-        val radius = camera.unit * (.84f + .09f * pulse + .17f * exp(-min(bursts[0], bursts[1]) * 5))
+        val radius = camera.unit * (.94f + .12f * pulse + .17f * exp(-min(bursts[0], bursts[1]) * 5))
         canvas.save()
         canvas.translate(camera.centerX, camera.starY)
-        glow(canvas, 0f, 0f, radius * 2.85f, (150 + 65 * pulse).toInt())
-        glow(canvas, 0f, 0f, radius * 1.43f, 255)
-        ink.color = GOLD
+        glow(canvas, 0f, 0f, radius * 2.85f, (145 + 80 * pulse).toInt(), whiteHalo)
+        glow(canvas, 0f, 0f, radius * 1.43f, 255, whiteHalo)
+        ink.color = -1
         for (ray in 0 until 20) {
             val angle = TAU * ray / 20 + seconds * .055f
             val flicker = .5f + .5f * sin(seconds * 3.6f + ray * 7.1f)
@@ -237,7 +241,7 @@ internal class TreeRenderer(private val motion: Boolean) {
             ink.alpha = 255
             canvas.drawBitmap(assets.star, null, destination, ink)
         }
-        glow(canvas, -.13f * radius, -.17f * radius, radius * .55f, (130 + 115 * pulse).toInt())
+        glow(canvas, -.13f * radius, -.17f * radius, radius * .55f, (130 + 115 * pulse).toInt(), whiteHalo)
         canvas.restore()
     }
 
@@ -258,10 +262,10 @@ internal class TreeRenderer(private val motion: Boolean) {
         }
     }
 
-    private fun glow(canvas: Canvas, left: Float, top: Float, radius: Float, alpha: Int) {
+    private fun glow(canvas: Canvas, left: Float, top: Float, radius: Float, alpha: Int, image: Bitmap = halo) {
         destination.set(left - radius, top - radius, left + radius, top + radius)
         ink.alpha = alpha
-        canvas.drawBitmap(halo, null, destination, ink)
+        canvas.drawBitmap(image, null, destination, ink)
     }
 
     private fun tilt(card: Int) = (if (card % 2 == 0) -1 else 1) * (4f + seeds[card] * 5f) +
