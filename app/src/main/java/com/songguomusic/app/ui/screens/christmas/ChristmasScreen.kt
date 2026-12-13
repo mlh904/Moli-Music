@@ -4,12 +4,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
@@ -72,11 +69,9 @@ internal fun ChristmasScreen(
     home: HomeViewModel, player: PlayerViewModel, active: Boolean, onBack: () -> Unit,
     session: ChristmasViewModel = hiltViewModel(),
 ) {
-    val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val state by lifecycle.currentStateAsState()
     val foreground = active && state == Lifecycle.State.RESUMED
-    val box = remember(session) { ChristmasMusicBox(context, session::yieldToPlayer) }
     val liveSongs by remember(session, home) { session.ornaments(home, player) }
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val songs = session.previewCards ?: liveSongs
@@ -84,33 +79,8 @@ internal fun ChristmasScreen(
     val playing by player.miniPlayPauseShowsPause.collectAsStateWithLifecycle()
     var scattered by remember { mutableStateOf(false) }
 
-    DisposableEffect(lifecycle, box) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_PAUSE) box.stop()
-        }
-        lifecycle.addObserver(observer)
-        onDispose {
-            lifecycle.removeObserver(observer)
-            box.release()
-        }
-    }
     LaunchedEffect(active) {
-        if (!active) {
-            box.stop()
-            session.leave()
-        }
-    }
-    LaunchedEffect(foreground, session.boxEnabled) {
-        if (foreground) {
-            session.enter()
-            if (session.boxEnabled) box.start() else box.stop()
-            player.miniPlayPauseShowsPause.collect { started ->
-                if (started) {
-                    box.stop()
-                    session.yieldToPlayer()
-                }
-            }
-        } else box.stop()
+        if (!active) session.leave()
     }
 
     val sky = remember { Brush.radialGradient(listOf(Color(0xff173f42), Color(0xff0b202c), Color(0xff080f1e))) }
@@ -123,23 +93,17 @@ internal fun ChristmasScreen(
                 fontSize = 23.sp, letterSpacing = 1.sp)
         }
         TreeStage(Modifier.fillMaxWidth().weight(1f), foreground, scattered, songs) { song ->
-            if (foreground) {
-                box.stop()
-                session.play(song, songs)
-            }
+            if (foreground) session.play(song, songs)
         }
         val caption = when {
-            playing && !session.boxEnabled -> selected?.title.orEmpty()
-            songs.isEmpty() -> "暂无歌曲 · 点亮树顶星星，洒下金粉"
-            else -> "拖动旋转 · 双指缩放 · 点星星或封面"
+            playing && session.previewCards != null -> selected?.title.orEmpty()
+            songs.isEmpty() -> "点星星洒金粉 · 点夜空放烟花"
+            else -> "拖动旋转 · 双指缩放 · 点封面听歌 · 点夜空放烟花"
         }
         Text(caption, Modifier.padding(horizontal = 24.dp), color = Color(0xffc5d9d6),
             maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
-        Row(Modifier.padding(top = 14.dp, bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.padding(top = 14.dp, bottom = 20.dp)) {
             GlassButton(if (scattered) "聚成圣诞树" else "散成星河") { scattered = !scattered }
-            GlassButton(if (session.boxEnabled) "八音盒 · 开" else "八音盒 · 关") {
-                if (foreground) session.toggleBox()
-            }
         }
     }
 }
@@ -157,6 +121,9 @@ private fun TreeStage(modifier: Modifier, foreground: Boolean, scattered: Boolea
     val context = LocalContext.current
     val motion = LocalSongMotion.current.spatialMotionEnabled
     val renderer = remember(motion) { TreeRenderer(motion) }
+    LaunchedEffect(renderer) {
+        renderer.art = withContext(Dispatchers.Default) { TreeArt() }
+    }
     val currentPlay by rememberUpdatedState(play)
     val spreading by rememberUpdatedState(scattered)
     val frame = remember { mutableIntStateOf(0) }
@@ -193,8 +160,21 @@ private fun TreeStage(modifier: Modifier, foreground: Boolean, scattered: Boolea
             detectTransformGestures { _, pan, zoom, _ -> renderer.transform(pan.x, pan.y, zoom, size.width, size.height) }
         }.pointerInput(renderer, songs) {
             val minRadius = 25.dp.toPx()
-            detectTapGestures { tap ->
-                renderer.tap(tap.x, tap.y, minRadius)?.let { songs.getOrNull(it) }?.let(currentPlay)
+            awaitEachGesture {
+                val down = awaitFirstDown()
+                if (currentEvent.changes.size != 1) return@awaitEachGesture
+                while (true) {
+                    val change = awaitPointerEvent().changes.singleOrNull() ?: return@awaitEachGesture
+                    if (change.id != down.id || change.isConsumed ||
+                        !withinTapLimits((change.position - down.position).getDistance(), viewConfiguration.touchSlop,
+                            change.uptimeMillis - down.uptimeMillis)) return@awaitEachGesture
+                    if (!change.pressed) {
+                        change.consume()
+                        renderer.tap(change.position.x, change.position.y, minRadius)
+                            ?.let { songs.getOrNull(it) }?.let(currentPlay)
+                        break
+                    }
+                }
             }
         }) {
         frame.intValue

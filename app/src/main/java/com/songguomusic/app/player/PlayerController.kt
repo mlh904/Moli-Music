@@ -1575,7 +1575,7 @@ class PlayerController @Inject constructor(
             }
     }
 
-    internal fun pauseForPreview(): (replacedQueue: Boolean) -> Unit {
+    internal fun capturePreviewRestore(): () -> Unit {
         val wasPlaying = miniPlayPauseShowsPause.value || isPlaying.value
         val original = queue.value
         val index = currentQueueIndex()
@@ -1585,19 +1585,14 @@ class PlayerController @Inject constructor(
         val orderedDay = historyDayOriginalPlayMode != null
         val replay = historyReplayDay.value
         val revision = recentAccountRevision.value
-        if (wasPlaying) pausePlayback()
-        val position = positionMs.value
-        val guard = captureHistoryPlaybackGuard()
-        return { replaced ->
-            if (replaced) {
-                pausePlayback()
-                if (index in original.indices && revision == recentAccountRevision.value) {
-                    playQueue(original, index, source = source, startPositionMs = position,
-                        playlistKey = playlist, orderedHistoryDay = orderedDay, playlistArtworkUrl = artwork,
-                        replayDay = replay, autoplay = wasPlaying)
-                }
-            } else if (wasPlaying && isHistoryPlaybackGuardCurrent(guard)) {
-                resumePlayback()
+        val position = playerInstance?.takeIf { it.mediaItemCount > 0 }?.currentPosition?.coerceAtLeast(0L)
+            ?: positionMs.value
+        return {
+            pausePlayback()
+            if (index in original.indices && revision == recentAccountRevision.value) {
+                playQueue(original, index, source = source, startPositionMs = position,
+                    playlistKey = playlist, orderedHistoryDay = orderedDay, playlistArtworkUrl = artwork,
+                    replayDay = replay, autoplay = wasPlaying)
             }
         }
     }

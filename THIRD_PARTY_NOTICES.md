@@ -66,6 +66,6 @@ To respect third-party proprietary rights, ByteDance/Qishui proprietary web secu
 ## 6. Octy-10/xmas — Christmas (MIT)
 
 The native Christmas scene adapts the tiered tree geometry, rotating tree/galaxy morph,
-light garlands, star sparks and synthesized bells from [Octy-10/xmas, src/page.html](https://github.com/Octy-10/xmas/blob/88eda728a331e36deafcd5948e81aeb0ee06e4bd/src/page.html).
+light garlands and star sparks from [Octy-10/xmas, src/page.html](https://github.com/Octy-10/xmas/blob/88eda728a331e36deafcd5948e81aeb0ee06e4bd/src/page.html).
 The [upstream license and copyright](app/src/main/assets/licenses/Octy-10-xmas-MIT.txt) are included in the APK.
 No upstream web bundle, third-party scripts, recordings or media are redistributed.

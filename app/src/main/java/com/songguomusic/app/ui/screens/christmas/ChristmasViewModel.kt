@@ -51,10 +51,8 @@ internal class ChristmasViewModel @Inject constructor(
     private val library: MusicRepository,
     private val playlists: PlaylistRepository,
 ) : ViewModel() {
-    private var restore: ((Boolean) -> Unit)? = null
+    private var restore: (() -> Unit)? = null
     var previewCards: List<Song>? by mutableStateOf(null)
-        private set
-    var boxEnabled by mutableStateOf(true)
         private set
 
     fun ornaments(home: HomeViewModel, player: PlayerViewModel) = combine(
@@ -76,28 +74,17 @@ internal class ChristmasViewModel @Inject constructor(
             current.second + local, current.first, daily)
     }.distinctUntilChanged().flowOn(Dispatchers.IO)
 
-    fun enter() {
-        if (restore == null) restore = controller.pauseForPreview()
-    }
-
     fun play(song: Song, cards: List<Song>) {
-        boxEnabled = false
+        if (restore == null) restore = controller.capturePreviewRestore()
         previewCards = cards
         controller.playQueue(listOf(song), source = PREVIEW_SOURCE)
     }
 
-    fun toggleBox() {
-        if (!boxEnabled) controller.pausePlayback()
-        boxEnabled = !boxEnabled
-    }
-
-    fun yieldToPlayer() { boxEnabled = false }
-
     fun leave() {
         val action = restore ?: return
         restore = null
-        val previewed = previewCards != null
-        if (!previewed || controller.queueSource.value == PREVIEW_SOURCE) action(previewed)
+        previewCards = null
+        if (controller.queueSource.value == PREVIEW_SOURCE) action()
     }
 
     override fun onCleared() = leave()

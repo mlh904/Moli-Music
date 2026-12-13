@@ -68,4 +68,43 @@ class ChristmasSceneTest {
         camera.frame(900f, 1600f, 0f)
         assertEquals(origin, points.map { it.project(camera); it.screenX to it.screenY })
     }
+
+    @Test fun tapStopsAtSlopOrTimeoutAndStarFollowsPanAndZoom() {
+        assertTrue(withinTapLimits(7f, 8f, 180))
+        assertFalse(withinTapLimits(9f, 8f, 80))
+        assertFalse(withinTapLimits(0f, 8f, 321))
+        val camera = TreeCamera()
+        camera.frame(950f, 1360f, 0f)
+        val originalStar = camera.starY
+        camera.transform(237.5f, 408f, 1.3f, 950, 1360)
+        camera.frame(950f, 1360f, 0f)
+        assertEquals(TAU / 4, camera.yaw, .001f)
+        assertEquals(130f, camera.unit, .001f)
+        assertFalse(camera.hitsStar(camera.centerX, originalStar, 25f))
+        assertTrue(camera.hitsStar(camera.centerX + 95f, camera.starY, 25f))
+        camera.transform(0f, 0f, 5f, 950, 1360)
+        assertEquals(2.15f, camera.zoom, 0f)
+        camera.transform(0f, 0f, .01f, 950, 1360)
+        assertEquals(.68f, camera.zoom, 0f)
+    }
+
+    @Test fun allDecorationKindsRotateThroughFrontAndBottomRowStaysOnTree() {
+        val points = createTree()
+        val ornaments = points.drop(FIRST_ORNAMENT)
+        assertEquals(36, ornaments.size)
+        assertEquals(Ornament.entries.indices.toSet(), ornaments.map { it.style - ORNAMENT }.toSet())
+        val camera = TreeCamera()
+        val front = mutableSetOf<TreePoint>()
+        for (step in 0 until 12) {
+            camera.yaw = TAU * step / 12
+            camera.frame(950f, 1360f, 0f)
+            for (point in points.drop(GALAXY_SPARKS)) {
+                point.project(camera)
+                if (point.distance > 0f) front += point
+                assertTrue(point.screenY < camera.centerY + 5.3f * camera.unit)
+                if (point.style == CARD) assertFalse(camera.hitsStar(point.screenX, point.screenY, 25f))
+            }
+        }
+        assertTrue(front.containsAll(points.drop(GALAXY_SPARKS)))
+    }
 }
