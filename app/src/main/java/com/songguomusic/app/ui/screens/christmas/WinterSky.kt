@@ -1,12 +1,9 @@
 package com.songguomusic.app.ui.screens.christmas
 
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RadialGradient
-import android.graphics.RectF
 import android.graphics.Shader
-import android.text.TextPaint
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -105,9 +102,6 @@ internal class FireworkPool(private val motion: Boolean) {
 internal class WinterSky(private val motion: Boolean) {
     private val fireworks = FireworkPool(motion)
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
-    private val backdrop = createWinterBackdrop()
-    private val backdropRect = RectF()
-    private val backdropPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val halo = Paint().apply {
         shader = RadialGradient(0f, 0f, 1f, intArrayOf(CHAMPAGNE, 0x80ffcf93.toInt(), 0x00ffad68),
             floatArrayOf(0f, .2f, 1f), Shader.TileMode.CLAMP)
@@ -181,8 +175,6 @@ internal class WinterSky(private val motion: Boolean) {
     }
 
     fun drawBackground(canvas: Canvas, width: Float, height: Float) {
-        backdropRect.set(0f, 0f, width, height)
-        canvas.drawBitmap(backdrop, null, backdropRect, backdropPaint)
         drawFireworks(canvas, width, height, false)
         val unit = min(width, height)
         for (layer in snow) {
@@ -212,46 +204,6 @@ internal class WinterSky(private val motion: Boolean) {
                 }
             }
             if (!crystals) canvas.drawPoints(layer.points, ink)
-        }
-    }
-
-    private companion object {
-        fun createWinterBackdrop(): Bitmap {
-            val bitmap = Bitmap.createBitmap(480, 800, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
-            val base = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                shader = RadialGradient(235f, 300f, 700f,
-                    intArrayOf(0xff174b43.toInt(), 0xff0c302e.toInt(), 0xff061922.toInt()),
-                    floatArrayOf(0f, .52f, 1f), Shader.TileMode.CLAMP)
-            }
-            canvas.drawRect(0f, 0f, 480f, 800f, base)
-            val vignette = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                shader = RadialGradient(240f, 390f, 620f,
-                    intArrayOf(0x00020c11, 0x00020c11, 0xa800090e.toInt()),
-                    floatArrayOf(0f, .58f, 1f), Shader.TileMode.CLAMP)
-            }
-            canvas.drawRect(0f, 0f, 480f, 800f, vignette)
-            val words = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = 0x3bffe7bc
-                textSize = 17f
-                typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.ITALIC)
-            }
-            listOf("MAGIC" to (39f to 250f), "JOY" to (390f to 330f),
-                "LOVE" to (25f to 560f), "MEMORIES" to (330f to 660f)).forEach { (label, point) ->
-                canvas.drawText(label, point.first, point.second, words)
-            }
-            val bubbles = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = 0x22d9f6e6
-                style = Paint.Style.STROKE
-                strokeWidth = 1f
-            }
-            for (index in 0 until 18) {
-                val x = (index * 83 % 457) + 12f
-                val y = (index * 137 % 775) + 12f
-                val radius = 2.5f + (index % 4) * 1.6f
-                canvas.drawCircle(x, y, radius, bubbles)
-            }
-            return bitmap
         }
     }
 

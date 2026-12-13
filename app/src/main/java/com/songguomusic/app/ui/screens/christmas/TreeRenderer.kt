@@ -63,7 +63,7 @@ internal class TreeRenderer(private val motion: Boolean) {
     private val bins = IntArray(DEPTH_BINS)
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val destination = RectF()
-    private val palette = intArrayOf(0xff082f27.toInt(), 0xff15513a.toInt(), 0xff28724b.toInt(), ROSE, GOLD, IVORY)
+    private val palette = intArrayOf(0xff40c7a8.toInt(), 0xffa2ead2.toInt(), ROSE, GOLD, IVORY)
     private val random = Random(1225)
     private val seeds = FloatArray(640) { random.nextFloat() }
     private val bursts = floatArrayOf(10f, 10f)
@@ -119,6 +119,14 @@ internal class TreeRenderer(private val motion: Boolean) {
         viewportHeight = height
         sky.drawBackground(canvas, width, height)
         val assets = art
+        if (assets != null && camera.morph < 1f) {
+            val halfWidth = unit * 4.5f
+            val halfHeight = unit * 6.2f
+            destination.set(camera.centerX - halfWidth, camera.centerY - halfHeight,
+                camera.centerX + halfWidth, camera.centerY + halfHeight)
+            ink.alpha = (255 * (1f - camera.morph)).toInt()
+            canvas.drawBitmap(assets.pine, null, destination, ink)
+        }
         bins.fill(-1)
         hitCount = 0
         var cardCount = 0
@@ -155,8 +163,6 @@ internal class TreeRenderer(private val motion: Boolean) {
                 index = point.next
             }
         }
-        drawOrbits(canvas)
-        drawGroundDecor(canvas, unit)
         sky.drawManualFireworks(canvas, width, height)
         for (slot in 0 until cardCount) {
             val card = cardOrder[slot]
@@ -175,13 +181,9 @@ internal class TreeRenderer(private val motion: Boolean) {
             if (light <= 0f) continue
             if (index > GALAXY_SPARKS) {
                 val previous = points[index - 1]
-                ink.color = ROSE
-                ink.alpha = (205 * light).toInt()
-                ink.strokeWidth = bulb.scale * .095f
-                canvas.drawLine(previous.screenX, previous.screenY, bulb.screenX, bulb.screenY, ink)
                 ink.color = GOLD
-                ink.alpha = (245 * light).toInt()
-                ink.strokeWidth = bulb.scale * .036f
+                ink.alpha = (235 * light).toInt()
+                ink.strokeWidth = bulb.scale * .024f
                 canvas.drawLine(previous.screenX, previous.screenY, bulb.screenX, bulb.screenY, ink)
             }
             if (index % 2 != 0) continue
@@ -305,72 +307,5 @@ internal class TreeRenderer(private val motion: Boolean) {
             ink.alpha = (255 * fade).toInt()
             canvas.drawCircle(left, top, camera.unit * (.019f + seed * .04f), ink)
         }
-    }
-
-    private fun drawOrbits(canvas: Canvas) {
-        val amount = camera.morph
-        if (amount < .04f) return
-        val alpha = (105 * amount).toInt()
-        canvas.save()
-        canvas.rotate(-19f + camera.yaw * 8f, camera.centerX, camera.centerY)
-        ink.style = Paint.Style.STROKE
-        ink.strokeWidth = camera.unit * .018f
-        ink.color = GOLD
-        ink.alpha = alpha
-        destination.set(camera.centerX - camera.unit * 4.4f, camera.centerY - camera.unit * 1.22f,
-            camera.centerX + camera.unit * 4.4f, camera.centerY + camera.unit * 1.22f)
-        canvas.drawOval(destination, ink)
-        ink.color = ROSE
-        ink.alpha = (alpha * .72f).toInt()
-        ink.strokeWidth = camera.unit * .011f
-        destination.set(camera.centerX - camera.unit * 3.65f, camera.centerY - camera.unit * 1.65f,
-            camera.centerX + camera.unit * 3.65f, camera.centerY + camera.unit * 1.65f)
-        canvas.drawOval(destination, ink)
-        ink.style = Paint.Style.FILL
-        canvas.restore()
-    }
-
-    private fun drawGroundDecor(canvas: Canvas, unit: Float) {
-        val baseY = camera.centerY + unit * 4.53f
-        val visibility = 1f - camera.morph
-        if (visibility <= 0f) return
-        ink.style = Paint.Style.STROKE
-        ink.color = GOLD
-        ink.alpha = (195 * visibility).toInt()
-        ink.strokeWidth = unit * .075f
-        destination.set(camera.centerX - unit * 2.75f, baseY - unit * .34f,
-            camera.centerX + unit * 2.75f, baseY + unit * .34f)
-        canvas.drawOval(destination, ink)
-        ink.color = IVORY
-        ink.alpha = (110 * visibility).toInt()
-        ink.strokeWidth = unit * .025f
-        destination.inset(unit * .12f, unit * .12f)
-        canvas.drawOval(destination, ink)
-        ink.style = Paint.Style.FILL
-        drawGift(canvas, camera.centerX - unit * 2.35f, baseY - unit * .38f, unit * .52f, 0xffb92336.toInt())
-        drawGift(canvas, camera.centerX - unit * 1.62f, baseY - unit * .34f, unit * .68f, 0xffd5a33d.toInt())
-        drawGift(canvas, camera.centerX + unit * 1.05f, baseY - unit * .36f, unit * .61f, 0xff247a65.toInt())
-        drawGift(canvas, camera.centerX + unit * 1.92f, baseY - unit * .32f, unit * .48f, 0xffbd3442.toInt())
-    }
-
-    private fun drawGift(canvas: Canvas, centerX: Float, bottom: Float, size: Float, color: Int) {
-        val half = size * .5f
-        ink.style = Paint.Style.FILL
-        ink.color = color
-        ink.alpha = 245
-        destination.set(centerX - half, bottom - size, centerX + half, bottom)
-        canvas.drawRoundRect(destination, size * .07f, size * .07f, ink)
-        ink.color = GOLD
-        ink.alpha = 245
-        ink.strokeWidth = size * .105f
-        canvas.drawLine(centerX, bottom - size, centerX, bottom, ink)
-        canvas.drawLine(centerX - half, bottom - size * .38f, centerX + half, bottom - size * .38f, ink)
-        ink.style = Paint.Style.STROKE
-        ink.strokeWidth = size * .065f
-        canvas.drawOval(centerX - size * .27f, bottom - size * 1.24f,
-            centerX - size * .025f, bottom - size * .96f, ink)
-        canvas.drawOval(centerX + size * .025f, bottom - size * 1.24f,
-            centerX + size * .27f, bottom - size * .96f, ink)
-        ink.style = Paint.Style.FILL
     }
 }
