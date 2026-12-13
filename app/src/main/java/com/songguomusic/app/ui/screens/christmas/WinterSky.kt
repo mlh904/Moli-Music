@@ -190,9 +190,9 @@ internal class WinterSky(private val motion: Boolean) {
         }
     }
 
-    fun drawBackground(canvas: Canvas, width: Float, height: Float) {
+    fun drawBackground(canvas: Canvas, width: Float, height: Float, camera: TreeCamera) {
         if (!width.isFinite() || !height.isFinite() || width <= 0f || height <= 0f) return
-        polarNight.drawSky(canvas, width, height)
+        polarNight.drawSky(canvas, width, height, camera.centerY, camera.sceneUnit)
         drawFireworks(canvas, width, height, false)
         polarNight.drawLandscape(canvas)
         drawSnow(canvas, width, height, false)

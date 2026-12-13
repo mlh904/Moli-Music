@@ -118,10 +118,15 @@ internal class TreeCamera {
         zoom = (zoom * factor).coerceIn(.68f, 2.15f)
     }
 
-    fun frame(width: Float, height: Float, spread: Float) {
+    var sceneUnit = 0f
+        private set
+
+    fun frame(width: Float, height: Float, spread: Float, top: Float = 0f, bottom: Float = 0f) {
+        val available = (height - top - bottom).coerceAtLeast(1f)
         centerX = width * .5f
-        centerY = height * .47f
-        unit = minOf(width / 9.5f, height / 13.6f) * zoom
+        centerY = top + available * .47f
+        sceneUnit = minOf(width / 9.5f, available / 13.6f)
+        unit = sceneUnit * zoom
         cosine = cos(yaw)
         sine = sin(yaw)
         morph = spread * spread * (3f - 2f * spread)

@@ -109,9 +109,9 @@ internal class TreeRenderer(private val motion: Boolean) {
     init {
         repeat(MAX_SHED_SNOW_CLUMPS) { index ->
             val tier = index % TIERS
-            val tierWidth = tierWidth(tier)
-            shedX[index] = (random.nextFloat() * 2f - 1f) * tierWidth * .88f
-            shedY[index] = branchEdge(tierHem(tier), shedX[index] / tierWidth) - .06f
+            val rim = SnowRim(tier, (random.nextFloat() * 2f - 1f) * 1.06f)
+            shedX[index] = rim.x
+            shedY[index] = rim.y - .06f
             shedSize[index] = .09f + random.nextFloat() * .085f
         }
     }
@@ -164,15 +164,18 @@ internal class TreeRenderer(private val motion: Boolean) {
         return null
     }
 
-    fun draw(canvas: Canvas, width: Float, height: Float, cards: Int, currentLyric: String?) {
-        camera.frame(width, height, spread)
+    fun draw(canvas: Canvas, width: Float, height: Float, cards: Int, currentLyric: String?,
+        top: Float, bottom: Float, left: Float, right: Float) {
+        val sceneWidth = (width - left - right).coerceAtLeast(1f)
+        camera.frame(sceneWidth, height, spread, top, bottom)
+        camera.centerX += left
         camera.centerX += camera.unit * snow.shakeOffset * (1f - camera.morph)
         val unit = camera.unit
         if (unit <= 0f) return
         viewportWidth = width
         viewportHeight = height
-        compact = min(width, height) < 720f
-        sky.drawBackground(canvas, width, height)
+        compact = min(sceneWidth, height - top - bottom) < 720f
+        sky.drawBackground(canvas, width, height, camera)
         val assets = art
         if (assets != null && camera.morph < 1f) {
             val halfWidth = unit * 4.5f
@@ -182,7 +185,7 @@ internal class TreeRenderer(private val motion: Boolean) {
             ink.alpha = (255 * (1f - camera.morph)).toInt()
             canvas.drawBitmap(assets.heartlight, null, destination, ink)
             assets.foliage.draw(canvas, camera, seconds, compact)
-            assets.drawSnow(canvas, camera.centerX, camera.centerY, unit, snow, 1f - camera.morph)
+            assets.drawSnow(canvas, camera, snow)
         }
         order.heads.fill(-1)
         hitCount = 0

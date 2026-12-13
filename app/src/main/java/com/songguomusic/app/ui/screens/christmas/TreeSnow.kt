@@ -1,7 +1,32 @@
 package com.songguomusic.app.ui.screens.christmas
 
 import kotlin.math.min
+import kotlin.math.cos
 import kotlin.math.sin
+
+internal class SnowRim(tier: Int, val angle: Float) {
+    val x: Float
+    val y: Float
+    private val phase = tier * 2.37f
+    private val taper = (1f - tier * .068f) * (cos(angle) * 3f).coerceIn(0f, 1f)
+
+    init {
+        val height = tier.toFloat() / TIERS
+        val radius = skirt(height)
+        val point = TreePoint(sin(angle) * radius, (height - .5f) * TREE_HEIGHT, cos(angle) * radius,
+            0f, 0f, 0f, 0, 0f)
+        point.project(TreeCamera().apply { unit = 1f })
+        x = point.screenX
+        y = point.screenY
+    }
+
+    fun thickness(cover: Float, yaw: Float): Float {
+        val turn = angle - yaw
+        val drift = .52f + .38f * sin(turn * 5f + phase) + .23f * sin(turn * 13f - phase) +
+            .14f * sin(turn * 31f + phase)
+        return taper * cover * .135f * (drift + .26f * cover).coerceIn(0f, 1f)
+    }
+}
 
 internal const val MAX_SHED_SNOW_CLUMPS = 18
 internal const val SHED_SNOW_DURATION = 1.25f

@@ -8,7 +8,7 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
-import kotlin.math.abs
+import kotlin.math.sin
 
 internal class TreeArt {
     val foliage = ParticlePine()
@@ -21,11 +21,16 @@ internal class TreeArt {
         ball(0xffef80fd.toInt(), 0xff651475.toInt()),
     )
     private val snowPath = Path()
+    private val rims = Array(TIERS) { tier -> Array(97) { SnowRim(tier, (it / 96f - .5f) * TAU * .5f) } }
+    private val edge = FloatArray(rims.first().size)
+    private val drift = RadialGradient(0f, 0f, 1f, intArrayOf(0xffccefff.toInt(), 0x769ee6ff, 0x008fdaff),
+        floatArrayOf(0f, .48f, 1f), Shader.TileMode.CLAMP)
     private val snowPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val ground = groundArt()
     private val groundBounds = RectF(-4.5f, 3.7f, 4.5f, 6.2f)
     private val moonlight = LinearGradient(-3.7f, 0f, 3.7f, 0f,
-        0xffe1f7ff.toInt(), 0xff8bafce.toInt(), Shader.TileMode.CLAMP)
+        intArrayOf(0x709bdbff, 0xffd5fff8.toInt(), 0xaab3d6ff.toInt(), 0xfffff7e7.toInt(), 0x809acfff.toInt()),
+        null, Shader.TileMode.CLAMP)
 
     val heartlight = Bitmap.createBitmap(450, 620, Bitmap.Config.ARGB_8888).also { bitmap ->
         val canvas = Canvas(bitmap)
@@ -44,47 +49,58 @@ internal class TreeArt {
         }
     }
 
-    fun drawSnow(canvas: Canvas, centerX: Float, centerY: Float, unit: Float, snow: TreeSnow, fade: Float) {
+    fun drawSnow(canvas: Canvas, camera: TreeCamera, snow: TreeSnow) {
         canvas.save()
-        canvas.translate(centerX, centerY)
-        canvas.scale(unit, unit)
+        canvas.translate(camera.centerX, camera.centerY)
+        canvas.scale(camera.unit, camera.unit)
+        val fade = 1f - camera.morph
         val cover = snow.branchCoverage
         if (cover > 0f) {
             snowPath.rewind()
-            for (tier in 0 until TIERS) {
-                forEachBough(tier) { across, x, y, span ->
-                    val radius = span * (.52f + .39f * cover)
-                    val depth = (.065f + .23f * cover) * (.8f + .35f * abs(across))
-                    val slope = across * .095f
-                    snowPath.moveTo(x - radius, y + slope)
-                    snowPath.cubicTo(x - radius * .58f, y + slope - depth * 1.4f,
-                        x + radius * .55f, y - slope - depth, x + radius, y - slope)
-                    snowPath.quadTo(x + radius * .38f, y - slope + depth * .22f, x, y + depth * .14f)
-                    snowPath.quadTo(x - radius * .36f, y + depth * .36f, x - radius, y + slope)
-                    snowPath.close()
+            for ((tier, rim) in rims.withIndex()) {
+                for (index in rim.indices) {
+                    val sample = rim[index]
+                    val turn = sample.angle - camera.yaw
+                    edge[index] = sample.y - .045f + .022f * sin(turn * 7f + tier) + .009f * sin(turn * 23f)
+                    val crest = edge[index] - sample.thickness(cover, camera.yaw)
+                    if (index == 0) snowPath.moveTo(sample.x, crest) else snowPath.lineTo(sample.x, crest)
                 }
+                for (index in rim.lastIndex downTo 0) snowPath.lineTo(rim[index].x, edge[index])
+                snowPath.close()
             }
-            val opacity = fade * minOf(1f, cover * 6f)
-            snowPaint.color = 0xff527d9b.toInt()
-            snowPaint.alpha = (165 * opacity).toInt()
-            canvas.save()
-            canvas.translate(0f, .025f + .045f * cover)
-            canvas.drawPath(snowPath, snowPaint)
-            canvas.restore()
+            val opacity = fade * cover * (2f - cover)
             snowPaint.shader = moonlight
-            snowPaint.alpha = (211 * opacity).toInt()
+            snowPaint.style = Paint.Style.FILL_AND_STROKE
+            snowPaint.strokeJoin = Paint.Join.ROUND
+            snowPaint.strokeWidth = .068f * cover
+            snowPaint.alpha = (39 * opacity).toInt()
             canvas.drawPath(snowPath, snowPaint)
-            snowPaint.shader = null
+            snowPaint.style = Paint.Style.FILL
+            snowPaint.alpha = (197 * opacity).toInt()
+            canvas.drawPath(snowPath, snowPaint)
         }
-        snowPaint.alpha = (255 * fade).toInt()
         canvas.translate(0f, snow.surface - 5.69f)
+        snowPaint.shader = drift
+        snowPaint.alpha = (fade * (36 + 78 * snow.groundCoverage)).toInt()
+        canvas.save()
+        canvas.translate(-.38f, 5.78f)
+        canvas.scale(4.3f, .24f + .36f * snow.groundCoverage)
+        canvas.drawRect(-1f, -1f, 1f, 1f, snowPaint)
+        canvas.restore()
+        canvas.save()
+        canvas.translate(1.92f, 5.86f)
+        canvas.rotate(-4f)
+        canvas.scale(2.56f, .16f + .29f * snow.groundCoverage)
+        canvas.drawRect(-1f, -1f, 1f, 1f, snowPaint)
+        canvas.restore()
+        snowPaint.shader = null
+        snowPaint.alpha = (255 * fade).toInt()
         canvas.drawBitmap(ground, null, groundBounds, snowPaint)
         canvas.restore()
     }
 }
 private fun drawTrunk(canvas: Canvas, ink: Paint) {
     ink.color = 0x55324665
-    canvas.drawOval(-.81f, 5.64f, .92f, 5.92f, ink)
     val trunk = Path().apply {
         moveTo(-.29f, 4.65f)
         quadTo(-.26f, 5.61f, -.58f, 5.77f)
@@ -106,17 +122,6 @@ private fun drawTrunk(canvas: Canvas, ink: Paint) {
             quadTo(root + .04f, 5.59f, root * .6f, 5.14f)
         }
         canvas.drawPath(grain, ink)
-    }
-}
-
-private inline fun forEachBough(tier: Int, draw: (Float, Float, Float, Float) -> Unit) {
-    val width = tierWidth(tier)
-    val count = 3 + (width * 1.3f).toInt() * 2
-    val span = width / count
-    for (index in 0 until count) {
-        val across = (2 * index + 1 - count).toFloat() / count
-        val lift = if ((index + tier) % 2 == 0) .09f else .015f
-        draw(across, across * width, branchEdge(tierHem(tier), across) - lift, span)
     }
 }
 

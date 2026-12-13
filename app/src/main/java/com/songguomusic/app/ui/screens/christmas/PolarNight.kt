@@ -64,8 +64,15 @@ internal class PolarNight {
         if (delta.isFinite() && delta > 0f) phase = (phase + delta * .19f) % TAU
     }
 
-    fun drawSky(canvas: Canvas, width: Float, height: Float) {
-        if (bounds.right != width || this.height != height) prepare(width, height)
+    private var sceneUnit = 0f
+    private var sceneCenter = 0f
+
+    fun drawSky(canvas: Canvas, width: Float, height: Float, center: Float, unit: Float) {
+        if (bounds.right != width || this.height != height || sceneUnit != unit || sceneCenter != center) {
+            sceneUnit = unit
+            sceneCenter = center
+            prepare(width, height)
+        }
         brush.color = 0xffdeefff.toInt()
         brush.shader = twilight
         canvas.drawRect(0f, 0f, width, height, brush)
@@ -94,8 +101,8 @@ internal class PolarNight {
 
     private fun prepare(width: Float, height: Float) {
         this.height = height
-        val unit = min(width / 9.5f, height / 13.6f)
-        val horizon = height * .47f + unit * 4.55f
+        val unit = sceneUnit
+        val horizon = sceneCenter + unit * 4.55f
         mesh = AuroraMesh(if (width < 720f) 32 else 56)
         twilight = LinearGradient(0f, 0f, 0f, horizon, intArrayOf(0xff030719.toInt(),
             0xff0a1532.toInt(), 0xff142746.toInt(), 0xff31516a.toInt()),

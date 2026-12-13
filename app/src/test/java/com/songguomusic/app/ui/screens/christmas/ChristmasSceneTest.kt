@@ -11,6 +11,38 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ChristmasSceneTest {
+    @Test fun fullscreenKeepsTreeFramingAndHitCoordinatesBetweenControls() {
+        for ((width, height) in listOf(1080f to 2400f, 1920f to 1080f, 1080f to 1440f)) {
+            val original = TreeCamera().apply { frame(width, height - 420f, 0f) }
+            val camera = TreeCamera().apply { frame(width, height, 0f, 160f, 260f) }
+            assertEquals(original.unit, camera.unit, .001f)
+            assertEquals(original.starY + 160f, camera.starY, .001f)
+            assertTrue(camera.hitsStar(width / 2, original.starY + 160f, 1f))
+            assertTrue(camera.starY > 160f && camera.centerY + 6.2f * camera.unit < height - 260f)
+            camera.zoom = 1.4f
+            camera.frame(width, height, 0f, 160f, 260f)
+            assertEquals(original.unit, camera.sceneUnit, .001f)
+        }
+    }
+
+    @Test fun snowFollowsProjectedPineRimsAndBuildsGradually() {
+        for (tier in 0 until TIERS) {
+            val height = tier.toFloat() / TIERS
+            val radius = skirt(height)
+            val center = SnowRim(tier, 0f)
+            assertEquals(radius, SnowRim(tier, TAU / 4).x, .001f)
+            assertEquals(3.5f - ((height - .5f) * TREE_HEIGHT + 3.5f - radius * .025f) * 29f / (29f - radius),
+                center.y, .001f)
+            for (step in 0..32) {
+                val yaw = TAU * step / 32
+                val full = center.thickness(1f, yaw)
+                assertEquals(0f, center.thickness(0f, yaw), 0f)
+                assertTrue(full in 0f.. .135f && center.thickness(.3f, yaw) <= full)
+                assertEquals(full, center.thickness(1f, yaw + TAU), .0001f)
+            }
+        }
+    }
+
     @Test fun depthOrderIncludesEveryPointAndSortsInsideBinsAfterRotation() {
         val points = createTree()
         val order = DepthOrder(points)

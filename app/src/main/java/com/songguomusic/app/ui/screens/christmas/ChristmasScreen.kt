@@ -12,7 +12,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -22,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.IntState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -35,7 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
@@ -108,28 +113,34 @@ internal fun ChristmasScreen(
         }
     }
 
-    val sky = remember { Brush.verticalGradient(0f to Color(0xff09132f), .45f to Color(0xff09132f),
-        .65f to Color(0xffb2d5ef), 1f to Color(0xffb2d5ef)) }
-    Column(Modifier.fillMaxSize().background(sky).safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+    val header = remember { mutableIntStateOf(0) }
+    val footer = remember { mutableIntStateOf(0) }
+    Box(Modifier.fillMaxSize()) {
+        TreeStage(Modifier.matchParentSize(), foreground, scattered, songs, currentLyric, header, footer) { song ->
+            if (foreground) session.play(song, songs)
+        }
+        Box(Modifier.fillMaxWidth().onSizeChanged { header.intValue = it.height }
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+            .padding(horizontal = 12.dp, vertical = 4.dp)) {
             IconButton(onClick = onBack, enabled = foreground, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = cream)
             }
             Text("Christmas", Modifier.align(Alignment.Center), color = cream, fontFamily = FontFamily.Serif,
                 fontSize = 23.sp, letterSpacing = 1.sp)
         }
-        TreeStage(Modifier.fillMaxWidth().weight(1f), foreground, scattered, songs, currentLyric) { song ->
-            if (foreground) session.play(song, songs)
-        }
         val caption = when {
             playing && session.previewCards != null -> selected?.title.orEmpty()
             songs.isEmpty() -> "点星星洒金粉 · 点夜空放烟花"
             else -> "横滑旋转 · 双指缩放 · 点封面听歌 · 点夜空放烟花"
         }
-        Text(caption, Modifier.padding(horizontal = 24.dp, vertical = 4.dp), color = Color(0xff203959),
-            maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
-        Box(Modifier.padding(top = 14.dp, bottom = 20.dp)) {
-            GlassButton(if (scattered) "聚成圣诞树" else "散成星河", foreground) { scattered = !scattered }
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { footer.intValue = it.height }
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(caption, Modifier.padding(horizontal = 24.dp, vertical = 4.dp), color = cream,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
+            Box(Modifier.padding(top = 14.dp, bottom = 20.dp)) {
+                GlassButton(if (scattered) "聚成圣诞树" else "散成星河", foreground) { scattered = !scattered }
+            }
         }
     }
 }
@@ -144,10 +155,12 @@ private fun GlassButton(label: String, enabled: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun TreeStage(modifier: Modifier, foreground: Boolean, scattered: Boolean, songs: List<Song>,
-    currentLyric: String?, play: (Song) -> Unit) {
+    currentLyric: String?, header: IntState, footer: IntState,
+    play: (Song) -> Unit) {
     val context = LocalContext.current
     val motion = LocalSongMotion.current.spatialMotionEnabled
     val renderer = remember(motion) { TreeRenderer(motion) }
+    val safe = WindowInsets.safeDrawing
     LaunchedEffect(renderer, foreground) {
         if (!foreground || renderer.art != null) return@LaunchedEffect
         renderer.art = withContext(Dispatchers.Default) { TreeArt() }
@@ -207,7 +220,9 @@ private fun TreeStage(modifier: Modifier, foreground: Boolean, scattered: Boolea
             }
         }) {
         frame.intValue
-        renderer.draw(drawContext.canvas.nativeCanvas, size.width, size.height, songs.size, currentLyric)
+        renderer.draw(drawContext.canvas.nativeCanvas, size.width, size.height, songs.size, currentLyric,
+            header.intValue.toFloat(), footer.intValue.toFloat(),
+            safe.getLeft(this, layoutDirection).toFloat(), safe.getRight(this, layoutDirection).toFloat())
     }
 }
 
