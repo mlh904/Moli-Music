@@ -7,9 +7,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.calculateCentroidSize
-import androidx.compose.foundation.gestures.calculatePan
-import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -71,7 +68,6 @@ import com.songguomusic.app.ui.screens.home.HomeViewModel
 import com.songguomusic.app.ui.screens.player.NowPlayingViewModel
 import com.songguomusic.app.ui.screens.player.PlayingLyricsState
 import com.songguomusic.app.util.ArtworkRequest
-import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -128,7 +124,7 @@ internal fun ChristmasScreen(
         val caption = when {
             playing && session.previewCards != null -> selected?.title.orEmpty()
             songs.isEmpty() -> "点星星洒金粉 · 点夜空放烟花"
-            else -> "拖动旋转 · 双指缩放 · 点封面听歌 · 点夜空放烟花"
+            else -> "横滑旋转 · 双指缩放 · 点封面听歌 · 点夜空放烟花"
         }
         Text(caption, Modifier.padding(horizontal = 24.dp, vertical = 4.dp), color = Color(0xff203959),
             maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
@@ -217,39 +213,39 @@ private fun TreeStage(modifier: Modifier, foreground: Boolean, scattered: Boolea
 
 private suspend fun AwaitPointerEventScope.awaitTreeGesture(down: PointerInputChange, renderer: TreeRenderer): Offset? {
     if (currentEvent.changes.any { it.isConsumed }) return null
-    val slop = viewConfiguration.touchSlop
-    var canTap = currentEvent.changes.size == 1
-    var transforming = false
-    var totalPan = Offset.Zero
-    var totalZoom = 1f
+    val gesture = TreeGesture(viewConfiguration.touchSlop)
+    if (currentEvent.changes.size > 1) gesture.pinch(currentEvent.changes.pinchSpan())
     while (true) {
         val event = awaitPointerEvent()
         if (event.changes.any { it.isConsumed }) return null
         val single = event.changes.singleOrNull()
-        canTap = canTap && single != null && single.id == down.id && withinTapLimits(
-            (single.position - down.position).getDistance(), slop, single.uptimeMillis - down.uptimeMillis)
-        if (event.changes.none { it.pressed }) {
-            if (!canTap || single == null) return null
-            single.consume()
-            return single.position
+        if (single == null || gesture.multiTouch) {
+            if (event.changes.none { it.pressed }) return null
+            val stopRotation = gesture.rotating
+            val zoom = gesture.pinch(event.changes.pinchSpan())
+            if (stopRotation || zoom != 1f) renderer.transform(0f, zoom, size.width)
+        } else {
+            if (single.id != down.id) return null
+            val delta = single.position - down.position
+            if (!single.pressed) {
+                if (!gesture.canTap(delta.x, delta.y, single.uptimeMillis - down.uptimeMillis)) return null
+                single.consume()
+                return single.position
+            }
+            gesture.move(delta.x, delta.y)
+            val horizontal = single.position.x - single.previousPosition.x
+            if (gesture.rotating && horizontal != 0f) renderer.transform(horizontal, 1f, size.width)
         }
-        val pan = event.calculatePan()
-        val zoom = event.calculateZoom()
-        if (!transforming) {
-            totalPan += pan
-            totalZoom *= zoom
-            transforming = totalPan.getDistance() > slop ||
-                abs(1f - totalZoom) * event.calculateCentroidSize(useCurrent = false) > slop
-        }
-        if (transforming) {
-            canTap = false
-            if (pan != Offset.Zero || zoom != 1f) renderer.transform(pan.x, pan.y, zoom, size.width, size.height)
+        if (gesture.rotating || gesture.multiTouch) {
             event.changes.forEach { if (it.positionChanged()) it.consume() }
         } else if (awaitPointerEvent(PointerEventPass.Final).changes.any { it.isConsumed }) {
             return null
         }
     }
 }
+
+private fun List<PointerInputChange>.pinchSpan(): Float =
+    if (size == 2 && all { it.pressed }) (first().position - last().position).getDistance() else 0f
 
 internal fun PlayingLyricsState.ribbonLine(key: String?, playing: Boolean, timeMs: Long): String? {
     if (!playing || loading || key.isNullOrBlank() || songKey != key || document == null) return null

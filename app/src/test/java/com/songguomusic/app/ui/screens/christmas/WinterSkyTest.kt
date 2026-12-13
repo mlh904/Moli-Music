@@ -4,6 +4,34 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WinterSkyTest {
+    @Test fun auroraLoopsAcrossBothScreenEdgesWithoutReallocating() {
+        for (columns in listOf(32, 56)) {
+            val mesh = AuroraMesh(columns)
+            val points = mesh.vertices
+            val bottom = (columns + 1) * 2
+            mesh.update(0f)
+            val initial = points.copyOf()
+            for (step in 1..120) {
+                mesh.update(TAU * step / 120f)
+                assertSame(points, mesh.vertices)
+                if (step == 30) assertFalse(initial.contentEquals(points))
+                for (row in 0..1) {
+                    val start = row * bottom
+                    assertTrue(points[start] < 0f)
+                    assertTrue(points[start + columns * 2] > 1f)
+                    for (index in start until start + columns * 2 step 2) {
+                        assertTrue(points[index] < points[index + 2])
+                    }
+                }
+                for (index in 1 until bottom step 2) {
+                    assertTrue(points[index] < points[bottom + index])
+                    assertTrue(points[bottom + index] in 0.2f..0.48f)
+                }
+            }
+            assertArrayEquals(initial, points, .00001f)
+        }
+    }
+
     @Test fun nearerSnowFallsFasterAndSwingsWiderWithinBudget() {
         val layers = snowLayers()
         assertEquals(4, layers.size)

@@ -74,6 +74,10 @@ internal class TreeRenderer(private val motion: Boolean) {
     }
     private val lyricPath = Path()
     private val lyricPathMeasure = PathMeasure()
+    private val satin = LinearGradient(-3.7f, 0f, 3.7f, 0f,
+        intArrayOf(0xff591532.toInt(), 0xffb22547.toInt(), 0xffee6b76.toInt(), 0xffaa153d.toInt(),
+            0xff731333.toInt(), 0xffd74761.toInt(), 0xff741435.toInt()),
+        floatArrayOf(0f, .19f, .28f, .39f, .6f, .77f, 1f), Shader.TileMode.CLAMP)
     private val ribbonInk = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeJoin = Paint.Join.ROUND
@@ -137,9 +141,9 @@ internal class TreeRenderer(private val motion: Boolean) {
         idle = 0f
     }
 
-    fun transform(horizontal: Float, vertical: Float, zoom: Float, width: Int, height: Int) {
+    fun transform(horizontal: Float, zoom: Float, width: Int) {
         idle = 0f
-        camera.transform(horizontal, vertical, zoom, width, height)
+        camera.transform(horizontal, zoom, width)
     }
 
     fun tap(touchX: Float, touchY: Float, minRadius: Float): Int? {
@@ -176,7 +180,8 @@ internal class TreeRenderer(private val motion: Boolean) {
             destination.set(camera.centerX - halfWidth, camera.centerY - halfHeight,
                 camera.centerX + halfWidth, camera.centerY + halfHeight)
             ink.alpha = (255 * (1f - camera.morph)).toInt()
-            canvas.drawBitmap(assets.pine, null, destination, ink)
+            canvas.drawBitmap(assets.heartlight, null, destination, ink)
+            assets.foliage.draw(canvas, camera, seconds, compact)
             assets.drawSnow(canvas, camera.centerX, camera.centerY, unit, snow, 1f - camera.morph)
         }
         order.heads.fill(-1)
@@ -237,19 +242,24 @@ internal class TreeRenderer(private val motion: Boolean) {
             }
             var end = start
             lyricPath.rewind()
-            lyricPath.moveTo(points[start].screenX, points[start].screenY)
+            lyricPath.moveTo((points[start].screenX - camera.centerX) / unit, points[start].screenY / unit)
             while (end + 1 < PARTICLES && points[end + 1].distance > 0f) {
                 val node = points[++end]
-                lyricPath.lineTo(node.screenX, node.screenY)
+                lyricPath.lineTo((node.screenX - camera.centerX) / unit, node.screenY / unit)
             }
             val middle = points[(start + end) / 2]
-            val scale = middle.scale
+            val width = satinWidth(middle.vertical) * middle.scale / unit
             val facing = (middle.distance / .7f).coerceIn(.15f, 1f) * fade
-            stripe(canvas, scale * .065f, 0xffb87937.toInt(), facing * .86f)
-            stripe(canvas, scale * .041f, GOLD, facing)
             canvas.save()
-            canvas.translate(0f, -.018f * scale)
-            stripe(canvas, scale * .016f, IVORY, facing)
+            canvas.translate(camera.centerX, 0f)
+            canvas.scale(unit, unit)
+            stripe(canvas, width + .025f, 0xff50152f.toInt(), facing)
+            stripe(canvas, width, 0xffffbf93.toInt(), facing)
+            ribbonInk.shader = satin
+            stripe(canvas, width - .026f, -1, facing)
+            ribbonInk.shader = null
+            canvas.translate(0f, -width * .31f)
+            stripe(canvas, width * .16f, 0xffffbeac.toInt(), facing * .44f)
             canvas.restore()
             if (!printed && text != null && end - start >= 19) {
                 drawRibbonLyric(canvas, text, start, end, unit, fade)
@@ -279,7 +289,7 @@ internal class TreeRenderer(private val motion: Boolean) {
         lyricPathMeasure.setPath(lyricPath, false)
         val length = lyricPathMeasure.length
         if (length < unit) return
-        lyricInk.textSize = unit * .235f
+        lyricInk.textSize = unit * .205f
         lyricInk.alpha = (255 * fade).toInt()
         val width = lyricInk.measureText(text)
         if (width <= 0f) return
@@ -288,7 +298,7 @@ internal class TreeRenderer(private val motion: Boolean) {
         val room = length - width * fit
         val offset = if (room >= 0f) room * (.5f + .45f * camera.sine)
             else room * (.5f - .5f * cos(seconds * 1.4f))
-        canvas.drawTextOnPath(text, lyricPath, offset, -unit * .095f, lyricInk)
+        canvas.drawTextOnPath(text, lyricPath, offset, lyricInk.textSize * .34f, lyricInk)
     }
 
     private fun drawOrnament(canvas: Canvas, anchor: TreePoint, point: TreePoint,

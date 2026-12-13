@@ -133,7 +133,7 @@ internal fun snowLayers(): Array<SnowLayer> {
 }
 
 internal class WinterSky(private val motion: Boolean) {
-    private val village = Village()
+    private val polarNight = PolarNight()
     private val fireworks = FireworkPool(motion)
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
     private val halo = Paint().apply {
@@ -166,8 +166,9 @@ internal class WinterSky(private val motion: Boolean) {
 
     fun advance(delta: Float) {
         fireworks.advance(delta)
-        if (motion) village.advance(delta)
-        if (motion) for (layer in snow) layer.advance(delta)
+        if (!motion) return
+        polarNight.advance(delta)
+        for (layer in snow) layer.advance(delta)
     }
 
     fun launch(xFraction: Float, yFraction: Float) = fireworks.launch(xFraction, yFraction)
@@ -191,9 +192,9 @@ internal class WinterSky(private val motion: Boolean) {
 
     fun drawBackground(canvas: Canvas, width: Float, height: Float) {
         if (!width.isFinite() || !height.isFinite() || width <= 0f || height <= 0f) return
-        village.drawSky(canvas, width, height)
+        polarNight.drawSky(canvas, width, height)
         drawFireworks(canvas, width, height, false)
-        village.drawLandscape(canvas)
+        polarNight.drawLandscape(canvas)
         drawSnow(canvas, width, height, false)
     }
 

@@ -86,7 +86,9 @@ class ChristmasSceneTest {
         camera.frame(950f, 1360f, 0f)
         card.project(camera)
         assertEquals(rotated * 2, card.scale, .001f)
-        assertTrue(card.contains(card.screenX + card.scale * .7f, card.screenY, 7f))
+        assertTrue(card.contains(card.screenX + card.scale * .45f, card.screenY, 7f))
+        assertFalse(card.contains(card.screenX + card.scale * .7f, card.screenY, 7f))
+        assertFalse(card.contains(card.screenX, card.screenY + card.scale * .61f, 7f))
     }
 
     @Test fun morphStaysInFrontOfCameraAndReassemblesExactly() {
@@ -107,22 +109,24 @@ class ChristmasSceneTest {
         assertEquals(origin, points.map { it.project(camera); it.screenX to it.screenY })
     }
 
-    @Test fun tapStopsAtSlopOrTimeoutAndStarFollowsPanAndZoom() {
+    @Test fun tapStopsAtSlopOrTimeoutAndStarFollowsZoomWithFixedCenter() {
         assertTrue(withinTapLimits(7f, 8f, 180))
         assertFalse(withinTapLimits(9f, 8f, 80))
         assertFalse(withinTapLimits(0f, 8f, 321))
         val camera = TreeCamera()
         camera.frame(950f, 1360f, 0f)
         val originalStar = camera.starY
-        camera.transform(237.5f, 408f, 1.3f, 950, 1360)
+        camera.transform(237.5f, 1f, 950)
+        camera.transform(0f, 1.3f, 950)
         camera.frame(950f, 1360f, 0f)
+        assertEquals(1360f * .47f, camera.centerY, 0f)
         assertEquals(TAU / 4, camera.yaw, .001f)
         assertEquals(130f, camera.unit, .001f)
         assertFalse(camera.hitsStar(camera.centerX, originalStar, 25f))
         assertTrue(camera.hitsStar(camera.centerX + 95f, camera.starY, 25f))
-        camera.transform(0f, 0f, 5f, 950, 1360)
+        camera.transform(0f, 5f, 950)
         assertEquals(2.15f, camera.zoom, 0f)
-        camera.transform(0f, 0f, .01f, 950, 1360)
+        camera.transform(0f, .01f, 950)
         assertEquals(.68f, camera.zoom, 0f)
     }
 
@@ -161,7 +165,7 @@ class ChristmasSceneTest {
     @Test fun rotationCoastsOnlyAfterReleaseAndStopsOnContact() {
         val camera = TreeCamera()
         camera.touching = true
-        camera.transform(50f, 0f, 1f, 950, 1360)
+        camera.transform(50f, 1f, 950)
         val drag = camera.yaw
         camera.coast(.016f)
         assertEquals(drag, camera.yaw, 0f)

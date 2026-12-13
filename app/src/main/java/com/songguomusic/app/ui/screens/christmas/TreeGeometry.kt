@@ -56,8 +56,8 @@ internal class TreePoint(
         val deltaX = (touchX - screenX) / scale
         val deltaY = (touchY - screenY) / scale
         val angle = tilt * TAU / 360f
-        return abs(deltaX * cos(angle) + deltaY * sin(angle)) < CARD_WIDTH &&
-            abs(deltaY * cos(angle) - deltaX * sin(angle)) < CARD_HEIGHT
+        return abs(deltaX * cos(angle) + deltaY * sin(angle)) < CARD_WIDTH * CARD_SCALE &&
+            abs(deltaY * cos(angle) - deltaX * sin(angle)) < CARD_HEIGHT * CARD_SCALE
     }
 }
 
@@ -70,7 +70,6 @@ internal class TreeCamera {
     var morph = 0f
     var yaw = 0f
     var zoom = 1f
-    var pitchOffset = 0f
     private var velocity = 0f
     private var sinceDrag = 0f
     var touching = false
@@ -110,19 +109,18 @@ internal class TreeCamera {
         return false
     }
 
-    fun transform(horizontal: Float, vertical: Float, factor: Float, width: Int, height: Int) {
+    fun transform(horizontal: Float, factor: Float, width: Int) {
         val rotation = horizontal / width.coerceAtLeast(1) * TAU
         velocity = if (factor != 1f || abs(rotation) < .001f) 0f else
             (.35f * velocity + .65f * rotation / sinceDrag.coerceIn(.012f, .04f)).coerceIn(-4f, 4f)
         sinceDrag = 0f
         yaw = (yaw + rotation) % TAU
         zoom = (zoom * factor).coerceIn(.68f, 2.15f)
-        pitchOffset = (pitchOffset + vertical / height.coerceAtLeast(1)).coerceIn(-.56f, .56f)
     }
 
     fun frame(width: Float, height: Float, spread: Float) {
         centerX = width * .5f
-        centerY = height * .47f + pitchOffset * height
+        centerY = height * .47f
         unit = minOf(width / 9.5f, height / 13.6f) * zoom
         cosine = cos(yaw)
         sine = sin(yaw)
@@ -181,6 +179,8 @@ internal fun lightString(compact: Boolean): Array<TreePoint> {
 }
 
 internal fun spiralHeight(winding: Float): Float = .065f + .174f * winding
+
+internal fun satinWidth(vertical: Float) = .275f - .11f * ((vertical + 1f) / 5f).coerceIn(0f, 1f)
 
 internal fun spiralAngle(winding: Float): Float = winding * TAU + .9f
 

@@ -11,6 +11,7 @@ import android.graphics.Shader
 import kotlin.math.abs
 
 internal class TreeArt {
+    val foliage = ParticlePine()
     val ornaments = Array(Ornament.entries.size) { ornamentBitmap(Ornament.entries[it]) }
     val baubles = arrayOf(
         ornaments[Ornament.BAUBLE.ordinal],
@@ -26,13 +27,21 @@ internal class TreeArt {
     private val moonlight = LinearGradient(-3.7f, 0f, 3.7f, 0f,
         0xffe1f7ff.toInt(), 0xff8bafce.toInt(), Shader.TileMode.CLAMP)
 
-    val pine = Bitmap.createBitmap(900, 1240, Bitmap.Config.ARGB_8888).also { bitmap ->
+    val heartlight = Bitmap.createBitmap(450, 620, Bitmap.Config.ARGB_8888).also { bitmap ->
         val canvas = Canvas(bitmap)
-        canvas.translate(450f, 620f)
-        canvas.scale(100f, 100f)
+        canvas.translate(225f, 310f)
+        canvas.scale(50f, 50f)
         val ink = Paint(Paint.ANTI_ALIAS_FLAG)
         drawTrunk(canvas, ink)
-        for (tier in 0 until TIERS) drawTier(canvas, ink, tier)
+        ink.shader = RadialGradient(0f, 0f, 1f,
+            intArrayOf(0x99522337.toInt(), 0x66a94c46, 0x00ff9565), null, Shader.TileMode.CLAMP)
+        for (tier in 0 until TIERS) {
+            canvas.save()
+            canvas.translate(0f, tierHem(tier) - .58f)
+            canvas.scale(tierWidth(tier) * 1.14f, 1.73f)
+            canvas.drawCircle(0f, 0f, 1f, ink)
+            canvas.restore()
+        }
     }
 
     fun drawSnow(canvas: Canvas, centerX: Float, centerY: Float, unit: Float, snow: TreeSnow, fade: Float) {
@@ -73,7 +82,6 @@ internal class TreeArt {
         canvas.restore()
     }
 }
-
 private fun drawTrunk(canvas: Canvas, ink: Paint) {
     ink.color = 0x55324665
     canvas.drawOval(-.81f, 5.64f, .92f, 5.92f, ink)
@@ -109,60 +117,6 @@ private inline fun forEachBough(tier: Int, draw: (Float, Float, Float, Float) ->
         val across = (2 * index + 1 - count).toFloat() / count
         val lift = if ((index + tier) % 2 == 0) .09f else .015f
         draw(across, across * width, branchEdge(tierHem(tier), across) - lift, span)
-    }
-}
-
-private fun drawTier(canvas: Canvas, ink: Paint, tier: Int) {
-    val width = tierWidth(tier)
-    val hem = tierHem(tier)
-    val top = tierTop(tier)
-    val depth = hem - top
-    val crown = Path().apply {
-        moveTo(0f, top)
-        cubicTo(.23f * width, top + depth * .36f, .48f * width, hem - .98f, .82f * width, hem - .69f)
-        quadTo(.77f * width, hem - .64f, .68f * width, hem - .65f)
-        quadTo(.83f * width, hem - .21f, width, hem - .12f)
-        quadTo(.64f * width, hem + .17f, 0f, hem + .23f)
-        quadTo(-.64f * width, hem + .17f, -width, hem - .12f)
-        quadTo(-.83f * width, hem - .21f, -.68f * width, hem - .65f)
-        quadTo(-.77f * width, hem - .64f, -.82f * width, hem - .69f)
-        cubicTo(-.48f * width, hem - .98f, -.23f * width, top + depth * .36f, 0f, top)
-        close()
-    }
-    forEachBough(tier) { across, x, y, span ->
-        val lean = across * .14f
-        crown.moveTo(x * .57f, y - 1.26f)
-        crown.quadTo(x * .82f + span, y - .18f, x + span, y - lean - .09f)
-        crown.quadTo(x + .45f * span, y + .13f, x + lean, y + .21f)
-        crown.quadTo(x - .61f * span, y + .14f, x - span, y + lean - .09f)
-        crown.quadTo(x * .82f - span, y - .28f, x * .57f, y - 1.26f)
-        crown.close()
-    }
-    if (tier > 0) {
-        ink.color = 0x63001220
-        canvas.save()
-        canvas.translate(0f, .16f)
-        canvas.drawPath(crown, ink)
-        canvas.restore()
-    }
-    ink.color = -1
-    ink.shader = LinearGradient(0f, top, 0f, hem + .48f,
-        intArrayOf(0xff104941.toInt(), 0xff03262b.toInt(), 0xff105342.toInt(), 0xff063330.toInt()),
-        floatArrayOf(0f, .47f, .79f, 1f), Shader.TileMode.CLAMP)
-    canvas.drawPath(crown, ink)
-    ink.shader = LinearGradient(-width, 0f, width, 0f,
-        intArrayOf(0x5968c1bb, 0x00115b48, 0x7700182a), null, Shader.TileMode.CLAMP)
-    canvas.drawPath(crown, ink)
-    ink.shader = null
-    forEachBough(tier) { across, x, y, span ->
-        val fold = Path().apply {
-            moveTo(x * .57f, y - 1.26f)
-            quadTo(x * .77f - span * .52f, y - .41f, x - span, y + across * .14f - .09f)
-            quadTo(x - span * .46f, y + .14f, x + across * .14f, y + .21f)
-            quadTo(x * .86f - span * .3f, y - .19f, x * .57f, y - 1.26f)
-        }
-        ink.color = if (across < 0f) 0x2459b598 else 0x35011323
-        canvas.drawPath(fold, ink)
     }
 }
 
