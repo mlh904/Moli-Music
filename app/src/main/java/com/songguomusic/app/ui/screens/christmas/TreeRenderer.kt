@@ -65,7 +65,13 @@ internal class TreeRenderer(private val motion: Boolean) {
     private val order = DepthOrder(points)
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val destination = RectF()
-    private val starShape = Path()
+    private val bulbs = lightString(false)
+    private val compactBulbs = lightString(true)
+    private val colors = intArrayOf(0xffff394c.toInt(), GOLD, 0xff48acff.toInt(), 0xff32efa1.toInt())
+    private val glows = Array(colors.size) { index ->
+        val rgb = colors[index] and 0xffffff
+        haloBitmap(intArrayOf(colors[index], rgb or 0xdd000000.toInt(), rgb or 0x55000000, rgb))
+    }
     private val lyricPath = Path()
     private val lyricPathMeasure = PathMeasure()
     private val ribbonInk = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -74,6 +80,8 @@ internal class TreeRenderer(private val motion: Boolean) {
     }
     private val lyricInk = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
         color = IVORY
+        letterSpacing = .075f
+        setShadowLayer(3f, 0f, 1f, 0xff062021.toInt())
         textAlign = Paint.Align.LEFT
         typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
     }
@@ -88,7 +96,8 @@ internal class TreeRenderer(private val motion: Boolean) {
     private val hitOrder = IntArray(MAX_CARDS)
     private var hitCount = 0
     private var seconds = 0f
-    private var spread = if (motion) 1f else 0f
+    private var spread = 0f
+    private var compact = false
     private var idle = 0f
     private val halo = haloBitmap(intArrayOf(IVORY, 0x99ffcd70.toInt(), 0x33ff9342, 0x00ff8d57))
     private val whiteHalo = haloBitmap(intArrayOf(-1, 0xd0ffffff.toInt(), 0x62ffffff, 0x00ffffff))
@@ -117,9 +126,15 @@ internal class TreeRenderer(private val motion: Boolean) {
         seconds += delta
         idle += delta
         snow.advance(delta)
-        if (motion && idle > 2f) camera.yaw = (camera.yaw + delta * .105f) % TAU
+        if (motion) camera.coast(delta)
+        if (motion && !camera.touching && idle > 2f) camera.yaw = (camera.yaw + delta * .105f) % TAU
         spread = (spread + delta * if (scattered) .85f else -.85f).coerceIn(0f, 1f)
         for (index in bursts.indices) bursts[index] += delta
+    }
+
+    fun setTouching(value: Boolean) {
+        camera.touching = value
+        idle = 0f
     }
 
     fun transform(horizontal: Float, vertical: Float, zoom: Float, width: Int, height: Int) {
@@ -152,6 +167,7 @@ internal class TreeRenderer(private val motion: Boolean) {
         if (unit <= 0f) return
         viewportWidth = width
         viewportHeight = height
+        compact = min(width, height) < 720f
         sky.drawBackground(canvas, width, height)
         val assets = art
         if (assets != null && camera.morph < 1f) {
@@ -159,12 +175,6 @@ internal class TreeRenderer(private val motion: Boolean) {
             val halfHeight = unit * 6.2f
             destination.set(camera.centerX - halfWidth, camera.centerY - halfHeight,
                 camera.centerX + halfWidth, camera.centerY + halfHeight)
-            canvas.save()
-            canvas.translate(0f, (camera.centerY + 5.9f * unit) * 1.12f)
-            canvas.scale(1f, -.12f)
-            ink.alpha = (40 * (1f - camera.morph)).toInt()
-            canvas.drawBitmap(assets.pine, null, destination, ink)
-            canvas.restore()
             ink.alpha = (255 * (1f - camera.morph)).toInt()
             canvas.drawBitmap(assets.pine, null, destination, ink)
             assets.drawSnow(canvas, camera.centerX, camera.centerY, unit, snow, 1f - camera.morph)
@@ -173,12 +183,14 @@ internal class TreeRenderer(private val motion: Boolean) {
         hitCount = 0
         for (index in points.indices) {
             if (index in PARTICLES + cards until FIRST_ORNAMENT) continue
+            if (compact && index < GALAXY_SPARKS && index % 3 == 2) continue
             if (camera.morph == 0f && index in TREE_SPARKS until GALAXY_SPARKS) continue
             val point = points[index]
             val depth = point.project(camera)
             if (camera.morph == 0f && (point.distance <= 0f || point.style == RIBBON)) continue
             order.insert(index, depth)
         }
+        drawLights(canvas)
         drawRibbon(canvas, currentLyric)
         for (bin in order.heads) {
             var index = bin
@@ -232,14 +244,12 @@ internal class TreeRenderer(private val motion: Boolean) {
             }
             val middle = points[(start + end) / 2]
             val scale = middle.scale
-            stripe(canvas, scale * .52f, 0xff68152b.toInt(), fade)
-            stripe(canvas, scale * .48f, GOLD, fade)
-            stripe(canvas, scale * .39f, 0xffb21132.toInt(), fade)
+            val facing = (middle.distance / .7f).coerceIn(.15f, 1f) * fade
+            stripe(canvas, scale * .065f, 0xffb87937.toInt(), facing * .86f)
+            stripe(canvas, scale * .041f, GOLD, facing)
             canvas.save()
-            canvas.translate(0f, -.135f * scale)
-            stripe(canvas, scale * .07f, 0xffff8590.toInt(), fade * .58f)
-            canvas.translate(0f, -.075f * scale)
-            stripe(canvas, scale * .026f, IVORY, fade)
+            canvas.translate(0f, -.018f * scale)
+            stripe(canvas, scale * .016f, IVORY, facing)
             canvas.restore()
             if (!printed && text != null && end - start >= 19) {
                 drawRibbonLyric(canvas, text, start, end, unit, fade)
@@ -269,7 +279,7 @@ internal class TreeRenderer(private val motion: Boolean) {
         lyricPathMeasure.setPath(lyricPath, false)
         val length = lyricPathMeasure.length
         if (length < unit) return
-        lyricInk.textSize = unit * .34f
+        lyricInk.textSize = unit * .235f
         lyricInk.alpha = (255 * fade).toInt()
         val width = lyricInk.measureText(text)
         if (width <= 0f) return
@@ -278,20 +288,20 @@ internal class TreeRenderer(private val motion: Boolean) {
         val room = length - width * fit
         val offset = if (room >= 0f) room * (.5f + .45f * camera.sine)
             else room * (.5f - .5f * cos(seconds * 1.4f))
-        canvas.drawTextOnPath(text, lyricPath, offset, -.5f * (lyricInk.ascent() + lyricInk.descent()), lyricInk)
+        canvas.drawTextOnPath(text, lyricPath, offset, -unit * .095f, lyricInk)
     }
 
     private fun drawOrnament(canvas: Canvas, anchor: TreePoint, point: TreePoint,
         assets: TreeArt, opacity: Float) {
         val ball = point.style == ORNAMENT + Ornament.BAUBLE.ordinal
-        val size = ((if (ball) .34f else .23f) + .14f * point.phase) * point.scale
+        val size = ((if (ball) .19f else .175f) + .055f * point.phase) * point.scale
         val facing = (camera.centerX - point.screenX) / point.scale
         val alpha = (255 * opacity * (.8f + .1f * point.distance + .05f * facing).coerceIn(.48f, 1f)).toInt()
         val objectY = point.screenY + size * .72f
         ink.color = GOLD
         ink.alpha = alpha
         ink.strokeWidth = point.scale * .014f
-        val pin = anchor.screenY + .20f * point.scale
+        val pin = anchor.screenY
         if (camera.morph == 0f) {
             canvas.drawLine(anchor.screenX, pin, point.screenX, objectY - size * .62f, ink)
             canvas.drawCircle(anchor.screenX, pin, size * .12f, ink)
@@ -303,7 +313,7 @@ internal class TreeRenderer(private val motion: Boolean) {
         }
         canvas.save()
         canvas.translate(point.screenX, objectY)
-        canvas.rotate((point.phase - .5f) * 30f)
+        canvas.rotate((point.phase - .5f) * 24f + if (motion) 4f * sin(seconds * 1.6f + point.phase * TAU) else 0f)
         destination.set(-size, -size, size, size)
         val image = if (ball) assets.baubles[(point.phase * assets.baubles.size).toInt()]
             else assets.ornaments[point.style - ORNAMENT]
@@ -312,41 +322,64 @@ internal class TreeRenderer(private val motion: Boolean) {
     }
 
     private fun drawStar(canvas: Canvas) {
-        val pulse = .5f + .5f * sin(seconds * 2.7f)
-        val radius = camera.unit * (.94f + .12f * pulse + .17f * exp(-min(bursts[0], bursts[1]) * 5))
+        val pulse = .5f + .5f * sin(seconds * 2.1f)
+        val radius = camera.unit * (.9f + .1f * pulse + .2f * exp(-min(bursts[0], bursts[1]) * 5))
         canvas.save()
         canvas.translate(camera.centerX, camera.starY)
-        glow(canvas, 0f, 0f, radius * 2.85f, (145 + 80 * pulse).toInt(), whiteHalo)
-        glow(canvas, 0f, 0f, radius * 1.43f, 255, whiteHalo)
-        starShape.rewind()
-        for (point in 0 until 10) {
-            val angle = -Math.PI / 2 + TAU * point / 10 + seconds * .025f
-            val reach = radius * if (point % 2 == 0) 1f else .43f
-            val x = cos(angle).toFloat() * reach
-            val y = sin(angle).toFloat() * reach
-            if (point == 0) starShape.moveTo(x, y) else starShape.lineTo(x, y)
+        glow(canvas, 0f, 0f, radius * 2.15f, (145 + 45 * pulse).toInt())
+        glow(canvas, 0f, 0f, radius * .88f, 235, whiteHalo)
+        for (axis in 0..3) {
+            val length = radius * when (axis) {
+                0 -> .96f
+                2 -> 1.32f
+                else -> .52f
+            }
+            canvas.save()
+            canvas.scale(length, radius * if (axis % 2 == 0) .065f else .035f)
+            glow(canvas, 0f, 0f, 1f, 255, whiteHalo)
+            canvas.scale(1f, .3f)
+            glow(canvas, 0f, 0f, 1.08f, 255, whiteHalo)
+            canvas.restore()
+            canvas.rotate(45f)
         }
-        starShape.close()
-        ink.style = Paint.Style.STROKE
         ink.color = -1
-        ink.alpha = (205 + 50 * pulse).toInt()
-        ink.strokeCap = Paint.Cap.ROUND
-        ink.strokeJoin = Paint.Join.ROUND
-        ink.strokeWidth = radius * .075f
-        canvas.drawPath(starShape, ink)
-        ink.alpha = (110 + 100 * pulse).toInt()
-        ink.strokeWidth = radius * .024f
-        canvas.drawPath(starShape, ink)
-        ink.strokeWidth = radius * .018f
-        for (ray in 0 until 10 step 2) {
-            val angle = -Math.PI / 2 + TAU * ray / 10 + seconds * .025f
-            ink.alpha = (70 + 100 * (.5f + .5f * sin(seconds * 3.6f + ray * 7.1f))).toInt()
-            canvas.drawLine(0f, 0f, cos(angle).toFloat() * radius * 1.38f,
-                sin(angle).toFloat() * radius * 1.38f, ink)
-        }
-        ink.style = Paint.Style.FILL
-        glow(canvas, -.13f * radius, -.17f * radius, radius * .55f, (130 + 115 * pulse).toInt(), whiteHalo)
+        canvas.drawCircle(0f, 0f, radius * .112f, ink)
         canvas.restore()
+    }
+
+    private fun drawLights(canvas: Canvas) {
+        val fade = (1f - camera.morph * 3f).coerceAtLeast(0f)
+        if (fade == 0f) return
+        val strand = if (compact) compactBulbs else bulbs
+        lyricPath.rewind()
+        for (index in strand.indices) {
+            val bulb = strand[index]
+            bulb.project(camera)
+            if (bulb.distance <= 0f) continue
+            if (index == 0 || strand[index - 1].distance <= 0f) {
+                lyricPath.moveTo(bulb.screenX, bulb.screenY)
+            } else {
+                val previous = strand[index - 1]
+                lyricPath.quadTo((previous.screenX + bulb.screenX) * .5f,
+                    (previous.screenY + bulb.screenY) * .5f + bulb.scale * .11f, bulb.screenX, bulb.screenY)
+            }
+        }
+        stripe(canvas, camera.unit * .024f, 0xff122e32.toInt(), fade)
+        stripe(canvas, camera.unit * .011f, 0xff96b592.toInt(), fade * .78f)
+        for (bulb in strand) {
+            if (bulb.distance <= 0f) continue
+            val pulse = .5f + .5f * sin(seconds * 2f + bulb.phase)
+            val light = fade * (bulb.distance / .5f).coerceAtMost(1f) * (.73f + .27f * pulse)
+            val radius = bulb.scale * (.067f + .015f * pulse)
+            val centerY = bulb.screenY + radius * .65f
+            glow(canvas, bulb.screenX, centerY, radius * 6.2f, (215 * light).toInt(), glows[bulb.style])
+            ink.color = colors[bulb.style]
+            ink.alpha = (255 * light).toInt()
+            canvas.drawCircle(bulb.screenX, centerY, radius, ink)
+            ink.color = IVORY
+            ink.alpha = (240 * light).toInt()
+            canvas.drawCircle(bulb.screenX, centerY - radius * .16f, radius * .49f, ink)
+        }
     }
 
     private fun drawLight(canvas: Canvas, point: TreePoint, opacity: Float) {
@@ -379,8 +412,8 @@ internal class TreeRenderer(private val motion: Boolean) {
         ink.color = GOLD
         ink.alpha = (opacity * 233).toInt()
         ink.strokeWidth = .021f * point.scale
-        val hookY = point.screenY - CARD_HEIGHT * point.scale
-        val pin = if (camera.morph == 0f) anchor.screenY + .20f * point.scale else hookY - .25f * point.scale
+        val hookY = point.screenY - CARD_HEIGHT * CARD_SCALE * point.scale
+        val pin = if (camera.morph == 0f) anchor.screenY else hookY - .18f * point.scale
         canvas.drawLine(point.screenX, pin, point.screenX, point.screenY, ink)
         canvas.drawCircle(point.screenX, pin, .055f * point.scale, ink)
     }
@@ -391,8 +424,8 @@ internal class TreeRenderer(private val motion: Boolean) {
         canvas.save()
         canvas.translate(point.screenX, point.screenY)
         canvas.rotate(tilt(card))
-        val halfWidth = CARD_WIDTH * point.scale
-        val halfHeight = CARD_HEIGHT * point.scale
+        val halfWidth = CARD_WIDTH * CARD_SCALE * point.scale
+        val halfHeight = CARD_HEIGHT * CARD_SCALE * point.scale
         destination.set(-halfWidth, -halfHeight, halfWidth, halfHeight)
         ink.alpha = (255 * opacity).toInt()
         canvas.drawBitmap(image, null, destination, ink)
@@ -402,7 +435,7 @@ internal class TreeRenderer(private val motion: Boolean) {
     private fun drawBurst(canvas: Canvas, age: Float) {
         val reach = camera.unit * (1 - exp(-2f * age)) / 2
         val fall = camera.unit * .22f * age * age
-        for (index in 0 until 156) {
+        for (index in 0 until if (compact) 88 else 156) {
             val seed = seeds[index]
             val life = 2f + 1.5f * seeds[index + 156]
             if (age >= life) continue

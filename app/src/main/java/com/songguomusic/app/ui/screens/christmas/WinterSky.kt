@@ -22,8 +22,8 @@ internal class FireworkPool(private val motion: Boolean) {
     class Shell {
         private companion object {
             val colors = intArrayOf(
-                0xffff799c.toInt(), 0xffffcb72.toInt(), 0xff73f5cc.toInt(),
-                0xff69ceff.toInt(), 0xffbf98ff.toInt(), 0xffff8ddc.toInt(),
+                0xffffbcaf.toInt(), 0xffffd28a.toInt(), 0xffa7efdf.toInt(),
+                0xff9adfff.toInt(), 0xffc5c4ff.toInt(), 0xffffccdb.toInt(),
             )
         }
 
@@ -127,12 +127,13 @@ internal fun snowLayers(): Array<SnowLayer> {
     return arrayOf(
         SnowLayer(72, .0035f, .032f, .012f, 0x61badbf8, random),
         SnowLayer(48, .006f, .058f, .025f, 0x97e6f6ff.toInt(), random),
-        SnowLayer(36, .011f, .09f, .045f, 0xc0fffaff.toInt(), random),
-        SnowLayer(24, .024f, .132f, .072f, 0xd8e3faff.toInt(), random),
+        SnowLayer(36, .009f, .085f, .04f, 0xbdf4fbff.toInt(), random),
+        SnowLayer(24, .016f, .115f, .056f, 0xbbe3faff.toInt(), random),
     )
 }
 
 internal class WinterSky(private val motion: Boolean) {
+    private val village = Village()
     private val fireworks = FireworkPool(motion)
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
     private val halo = Paint().apply {
@@ -165,6 +166,7 @@ internal class WinterSky(private val motion: Boolean) {
 
     fun advance(delta: Float) {
         fireworks.advance(delta)
+        if (motion) village.advance(delta)
         if (motion) for (layer in snow) layer.advance(delta)
     }
 
@@ -188,7 +190,10 @@ internal class WinterSky(private val motion: Boolean) {
     }
 
     fun drawBackground(canvas: Canvas, width: Float, height: Float) {
+        if (!width.isFinite() || !height.isFinite() || width <= 0f || height <= 0f) return
+        village.drawSky(canvas, width, height)
         drawFireworks(canvas, width, height, false)
+        village.drawLandscape(canvas)
         drawSnow(canvas, width, height, false)
     }
 
@@ -202,8 +207,9 @@ internal class WinterSky(private val motion: Boolean) {
             val size = unit * layer.size
             val crystals = layer === snow.last()
             ink.color = layer.tint
-            ink.strokeWidth = if (crystals) .095f else size
-            for (index in 0 until layer.count) {
+            ink.strokeWidth = if (crystals) .13f else size
+            val count = if (unit < 720f) layer.count * 2 / 3 else layer.count
+            for (index in 0 until count) {
                 val fall = layer.fall[index]
                 val phase = layer.phase[index]
                 val drift = layer.drift(index) * unit
@@ -215,6 +221,9 @@ internal class WinterSky(private val motion: Boolean) {
                     canvas.rotate(phase * 360f + fall * if (index % 2 == 0) 210f else -160f)
                     val radius = size * (.72f + phase * .48f)
                     canvas.scale(radius, radius)
+                    ink.alpha = 34
+                    canvas.drawCircle(0f, 0f, 1.16f, ink)
+                    ink.alpha = 143
                     canvas.drawLines(crystal, ink)
                     canvas.drawCircle(0f, 0f, .14f, ink)
                     canvas.restore()
@@ -223,7 +232,7 @@ internal class WinterSky(private val motion: Boolean) {
                     layer.points[index * 2 + 1] = top
                 }
             }
-            if (!crystals) canvas.drawPoints(layer.points, ink)
+            if (!crystals) canvas.drawPoints(layer.points, 0, count * 2, ink)
         }
     }
 

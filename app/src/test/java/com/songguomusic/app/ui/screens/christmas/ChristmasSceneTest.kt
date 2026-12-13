@@ -129,7 +129,7 @@ class ChristmasSceneTest {
     @Test fun allDecorationKindsRotateThroughFrontAndBottomRowStaysOnTree() {
         val points = createTree()
         val ornaments = points.drop(FIRST_ORNAMENT)
-        assertEquals(36, ornaments.size)
+        assertEquals(24, ornaments.size)
         assertEquals(Ornament.entries.indices.toSet(), ornaments.map { it.style - ORNAMENT }.toSet())
         val camera = TreeCamera()
         val front = mutableSetOf<TreePoint>()
@@ -144,6 +144,35 @@ class ChristmasSceneTest {
             }
         }
         assertTrue(front.containsAll(points.drop(GALAXY_SPARKS)))
+    }
+
+    @Test fun lightsAreBoundedAndAlternateAlongAnAscendingSpiral() {
+        for (compact in listOf(true, false)) {
+            val lights = lightString(compact)
+            assertEquals(if (compact) 56 else 80, lights.size)
+            lights.forEachIndexed { index, point ->
+                assertEquals(index % 4, point.style)
+                if (index > 0) assertTrue(point.vertical > lights[index - 1].vertical)
+                assertTrue(point.vertical < TREE_HEIGHT / 2)
+            }
+        }
+    }
+
+    @Test fun rotationCoastsOnlyAfterReleaseAndStopsOnContact() {
+        val camera = TreeCamera()
+        camera.touching = true
+        camera.transform(50f, 0f, 1f, 950, 1360)
+        val drag = camera.yaw
+        camera.coast(.016f)
+        assertEquals(drag, camera.yaw, 0f)
+        camera.touching = false
+        camera.coast(.016f)
+        assertTrue(camera.yaw > drag)
+        val released = camera.yaw
+        camera.touching = true
+        camera.touching = false
+        camera.coast(.1f)
+        assertEquals(released, camera.yaw, 0f)
     }
 
     @Test fun cardsAndOrnamentsUseDistinctRibbonAnchors() {

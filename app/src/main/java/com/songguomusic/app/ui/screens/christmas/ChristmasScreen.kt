@@ -1,12 +1,15 @@
 package com.songguomusic.app.ui.screens.christmas
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.calculateCentroidSize
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -33,10 +37,15 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -55,12 +64,14 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import com.songguomusic.app.data.model.Song
+import com.songguomusic.app.data.remote.isPlaceholderLyricLine
 import com.songguomusic.app.ui.PlayerViewModel
 import com.songguomusic.app.ui.motion.LocalSongMotion
 import com.songguomusic.app.ui.screens.home.HomeViewModel
 import com.songguomusic.app.ui.screens.player.NowPlayingViewModel
 import com.songguomusic.app.ui.screens.player.PlayingLyricsState
 import com.songguomusic.app.util.ArtworkRequest
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -76,29 +87,36 @@ internal fun ChristmasScreen(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val state by lifecycle.currentStateAsState()
     val foreground = active && state == Lifecycle.State.RESUMED
-    val liveSongs by remember(session, home) { session.ornaments(home, player) }
-        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val liveSongs by remember(session, home, player) { session.ornaments(home, player) }
+        .collectAsStateWithLifecycle(initialValue = emptyList(), minActiveState = Lifecycle.State.RESUMED)
     val songs = session.previewCards ?: liveSongs
     val selected by player.song.collectAsStateWithLifecycle()
     val playing by player.miniPlayPauseShowsPause.collectAsStateWithLifecycle()
-    val audible by nowPlaying.isPlaying.collectAsStateWithLifecycle()
-    val lyrics by nowPlaying.lyricsState.collectAsStateWithLifecycle()
-    val position = nowPlaying.positionMs.collectAsStateWithLifecycle()
-    val offset by nowPlaying.lyricsOffsetMs.collectAsStateWithLifecycle()
-    val songKey = selected?.stableKey
-    val currentLyric by remember(lyrics, songKey, foreground, audible, position, offset) {
-        derivedStateOf { lyrics.ribbonLine(songKey, foreground && audible, position.value + offset) }
-    }
+    val currentLyric = if (foreground) {
+        val audible by nowPlaying.isPlaying.collectAsStateWithLifecycle()
+        val lyrics by nowPlaying.lyricsState.collectAsStateWithLifecycle()
+        val position = nowPlaying.positionMs.collectAsStateWithLifecycle()
+        val offset by nowPlaying.lyricsOffsetMs.collectAsStateWithLifecycle()
+        val songKey = selected?.stableKey
+        remember(lyrics, songKey, audible, position, offset) {
+            derivedStateOf { lyrics.ribbonLine(songKey, audible, position.value + offset) }
+        }.value
+    } else null
     var scattered by remember { mutableStateOf(false) }
 
-    LaunchedEffect(active) {
+    val activity = LocalActivity.current
+    DisposableEffect(session, active) {
         if (!active) session.leave()
+        onDispose {
+            if (active && activity?.isChangingConfigurations != true) session.leave()
+        }
     }
 
-    val sky = remember { Brush.radialGradient(listOf(Color(0xff173f42), Color(0xff0b202c), Color(0xff080f1e))) }
+    val sky = remember { Brush.verticalGradient(0f to Color(0xff09132f), .45f to Color(0xff09132f),
+        .65f to Color(0xffb2d5ef), 1f to Color(0xffb2d5ef)) }
     Column(Modifier.fillMaxSize().background(sky).safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
-            IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+            IconButton(onClick = onBack, enabled = foreground, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = cream)
             }
             Text("Christmas", Modifier.align(Alignment.Center), color = cream, fontFamily = FontFamily.Serif,
@@ -112,18 +130,18 @@ internal fun ChristmasScreen(
             songs.isEmpty() -> "点星星洒金粉 · 点夜空放烟花"
             else -> "拖动旋转 · 双指缩放 · 点封面听歌 · 点夜空放烟花"
         }
-        Text(caption, Modifier.padding(horizontal = 24.dp), color = Color(0xffc5d9d6),
+        Text(caption, Modifier.padding(horizontal = 24.dp, vertical = 4.dp), color = Color(0xff203959),
             maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
         Box(Modifier.padding(top = 14.dp, bottom = 20.dp)) {
-            GlassButton(if (scattered) "聚成圣诞树" else "散成星河") { scattered = !scattered }
+            GlassButton(if (scattered) "聚成圣诞树" else "散成星河", foreground) { scattered = !scattered }
         }
     }
 }
 
 @Composable
-private fun GlassButton(label: String, onClick: () -> Unit) {
-    Box(Modifier.clip(CircleShape).background(Color(0x17ffffff)).border(1.dp, Color(0x35ffe6ba), CircleShape)
-        .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 21.dp, vertical = 13.dp)) {
+private fun GlassButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(Modifier.clip(CircleShape).background(Color(0xff21385b)).border(1.dp, Color(0x99ffe6ba), CircleShape)
+        .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 21.dp, vertical = 13.dp)) {
         Text(label, color = cream, fontSize = 15.sp)
     }
 }
@@ -134,22 +152,30 @@ private fun TreeStage(modifier: Modifier, foreground: Boolean, scattered: Boolea
     val context = LocalContext.current
     val motion = LocalSongMotion.current.spatialMotionEnabled
     val renderer = remember(motion) { TreeRenderer(motion) }
-    LaunchedEffect(renderer) {
+    LaunchedEffect(renderer, foreground) {
+        if (!foreground || renderer.art != null) return@LaunchedEffect
         renderer.art = withContext(Dispatchers.Default) { TreeArt() }
     }
     val currentPlay by rememberUpdatedState(play)
     val spreading by rememberUpdatedState(scattered)
     val frame = remember { mutableIntStateOf(0) }
-    LaunchedEffect(renderer, songs) {
-        renderer.photos.fill(null)
+    val loaded = remember(renderer, songs) { BooleanArray(songs.size) }
+    LaunchedEffect(renderer, songs) { renderer.photos.fill(null) }
+    LaunchedEffect(renderer, songs, foreground) {
+        if (!foreground) return@LaunchedEffect
         songs.forEachIndexed { index, song ->
+            if (loaded[index]) return@forEachIndexed
             launch {
                 renderer.photos[index] = withContext(Dispatchers.Default) { polaroid(song.title, null) }
-                if (!song.isLocal && song.remoteArtworkUrl.isNullOrBlank()) return@launch
+                if (!song.isLocal && song.remoteArtworkUrl.isNullOrBlank()) {
+                    loaded[index] = true
+                    return@launch
+                }
                 val result = context.imageLoader.execute(ImageRequest.Builder(context)
                     .data(ArtworkRequest(song.albumArtUri)).size(288, 288).allowHardware(false).build())
                 val cover = ((result as? SuccessResult)?.image as? BitmapImage)?.bitmap ?: return@launch
                 renderer.photos[index] = withContext(Dispatchers.Default) { polaroid(song.title, cover) }
+                loaded[index] = true
             }
         }
     }
@@ -167,24 +193,20 @@ private fun TreeStage(modifier: Modifier, foreground: Boolean, scattered: Boolea
         }
     }
     Canvas(modifier.testTag("christmas_tree").clip(androidx.compose.ui.graphics.RectangleShape)
-        .pointerInput(renderer) {
-            detectTransformGestures { _, pan, zoom, _ -> renderer.transform(pan.x, pan.y, zoom, size.width, size.height) }
-        }.pointerInput(renderer, songs) {
+        .pointerInput(renderer, songs, foreground) {
+            if (!foreground) return@pointerInput
             val minRadius = 25.dp.toPx()
             awaitEachGesture {
-                val down = awaitFirstDown()
-                if (currentEvent.changes.size != 1) return@awaitEachGesture
-                while (true) {
-                    val change = awaitPointerEvent().changes.singleOrNull() ?: return@awaitEachGesture
-                    if (change.id != down.id || change.isConsumed ||
-                        !withinTapLimits((change.position - down.position).getDistance(), viewConfiguration.touchSlop,
-                            change.uptimeMillis - down.uptimeMillis)) return@awaitEachGesture
-                    if (!change.pressed) {
-                        change.consume()
-                        renderer.tap(change.position.x, change.position.y, minRadius)
-                            ?.let { songs.getOrNull(it) }?.let(currentPlay)
-                        break
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
+                renderer.setTouching(true)
+                try {
+                    val tap = awaitTreeGesture(down, renderer)
+                    if (tap != null) {
+                        renderer.tap(tap.x, tap.y, minRadius)?.let { songs.getOrNull(it) }?.let(currentPlay)
                     }
+                    while (currentEvent.changes.any { it.pressed }) awaitPointerEvent(PointerEventPass.Final)
+                } finally {
+                    renderer.setTouching(false)
                 }
             }
         }) {
@@ -193,7 +215,51 @@ private fun TreeStage(modifier: Modifier, foreground: Boolean, scattered: Boolea
     }
 }
 
+private suspend fun AwaitPointerEventScope.awaitTreeGesture(down: PointerInputChange, renderer: TreeRenderer): Offset? {
+    if (currentEvent.changes.any { it.isConsumed }) return null
+    val slop = viewConfiguration.touchSlop
+    var canTap = currentEvent.changes.size == 1
+    var transforming = false
+    var totalPan = Offset.Zero
+    var totalZoom = 1f
+    while (true) {
+        val event = awaitPointerEvent()
+        if (event.changes.any { it.isConsumed }) return null
+        val single = event.changes.singleOrNull()
+        canTap = canTap && single != null && single.id == down.id && withinTapLimits(
+            (single.position - down.position).getDistance(), slop, single.uptimeMillis - down.uptimeMillis)
+        if (event.changes.none { it.pressed }) {
+            if (!canTap || single == null) return null
+            single.consume()
+            return single.position
+        }
+        val pan = event.calculatePan()
+        val zoom = event.calculateZoom()
+        if (!transforming) {
+            totalPan += pan
+            totalZoom *= zoom
+            transforming = totalPan.getDistance() > slop ||
+                abs(1f - totalZoom) * event.calculateCentroidSize(useCurrent = false) > slop
+        }
+        if (transforming) {
+            canTap = false
+            if (pan != Offset.Zero || zoom != 1f) renderer.transform(pan.x, pan.y, zoom, size.width, size.height)
+            event.changes.forEach { if (it.positionChanged()) it.consume() }
+        } else if (awaitPointerEvent(PointerEventPass.Final).changes.any { it.isConsumed }) {
+            return null
+        }
+    }
+}
+
 internal fun PlayingLyricsState.ribbonLine(key: String?, playing: Boolean, timeMs: Long): String? {
-    if (!playing || loading || key == null || songKey != key || document == null) return null
-    return document.lines.getOrNull(document.indexAt(timeMs.coerceAtLeast(0L)))?.text?.takeIf(String::isNotBlank)
+    if (!playing || loading || key.isNullOrBlank() || songKey != key || document == null) return null
+    val text = document.lines.getOrNull(document.indexAt(timeMs.coerceAtLeast(0L)))?.text ?: return null
+    if (text.isBlank() || isPlaceholderLyricLine(text)) return null
+    var index = 0
+    while (index < text.length) {
+        val point = text.codePointAt(index)
+        if (point == 0xfffd || point in 0xd800..0xdfff || Character.isISOControl(point)) return null
+        index += Character.charCount(point)
+    }
+    return text
 }

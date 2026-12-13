@@ -3,6 +3,7 @@ package com.songguomusic.app.ui.screens.christmas
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
@@ -17,7 +18,8 @@ internal const val DEPTH_BINS = 128
 internal const val CARD_WIDTH = .72f
 internal const val CARD_HEIGHT = .86f
 internal const val GARLAND_SAMPLES_PER_TURN = 48
-internal const val ORNAMENT_COUNT = 36
+internal const val ORNAMENT_COUNT = 24
+internal const val CARD_SCALE = .64f
 
 internal fun withinTapLimits(travel: Float, slop: Float, durationMs: Long) = travel <= slop && durationMs <= 320L
 
@@ -69,6 +71,21 @@ internal class TreeCamera {
     var yaw = 0f
     var zoom = 1f
     var pitchOffset = 0f
+    private var velocity = 0f
+    private var sinceDrag = 0f
+    var touching = false
+        set(value) {
+            if (value || sinceDrag > .09f) velocity = 0f
+            field = value
+        }
+
+    fun coast(delta: Float) {
+        sinceDrag += delta
+        if (touching) return
+        val damping = exp(-5f * delta)
+        yaw = (yaw + velocity * (1f - damping) / 5f) % TAU
+        velocity *= damping
+    }
     val starY get() = centerY - STAR_TOP * unit
 
     fun hitsStar(touchX: Float, touchY: Float, minRadius: Float): Boolean {
@@ -94,7 +111,11 @@ internal class TreeCamera {
     }
 
     fun transform(horizontal: Float, vertical: Float, factor: Float, width: Int, height: Int) {
-        yaw = (yaw + horizontal / width.coerceAtLeast(1) * TAU) % TAU
+        val rotation = horizontal / width.coerceAtLeast(1) * TAU
+        velocity = if (factor != 1f || abs(rotation) < .001f) 0f else
+            (.35f * velocity + .65f * rotation / sinceDrag.coerceIn(.012f, .04f)).coerceIn(-4f, 4f)
+        sinceDrag = 0f
+        yaw = (yaw + rotation) % TAU
         zoom = (zoom * factor).coerceIn(.68f, 2.15f)
         pitchOffset = (pitchOffset + vertical / height.coerceAtLeast(1)).coerceIn(-.56f, .56f)
     }
@@ -129,7 +150,7 @@ internal const val RIBBON = 3
 internal const val GLINT = 4
 internal const val CARD = 5
 internal const val ORNAMENT = 6
-internal const val TREE_SPARKS = 120
+internal const val TREE_SPARKS = 72
 internal const val GALAXY_SPARKS = 600
 internal const val GARLAND = 240
 internal const val PARTICLES = GALAXY_SPARKS + GARLAND
@@ -143,18 +164,27 @@ internal fun tierHem(tier: Int) = 4.94f - tier * 1.636f
 internal fun tierTop(tier: Int) = if (tier == TIERS - 1) -TREE_HEIGHT / 2 else tierHem(tier) - 3.38f
 internal fun branchEdge(hem: Float, across: Float) = hem + .33f * (1f - across * across)
 
-private val cardNodes = intArrayOf(140, 91, 44, 176, 116, 67, 26, 158, 105, 55, 35, 78)
-private val ornamentNodes = (3 until GARLAND - 3)
-    .filter { node -> cardNodes.none { abs(it - node) < 3 } }
-    .let { available -> IntArray(ORNAMENT_COUNT) { slot ->
-        available[slot * available.lastIndex / (ORNAMENT_COUNT - 1)]
-    } }
+private val cardNodes = intArrayOf(140, 86, 50, 154, 98, 38, 126, 74, 26, 112, 62, 14)
+private val ornamentNodes = intArrayOf(5, 9, 20, 32, 44, 56, 68, 80, 92, 105, 119, 133,
+    147, 161, 168, 175, 182, 189, 196, 203, 211, 219, 227, 235)
+
+internal fun lightString(compact: Boolean): Array<TreePoint> {
+    val count = if (compact) 56 else 80
+    return Array(count) { index ->
+        val fraction = index.toFloat() / (count - 1)
+        val height = .035f + .875f * (1f - sqrt(1f - .96f * fraction)) / .8f
+        val angle = spiralAngle((height - .065f) / .174f + .48f)
+        val radius = spiralRadius(height) - .045f
+        TreePoint(sin(angle) * radius, (height - .5f) * TREE_HEIGHT, cos(angle) * radius,
+            0f, 0f, 0f, index % 4, index * 2.4f)
+    }
+}
 
 internal fun spiralHeight(winding: Float): Float = .065f + .174f * winding
 
 internal fun spiralAngle(winding: Float): Float = winding * TAU + .9f
 
-internal fun spiralRadius(height: Float) = TREE_RADIUS * (1 - height) + .16f
+internal fun spiralRadius(height: Float) = TREE_RADIUS * (1 - height) * .92f + .09f
 
 internal fun createTree(): Array<TreePoint> {
     val random = Random(1225)
@@ -173,7 +203,7 @@ internal fun createTree(): Array<TreePoint> {
             anchor >= 0 -> {
                 val winding = ribbonWinding(anchor - GALAXY_SPARKS)
                 val anchorHeight = spiralHeight(winding)
-                height = anchorHeight - if (index < FIRST_ORNAMENT) .116f else .035f
+                height = anchorHeight - if (index < FIRST_ORNAMENT) .072f else .018f
                 angle = spiralAngle(winding)
                 radius = spiralRadius(anchorHeight)
                 val ornament = index - FIRST_ORNAMENT
