@@ -8,6 +8,8 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -63,6 +65,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private val cream = Color(0xffffebc1)
+private enum class ChristmasMode { TREE, GALAXY, CARD, WISH }
+private val wishes = listOf("愿圣诞的旋律，收藏每一个闪亮瞬间", "愿你与所爱之人，共度温暖冬夜", "让每一首歌，都成为记忆里的星光", "愿新年的每一天，都有好音乐相伴", "把此刻的欢喜，留给未来的自己")
 
 @Composable
 internal fun ChristmasScreen(
@@ -77,7 +81,9 @@ internal fun ChristmasScreen(
     val songs = session.previewCards ?: liveSongs
     val selected by player.song.collectAsStateWithLifecycle()
     val playing by player.miniPlayPauseShowsPause.collectAsStateWithLifecycle()
-    var scattered by remember { mutableStateOf(false) }
+    var mode by remember { mutableStateOf(ChristmasMode.TREE) }
+    var cardIndex by remember { mutableIntStateOf(0) }
+    var wishIndex by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(active) {
         if (!active) session.leave()
@@ -89,11 +95,39 @@ internal fun ChristmasScreen(
             IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = cream)
             }
-            Text("Christmas", Modifier.align(Alignment.Center), color = cream, fontFamily = FontFamily.Serif,
-                fontSize = 23.sp, letterSpacing = 1.sp)
+            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("MAGIC CHRISTMAS", color = cream, fontFamily = FontFamily.Serif, fontSize = 15.sp, letterSpacing = 2.sp)
+                Text("A Little Magic, A Lot of Memories", color = Color(0xffd5b77d), fontFamily = FontFamily.Serif,
+                    fontSize = 11.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+            }
         }
-        TreeStage(Modifier.fillMaxWidth().weight(1f), foreground, scattered, songs) { song ->
-            if (foreground) session.play(song, songs)
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+            TreeStage(Modifier.fillMaxSize(), foreground, mode == ChristmasMode.GALAXY, songs, onCover = { index ->
+                cardIndex = index.coerceIn(0, (songs.size - 1).coerceAtLeast(0)); mode = ChristmasMode.CARD
+            })
+            if (mode == ChristmasMode.CARD && songs.isNotEmpty()) {
+                val card = songs[cardIndex.coerceIn(0, songs.lastIndex)]
+                Column(Modifier.align(Alignment.Center).padding(horizontal = 28.dp).fillMaxWidth()
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp)).background(Color(0xfff7edda)).padding(22.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("♪  MEMORY ALBUM  ♪", color = Color(0xff9c6c2d), fontSize = 12.sp)
+                    Text(card.title, color = Color(0xff263b35), fontFamily = FontFamily.Serif, fontSize = 22.sp,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(card.artist, color = Color(0xff65736a), fontSize = 14.sp)
+                    Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                        Text("‹", Modifier.clickable { cardIndex = (cardIndex - 1 + songs.size) % songs.size }, color = Color(0xff875c2e), fontSize = 26.sp)
+                        Text("${cardIndex + 1} / ${songs.size} · 点此播放", Modifier.clickable { if (foreground) session.play(card, songs) }, color = Color(0xff875c2e), fontSize = 14.sp)
+                        Text("›", Modifier.clickable { cardIndex = (cardIndex + 1) % songs.size }, color = Color(0xff875c2e), fontSize = 26.sp)
+                    }
+                }
+            } else if (mode == ChristmasMode.WISH) {
+                Column(Modifier.align(Alignment.Center).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(wishes[wishIndex], color = cream, fontFamily = FontFamily.Serif, fontSize = 25.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text("‹     ${wishIndex + 1} / ${wishes.size}     ›", Modifier.padding(top = 20.dp)
+                        .clickable { wishIndex = (wishIndex + 1) % wishes.size }, color = Color(0xffffcf79), fontSize = 15.sp)
+                }
+            }
         }
         val caption = when {
             playing && session.previewCards != null -> selected?.title.orEmpty()
@@ -102,29 +136,29 @@ internal fun ChristmasScreen(
         }
         Text(caption, Modifier.padding(horizontal = 24.dp), color = Color(0xffc5d9d6),
             maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
-        Box(Modifier.padding(top = 14.dp, bottom = 20.dp)) {
-            GlassButton(if (scattered) "聚成圣诞树" else "散成星河") { scattered = !scattered }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+            listOf("聚拢" to ChristmasMode.TREE, "星系" to ChristmasMode.GALAXY,
+                "大卡" to ChristmasMode.CARD, "祝福" to ChristmasMode.WISH).forEach { (label, target) ->
+                Box(Modifier.clip(CircleShape).background(if (mode == target) Color(0x55d1a75c) else Color(0x17ffffff))
+                    .border(1.dp, Color(0x55ffe6ba), CircleShape).clickable(role = Role.Button) {
+                        mode = target
+                        if (target == ChristmasMode.CARD && songs.isNotEmpty()) cardIndex %= songs.size
+                    }.padding(horizontal = 15.dp, vertical = 12.dp)) { Text(label, color = cream, fontSize = 14.sp) }
+            }
         }
     }
 }
 
-@Composable
-private fun GlassButton(label: String, onClick: () -> Unit) {
-    Box(Modifier.clip(CircleShape).background(Color(0x17ffffff)).border(1.dp, Color(0x35ffe6ba), CircleShape)
-        .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 21.dp, vertical = 13.dp)) {
-        Text(label, color = cream, fontSize = 15.sp)
-    }
-}
 
 @Composable
-private fun TreeStage(modifier: Modifier, foreground: Boolean, scattered: Boolean, songs: List<Song>, play: (Song) -> Unit) {
+private fun TreeStage(modifier: Modifier, foreground: Boolean, scattered: Boolean, songs: List<Song>, onCover: (Int) -> Unit) {
     val context = LocalContext.current
     val motion = LocalSongMotion.current.spatialMotionEnabled
     val renderer = remember(motion) { TreeRenderer(motion) }
     LaunchedEffect(renderer) {
         renderer.art = withContext(Dispatchers.Default) { TreeArt() }
     }
-    val currentPlay by rememberUpdatedState(play)
     val spreading by rememberUpdatedState(scattered)
     val frame = remember { mutableIntStateOf(0) }
     LaunchedEffect(renderer, songs) {
@@ -170,8 +204,7 @@ private fun TreeStage(modifier: Modifier, foreground: Boolean, scattered: Boolea
                             change.uptimeMillis - down.uptimeMillis)) return@awaitEachGesture
                     if (!change.pressed) {
                         change.consume()
-                        renderer.tap(change.position.x, change.position.y, minRadius)
-                            ?.let { songs.getOrNull(it) }?.let(currentPlay)
+                        renderer.tap(change.position.x, change.position.y, minRadius)?.let(onCover)
                         break
                     }
                 }
