@@ -2565,6 +2565,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                         ChristmasScreen(
                             home = hiltViewModel(viewModelStoreOwner = rootEntry ?: entry),
                             player = playerViewModel,
+                            nowPlaying = immersivePlaybackViewModel,
                             active = !retired && currentRoute == Routes.CHRISTMAS,
                             onBack = { navigateBack(entry.id) },
                         )

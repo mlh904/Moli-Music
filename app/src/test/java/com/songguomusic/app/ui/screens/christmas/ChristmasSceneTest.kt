@@ -3,7 +3,10 @@ package com.songguomusic.app.ui.screens.christmas
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.data.prefs.RecentSession
+import com.songguomusic.app.data.model.LyricDocument
+import com.songguomusic.app.data.model.LyricLine
 import com.songguomusic.app.ui.screens.home.HomeRecentPlayback
+import com.songguomusic.app.ui.screens.player.PlayingLyricsState
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -141,5 +144,61 @@ class ChristmasSceneTest {
             }
         }
         assertTrue(front.containsAll(points.drop(GALAXY_SPARKS)))
+    }
+
+    @Test fun cardsAndOrnamentsUseDistinctRibbonAnchors() {
+        val points = createTree()
+        val decorations = points.drop(PARTICLES)
+        val anchors = decorations.map(TreePoint::anchor)
+        assertEquals(MAX_CARDS + ORNAMENT_COUNT, anchors.size)
+        assertEquals(anchors.size, anchors.toSet().size)
+        assertTrue(anchors.all { it in GALAXY_SPARKS until PARTICLES })
+        assertTrue(decorations.take(MAX_CARDS).all { it.style == CARD })
+    }
+
+    @Test fun treeSnowShedsWithBoundedCoverageAndResumesAccumulation() {
+        val snow = TreeSnow()
+        val initial = snow.groundCoverage
+        assertTrue(snow.shake())
+        snow.advance(.1f)
+        assertEquals(initial, snow.groundCoverage, 0f)
+        repeat(12) { snow.advance(.1f) }
+        assertTrue(snow.groundCoverage > initial)
+        assertTrue((0 until MAX_SHED_SNOW_CLUMPS).all { snow.progress(it) == 1f })
+        repeat(10_000) { snow.advance(.1f) }
+        assertEquals(1f, snow.branchCoverage, 0f)
+        assertEquals(1f, snow.groundCoverage, 0f)
+        assertTrue(snow.shake())
+        assertFalse(snow.shake())
+        assertTrue(snow.branchCoverage < .1f)
+        repeat(20) { snow.advance(.1f) }
+        assertEquals(SHED_SNOW_DURATION, snow.shedAge, .0001f)
+        val afterShake = snow.branchCoverage
+        repeat(100) { snow.advance(.1f) }
+        assertTrue(snow.branchCoverage > afterShake)
+        assertTrue(snow.groundCoverage <= 1f)
+        assertTrue(snow.shake())
+    }
+
+    @Test fun treeHitAreaSeparatesTreeFromNightSky() {
+        val camera = TreeCamera()
+        camera.frame(950f, 1360f, 0f)
+        assertTrue(camera.hitsTree(camera.centerX, camera.centerY))
+        assertTrue(camera.hitsTree(camera.centerX, camera.centerY + camera.unit * 5.2f))
+        assertFalse(camera.hitsTree(camera.centerX, camera.centerY - camera.unit * 5.6f))
+    }
+
+    @Test fun ribbonLyricsOnlyExposeTheMatchingNonblankPlayingLine() {
+        val state = PlayingLyricsState("song", LyricDocument(listOf(
+            LyricLine(100, "第一行"), LyricLine(300, "第二行"),
+        )))
+        assertNull(state.ribbonLine("song", false, 350))
+        assertNull(state.ribbonLine("other", true, 350))
+        assertEquals("第一行", state.ribbonLine("song", true, 250))
+        assertEquals("第二行", state.ribbonLine("song", true, 350))
+        assertNull(state.copy(loading = true).ribbonLine("song", true, 350))
+        assertNull(PlayingLyricsState("song", LyricDocument(listOf(LyricLine(0, "  "))))
+            .ribbonLine("song", true, 0))
+        assertNull(PlayingLyricsState("song", null).ribbonLine("song", true, 350))
     }
 }

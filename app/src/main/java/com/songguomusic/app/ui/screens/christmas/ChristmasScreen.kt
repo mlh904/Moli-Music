@@ -22,6 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +58,8 @@ import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.ui.PlayerViewModel
 import com.songguomusic.app.ui.motion.LocalSongMotion
 import com.songguomusic.app.ui.screens.home.HomeViewModel
+import com.songguomusic.app.ui.screens.player.NowPlayingViewModel
+import com.songguomusic.app.ui.screens.player.PlayingLyricsState
 import com.songguomusic.app.util.ArtworkRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -67,6 +70,7 @@ private val cream = Color(0xffffebc1)
 @Composable
 internal fun ChristmasScreen(
     home: HomeViewModel, player: PlayerViewModel, active: Boolean, onBack: () -> Unit,
+    nowPlaying: NowPlayingViewModel,
     session: ChristmasViewModel = hiltViewModel(),
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -77,6 +81,14 @@ internal fun ChristmasScreen(
     val songs = session.previewCards ?: liveSongs
     val selected by player.song.collectAsStateWithLifecycle()
     val playing by player.miniPlayPauseShowsPause.collectAsStateWithLifecycle()
+    val audible by nowPlaying.isPlaying.collectAsStateWithLifecycle()
+    val lyrics by nowPlaying.lyricsState.collectAsStateWithLifecycle()
+    val position = nowPlaying.positionMs.collectAsStateWithLifecycle()
+    val offset by nowPlaying.lyricsOffsetMs.collectAsStateWithLifecycle()
+    val songKey = selected?.stableKey
+    val currentLyric by remember(lyrics, songKey, foreground, audible, position, offset) {
+        derivedStateOf { lyrics.ribbonLine(songKey, foreground && audible, position.value + offset) }
+    }
     var scattered by remember { mutableStateOf(false) }
 
     LaunchedEffect(active) {
@@ -92,7 +104,7 @@ internal fun ChristmasScreen(
             Text("Christmas", Modifier.align(Alignment.Center), color = cream, fontFamily = FontFamily.Serif,
                 fontSize = 23.sp, letterSpacing = 1.sp)
         }
-        TreeStage(Modifier.fillMaxWidth().weight(1f), foreground, scattered, songs) { song ->
+        TreeStage(Modifier.fillMaxWidth().weight(1f), foreground, scattered, songs, currentLyric) { song ->
             if (foreground) session.play(song, songs)
         }
         val caption = when {
@@ -117,7 +129,8 @@ private fun GlassButton(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun TreeStage(modifier: Modifier, foreground: Boolean, scattered: Boolean, songs: List<Song>, play: (Song) -> Unit) {
+private fun TreeStage(modifier: Modifier, foreground: Boolean, scattered: Boolean, songs: List<Song>,
+    currentLyric: String?, play: (Song) -> Unit) {
     val context = LocalContext.current
     val motion = LocalSongMotion.current.spatialMotionEnabled
     val renderer = remember(motion) { TreeRenderer(motion) }
@@ -146,11 +159,9 @@ private fun TreeStage(modifier: Modifier, foreground: Boolean, scattered: Boolea
             while (true) {
                 withFrameNanos { now ->
                     val elapsed = now - last
-                    if (elapsed >= 15_000_000L) {
-                        renderer.advance((elapsed / 1e9f).coerceAtMost(.06f), spreading)
-                        last = now
-                        frame.intValue++
-                    }
+                    renderer.advance((elapsed / 1e9f).coerceAtMost(.06f), spreading)
+                    last = now
+                    frame.intValue++
                 }
             }
         }
@@ -178,6 +189,11 @@ private fun TreeStage(modifier: Modifier, foreground: Boolean, scattered: Boolea
             }
         }) {
         frame.intValue
-        renderer.draw(drawContext.canvas.nativeCanvas, size.width, size.height, songs.size)
+        renderer.draw(drawContext.canvas.nativeCanvas, size.width, size.height, songs.size, currentLyric)
     }
+}
+
+internal fun PlayingLyricsState.ribbonLine(key: String?, playing: Boolean, timeMs: Long): String? {
+    if (!playing || loading || key == null || songKey != key || document == null) return null
+    return document.lines.getOrNull(document.indexAt(timeMs.coerceAtLeast(0L)))?.text?.takeIf(String::isNotBlank)
 }

@@ -7,7 +7,8 @@ class WinterSkyTest {
     @Test fun nearerSnowFallsFasterAndSwingsWiderWithinBudget() {
         val layers = snowLayers()
         assertEquals(4, layers.size)
-        assertEquals(156, layers.sumOf { it.count })
+        assertEquals(180, layers.sumOf { it.count })
+        assertTrue(layers.sumOf { it.count } <= MAX_FALLING_SNOW)
         for ((far, near) in layers.asList().zipWithNext()) {
             assertTrue(far.rate.maxOrNull()!! < near.rate.minOrNull()!!)
             assertTrue(far.sway < near.sway)

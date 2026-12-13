@@ -9,13 +9,11 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
 internal class TreeArt {
     val ornaments = Array(Ornament.entries.size) { ornamentBitmap(Ornament.entries[it]) }
-    val star = facetedStar()
     val baubles = arrayOf(
         ornaments[Ornament.BAUBLE.ordinal],
         ball(0xffff405b.toInt(), 0xff71092f.toInt()),
@@ -23,6 +21,9 @@ internal class TreeArt {
         ball(0xff55bcff.toInt(), 0xff24379d.toInt()),
         ball(0xffef80fd.toInt(), 0xff651475.toInt()),
     )
+    private val snowPath = Path()
+    private val snowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val snowRect = RectF()
     val pine = Bitmap.createBitmap(900, 1240, Bitmap.Config.ARGB_8888).also { bitmap ->
         val canvas = Canvas(bitmap)
         canvas.translate(450f, 620f)
@@ -50,18 +51,78 @@ internal class TreeArt {
         ink.color = 0xffffcc74.toInt()
         canvas.drawRoundRect(-.82f, 5.55f, .82f, 5.63f, .04f, .04f, ink)
         val random = Random(2512)
-        for (tier in 0 until 6) {
-            drawTier(canvas, ink, random, 3.94f - tier * .604f, 4.94f - tier * 1.636f, tier == 5)
+        for (tier in 0 until TIERS) {
+            drawTier(canvas, ink, random, tier)
         }
-        val gift = ornaments[Ornament.GIFT.ordinal]
-        canvas.drawBitmap(gift, null, RectF(-2.18f, 4.88f, -1.24f, 5.82f), ink)
-        canvas.drawBitmap(gift, null, RectF(-1.53f, 5.23f, -.86f, 5.90f), ink)
-        canvas.drawBitmap(gift, null, RectF(1.19f, 5.05f, 1.97f, 5.83f), ink)
+    }
+
+    private val gifts = arrayOf(RectF(-2.18f, 4.88f, -1.24f, 5.82f),
+        RectF(-1.53f, 5.23f, -.86f, 5.90f), RectF(1.19f, 5.05f, 1.97f, 5.83f))
+
+    fun drawSnow(canvas: Canvas, centerX: Float, centerY: Float, unit: Float, snow: TreeSnow, fade: Float) {
+        canvas.save()
+        canvas.translate(centerX, centerY)
+        canvas.scale(unit, unit)
+        val ground = snow.surface
+        snowPaint.color = 0xffaaceda.toInt()
+        snowPaint.alpha = (238 * fade).toInt()
+        canvas.drawOval(-4.36f, ground, 4.36f, 6.22f + snow.groundCoverage * .24f, snowPaint)
+        snowPaint.color = 0xfff3fcff.toInt()
+        snowPaint.alpha = (255 * fade).toInt()
+        canvas.drawOval(-4.27f, ground - .035f, 4.27f, 6.17f + snow.groundCoverage * .15f, snowPaint)
+        for (hill in -3..3) {
+            val center = hill * 1.03f
+            canvas.drawOval(center - 1.05f, ground - .12f + .025f * hill * hill,
+                center + 1.05f, 6.05f, snowPaint)
+        }
+        val cover = snow.branchCoverage
+        if (cover > 0f) for (tier in 0 until TIERS) {
+            val width = tierWidth(tier)
+            val hem = tierHem(tier)
+            val lobes = (width * 4).toInt() + 3
+            val step = width * 2f / lobes
+            val thickness = cover * .43f
+            snowPath.rewind()
+            snowPath.moveTo(-width, hem)
+            for (part in 1..lobes) {
+                val right = part * step - width
+                val edge = branchEdge(hem, right / width)
+                snowPath.quadTo(right - step * .54f, edge - thickness * 1.5f, right, edge - thickness * .68f)
+            }
+            for (part in 1..lobes) {
+                val left = width - part * step
+                val edge = branchEdge(hem, left / width)
+                snowPath.quadTo(left + step * .62f, edge + cover * .23f, left, edge - .045f)
+            }
+            snowPath.close()
+            snowPaint.color = 0xffacd5e6.toInt()
+            snowPaint.alpha = (210 * fade * minOf(1f, cover * 5)).toInt()
+            canvas.save()
+            canvas.translate(0f, .065f * cover)
+            canvas.drawPath(snowPath, snowPaint)
+            canvas.restore()
+            snowPaint.color = 0xfff7fdff.toInt()
+            snowPaint.alpha = (255 * fade * minOf(1f, cover * 5)).toInt()
+            canvas.drawPath(snowPath, snowPaint)
+        }
+        for (box in gifts) {
+            snowPaint.color = -1
+            snowPaint.alpha = (255 * fade).toInt()
+            canvas.drawBitmap(ornaments[Ornament.GIFT.ordinal], null, box, snowPaint)
+            val lid = box.top + box.height() * .25f
+            val cap = (.05f + .14f * snow.groundCoverage) * box.height()
+            snowRect.set(box.left, lid - cap, box.right, lid + .035f)
+            canvas.drawRoundRect(snowRect, cap, cap, snowPaint)
+            canvas.drawOval(box.left + .07f, lid - cap * 1.4f, box.centerX(), lid, snowPaint)
+        }
+        canvas.restore()
     }
 }
 
-private fun drawTier(canvas: Canvas, ink: Paint, random: Random, width: Float, hem: Float, crown: Boolean) {
-    val top = if (crown) -TREE_HEIGHT / 2 else hem - 3.38f
+private fun drawTier(canvas: Canvas, ink: Paint, random: Random, tier: Int) {
+    val width = tierWidth(tier)
+    val hem = tierHem(tier)
+    val top = tierTop(tier)
     val depth = hem - top
     val edge = Path().apply {
         moveTo(0f, top)
@@ -143,30 +204,5 @@ private fun ball(color: Int, shade: Int): Bitmap {
     ink.shader = null
     ink.color = -1
     canvas.drawCircle(49f, 49f, 9f, ink)
-    return bitmap
-}
-
-private fun facetedStar(): Bitmap {
-    val bitmap = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(bitmap)
-    canvas.translate(128f, 128f)
-    val ink = Paint(Paint.ANTI_ALIAS_FLAG)
-    val facet = Path()
-    for (index in 0 until 10) {
-        val angle = TAU * index / 10
-        val next = angle + TAU / 10
-        val outer = if (index % 2 == 0) 125f else 57f
-        val inner = 182f - outer
-        facet.rewind()
-        facet.moveTo(0f, 0f)
-        facet.lineTo(sin(angle) * outer, -cos(angle) * outer)
-        facet.lineTo(sin(next) * inner, -cos(next) * inner)
-        facet.close()
-        ink.shader = LinearGradient(0f, 0f, sin(angle) * outer, -cos(angle) * outer, -1,
-            if (index % 2 == 0) -1 else 0xffdddddd.toInt(), Shader.TileMode.CLAMP)
-        ink.style = Paint.Style.FILL_AND_STROKE
-        ink.strokeWidth = 1f
-        canvas.drawPath(facet, ink)
-    }
     return bitmap
 }

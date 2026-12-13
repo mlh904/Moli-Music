@@ -16,6 +16,8 @@ internal const val STAR_TOP = TREE_HEIGHT / 2 + .28f
 internal const val DEPTH_BINS = 128
 internal const val CARD_WIDTH = .72f
 internal const val CARD_HEIGHT = .86f
+internal const val GARLAND_SAMPLES_PER_TURN = 48
+internal const val ORNAMENT_COUNT = 36
 
 internal fun withinTapLimits(travel: Float, slop: Float, durationMs: Long) = travel <= slop && durationMs <= 320L
 
@@ -25,7 +27,7 @@ internal fun skirt(height: Float): Float =
 internal class TreePoint(
     val horizontal: Float, val vertical: Float, val depth: Float,
     val galaxyX: Float, val galaxyY: Float, val galaxyZ: Float,
-    val style: Int, val phase: Float,
+    val style: Int, val phase: Float, val anchor: Int = -1,
 ) {
     var screenX = 0f
     var screenY = 0f
@@ -76,6 +78,21 @@ internal class TreeCamera {
         return dx * dx + dy * dy <= radius * radius
     }
 
+    fun hitsTree(touchX: Float, touchY: Float): Boolean {
+        if (unit <= 0f || morph >= .45f) return false
+        val localX = abs((touchX - centerX) / unit)
+        val localY = (touchY - centerY) / unit
+        if (localX <= .4f && localY in 4.9f..5.7f) return true
+        for (tier in 0 until TIERS) {
+            val hem = tierHem(tier)
+            val top = tierTop(tier)
+            val across = localX / tierWidth(tier)
+            if (across > 1f || localY > branchEdge(hem, across) + .14f) continue
+            if (localY >= top + (hem - top) * across - .12f) return true
+        }
+        return false
+    }
+
     fun transform(horizontal: Float, vertical: Float, factor: Float, width: Int, height: Int) {
         yaw = (yaw + horizontal / width.coerceAtLeast(1) * TAU) % TAU
         zoom = (zoom * factor).coerceIn(.68f, 2.15f)
@@ -118,36 +135,50 @@ internal const val GARLAND = 240
 internal const val PARTICLES = GALAXY_SPARKS + GARLAND
 internal const val FIRST_ORNAMENT = PARTICLES + MAX_CARDS
 
+internal fun ribbonWinding(sample: Int): Float = sample / GARLAND_SAMPLES_PER_TURN.toFloat()
+
+internal const val TIERS = 6
+internal fun tierWidth(tier: Int) = 3.94f - tier * .604f
+internal fun tierHem(tier: Int) = 4.94f - tier * 1.636f
+internal fun tierTop(tier: Int) = if (tier == TIERS - 1) -TREE_HEIGHT / 2 else tierHem(tier) - 3.38f
+internal fun branchEdge(hem: Float, across: Float) = hem + .33f * (1f - across * across)
+
+private val cardNodes = intArrayOf(140, 91, 44, 176, 116, 67, 26, 158, 105, 55, 35, 78)
+private val ornamentNodes = (3 until GARLAND - 3)
+    .filter { node -> cardNodes.none { abs(it - node) < 3 } }
+    .let { available -> IntArray(ORNAMENT_COUNT) { slot ->
+        available[slot * available.lastIndex / (ORNAMENT_COUNT - 1)]
+    } }
+
+internal fun spiralHeight(winding: Float): Float = .065f + .174f * winding
+
+internal fun spiralAngle(winding: Float): Float = winding * TAU + .9f
+
+internal fun spiralRadius(height: Float) = TREE_RADIUS * (1 - height) + .16f
+
 internal fun createTree(): Array<TreePoint> {
     val random = Random(1225)
-    val rows = intArrayOf(0, 1, 2, 3, 1, 2, 3, 0, 1, 2, 3, 3)
-    val slots = intArrayOf(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3)
-    val counts = intArrayOf(2, 3, 3, 4)
-    val ringSizes = intArrayOf(4, 5, 7, 9, 11)
-    return Array(FIRST_ORNAMENT + ringSizes.sum()) { index ->
+    return Array(FIRST_ORNAMENT + ORNAMENT_COUNT) { index ->
         val phase = random.nextFloat()
         val angle: Float
         val height: Float
         val radius: Float
         val style: Int
+        val anchor = when {
+            index >= FIRST_ORNAMENT -> GALAXY_SPARKS + ornamentNodes[index - FIRST_ORNAMENT]
+            index >= PARTICLES -> GALAXY_SPARKS + cardNodes[index - PARTICLES]
+            else -> -1
+        }
         when {
-            index >= FIRST_ORNAMENT -> {
+            anchor >= 0 -> {
+                val winding = ribbonWinding(anchor - GALAXY_SPARKS)
+                val anchorHeight = spiralHeight(winding)
+                height = anchorHeight - if (index < FIRST_ORNAMENT) .116f else .035f
+                angle = spiralAngle(winding)
+                radius = spiralRadius(anchorHeight)
                 val ornament = index - FIRST_ORNAMENT
-                var slot = ornament
-                var ring = 0
-                while (slot >= ringSizes[ring]) slot -= ringSizes[ring++]
-                height = .87f - ring * .214f + .024f * (phase - .5f)
-                angle = (slot + .35f) * TAU / ringSizes[ring] + ring * 1.45f
-                radius = TREE_RADIUS * (1 - height) + .23f
-                style = ORNAMENT + if (slot % 3 == 0) Ornament.BAUBLE.ordinal else ornament % Ornament.entries.size
-            }
-            index >= PARTICLES -> {
-                val card = index - PARTICLES
-                val row = rows[card]
-                height = .74f - row * .21f
-                angle = (if (row % 2 == 0) -.5f else .56f) + slots[card] * TAU / counts[row]
-                radius = TREE_RADIUS * (1 - height) + .42f
-                style = CARD
+                style = if (ornament < 0) CARD else ORNAMENT +
+                    if (ornament % 3 == 0) Ornament.BAUBLE.ordinal else ornament % Ornament.entries.size
             }
             index < GALAXY_SPARKS -> {
                 height = 1 - sqrt(random.nextFloat())
@@ -156,18 +187,18 @@ internal fun createTree(): Array<TreePoint> {
                 style = if (index % 4 == 0) GLINT else random.nextInt(3)
             }
             else -> {
-                val winding = (index - GALAXY_SPARKS) / 48f
-                height = .025f + .184f * winding
-                angle = winding * TAU + .9f
-                radius = TREE_RADIUS * (1 - height) + .16f
+                val winding = ribbonWinding(index - GALAXY_SPARKS)
+                height = spiralHeight(winding)
+                angle = spiralAngle(winding)
+                radius = spiralRadius(height)
                 style = RIBBON
             }
         }
         val galaxyRadius = if (style == CARD) 3.55f else .5f + random.nextFloat() * 6.8f
-        val galaxyAngle = if (style == CARD) angle else (index % 130) * TAU / 130 + galaxyRadius * .38f
-        val galaxyY = if (style == CARD) (height - .4f) * 12f else (random.nextFloat() - .5f) * 10f
+        val galaxyAngle = if (style == CARD) (index - PARTICLES) * 2.4f else (index % 130) * TAU / 130 + galaxyRadius * .38f
+        val galaxyY = if (style == CARD) ((index - PARTICLES) % 4 - 1.5f) * 2.45f else (random.nextFloat() - .5f) * 10f
         return@Array TreePoint(sin(angle) * radius, (height - .5f) * TREE_HEIGHT,
             cos(angle) * radius, sin(galaxyAngle) * galaxyRadius, galaxyY, cos(galaxyAngle) * galaxyRadius,
-            style, phase)
+            style, phase, anchor)
     }
 }

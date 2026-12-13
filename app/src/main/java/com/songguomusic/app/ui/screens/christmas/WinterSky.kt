@@ -16,6 +16,7 @@ private const val INNER = 12
 private const val CORE = 8
 private const val SPARKS = RAYS + INNER + CORE
 private const val CHAMPAGNE = 0xfffff4d9.toInt()
+internal const val MAX_FALLING_SNOW = 180
 
 internal class FireworkPool(private val motion: Boolean) {
     class Shell {
@@ -124,10 +125,10 @@ internal class SnowLayer(
 internal fun snowLayers(): Array<SnowLayer> {
     val random = Random(1224)
     return arrayOf(
-        SnowLayer(84, .0026f, .028f, .009f, 0x61badbf8, random),
-        SnowLayer(46, .0042f, .052f, .023f, 0x97e6f6ff.toInt(), random),
-        SnowLayer(18, .0065f, .082f, .041f, 0xd7fff9ec.toInt(), random),
-        SnowLayer(8, .016f, .112f, .065f, 0xb6e3faff.toInt(), random),
+        SnowLayer(72, .0035f, .032f, .012f, 0x61badbf8, random),
+        SnowLayer(48, .006f, .058f, .025f, 0x97e6f6ff.toInt(), random),
+        SnowLayer(36, .011f, .09f, .045f, 0xc0fffaff.toInt(), random),
+        SnowLayer(24, .024f, .132f, .072f, 0xd8e3faff.toInt(), random),
     )
 }
 
@@ -188,8 +189,16 @@ internal class WinterSky(private val motion: Boolean) {
 
     fun drawBackground(canvas: Canvas, width: Float, height: Float) {
         drawFireworks(canvas, width, height, false)
+        drawSnow(canvas, width, height, false)
+    }
+
+    fun drawForeground(canvas: Canvas, width: Float, height: Float) = drawSnow(canvas, width, height, true)
+
+    private fun drawSnow(canvas: Canvas, width: Float, height: Float, foreground: Boolean) {
         val unit = min(width, height)
-        for (layer in snow) {
+        for (level in snow.indices) {
+            if ((level >= 2) != foreground) continue
+            val layer = snow[level]
             val size = unit * layer.size
             val crystals = layer === snow.last()
             ink.color = layer.tint
