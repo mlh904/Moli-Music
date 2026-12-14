@@ -137,9 +137,6 @@ private fun LandscapeContent(viewModel: NowPlayingViewModel, exit: () -> Unit) {
             center = Offset(size.width * .84f, size.height * .36f), radius = size.width * .67f)
         onDrawBehind { drawRect(glow) }
     }) {
-        val disc = resinGeometry(maxWidth.value, maxHeight.value)
-        Vinyl(song, colors.body, active, disc.label.dp, Modifier.align(Alignment.Center)
-            .absoluteOffset(x = disc.shiftX.dp, y = disc.shiftY.dp).requiredSize(disc.diameter.dp))
         BoxWithConstraints(Modifier.fillMaxSize().drawWithCache {
             val clear = colors.base.copy(alpha = 0f)
             val side = Brush.horizontalGradient(0f to colors.base, .42f to colors.base.copy(.88f), .63f to clear)
@@ -149,6 +146,10 @@ private fun LandscapeContent(viewModel: NowPlayingViewModel, exit: () -> Unit) {
             val narrow = maxWidth < 520.dp
             val controlsWidth = maxOf(276.dp, maxWidth * .44f)
             val short = maxHeight < 320.dp
+            val disc = resinGeometry(maxWidth.value, maxHeight.value)
+            Vinyl(song, colors.body, active, disc.label.dp, Modifier.align(Alignment.TopStart)
+                .offset(x = (disc.centerX - disc.diameter / 2).dp, y = (disc.centerY - disc.diameter / 2).dp)
+                .size(disc.diameter.dp))
             Column(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(1f).fillMaxWidth(.5f).padding(top = if (short) 0.dp else 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -233,14 +234,15 @@ private fun LandscapeLyrics(viewModel: NowPlayingViewModel, song: Song?, active:
         viewModel::seekTo, exit, Modifier.fillMaxSize(), centered = true)
 }
 
-internal data class ResinGeometry(val diameter: Float, val label: Float, val shiftX: Float, val shiftY: Float)
+internal data class ResinGeometry(val diameter: Float, val centerX: Float, val centerY: Float) {
+    val label get() = diameter * .48f
+}
 
-internal fun resinGeometry(width: Float, height: Float) = ResinGeometry(
-    diameter = maxOf(1.88f * height, .88f * width),
-    label = minOf(.70f * height, .32f * width),
-    shiftX = .336f * width,
-    shiftY = -.08f * height,
-)
+internal fun resinGeometry(width: Float, height: Float): ResinGeometry {
+    val controls = PLAYER_TRANSPORT_ACTION_SLOT_DP + if (width < 520f) 48f else 0f
+    val available = (height - controls).coerceAtLeast(0f)
+    return ResinGeometry(minOf(.90f * available, .47f * width), width * .75f, available / 2)
+}
 
 internal data class ResinColors(val base: Color, val body: Color, val light: Color)
 
@@ -318,35 +320,41 @@ private fun Vinyl(song: Song?, tint: Color, active: Boolean, label: androidx.com
     }
     Box(modifier.graphicsLayer {
         rotationZ = 360f * phase.longValue / VINYL_TURN_NS
+        shape = CircleShape
+        clip = true
     }.drawWithCache {
         val radius = size.minDimension / 2
         val pearl = Color.White
         val clear = pearl.copy(0f)
-        val resin = Brush.radialGradient(0f to clear, .39f to tint.copy(.48f), .63f to tint.copy(.16f),
-            .82f to tint.copy(.55f), 1f to tint.copy(0f), radius = radius)
+        val resin = Brush.radialGradient(0f to clear, .48f to tint.copy(.64f), .66f to pearl.copy(.13f),
+            .86f to tint.copy(.52f), .975f to pearl.copy(.19f), 1f to pearl.copy(.46f), radius = radius)
         val shine = Brush.sweepGradient(0f to clear, .10f to clear, .14f to pearl.copy(.15f),
             .17f to clear, .41f to clear, .456f to pearl.copy(.32f), .49f to clear,
             .56f to clear, .59f to pearl.copy(.12f), .69f to clear, .84f to pearl.copy(.18f), 1f to clear)
-        val groove = Stroke(radius * .0018f)
+        val rings = (radius * .48f / 2.6.dp.toPx()).toInt().coerceIn(12, 36)
+        val groove = Stroke(maxOf(1f, .55.dp.toPx()))
+        val rim = Stroke(maxOf(1f, 1.dp.toPx()))
         val first = label.toPx() / 2
-        val halo = Brush.radialGradient(0f to clear, .72f to pearl.copy(.68f), .81f to pearl.copy(.22f),
-            1f to clear, radius = first * 1.38f)
+        val halo = Brush.radialGradient(0f to clear, .88f to pearl.copy(.35f),
+            1f to clear, radius = first * 1.14f)
         val texture = clouds
         val extent = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())
         onDrawBehind {
             drawCircle(resin)
             if (texture != null) drawImage(texture, dstSize = extent, filterQuality = FilterQuality.Low)
-            repeat(104) { ring ->
-                val distance = first + (radius - first) * ring / 104
-                drawCircle(shine, distance, alpha = if (ring % 9 == 0) .82f else .36f, style = groove)
+            repeat(rings) { ring ->
+                val distance = first + (radius * .98f - first) * (ring + 1) / (rings + 1)
+                drawCircle(pearl.copy(if (ring % 5 == 0) .48f else .26f), distance, style = groove)
+                drawCircle(shine, distance, style = groove)
             }
-            drawCircle(shine, alpha = .32f)
-            drawCircle(halo, first * 1.38f)
+            drawCircle(shine, alpha = .68f)
+            drawCircle(pearl.copy(.55f), radius - rim.width / 2, style = rim)
+            drawCircle(halo, first * 1.14f)
         }
     }, contentAlignment = Alignment.Center) {
         Box(Modifier.size(label).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
             key(song?.stableKey, song?.albumArtUri) {
-                ArtworkImage(song?.albumArtUri, Modifier.fillMaxSize(.86f).clip(CircleShape),
+                ArtworkImage(song?.albumArtUri, Modifier.fillMaxSize(.94f).clip(CircleShape),
                     cornerRadius = 0.dp, fallbackSeed = song?.stableKey.orEmpty(), usePreparedPlayerArtwork = true)
             }
         }

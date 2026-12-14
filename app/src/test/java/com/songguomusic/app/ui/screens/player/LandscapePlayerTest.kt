@@ -9,18 +9,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LandscapePlayerTest {
-    @Test fun resinExtendsPastThreeEdgesButCoverStaysVisible() {
-        for ((width, height) in listOf(480f to 280f, 800f to 360f, 1024f to 768f, 960f to 360f)) {
+    @Test fun completeDiscFitsRightHalfAboveControls() {
+        for ((width, height) in listOf(480f to 280f, 519f to 320f, 520f to 320f,
+            800f to 360f, 1024f to 768f, 960f to 360f)) {
             val disc = resinGeometry(width, height)
-            val centerX = width / 2 + disc.shiftX
-            val centerY = height / 2 + disc.shiftY
-            assertTrue(centerX > width * .83f)
-            assertTrue(disc.diameter > 1.8f * height)
-            assertTrue(disc.label > minOf(.55f * height, .30f * width))
-            assertTrue(centerX + disc.diameter / 2 > width)
-            assertTrue(centerY - disc.diameter / 2 < 0 && centerY + disc.diameter / 2 > height)
-            assertTrue(centerX + disc.label / 2 < width && centerX - disc.label / 2 > width / 2)
-            assertTrue(centerY - disc.label / 2 > 0 && centerY + disc.label / 2 < height - 58)
+            val available = height - if (width < 520f) 106 else 58
+            val radius = disc.diameter / 2
+            val overflow = (disc.centerX + radius - width).coerceAtLeast(0f) / disc.diameter
+            assertTrue(disc.diameter > 0 && disc.diameter <= .90f * available)
+            assertTrue(disc.centerX - radius >= width / 2 && disc.centerX + radius <= width)
+            assertTrue(disc.centerY - radius >= 0 && disc.centerY + radius <= available)
+            assertEquals(.48f, disc.label / disc.diameter, .0001f)
+            println("safe=${width}x$height available=$available diameter=${disc.diameter} " +
+                "D/H=${disc.diameter / available} D/W=${disc.diameter / width} " +
+                "center=(${disc.centerX},${disc.centerY}) rightOverflow=$overflow")
         }
     }
 
