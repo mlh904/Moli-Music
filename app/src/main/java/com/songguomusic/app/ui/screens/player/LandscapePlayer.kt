@@ -6,6 +6,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,7 +18,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -44,6 +50,8 @@ import com.songguomusic.app.lyrics.LyricsFlow
 import com.songguomusic.app.ui.components.ArtworkImage
 import com.songguomusic.app.ui.components.LocalGlassDarkInk
 import com.songguomusic.app.util.loadArtworkStageTint
+import com.songguomusic.app.visual.immersive.artworkBackgroundColor
+import com.songguomusic.app.visual.immersive.artworkHsl
 import kotlinx.coroutines.CancellationException
 
 @Composable
@@ -51,16 +59,20 @@ internal fun LandscapeButton(onClick: () -> Unit, exit: Boolean = false) {
     IconButton(onClick, Modifier.size(48.dp).semantics {
         contentDescription = if (exit) "退出横屏播放" else "横屏播放"
     }) {
-        Canvas(Modifier.size(24.dp)) {
+        if (exit) {
+            Icon(Icons.Filled.Close, contentDescription = null, tint = Color.White)
+        } else Canvas(Modifier.size(24.dp)) {
             val unit = size.width / 24
-            for (horizontal in listOf(-1, 1)) for (vertical in listOf(-1, 1)) {
-                val corner = center + Offset(horizontal * unit * 9, vertical * unit * 7)
-                val across = Offset(horizontal * unit * 5, 0f)
-                val down = Offset(0f, vertical * unit * 5)
-                val joint = if (exit) corner - across - down else corner
-                drawLine(Color.White, joint, corner - across, 2 * unit, StrokeCap.Round)
-                drawLine(Color.White, joint, corner - down, 2 * unit, StrokeCap.Round)
-            }
+            val stroke = Stroke(1.8f * unit, cap = StrokeCap.Round)
+            drawRoundRect(Color.White, Offset(2f, 10f) * unit, Size(20f, 12f) * unit,
+                CornerRadius(2.4f * unit), style = stroke)
+            drawLine(Color.White, Offset(19f, 14.5f) * unit, Offset(19f, 17.5f) * unit,
+                stroke.width, StrokeCap.Round)
+            drawArc(Color.White, 210f, 120f, false, Offset(4f, 2f) * unit,
+                Size(16f, 16f) * unit, style = stroke)
+            val tip = Offset(19f, 6.4f) * unit
+            drawLine(Color.White, Offset(18.8f, 2.5f) * unit, tip, stroke.width, StrokeCap.Round)
+            drawLine(Color.White, Offset(15.2f, 6.7f) * unit, tip, stroke.width, StrokeCap.Round)
         }
     }
 }
@@ -116,41 +128,50 @@ private fun LandscapeContent(viewModel: NowPlayingViewModel, exit: () -> Unit) {
             }
         }
     }
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xff0c0b14)).drawWithCache {
-        val glow = Brush.radialGradient(listOf(tint.copy(alpha = .68f), tint.copy(alpha = .08f)),
-            center = Offset(size.width * .78f, size.height * .35f), radius = size.width * .8f)
-        val shade = Brush.verticalGradient(listOf(Color.Black.copy(.22f), Color.Black.copy(.65f)))
-        onDrawBehind { drawRect(glow); drawRect(shade) }
-    }.windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp)) {
-        val narrow = maxWidth < 520.dp
-        val controlsWidth = maxOf(276.dp, maxWidth * .44f)
-        val short = maxHeight < 320.dp
-        Column(Modifier.fillMaxSize()) {
-            Row(Modifier.weight(1f).fillMaxWidth()) {
-                Column(Modifier.weight(1.04f)) {
+    val colors = remember(tint) { resinColors(tint) }
+    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(colors.base).drawWithCache {
+        val glow = Brush.radialGradient(listOf(colors.light, colors.body, colors.base),
+            center = Offset(size.width * .81f, size.height * .41f), radius = size.width * .82f)
+        onDrawBehind { drawRect(glow) }
+    }) {
+        val disc = resinGeometry(maxWidth.value, maxHeight.value)
+        Vinyl(song, colors.body, active, disc.label.dp, Modifier.align(Alignment.Center)
+            .absoluteOffset(x = disc.shiftX.dp, y = disc.shiftY.dp).requiredSize(disc.diameter.dp))
+        BoxWithConstraints(Modifier.fillMaxSize().drawWithCache {
+            val clear = colors.base.copy(alpha = 0f)
+            val side = Brush.horizontalGradient(0f to colors.base, .42f to colors.base.copy(.88f), .63f to clear)
+            val bottom = Brush.verticalGradient(0f to clear, .72f to clear, 1f to colors.base.copy(.96f))
+            onDrawBehind { drawRect(side); drawRect(bottom) }
+        }.windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp)) {
+            val narrow = maxWidth < 520.dp
+            val controlsWidth = maxOf(276.dp, maxWidth * .44f)
+            val short = maxHeight < 320.dp
+            Column(Modifier.fillMaxSize()) {
+                Column(Modifier.weight(1f).fillMaxWidth(.5f).padding(top = if (short) 0.dp else 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         LandscapeButton(exit, exit = true)
-                        Column(Modifier.weight(1f)) {
-                            Text(song?.title ?: "未在播放", color = Color.White, fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(song?.displayArtist.orEmpty(), color = Color.White.copy(.68f), fontSize = 13.sp,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Column(Modifier.weight(1f).clipToBounds()) {
+                            Text(song?.title ?: "未在播放", color = Color.White, fontSize = 18.sp,
+                                lineHeight = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                                overflow = TextOverflow.Ellipsis)
+                            Text(song?.displayArtist.orEmpty(), color = Color.White.copy(.82f),
+                                fontSize = 14.sp, lineHeight = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
-                    key(song?.stableKey) { LandscapeLyrics(viewModel, song, active, short, exit) }
+                    Spacer(Modifier.height(if (short) 6.dp else 14.dp))
+                    Box(Modifier.weight(1f).fillMaxWidth().padding(start = 12.dp).clipToBounds()) {
+                        key(song?.stableKey) { LandscapeLyrics(viewModel, song, active, short, exit) }
+                    }
                 }
-                BoxWithConstraints(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                    Vinyl(song, tint, active, Modifier.size(minOf(maxWidth, maxHeight)))
-                }
-            }
-            if (narrow) {
-                LandscapeSeek(viewModel, song, Modifier.fillMaxWidth())
-                LandscapeControls(viewModel, song, Modifier.fillMaxWidth())
-            } else {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    LandscapeSeek(viewModel, song, Modifier.weight(1f))
-                    Spacer(Modifier.width(24.dp))
-                    LandscapeControls(viewModel, song, Modifier.width(controlsWidth))
+                if (narrow) {
+                    LandscapeSeek(viewModel, song, Modifier.fillMaxWidth())
+                    LandscapeControls(viewModel, song, Modifier.fillMaxWidth())
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        LandscapeSeek(viewModel, song, Modifier.weight(1f))
+                        Spacer(Modifier.width(24.dp))
+                        LandscapeControls(viewModel, song, Modifier.width(controlsWidth))
+                    }
                 }
             }
         }
@@ -205,8 +226,27 @@ private fun LandscapeLyrics(viewModel: NowPlayingViewModel, song: Song?, active:
         { ((if (timed) frame.longValue else position.value) + offset).coerceAtLeast(0L) }
     }
     val index by remember(document, clock) { derivedStateOf(structuralEqualityPolicy()) { document.indexAt(clock()) } }
-    LyricsFlow(document, index, offset, if (short) 17f else 21f, translation, active, clock,
-        viewModel::seekTo, exit, Modifier.fillMaxSize().clip(androidx.compose.ui.graphics.RectangleShape))
+    LyricsFlow(document, index, offset, if (short) 18f else 23f, translation, active, clock,
+        viewModel::seekTo, exit, Modifier.fillMaxSize(), centered = true)
+}
+
+internal data class ResinGeometry(val diameter: Float, val label: Float, val shiftX: Float, val shiftY: Float)
+
+internal fun resinGeometry(width: Float, height: Float) = ResinGeometry(
+    diameter = maxOf(1.54f * height, .76f * width),
+    label = minOf(.55f * height, .30f * width),
+    shiftX = .315f * width,
+    shiftY = -.055f * height,
+)
+
+internal data class ResinColors(val base: Color, val body: Color, val light: Color)
+
+internal fun resinColors(tint: Color): ResinColors {
+    val (hue, saturation) = artworkHsl(tint)
+    val tone = if (saturation < .06f) 211f else hue
+    val chroma = saturation.coerceIn(.46f, .78f)
+    val accent = Color.hsl(tone, chroma, .59f)
+    return ResinColors(lerp(artworkBackgroundColor(accent), accent, .17f), accent, Color.hsl(tone, chroma, .84f))
 }
 
 internal const val VINYL_TURN_NS = 16_000_000_000L
@@ -215,7 +255,7 @@ internal fun advanceVinyl(phase: Long, elapsed: Long): Long =
     (phase + elapsed.coerceAtLeast(0L) % VINYL_TURN_NS) % VINYL_TURN_NS
 
 @Composable
-private fun Vinyl(song: Song?, tint: Color, active: Boolean, modifier: Modifier) {
+private fun Vinyl(song: Song?, tint: Color, active: Boolean, label: androidx.compose.ui.unit.Dp, modifier: Modifier) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val phase = remember { mutableLongStateOf(0L) }
     LaunchedEffect(active, lifecycle) {
@@ -227,56 +267,36 @@ private fun Vinyl(song: Song?, tint: Color, active: Boolean, modifier: Modifier)
             }
         }
     }
-    Box(modifier, contentAlignment = Alignment.Center) {
-        Box(Modifier.fillMaxSize(.97f).graphicsLayer {
-            rotationZ = 360f * phase.longValue / VINYL_TURN_NS
-        }.drawWithCache {
-            val radius = size.minDimension / 2
-            val pearl = Color.White
-            val resin = Brush.radialGradient(0f to tint, .44f to tint.copy(.94f),
-                .76f to tint.copy(.64f), .96f to tint.copy(.9f), 1f to Color.Black.copy(.58f))
-            val shine = Brush.sweepGradient(0f to Color.Transparent, .07f to pearl.copy(.06f),
-                .12f to pearl.copy(.4f), .17f to Color.Transparent, .36f to Color.Black.copy(.25f),
-                .55f to Color.Transparent, .62f to pearl.copy(.31f), .7f to Color.Transparent,
-                .88f to Color.Black.copy(.24f), 1f to Color.Transparent)
-            val groove = Stroke(radius * .0028f)
-            onDrawBehind {
-                drawCircle(resin)
-                repeat(76) { ring ->
-                    drawCircle(if (ring % 9 == 0) pearl.copy(.22f) else Color.Black.copy(.16f),
-                        radius * (.426f + ring * .0072f), style = groove)
-                }
-                drawCircle(shine)
-                drawCircle(pearl.copy(.55f), radius * .991f, style = Stroke(radius * .006f))
-                drawCircle(Color.Black.copy(.46f), radius * .416f)
+    Box(modifier.graphicsLayer {
+        rotationZ = 360f * phase.longValue / VINYL_TURN_NS
+    }.drawWithCache {
+        val radius = size.minDimension / 2
+        val pearl = Color.White
+        val clear = pearl.copy(0f)
+        val resin = Brush.radialGradient(0f to tint.copy(.12f), .38f to pearl.copy(.32f),
+            .53f to tint.copy(.14f), .83f to pearl.copy(.18f), .97f to tint.copy(.26f),
+            1f to pearl.copy(.54f), radius = radius)
+        val shine = Brush.sweepGradient(0f to clear, .09f to pearl.copy(.07f), .13f to pearl.copy(.42f),
+            .19f to clear, .38f to pearl.copy(.16f), .49f to clear, .61f to pearl.copy(.38f),
+            .65f to pearl.copy(.06f), .73f to clear, .88f to pearl.copy(.19f), 1f to clear)
+        val groove = Stroke(radius * .0022f)
+        val first = label.toPx() / 2 + radius * .018f
+        val spacing = (radius * .98f - first) / 104
+        onDrawBehind {
+            drawCircle(resin)
+            repeat(104) { ring ->
+                val ink = if (ring % 8 == 0) pearl.copy(.32f) else pearl.copy(.12f)
+                drawCircle(ink, first + ring * spacing, style = groove)
             }
-        }, contentAlignment = Alignment.Center) {
+            drawCircle(shine)
+            drawCircle(pearl.copy(.7f), radius * .995f, style = Stroke(radius * .006f))
+        }
+    }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(label).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
             key(song?.stableKey, song?.albumArtUri) {
-                ArtworkImage(song?.albumArtUri, Modifier.fillMaxSize(.398f).clip(CircleShape),
+                ArtworkImage(song?.albumArtUri, Modifier.fillMaxSize(.91f).clip(CircleShape),
                     cornerRadius = 0.dp, fallbackSeed = song?.stableKey.orEmpty(), usePreparedPlayerArtwork = true)
             }
-        }
-        Canvas(Modifier.fillMaxSize()) {
-            val scale = size.width
-            val pivot = Offset(.925f, .08f) * scale
-            val bend = Offset(.876f, .376f) * scale
-            val tip = Offset(.79f, .468f) * scale
-            val shadow = Color.Black.copy(.53f)
-            val silver = Color(0xffdae1eb)
-            drawCircle(shadow, .069f * scale, pivot)
-            drawCircle(silver, .052f * scale, pivot)
-            drawCircle(Color.DarkGray, .044f * scale, pivot)
-            fun arm(color: Color, width: Float, shift: Offset = Offset.Zero) {
-                drawLine(color, pivot + shift, bend + shift, width * scale, StrokeCap.Round)
-                drawLine(color, bend + shift, tip + shift, width * scale, StrokeCap.Round)
-            }
-            arm(shadow, .031f, Offset(.006f, .009f) * scale)
-            arm(silver, .022f)
-            arm(Color.White, .005f, Offset(-.005f, 0f) * scale)
-            drawCircle(silver, .024f * scale, pivot)
-            drawLine(Color(0xff23252e), bend, tip, .046f * scale, StrokeCap.Square)
-            drawLine(silver, bend, tip, .022f * scale)
-            drawCircle(Color.White, .009f * scale, tip)
         }
     }
 }

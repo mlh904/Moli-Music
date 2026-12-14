@@ -1,11 +1,38 @@
 package com.songguomusic.app.ui.screens.player
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import com.songguomusic.app.data.model.LyricDocument
 import com.songguomusic.app.data.model.LyricLine
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LandscapePlayerTest {
+    @Test fun resinExtendsPastThreeEdgesButCoverStaysVisible() {
+        for ((width, height) in listOf(480f to 280f, 800f to 360f, 1024f to 768f, 960f to 360f)) {
+            val disc = resinGeometry(width, height)
+            val centerX = width / 2 + disc.shiftX
+            val centerY = height / 2 + disc.shiftY
+            assertTrue(centerX > width * .75f)
+            assertTrue(centerX + disc.diameter / 2 > width)
+            assertTrue(centerY - disc.diameter / 2 < 0 && centerY + disc.diameter / 2 > height)
+            assertTrue(centerX + disc.label / 2 < width && centerX - disc.label / 2 > width / 2)
+            assertTrue(centerY - disc.label / 2 > 0 && centerY + disc.label / 2 < height - 58)
+        }
+    }
+
+    @Test fun resinPreservesBlueAndPinkAndKeepsTextBaseReadable() {
+        val blue = resinColors(Color(0xff3289ee))
+        val pink = resinColors(Color(0xffff8abb))
+        for (tone in listOf(blue.base, blue.body, blue.light)) assertTrue(tone.blue > tone.red)
+        for (tone in listOf(pink.base, pink.body, pink.light)) assertTrue(tone.red > tone.blue)
+        for (palette in listOf(blue, pink, resinColors(Color.Black), resinColors(Color.White))) {
+            assertTrue(palette.base.luminance() in .05f.. .18f)
+            assertTrue(palette.light.luminance() > palette.body.luminance())
+        }
+    }
+
     @Test fun sixteenSecondsPerTurnIndependentOfFrameRate() {
         assertEquals(16_000_000_000L, VINYL_TURN_NS)
         val quarter = (1..400).fold(0L) { phase, _ -> advanceVinyl(phase, 10_000_000L) }

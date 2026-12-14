@@ -313,6 +313,7 @@ internal fun LyricsFlow(
     onSeek: (Long) -> Unit,
     onRequestArtwork: () -> Unit,
     modifier: Modifier = Modifier,
+    centered: Boolean = false,
 ) {
     val motion = LocalSongMotion.current
     val listState = rememberLazyListState()
@@ -335,8 +336,16 @@ internal fun LyricsFlow(
             val viewport = snapshotFlow { listState.layoutInfo }
                 .filter { it.viewportSize.height > 0 }
                 .first()
-            val anchor = lyricViewportAnchor(viewport.viewportStartOffset, viewport.viewportEndOffset)
-            followMotion.follow(listState, currentIndex.coerceIn(document.lines.indices), -anchor, motion, isPlaying)
+            val target = currentIndex.coerceIn(document.lines.indices)
+            if (centered) {
+                val row = viewport.visibleItemsInfo.firstOrNull { it.index == target }
+                if (row == null) listState.scrollToItem(target)
+                val height = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == target }?.size ?: 0
+                followMotion.follow(listState, target, minOf(height, viewport.viewportSize.height) / 2, motion, false)
+            } else {
+                val anchor = lyricViewportAnchor(viewport.viewportStartOffset, viewport.viewportEndOffset)
+                followMotion.follow(listState, target, -anchor, motion, isPlaying)
+            }
         }
     }
     LaunchedEffect(manualBrowse, isPlaying, document) {
@@ -358,7 +367,9 @@ internal fun LyricsFlow(
         derivedStateOf {
             val info = listState.layoutInfo
             val anchor = lyricViewportAnchor(info.viewportStartOffset, info.viewportEndOffset)
-            info.visibleItemsInfo.minByOrNull { item -> abs(item.offset - anchor) }?.index
+            info.visibleItemsInfo.minByOrNull { item ->
+                if (centered) abs(item.offset + item.size / 2) else abs(item.offset - anchor)
+            }?.index
         }
     }
     val reservedFontSize = fontSizeSp * CURRENT_LYRIC_SIZE_RATIO
@@ -402,8 +413,8 @@ internal fun LyricsFlow(
                 }
                 .nestedScroll(userScrollConnection),
             contentPadding = PaddingValues(
-                top = maxHeight * LYRICS_ANCHOR_FRACTION,
-                bottom = maxHeight * (1f - LYRICS_ANCHOR_FRACTION),
+                top = maxHeight * (if (centered) .5f else LYRICS_ANCHOR_FRACTION),
+                bottom = maxHeight * (if (centered) .5f else 1f - LYRICS_ANCHOR_FRACTION),
             ),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
