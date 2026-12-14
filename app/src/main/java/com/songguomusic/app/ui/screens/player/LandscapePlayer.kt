@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -147,8 +149,10 @@ private fun LandscapeContent(viewModel: NowPlayingViewModel, exit: () -> Unit) {
             val controlsWidth = maxOf(276.dp, maxWidth * .44f)
             val short = maxHeight < 320.dp
             val disc = resinGeometry(maxWidth.value, maxHeight.value)
-            Vinyl(song, colors.body, active, disc.label.dp, Modifier.align(Alignment.TopStart)
-                .offset(x = (disc.centerX - disc.diameter / 2).dp, y = (disc.centerY - disc.diameter / 2).dp)
+            val insets = WindowInsets.safeDrawing.asPaddingValues()
+            Vinyl(song, colors.body, active, disc.label.dp, Modifier.align(AbsoluteAlignment.TopRight)
+                .absoluteOffset(x = 16.dp + insets.calculateRightPadding(LayoutDirection.Ltr) + disc.overflow.dp,
+                    y = -insets.calculateTopPadding() - disc.overflow.dp)
                 .size(disc.diameter.dp))
             Column(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(1f).fillMaxWidth(.5f).padding(top = if (short) 0.dp else 10.dp)) {
@@ -234,14 +238,15 @@ private fun LandscapeLyrics(viewModel: NowPlayingViewModel, song: Song?, active:
         viewModel::seekTo, exit, Modifier.fillMaxSize(), centered = true)
 }
 
-internal data class ResinGeometry(val diameter: Float, val centerX: Float, val centerY: Float) {
+internal data class ResinGeometry(val diameter: Float) {
+    val overflow get() = diameter * .12f
     val label get() = diameter * .48f
 }
 
 internal fun resinGeometry(width: Float, height: Float): ResinGeometry {
     val controls = PLAYER_TRANSPORT_ACTION_SLOT_DP + if (width < 520f) 48f else 0f
     val available = (height - controls).coerceAtLeast(0f)
-    return ResinGeometry(minOf(.90f * available, .47f * width), width * .75f, available / 2)
+    return ResinGeometry(minOf(.90f * available, .47f * width))
 }
 
 internal data class ResinColors(val base: Color, val body: Color, val light: Color)

@@ -9,20 +9,27 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LandscapePlayerTest {
-    @Test fun completeDiscFitsRightHalfAboveControls() {
+    @Test fun unchangedDiscCropsAtTopRightWithoutClippingCoverOrControls() {
         for ((width, height) in listOf(480f to 280f, 519f to 320f, 520f to 320f,
             800f to 360f, 1024f to 768f, 960f to 360f)) {
             val disc = resinGeometry(width, height)
             val available = height - if (width < 520f) 106 else 58
             val radius = disc.diameter / 2
-            val overflow = (disc.centerX + radius - width).coerceAtLeast(0f) / disc.diameter
-            assertTrue(disc.diameter > 0 && disc.diameter <= .90f * available)
-            assertTrue(disc.centerX - radius >= width / 2 && disc.centerX + radius <= width)
-            assertTrue(disc.centerY - radius >= 0 && disc.centerY + radius <= available)
+            val screenWidth = width + 32f
+            val inset = radius - disc.overflow
+            val centerX = screenWidth - inset
+            val gap = available - inset - radius
+            assertEquals(minOf(.90f * available, .47f * width), disc.diameter, .001f)
+            assertTrue(inset > disc.label / 2 && inset < radius)
+            assertTrue(centerX - radius > screenWidth / 2 && gap > 0)
+            val ratio = (inset / radius).toDouble()
+            assertTrue(2 * ratio * ratio > 1)
+            val cap = Math.acos(ratio) - ratio * Math.sqrt(1 - ratio * ratio)
+            val visible = 1 - 2 * cap / Math.PI
+            assertTrue(visible in .85.. .95)
             assertEquals(.48f, disc.label / disc.diameter, .0001f)
-            println("safe=${width}x$height available=$available diameter=${disc.diameter} " +
-                "D/H=${disc.diameter / available} D/W=${disc.diameter / width} " +
-                "center=(${disc.centerX},${disc.centerY}) rightOverflow=$overflow")
+            println("screen=${screenWidth}x$height diameter=${disc.diameter} center=($centerX,$inset) " +
+                "topRightOverflow=${disc.overflow} visible=$visible gap=$gap")
         }
     }
 
