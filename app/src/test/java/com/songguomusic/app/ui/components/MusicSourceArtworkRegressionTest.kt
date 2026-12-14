@@ -106,6 +106,22 @@ class MusicSourceArtworkRegressionTest {
         assertNotEquals(transparentMusicSourceResource(serverMark("navidrome")), transparentMusicSourceResource(serverMark("emby")))
     }
 
+    @Test fun navidromeSettingsDockAndPlaybackUseTheSameSafeMark() {
+        val protocols = mapOf("one" to "navidrome", "two" to "emby")
+        val mark = serverMark("navidrome")
+        assertEquals(mark, dockMark("navidrome:one", protocols))
+        assertEquals(EMBY_MARK, dockMark("navidrome:two", protocols))
+        assertEquals("builtin:LOCAL", dockMark("builtin:LOCAL", protocols))
+        assertEquals("navidrome:gone", dockMark("navidrome:gone", protocols))
+        assertEquals("Navidrome", musicSourceMarkLabel(mark, null))
+        val resource = requireNotNull(transparentMusicSourceResource(mark))
+        assertEquals(com.songguomusic.app.R.drawable.navidrome_music_source_mark, resource)
+        assertEquals(resource, transparentMusicSourceResource("builtin:NAVIDROME"))
+        assertFalse(musicSourceArtworkPrewarmPlan().single { it.resourceId == resource }.allowAdaptiveIcon)
+        assertNull(loadMusicSourceArtworkOrNull<String>(resource) { throw IllegalArgumentException("decode failed") })
+        assertNull(loadMusicSourceArtworkOrNull<String>(0) { error("missing resource reached decoder") })
+    }
+
     @Test fun prewarmPlanIsBoundedDistinctAndCoversEverySynchronousResource() {
         val plan = musicSourceArtworkPrewarmPlan()
         assertEquals(11, plan.size)

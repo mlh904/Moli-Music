@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
 import com.songguomusic.app.ui.components.MusicSourceResourceImage
-import com.songguomusic.app.R
+import com.songguomusic.app.ui.components.serverMark
+import com.songguomusic.app.ui.components.transparentMusicSourceResource
+import com.songguomusic.app.ui.components.musicSourceMarkLabel
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,8 +46,11 @@ internal fun MusicDataSourcesSection(
     Column(Modifier.fillMaxWidth().settingsDetailSurface(RoundedCornerShape(22.dp))
         .padding(horizontal = 18.dp, vertical = 16.dp).imePadding().testTag("settings_music_data_sources"),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(if (draft == null) "音乐数据源" else viewModel.registry.find(draft.protocolId).title,
-            style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (draft != null) ServerSettingsMark(draft.protocolId)
+            Text(if (draft == null) "音乐数据源" else viewModel.registry.find(draft.protocolId).title,
+                style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+        }
         state.notice?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         state.error?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
         if (draft == null) {
@@ -57,7 +62,7 @@ internal fun MusicDataSourcesSection(
                         modifier = Modifier.fillMaxWidth().testTag("music_source_protocol_${protocol.id}"),
                         containerColor = buttonContainerColor, borderColor = buttonBorderColor,
                         contentColor = MaterialTheme.colorScheme.onSurface)
-                    if (protocol.id == "emby") EmbySettingsMark(Modifier.padding(start = 16.dp))
+                    ServerSettingsMark(protocol.id, Modifier.padding(start = 16.dp))
                 }
             }
             Text("已添加的源", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
@@ -67,7 +72,7 @@ internal fun MusicDataSourcesSection(
             state.sources.forEach { source ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (source.protocolId == "emby") EmbySettingsMark()
+                        ServerSettingsMark(source.protocolId)
                         Text(source.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                     }
                     Text(source.address, style = MaterialTheme.typography.bodySmall,
@@ -89,7 +94,6 @@ internal fun MusicDataSourcesSection(
                 }
             }
         } else {
-            if (draft.protocolId == "emby") EmbySettingsMark()
             MusicSourceField("音乐源名称", draft.name, enabled, "music_source_name") { value ->
                 viewModel.change { it.copy(name = value) }
             }
@@ -116,9 +120,10 @@ internal fun MusicDataSourcesSection(
 }
 
 @Composable
-private fun EmbySettingsMark(modifier: Modifier = Modifier) {
+private fun ServerSettingsMark(protocol: String, modifier: Modifier = Modifier) {
     val ink = MaterialTheme.colorScheme.onSurface
-    MusicSourceResourceImage(R.drawable.emby_music_source_mark, "Emby", modifier.size(24.dp),
+    val mark = serverMark(protocol)
+    MusicSourceResourceImage(transparentMusicSourceResource(mark) ?: 0, musicSourceMarkLabel(mark, null), modifier.size(24.dp),
         fallbackTint = ink, vectorTint = ink)
 }
 

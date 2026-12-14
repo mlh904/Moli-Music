@@ -30,8 +30,14 @@ import com.songguomusic.app.data.model.Song
 internal val LocalEmbySource = androidx.compose.runtime.compositionLocalOf { false }
 internal val LocalServerMarks = androidx.compose.runtime.compositionLocalOf<Map<String, String>> { emptyMap() }
 internal const val EMBY_MARK = "server:emby"
+internal const val NAVIDROME_MARK = "server:navidrome"
 
-internal fun serverMark(protocol: String) = if (protocol == "emby") EMBY_MARK else "server:navidrome"
+internal fun serverMark(protocol: String) = if (protocol == "emby") EMBY_MARK else NAVIDROME_MARK
+
+internal fun dockMark(selection: String?, protocols: Map<String, String>): String? {
+    val id = com.songguomusic.app.data.prefs.browsingNavidromeId(selection) ?: return selection
+    return protocols[id]?.let(::serverMark) ?: selection
+}
 
 @Composable
 internal fun playlistMark(source: MusicSource, metadata: Map<String, String>?): String {
@@ -42,7 +48,7 @@ internal fun playlistMark(source: MusicSource, metadata: Map<String, String>?): 
 }
 
 internal fun playbackMark(song: Song): String = when (song.source) {
-    MusicSource.NAVIDROME -> if ("embyOwner" in song.platformData) EMBY_MARK else "server:navidrome"
+    MusicSource.NAVIDROME -> if ("embyOwner" in song.platformData) EMBY_MARK else NAVIDROME_MARK
     MusicSource.PLUGIN -> "plugin:${song.pluginId ?: song.platformData["pluginId"].orEmpty()}"
     else -> "builtin:${song.source.name}"
 }
@@ -53,7 +59,7 @@ private fun builtinSource(selection: String?): MusicSource? {
 }
 
 internal fun musicSourceMarkLabel(selection: String?, pluginLabel: String?): String? =
-    if (selection == EMBY_MARK) "Emby" else builtinSource(selection)?.displayName
+    if (selection == NAVIDROME_MARK) "Navidrome" else if (selection == EMBY_MARK) "Emby" else builtinSource(selection)?.displayName
         ?: selection?.takeIf { it.startsWith("plugin:") }?.let { pluginLabel ?: it.substringAfter(':') }
 
 internal fun musicSourceMarkSelection(source: MusicSource, pluginId: String? = null): String =
@@ -61,7 +67,7 @@ internal fun musicSourceMarkSelection(source: MusicSource, pluginId: String? = n
 
 internal fun transparentMusicSourceResource(selection: String?): Int? =
     if (selection == EMBY_MARK) R.drawable.emby_music_source_mark
-    else if (selection == "server:navidrome") R.drawable.navidrome_music_source_mark
+    else if (selection == NAVIDROME_MARK) R.drawable.navidrome_music_source_mark
     else when (builtinSource(selection) ?: MusicSource.NETEASE.takeIf { selection == "plugin:netease" }) {
         MusicSource.NETEASE -> R.drawable.netease_cloud_music_logo
         MusicSource.KUGOU -> R.drawable.kugou_music_mark
@@ -89,6 +95,8 @@ internal fun MusicSourceMark(
     when {
         emby -> MusicSourceResourceImage(R.drawable.emby_music_source_mark,
             contentDescription?.replace("Navidrome", "Emby"), modifier, tint)
+        selection == NAVIDROME_MARK || mark == R.drawable.navidrome_music_source_mark ->
+            MusicSourceResourceImage(R.drawable.navidrome_music_source_mark, contentDescription, modifier, tint, vectorTint = tint)
         mark != null -> MusicSourceResourceImage(mark, contentDescription, modifier, tint)
         platform != null -> PlatformLogo(platform, modifier, contentDescription)
         selection?.startsWith("plugin:") == true ->

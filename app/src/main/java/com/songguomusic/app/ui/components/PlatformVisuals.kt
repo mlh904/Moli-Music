@@ -79,6 +79,10 @@ fun PlatformLogo(
     if (source == MusicSource.NAVIDROME && LocalEmbySource.current) {
         MusicSourceResourceImage(R.drawable.emby_music_source_mark, contentDescription?.replace("Navidrome", "Emby"),
             modifier.clip(RoundedCornerShape(22)))
+    } else if (source == MusicSource.NAVIDROME) {
+        val ink = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+        MusicSourceResourceImage(style.iconRes, contentDescription, modifier.clip(RoundedCornerShape(22)),
+            fallbackTint = ink, vectorTint = ink)
     } else if (source == MusicSource.LOCAL) {
         Box(
             modifier = modifier.clip(CircleShape).background(Color(0xFF315A4A)),

@@ -3087,7 +3087,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                         onInteractionStart = { if (!homeSearchActive && !librarySearchActive && !queueOwnsInputNow()) chromeScrollMotion.hold() },
                         onInteractionEnd = { if (!rootCardState.present) chromeScrollMotion.releaseHold() },
                         onAccountCenter = { openRootAccounts() },
-                        activeSourceSelection = if (browsingEmby) com.songguomusic.app.ui.components.EMBY_MARK else browsingSourceSelection,
+                        activeSourceSelection = com.songguomusic.app.ui.components.dockMark(browsingSourceSelection, markProtocols),
                         activeSourceLabel = browsingSourceName,
                         activeSourceAvatarUrl = browsingAvatarUrl,
                         accountSourceKeys = listOf(HomeAccountsSourceKey),
