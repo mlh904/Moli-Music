@@ -51,7 +51,7 @@ internal enum class SettingsCategory(
     ),
     MUSIC_SOURCES(
         title = "音乐数据源",
-        description = "添加与管理 Navidrome 音乐服务器",
+        description = "添加与管理 Navidrome / Emby 音乐服务器",
         sectionKeys = setOf("music-data-sources"),
     ),
     LISTENING(

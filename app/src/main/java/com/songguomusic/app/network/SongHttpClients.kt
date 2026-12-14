@@ -78,6 +78,8 @@ class SongHttpClients @Inject constructor() {
     val playback: OkHttpClient by lazy {
         val platformUserAgent = System.getProperty("http.agent")
         transport.newBuilder()
+            .addInterceptor(com.songguomusic.app.data.sources.EmbyMedia)
+            .addNetworkInterceptor(::guardEmbyRedirect)
             .dispatcher(Dispatcher())
             .connectTimeout(8, TimeUnit.SECONDS)
             .readTimeout(8, TimeUnit.SECONDS)
@@ -102,6 +104,8 @@ class SongHttpClients @Inject constructor() {
 /** Default remains available for isolated loaders; production supplies the shared transport. */
 internal fun artworkHttpClient(transport: OkHttpClient = OkHttpClient.Builder().build()): OkHttpClient =
     transport.newBuilder()
+        .addInterceptor(com.songguomusic.app.data.sources.EmbyMedia)
+        .addNetworkInterceptor(::guardEmbyRedirect)
         .dispatcher(Dispatcher().apply {
             maxRequests = 32
             maxRequestsPerHost = 12
@@ -110,3 +114,9 @@ internal fun artworkHttpClient(transport: OkHttpClient = OkHttpClient.Builder().
         .readTimeout(20, TimeUnit.SECONDS)
         // No whole-call deadline: queued and progressing large covers keep their original budget.
         .build()
+
+private fun guardEmbyRedirect(chain: okhttp3.Interceptor.Chain): okhttp3.Response {
+    val response = chain.proceed(chain.request())
+    return if (chain.request().header("X-Emby-Authorization") != null && response.isRedirect)
+        response.newBuilder().removeHeader("Location").build() else response
+}

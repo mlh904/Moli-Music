@@ -60,7 +60,7 @@ internal fun sourceSwitcherRows(
             add(SourceSwitcherRow.SignedIn("builtin:${account.source.name}", name,
                 account.nickname.ifBlank { name }, account.avatarUrl, builtin = account))
         }
-        sources.filter { it.protocolId == "navidrome" }.forEach { add(SourceSwitcherRow.Navidrome(it)) }
+        sources.filter { it.protocolId in setOf("navidrome", "emby") }.forEach { add(SourceSwitcherRow.Navidrome(it)) }
         for (plugin in signedInPlugins) {
             val account = pluginAccounts.getValue(plugin.manifest.id)
             val name = plugin.manifest.name

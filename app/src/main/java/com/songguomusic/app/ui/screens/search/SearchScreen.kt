@@ -271,7 +271,7 @@ class SearchViewModel @Inject constructor(
     private val rememberedSource: StateFlow<MusicSource> = searchHistoryRepository.selectedSource
         .stateIn(viewModelScope, SharingStarted.Eagerly, MusicSource.NETEASE)
     private val configuredNavidromeId: StateFlow<String?> = navidrome.sourceChanges
-        .map { sources -> sources.firstOrNull { it.protocolId == "navidrome" }?.id }
+        .map { sources -> sources.firstOrNull { it.protocolId in setOf("navidrome", "emby") }?.id }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val builtInSources: StateFlow<List<MusicSource>> = combine(
         settingsRepository.onlyLoggedInSearchSources,
@@ -1979,7 +1979,7 @@ fun searchPlaceholder(source: MusicSource, pluginSourceName: String? = null): St
     MusicSource.QISHUI -> "搜索汽水音乐..."
     MusicSource.LOCAL -> "搜索本地歌曲 / 歌手 / 专辑..."
     MusicSource.SPOTIFY -> "搜索 Spotify..."
-    MusicSource.NAVIDROME -> "搜索 Navidrome..."
+    MusicSource.NAVIDROME -> "搜索音乐服务器..."
     MusicSource.PLUGIN -> pluginSourceName?.let { "搜索${it}..." } ?: "搜索已启用的插件音源..."
 }
 

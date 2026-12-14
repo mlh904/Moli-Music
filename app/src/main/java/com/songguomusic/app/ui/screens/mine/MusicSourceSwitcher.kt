@@ -533,7 +533,7 @@ internal fun MusicSourceSwitcher(
                         }
                         is SourceSwitcherRow.Navidrome -> SourceRow(
                             title = row.source.name,
-                            sourceLabel = "Navidrome · Subsonic",
+                            sourceLabel = if (row.source.protocolId == "emby") "Emby" else "Navidrome · Subsonic",
                             modifier = rowModifier,
                             selected = state.selection == row.key,
                             enabled = enabled && !busy,
@@ -600,9 +600,9 @@ internal fun MusicSourceSwitcher(
                         }
                     }
                 }
-                if (complete && sources.none { it.protocolId == "navidrome" }) {
+                if (complete && sources.none { it.protocolId in setOf("navidrome", "emby") }) {
                     item(key = "navidrome-add", contentType = "source-account") {
-                        SourceRow(title = "Navidrome", subtitle = "添加音乐数据源", selected = false,
+                        SourceRow(title = "Navidrome / Emby", subtitle = "添加音乐数据源", selected = false,
                             enabled = enabled && !busy, testTag = "source_add_navidrome",
                             logo = { MusicSourceAccountMark("builtin:NAVIDROME", null, Modifier.size(44.dp), tint = SettingsReferenceGlassInk) },
                             onClick = onOpenMusicSources)

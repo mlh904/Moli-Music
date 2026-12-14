@@ -442,8 +442,18 @@ class PlayerController @Inject constructor(
     private val playbackFailureNotices = PlaybackFailureNotices()
     val playbackError: StateFlow<String?> = playbackFailureNotices.notice
 
+    private val embyEvents = kotlinx.coroutines.channels.Channel<EmbyEvent>(kotlinx.coroutines.channels.Channel.UNLIMITED)
+    private val embyPlayback = EmbyPlayback { embyEvents.trySend(it) }
+    private var embyTimer: Job? = null
+
     init {
         observeListeningAccounts()
+        scope.launch(Dispatchers.IO) {
+            for (event in embyEvents) {
+                val session = com.songguomusic.app.data.sources.EmbyMedia.sessions[event.track.owner] ?: continue
+                runCatching { session.report(event.path, event.track.item, event.position, event.paused) }
+            }
+        }
         scope.launch {
             settingsRepository.privatePlaybackAccountEnabled.distinctUntilChanged().drop(1).collectLatest {
                 refreshPrivatePlaybackPolicy(it)
@@ -620,6 +630,26 @@ class PlayerController @Inject constructor(
         )
     }
 
+    private fun syncEmby(player: Player?, tick: Boolean = false) {
+        val song = _currentSong.value
+        val owner = song?.platformData?.get("embyOwner")
+        val track = if (owner != null && song.remoteId != null && player != null &&
+            player.currentMediaItem?.mediaId == song.stableKey && player.playbackState != Player.STATE_IDLE &&
+            player.playbackState != Player.STATE_ENDED) EmbyTrack(owner, song.remoteId) else null
+        embyPlayback.update(track, player?.isPlaying == true, player?.currentPosition ?: 0, tick)
+        if (!embyPlayback.running) {
+            embyTimer?.cancel()
+            embyTimer = null
+        } else if (embyTimer == null) {
+            embyTimer = scope.launch {
+                while (embyPlayback.running) {
+                    kotlinx.coroutines.delay(10_000)
+                    syncEmby(playerInstance, tick = true)
+                }
+            }
+        }
+    }
+
     private fun listeningMetadata(): ListeningTrackMetadata? = _currentSong.value?.let { song ->
         ListeningTrackMetadata(song.title, song.artist, song.album, song.albumArtUri.toString())
     }
@@ -770,6 +800,8 @@ class PlayerController @Inject constructor(
     }
 
     fun releasePlayer() {
+        playerInstance?.let { embyPlayback.position = it.currentPosition }
+        syncEmby(null)
         endListening(ListeningEndReason.PLAYER_RELEASED)
         interruptionHandler?.release()
         interruptionHandler = null
@@ -1322,6 +1354,7 @@ class PlayerController @Inject constructor(
                     }
 
                     override fun onEvents(player: Player, events: Player.Events) {
+                        if (playerInstance === p) syncEmby(player)
                         if (qualityMediaItemMutationDepth > 0) return
                         if (playerInstance === p) {
                             if (events.contains(Player.EVENT_TRACKS_CHANGED)) {
@@ -1356,6 +1389,7 @@ class PlayerController @Inject constructor(
                     }
 
                     override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+                        if (playerInstance === p) embyPlayback.position = oldPosition.positionMs.coerceAtLeast(0)
                         // System MediaController seek commands can bypass the app seek button.
                         if (listeningSemanticPending || reason !in setOf(Player.DISCONTINUITY_REASON_SEEK, Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT)) return
                         if (playerInstance === p) emptyTimelineRecoveryProgress = null
@@ -1448,6 +1482,7 @@ class PlayerController @Inject constructor(
 
                     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                         if (playerInstance !== p) return
+                        if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) syncEmby(null)
                         tailFadeJob?.cancel()
                         if (playbackTransition == PlaybackTransition.FADE &&
                             reason in setOf(Player.MEDIA_ITEM_TRANSITION_REASON_AUTO, Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)) {
@@ -1504,6 +1539,10 @@ class PlayerController @Inject constructor(
                     }
 
                     override fun onPlaybackStateChanged(playbackState: Int) {
+                        if (playerInstance === p && playbackState == Player.STATE_ENDED) {
+                            embyPlayback.position = p.currentPosition
+                            syncEmby(null)
+                        }
                         if (playerInstance !== p) return
                         if (qualityMediaItemMutationDepth > 0) return
                         Log.d(TAG, "playbackState=$playbackState error=${p.playerError}")
@@ -1551,7 +1590,9 @@ class PlayerController @Inject constructor(
                             error.message?.let { append(": ").append(it) }
                             error.cause?.message?.let { append(" | cause: ").append(it) }
                         }
-                        Log.e(TAG, "PlaybackException: $msg", error)
+                        if (_currentSong.value?.platformData?.containsKey("embyOwner") == true) {
+                            Log.e(TAG, "Emby: ${error.errorCodeName}")
+                        } else Log.e(TAG, "PlaybackException: $msg", error)
                         val failure = when (error.errorCode) {
                             PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ->
                                 if (_currentSong.value?.isLocal == true) "找不到本地音频文件，请确认文件仍在设备上"
@@ -2949,6 +2990,26 @@ class PlayerController @Inject constructor(
     ): Boolean {
         val index = currentQueueIndex()
         val song = queueSongs.getOrNull(index) ?: return false
+        val embyOwner = song.platformData["embyOwner"]
+        if (embyOwner != null) {
+            val session = com.songguomusic.app.data.sources.EmbyMedia.sessions[embyOwner] ?: return false
+            val id = song.remoteId ?: return false
+            val static = com.songguomusic.app.data.sources.embyMediaUrl(session.base, embyOwner, id, true)
+            if (song.remoteStreamUrl != static || session.sourceId != song.dataSourceId) return false
+            val url = com.songguomusic.app.data.sources.embyMediaUrl(session.base, embyOwner, id, true, transcode = true)
+            val fallback = song.copy(remoteStreamUrl = url)
+            val resume = overridePositionMs ?: p.currentPosition
+            val autoplay = forceResume || p.playWhenReady
+            queueSongs[index] = fallback
+            _queue.value = queueSongs.toList()
+            _currentSong.value = fallback
+            val mediaIndex = if (lazyOnlineQueueIndex != null) 0 else index
+            p.replaceMediaItem(mediaIndex, fallback.toMediaItem())
+            p.seekTo(mediaIndex, resume.coerceAtLeast(0))
+            p.prepare()
+            if (autoplay && !suppressPendingAutoplay) p.play()
+            return true
+        }
         val attemptKey = buildString {
             append(song.stableKey)
             append(':')

@@ -21,6 +21,13 @@ import kotlinx.serialization.json.Json
 
 private val Context.musicDataSourcesStore by preferencesDataStore("music_data_sources")
 
+internal fun stableDeviceId(saved: String?) = saved ?: UUID.randomUUID().toString()
+
+internal suspend fun Context.embyDeviceId(): String {
+    val key = stringPreferencesKey("emby_device_id")
+    return musicDataSourcesStore.edit { it[key] = stableDeviceId(it[key]) }[key]!!
+}
+
 @Serializable
 internal data class MusicDataSource(
     val id: String,
