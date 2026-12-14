@@ -153,7 +153,8 @@ fun PlatformAddToPlaylistDialog(
     val pluginId = song?.pluginId ?: candidates.firstOrNull()?.platformData?.get("pluginId")
     val pluginLabel = song?.platformData?.get("pluginName")
         ?: candidates.firstOrNull()?.platformData?.get("pluginName")
-    val sourceSelection = musicSourceMarkSelection(source, pluginId)
+    val sourceSelection = if (source == MusicSource.NAVIDROME && song?.source == source) playbackMark(song)
+        else musicSourceMarkSelection(source, pluginId)
     val sourceLabel = pluginLabel?.takeIf { source == MusicSource.PLUGIN && it.isNotBlank() } ?: source.displayName
     LiquidGlassPlaylistPickerDialog(
         title = "收藏到歌单",

@@ -76,7 +76,10 @@ fun PlatformLogo(
     contentDescription: String? = platformVisualStyle(source).displayName,
 ) {
     val style = platformVisualStyle(source)
-    if (source == MusicSource.LOCAL) {
+    if (source == MusicSource.NAVIDROME && LocalEmbySource.current) {
+        MusicSourceResourceImage(R.drawable.emby_music_source_mark, contentDescription?.replace("Navidrome", "Emby"),
+            modifier.clip(RoundedCornerShape(22)))
+    } else if (source == MusicSource.LOCAL) {
         Box(
             modifier = modifier.clip(CircleShape).background(Color(0xFF315A4A)),
             contentAlignment = Alignment.Center,

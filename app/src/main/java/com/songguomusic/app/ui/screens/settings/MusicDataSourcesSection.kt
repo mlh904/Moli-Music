@@ -1,6 +1,11 @@
 package com.songguomusic.app.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import com.songguomusic.app.ui.components.MusicSourceResourceImage
+import com.songguomusic.app.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,10 +52,13 @@ internal fun MusicDataSourcesSection(
             Text("选择协议添加音乐源", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             viewModel.registry.protocols.forEach { protocol ->
-                UpdateActionButton(protocol.title, { viewModel.add(protocol.id) }, enabled = enabled,
-                    modifier = Modifier.fillMaxWidth().testTag("music_source_protocol_${protocol.id}"),
-                    containerColor = buttonContainerColor, borderColor = buttonBorderColor,
-                    contentColor = MaterialTheme.colorScheme.onSurface)
+                Box(contentAlignment = Alignment.CenterStart) {
+                    UpdateActionButton(protocol.title, { viewModel.add(protocol.id) }, enabled = enabled,
+                        modifier = Modifier.fillMaxWidth().testTag("music_source_protocol_${protocol.id}"),
+                        containerColor = buttonContainerColor, borderColor = buttonBorderColor,
+                        contentColor = MaterialTheme.colorScheme.onSurface)
+                    if (protocol.id == "emby") EmbySettingsMark(Modifier.padding(start = 16.dp))
+                }
             }
             Text("已添加的源", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
             if (state.loading) Text("正在读取…", style = MaterialTheme.typography.bodyMedium)
@@ -58,7 +66,10 @@ internal fun MusicDataSourcesSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             state.sources.forEach { source ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(source.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (source.protocolId == "emby") EmbySettingsMark()
+                        Text(source.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                    }
                     Text(source.address, style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val deleting = state.deleteId == source.id
@@ -78,6 +89,7 @@ internal fun MusicDataSourcesSection(
                 }
             }
         } else {
+            if (draft.protocolId == "emby") EmbySettingsMark()
             MusicSourceField("音乐源名称", draft.name, enabled, "music_source_name") { value ->
                 viewModel.change { it.copy(name = value) }
             }
@@ -101,6 +113,13 @@ internal fun MusicDataSourcesSection(
                 borderColor = buttonBorderColor, contentColor = MaterialTheme.colorScheme.onSurface)
         }
     }
+}
+
+@Composable
+private fun EmbySettingsMark(modifier: Modifier = Modifier) {
+    val ink = MaterialTheme.colorScheme.onSurface
+    MusicSourceResourceImage(R.drawable.emby_music_source_mark, "Emby", modifier.size(24.dp),
+        fallbackTint = ink, vectorTint = ink)
 }
 
 @Composable

@@ -90,9 +90,25 @@ class MusicSourceArtworkRegressionTest {
         }
     }
 
+    @Test fun embyOnlyUsesOneDensityIndependentVectorAndKeepsPlaybackIdentity() {
+        val variants = resources.walkTopDown().filter { it.nameWithoutExtension == "emby_music_source_mark" }.toList()
+        assertEquals(listOf(File(resources, "drawable/emby_music_source_mark.xml")), variants)
+        assertValidVector(variants.single())
+        val mark = xml("drawable/emby_music_source_mark.xml")
+        val reference = xml("drawable/navidrome_music_source_mark.xml")
+        for (attribute in listOf("android:width", "android:height")) {
+            assertEquals(reference.getAttribute(attribute), mark.getAttribute(attribute))
+        }
+        val song = com.songguomusic.app.data.model.Song(1, "", "", "", 0, 0, null, 0, 0, MusicSource.NAVIDROME)
+        assertEquals(serverMark("navidrome"), playbackMark(song))
+        assertEquals(serverMark("emby"), playbackMark(song.copy(platformData = mapOf("embyOwner" to "owner"))))
+        assertEquals(com.songguomusic.app.R.drawable.emby_music_source_mark, transparentMusicSourceResource(serverMark("emby")))
+        assertNotEquals(transparentMusicSourceResource(serverMark("navidrome")), transparentMusicSourceResource(serverMark("emby")))
+    }
+
     @Test fun prewarmPlanIsBoundedDistinctAndCoversEverySynchronousResource() {
         val plan = musicSourceArtworkPrewarmPlan()
-        assertEquals(10, plan.size)
+        assertEquals(11, plan.size)
         assertEquals(plan.size, plan.map { it.resourceId to it.allowAdaptiveIcon }.toSet().size)
         assertTrue(plan.all { it.resourceId > 0 })
         assertEquals(1, plan.count { it.resourceId == com.songguomusic.app.R.mipmap.ic_launcher })
@@ -104,9 +120,10 @@ class MusicSourceArtworkRegressionTest {
             com.songguomusic.app.R.drawable.qishui_music_mark,
             com.songguomusic.app.R.drawable.spotify_music_logo,
             com.songguomusic.app.R.drawable.navidrome_music_source_mark,
+            com.songguomusic.app.R.drawable.emby_music_source_mark,
             com.songguomusic.app.R.drawable.local_music_source_mark,
         )
-        assertEquals(expectedMarks, plan.filterNot { it.allowAdaptiveIcon }.take(7).map { it.resourceId }.toSet())
+        assertEquals(expectedMarks, plan.filterNot { it.allowAdaptiveIcon }.take(8).map { it.resourceId }.toSet())
         assertTrue(plan.any { it.resourceId == com.songguomusic.app.R.drawable.navidrome_music_source_mark })
         assertTrue(plan.any { it.resourceId == com.songguomusic.app.R.drawable.local_music_source_logo })
         assertTrue(plan.any { it.resourceId == com.songguomusic.app.R.drawable.youtube_music_source_mark })

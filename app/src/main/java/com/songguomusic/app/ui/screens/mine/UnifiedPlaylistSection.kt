@@ -301,7 +301,8 @@ internal fun UnifiedPlaylistRow(
             CatalogCollectionSourceMark(
                 source = item.source,
                 modifier = Modifier.testTag("library_row_source_mark"),
-                selection = musicSourceMarkSelection(item.source, plugin?.platformData?.get("pluginId")),
+                selection = com.songguomusic.app.ui.components.playlistMark(item.source,
+                    (item.destination as? PlaylistDestination.Platform)?.playlist?.platformData),
                 label = plugin?.platformData?.get("pluginName")?.takeIf(String::isNotBlank) ?: item.source.displayName,
             )
             Spacer(Modifier.width(5.dp))

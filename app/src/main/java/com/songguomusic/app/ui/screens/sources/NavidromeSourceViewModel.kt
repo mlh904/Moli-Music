@@ -16,8 +16,9 @@ internal data class NavidromeSelection(val id: String, val source: MusicDataSour
 internal class NavidromeSourceViewModel @Inject constructor(
     layout: MineLayoutRepository, sources: MusicDataSourceRepository,
 ) : ViewModel() {
+    val markProtocols = sources.sources.map { saved -> saved.associate { it.id to it.protocolId } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
     val selection = combine(layout.sourceSwitcherSelection, sources.sources) { key, saved ->
         browsingNavidromeId(key)?.let { id -> NavidromeSelection(id, saved.firstOrNull { it.id == id }) }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 }
-

@@ -539,7 +539,7 @@ internal fun MusicSourceSwitcher(
                             enabled = enabled && !busy,
                             testTag = "source_select_navidrome_${row.source.id}",
                             reserveActionSpace = complete,
-                            logo = { MusicSourceAccountMark("builtin:NAVIDROME", null, Modifier.size(44.dp), tint = SettingsReferenceGlassInk) },
+                            logo = { MusicSourceAccountMark(com.songguomusic.app.ui.components.serverMark(row.source.protocolId), null, Modifier.size(44.dp), tint = SettingsReferenceGlassInk) },
                             onClick = {
                                 AppCrashDiagnostics.recordOperation(CrashOperation.DRAWER_SOURCE_SWITCH)
                                 pluginViewModel.leaveSection()
@@ -604,7 +604,14 @@ internal fun MusicSourceSwitcher(
                     item(key = "navidrome-add", contentType = "source-account") {
                         SourceRow(title = "Navidrome / Emby", subtitle = "添加音乐数据源", selected = false,
                             enabled = enabled && !busy, testTag = "source_add_navidrome",
-                            logo = { MusicSourceAccountMark("builtin:NAVIDROME", null, Modifier.size(44.dp), tint = SettingsReferenceGlassInk) },
+                            logo = {
+                                Row(Modifier.size(44.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    listOf("navidrome", "emby").forEach { protocol ->
+                                        MusicSourceMark(com.songguomusic.app.ui.components.serverMark(protocol),
+                                            Modifier.size(22.dp), tint = SettingsReferenceGlassInk, transparentBackground = true)
+                                    }
+                                }
+                            },
                             onClick = onOpenMusicSources)
                     }
                 }

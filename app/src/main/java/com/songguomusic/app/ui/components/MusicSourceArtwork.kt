@@ -54,6 +54,7 @@ internal fun musicSourceArtworkPrewarmPlan(): List<MusicSourceArtworkPrewarm> = 
     MusicSourceArtworkPrewarm(R.drawable.qishui_music_mark),
     MusicSourceArtworkPrewarm(R.drawable.spotify_music_logo),
     MusicSourceArtworkPrewarm(R.drawable.navidrome_music_source_mark),
+    MusicSourceArtworkPrewarm(R.drawable.emby_music_source_mark),
     MusicSourceArtworkPrewarm(R.drawable.local_music_source_mark),
     MusicSourceArtworkPrewarm(R.drawable.local_music_source_logo),
     MusicSourceArtworkPrewarm(R.drawable.youtube_music_source_mark),
@@ -160,6 +161,7 @@ internal fun MusicSourceResourceImage(
     modifier: Modifier,
     fallbackTint: Color = SoftLiquidPearlWhite,
     allowAdaptiveIcon: Boolean = false,
+    vectorTint: Color? = null,
 ) {
     val resources = LocalResources.current
     val theme = LocalContext.current.theme
@@ -169,7 +171,8 @@ internal fun MusicSourceResourceImage(
             MusicSourceArtworkKey(resourceId, allowAdaptiveIcon, Configuration(configuration)))
     }
     when (artwork) {
-        is MusicSourceArtwork.Vector -> Image(rememberVectorPainter(artwork.image), contentDescription, modifier)
+        is MusicSourceArtwork.Vector -> Image(rememberVectorPainter(artwork.image), contentDescription, modifier,
+            colorFilter = vectorTint?.let { androidx.compose.ui.graphics.ColorFilter.tint(it) })
         is MusicSourceArtwork.Raster -> Image(
             remember(artwork.image) { BitmapPainter(artwork.image) }, contentDescription, modifier,
         )

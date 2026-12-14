@@ -27,20 +27,42 @@ import com.songguomusic.app.R
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.model.Song
 
+internal val LocalEmbySource = androidx.compose.runtime.compositionLocalOf { false }
+internal val LocalServerMarks = androidx.compose.runtime.compositionLocalOf<Map<String, String>> { emptyMap() }
+internal const val EMBY_MARK = "server:emby"
+
+internal fun serverMark(protocol: String) = if (protocol == "emby") EMBY_MARK else "server:navidrome"
+
+@Composable
+internal fun playlistMark(source: MusicSource, metadata: Map<String, String>?): String {
+    if (source == MusicSource.NAVIDROME) {
+        LocalServerMarks.current[metadata?.get("dataSourceId")]?.let { return serverMark(it) }
+    }
+    return musicSourceMarkSelection(source, metadata?.get("pluginId"))
+}
+
+internal fun playbackMark(song: Song): String = when (song.source) {
+    MusicSource.NAVIDROME -> if ("embyOwner" in song.platformData) EMBY_MARK else "server:navidrome"
+    MusicSource.PLUGIN -> "plugin:${song.pluginId ?: song.platformData["pluginId"].orEmpty()}"
+    else -> "builtin:${song.source.name}"
+}
+
 private fun builtinSource(selection: String?): MusicSource? {
     val name = selection?.takeIf { it.startsWith("builtin:") }?.substringAfter(':') ?: return null
     return MusicSource.entries.firstOrNull { it.name == name }
 }
 
 internal fun musicSourceMarkLabel(selection: String?, pluginLabel: String?): String? =
-    builtinSource(selection)?.displayName
+    if (selection == EMBY_MARK) "Emby" else builtinSource(selection)?.displayName
         ?: selection?.takeIf { it.startsWith("plugin:") }?.let { pluginLabel ?: it.substringAfter(':') }
 
 internal fun musicSourceMarkSelection(source: MusicSource, pluginId: String? = null): String =
     if (source == MusicSource.PLUGIN) "plugin:${pluginId.orEmpty()}" else "builtin:${source.name}"
 
 internal fun transparentMusicSourceResource(selection: String?): Int? =
-    when (builtinSource(selection) ?: MusicSource.NETEASE.takeIf { selection == "plugin:netease" }) {
+    if (selection == EMBY_MARK) R.drawable.emby_music_source_mark
+    else if (selection == "server:navidrome") R.drawable.navidrome_music_source_mark
+    else when (builtinSource(selection) ?: MusicSource.NETEASE.takeIf { selection == "plugin:netease" }) {
         MusicSource.NETEASE -> R.drawable.netease_cloud_music_logo
         MusicSource.KUGOU -> R.drawable.kugou_music_mark
         MusicSource.QQ -> R.drawable.qq_music_mark
@@ -59,11 +81,14 @@ internal fun MusicSourceMark(
     tint: Color = SoftLiquidPearlWhite,
     transparentBackground: Boolean = false,
 ) {
+    val emby = selection == EMBY_MARK || (selection == "builtin:NAVIDROME" && LocalEmbySource.current)
     val platform = builtinSource(selection)
         ?: MusicSource.NETEASE.takeIf { selection == "plugin:netease" }
     val mark = if (transparentBackground) transparentMusicSourceResource(selection)
     else null
     when {
+        emby -> MusicSourceResourceImage(R.drawable.emby_music_source_mark,
+            contentDescription?.replace("Navidrome", "Emby"), modifier, tint)
         mark != null -> MusicSourceResourceImage(mark, contentDescription, modifier, tint)
         platform != null -> PlatformLogo(platform, modifier, contentDescription)
         selection?.startsWith("plugin:") == true ->
@@ -159,9 +184,7 @@ internal fun PlaybackMusicSourceMark(song: Song, modifier: Modifier = Modifier) 
             MusicSourceMark(selection, modifier, actualProvider, transparentBackground = true)
         }
         else -> {
-            val selection = if (song.source == MusicSource.PLUGIN) {
-                "plugin:${song.pluginId ?: song.platformData["pluginId"].orEmpty()}"
-            } else "builtin:${song.source.name}"
+            val selection = playbackMark(song)
             MusicSourceMark(selection, modifier, song.sourceDisplayName, transparentBackground = true)
         }
     }

@@ -586,7 +586,7 @@ fun PlatformPlaylistScreen(
             source = current.source,
             accountAvatarUri = accountAvatarUri,
             creatorLabel = current.creatorName,
-            sourceSelection = musicSourceMarkSelection(current.source, current.platformData["pluginId"]),
+            sourceSelection = com.songguomusic.app.ui.components.playlistMark(current.source, current.platformData),
             sourceLabel = current.platformData["pluginName"]?.takeIf(String::isNotBlank) ?: current.source.displayName,
             countLabel = countLabel,
             favorite = current.favorite,

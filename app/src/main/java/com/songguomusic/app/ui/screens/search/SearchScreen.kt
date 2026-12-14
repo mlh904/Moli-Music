@@ -2004,7 +2004,7 @@ fun SearchSourceSelector(
         val iconSize = if (compact) PageHeaderMetrics.IconSize else 27.dp
         Box(modifier.size(size).testTag("search_active_source"), contentAlignment = Alignment.Center) {
             SearchSourceIcon(selectedSource, Modifier.size(iconSize).then(iconModifier),
-                pluginSourceName = pluginSourceName, pluginSourceId = pluginSourceId)
+                pluginSourceName = pluginSourceName, pluginSourceId = pluginSourceId, locked = true)
         }
         return
     }
@@ -2127,9 +2127,13 @@ fun SearchSourceIcon(
     animateChanges: Boolean = false,
     pluginSourceName: String? = null,
     pluginSourceId: String? = null,
+    locked: Boolean = false,
 ) {
-    val sourceName = if (source == MusicSource.PLUGIN) pluginSourceName ?: source.displayName else source.displayName
-    val selection = musicSourceMarkSelection(source, pluginSourceId)
+    val emby = source == MusicSource.NAVIDROME && (com.songguomusic.app.ui.components.LocalEmbySource.current ||
+        com.songguomusic.app.ui.components.LocalServerMarks.current.values.firstOrNull { it == "emby" || it == "navidrome" } == "emby" &&
+        !locked)
+    val sourceName = if (emby) "Emby" else if (source == MusicSource.PLUGIN) pluginSourceName ?: source.displayName else source.displayName
+    val selection = if (emby) com.songguomusic.app.ui.components.EMBY_MARK else musicSourceMarkSelection(source, pluginSourceId)
     val markModifier = modifier.testTag("search_source_mark")
     val fallbackTint = MaterialTheme.colorScheme.onSurfaceVariant
     if (!animateChanges) {

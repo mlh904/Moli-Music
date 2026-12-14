@@ -638,6 +638,10 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
         ?.takeIf { browsingSourceSelection == "plugin:${it.id}" }
     val navidromeSourceModel: com.songguomusic.app.ui.screens.sources.NavidromeSourceViewModel = hiltViewModel(key = "root-navidrome-source")
     val navidromeSelection by navidromeSourceModel.selection.collectAsStateWithLifecycle()
+    val markProtocols by navidromeSourceModel.markProtocols.collectAsStateWithLifecycle()
+    val browsingEmby = navidromeSelection?.source?.let {
+        it.protocolId == "emby" && browsingSourceSelection == "navidrome:${it.id}"
+    } == true
     val browsingSourceName = browsingBuiltin?.displayName ?: browsingPlugin?.name
         ?: navidromeSelection?.takeIf { "navidrome:${it.id}" == browsingSourceSelection }?.source?.name
     val browsingAvatarUrl = when (browsingBuiltin) {
@@ -1309,6 +1313,8 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
 
     // Keep the ambient stable for outgoing destinations and retained pager pages.
     CompositionLocalProvider(
+        com.songguomusic.app.ui.components.LocalEmbySource provides browsingEmby,
+        com.songguomusic.app.ui.components.LocalServerMarks provides markProtocols,
         LocalSurfaceSource provides surfaceSource,
         com.songguomusic.app.ui.components.chrome.LocalChromeSceneRevision provides chromeSceneRevision,
         LocalCustomPageBackground provides customPageBackground,
@@ -3081,7 +3087,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                         onInteractionStart = { if (!homeSearchActive && !librarySearchActive && !queueOwnsInputNow()) chromeScrollMotion.hold() },
                         onInteractionEnd = { if (!rootCardState.present) chromeScrollMotion.releaseHold() },
                         onAccountCenter = { openRootAccounts() },
-                        activeSourceSelection = browsingSourceSelection,
+                        activeSourceSelection = if (browsingEmby) com.songguomusic.app.ui.components.EMBY_MARK else browsingSourceSelection,
                         activeSourceLabel = browsingSourceName,
                         activeSourceAvatarUrl = browsingAvatarUrl,
                         accountSourceKeys = listOf(HomeAccountsSourceKey),
