@@ -247,7 +247,7 @@ private val PlayerEdgeGlyphInset = PLAYER_EDGE_GLYPH_INSET_DP.dp
 
 private fun Modifier.alignToPlayerStartEdge(): Modifier = offset(x = -PlayerEdgeGlyphInset)
 
-private fun Modifier.alignToPlayerEndEdge(): Modifier = offset(x = PlayerEdgeGlyphInset)
+internal fun Modifier.alignToPlayerEndEdge(): Modifier = offset(x = PlayerEdgeGlyphInset)
 
 internal const val ARTWORK_DISMISS_DIRECTION_DOMINANCE = 1.2f
 
@@ -1247,8 +1247,11 @@ internal fun SongInformationRow(
                         modifier = textModifier.fillMaxWidth().then(titleModifier),
                     )
                     }
-                    LandscapeButton(onLandscape)
+                    if (!showInlineActions) LandscapeButton(onLandscape)
                     titleActions?.invoke()
+                    if (showInlineActions && song?.supportsSongComments() == true) {
+                        PlayerCommentAction(song, commentsSourceKey, onOpenComments)
+                    }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         PlaybackMetadataLabel(metadata, song?.displayArtist ?: "", { it.artist },
@@ -1330,35 +1333,39 @@ internal fun SongInformationRow(
                             overflow = TextOverflow.Ellipsis)
                     }
                 }
-                if (showInlineActions && song?.supportsSongComments() == true) {
-                    val commentVisual = rememberSurfaceVisual(commentGlyph = true)
-                    IconButton(onClick = onOpenComments, modifier = Modifier.size(48.dp), trackSource = false) {
-                        Box(Modifier.size(PlayerControlGlyphSize).alignToPlayerEndEdge()) {
-                            val glyphModifier = Modifier.surfaceControlSource(
-                                commentVisual,
-                                listOf(commentsSourceKey ?: "comments:${song.stableKey}"),
-                                PlayerControlGlyphSize / 2,
-                                embeddedIcon = true,
-                            ).graphicsLayer {
-                                val body = commentVisual.commentGlassProgress?.invoke() ?: 0f
-                                alpha = 1f - referenceCardSmoothPhase(body, .025f, .14f)
-                                val scale = playerCommentGlyphScale(body)
-                                scaleX = scale
-                                scaleY = scale
-                            }
-                            CommentListIcon(
-                                contentDescription = "评论区",
-                                tint = SoftLiquidPearlWhite.copy(alpha = 0.82f),
-                                modifier = Modifier.fillMaxSize().then(glyphModifier),
-                            )
-                        }
+                if (showInlineActions) {
+                    Box(Modifier.align(Alignment.Top)) {
+                        LandscapeButton(onLandscape, alignEnd = true)
                     }
-                } else if (showInlineActions) {
-                    Spacer(Modifier.size(48.dp))
                 }
             }
         }
+    }
+}
 
+@Composable
+private fun PlayerCommentAction(song: Song, commentsSourceKey: String?, onOpenComments: () -> Unit) {
+    val commentVisual = rememberSurfaceVisual(commentGlyph = true)
+    IconButton(onClick = onOpenComments, modifier = Modifier.size(48.dp), trackSource = false) {
+        Box(Modifier.size(PlayerControlGlyphSize).alignToPlayerEndEdge()) {
+            val glyphModifier = Modifier.surfaceControlSource(
+                commentVisual,
+                listOf(commentsSourceKey ?: "comments:${song.stableKey}"),
+                PlayerControlGlyphSize / 2,
+                embeddedIcon = true,
+            ).graphicsLayer {
+                val body = commentVisual.commentGlassProgress?.invoke() ?: 0f
+                alpha = 1f - referenceCardSmoothPhase(body, .025f, .14f)
+                val scale = playerCommentGlyphScale(body)
+                scaleX = scale
+                scaleY = scale
+            }
+            CommentListIcon(
+                contentDescription = "评论区",
+                tint = SoftLiquidPearlWhite.copy(alpha = 0.82f),
+                modifier = Modifier.fillMaxSize().then(glyphModifier),
+            )
+        }
     }
 }
 

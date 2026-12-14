@@ -50,18 +50,21 @@ import com.songguomusic.app.lyrics.LyricsFlow
 import com.songguomusic.app.ui.components.ArtworkImage
 import com.songguomusic.app.ui.components.LocalGlassDarkInk
 import com.songguomusic.app.util.loadArtworkStageTint
-import com.songguomusic.app.visual.immersive.artworkBackgroundColor
 import com.songguomusic.app.visual.immersive.artworkHsl
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlin.math.abs
+import kotlin.math.sqrt
 
 @Composable
-internal fun LandscapeButton(onClick: () -> Unit, exit: Boolean = false) {
+internal fun LandscapeButton(onClick: () -> Unit, exit: Boolean = false, alignEnd: Boolean = false) {
     IconButton(onClick, Modifier.size(48.dp).semantics {
         contentDescription = if (exit) "退出横屏播放" else "横屏播放"
     }) {
         if (exit) {
             Icon(Icons.Filled.Close, contentDescription = null, tint = Color.White)
-        } else Canvas(Modifier.size(24.dp)) {
+        } else Canvas(Modifier.size(24.dp).then(if (alignEnd) Modifier.alignToPlayerEndEdge() else Modifier)) {
             val unit = size.width / 24
             val stroke = Stroke(1.8f * unit, cap = StrokeCap.Round)
             drawRoundRect(Color.White, Offset(2f, 10f) * unit, Size(20f, 12f) * unit,
@@ -131,7 +134,7 @@ private fun LandscapeContent(viewModel: NowPlayingViewModel, exit: () -> Unit) {
     val colors = remember(tint) { resinColors(tint) }
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(colors.base).drawWithCache {
         val glow = Brush.radialGradient(listOf(colors.light, colors.body, colors.base),
-            center = Offset(size.width * .81f, size.height * .41f), radius = size.width * .82f)
+            center = Offset(size.width * .84f, size.height * .36f), radius = size.width * .67f)
         onDrawBehind { drawRect(glow) }
     }) {
         val disc = resinGeometry(maxWidth.value, maxHeight.value)
@@ -140,7 +143,7 @@ private fun LandscapeContent(viewModel: NowPlayingViewModel, exit: () -> Unit) {
         BoxWithConstraints(Modifier.fillMaxSize().drawWithCache {
             val clear = colors.base.copy(alpha = 0f)
             val side = Brush.horizontalGradient(0f to colors.base, .42f to colors.base.copy(.88f), .63f to clear)
-            val bottom = Brush.verticalGradient(0f to clear, .72f to clear, 1f to colors.base.copy(.96f))
+            val bottom = Brush.verticalGradient(0f to clear, .70f to clear, .91f to colors.base.copy(.88f), 1f to colors.base)
             onDrawBehind { drawRect(side); drawRect(bottom) }
         }.windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp)) {
             val narrow = maxWidth < 520.dp
@@ -233,10 +236,10 @@ private fun LandscapeLyrics(viewModel: NowPlayingViewModel, song: Song?, active:
 internal data class ResinGeometry(val diameter: Float, val label: Float, val shiftX: Float, val shiftY: Float)
 
 internal fun resinGeometry(width: Float, height: Float) = ResinGeometry(
-    diameter = maxOf(1.54f * height, .76f * width),
-    label = minOf(.55f * height, .30f * width),
-    shiftX = .315f * width,
-    shiftY = -.055f * height,
+    diameter = maxOf(1.88f * height, .88f * width),
+    label = minOf(.70f * height, .32f * width),
+    shiftX = .336f * width,
+    shiftY = -.08f * height,
 )
 
 internal data class ResinColors(val base: Color, val body: Color, val light: Color)
@@ -244,9 +247,52 @@ internal data class ResinColors(val base: Color, val body: Color, val light: Col
 internal fun resinColors(tint: Color): ResinColors {
     val (hue, saturation) = artworkHsl(tint)
     val tone = if (saturation < .06f) 211f else hue
-    val chroma = saturation.coerceIn(.46f, .78f)
-    val accent = Color.hsl(tone, chroma, .59f)
-    return ResinColors(lerp(artworkBackgroundColor(accent), accent, .17f), accent, Color.hsl(tone, chroma, .84f))
+    val chroma = (saturation * 1.22f).coerceIn(.78f, .96f)
+    fun shade(target: Float): Color {
+        var low = .08f
+        var high = .64f
+        repeat(12) {
+            val middle = (low + high) / 2
+            if (Color.hsl(tone, chroma, middle).luminance() < target) low = middle else high = middle
+        }
+        return Color.hsl(tone, chroma, low)
+    }
+    return ResinColors(shade(.026f), shade(.074f), shade(.155f))
+}
+
+private val resinClouds by lazy {
+    val side = 512
+    val noise = kotlin.random.Random(318).let { random -> FloatArray(256 * 256) { random.nextFloat() } }
+    fun sample(horizontal: Float, vertical: Float): Float {
+        val left = horizontal.toInt()
+        val top = vertical.toInt()
+        fun smooth(value: Float) = value * value * (3f - 2f * value)
+        val fraction = smooth(horizontal - left)
+        fun row(index: Int): Float {
+            val start = (index and 255) * 256
+            return noise[start + (left and 255)] * (1 - fraction) + noise[start + ((left + 1) and 255)] * fraction
+        }
+        val blend = smooth(vertical - top)
+        return row(top) * (1 - blend) + row(top + 1) * blend
+    }
+    val pixels = IntArray(side * side) { index ->
+        val horizontal = (index % side + .5f) * 2 / side - 1
+        val vertical = (index / side + .5f) * 2 / side - 1
+        val radius = sqrt(horizontal * horizontal + vertical * vertical)
+        if (radius >= 1f) return@IntArray 0
+        val warp = sample(4f + horizontal * 3, 4f + vertical * 3)
+        val along = 12f + horizontal * 7 + warp * 2
+        val across = 12f + vertical * 7 + sample(along, 5f + vertical * 4) * 2
+        val cloud = .55f * sample(along, across) + .28f * sample(along * 2, across * 2) +
+            .12f * sample(along * 5, across * 5) + .05f * sample(along * 13, across * 13)
+        val vein = (1f - abs(cloud - .53f) * 32).coerceAtLeast(0f)
+        val mist = (cloud - .36f).coerceAtLeast(0f)
+        val glint = (cloud - .68f).coerceAtLeast(0f) * 3f
+        val fade = ((1f - radius) * 8).coerceIn(0f, 1f)
+        val opacity = (mist * mist * 1.4f + vein * warp * .11f + glint) * fade
+        ((opacity.coerceIn(0f, .84f) * 255).toInt() shl 24) or 0xffffff
+    }
+    android.graphics.Bitmap.createBitmap(pixels, side, side, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
 }
 
 internal const val VINYL_TURN_NS = 16_000_000_000L
@@ -256,6 +302,9 @@ internal fun advanceVinyl(phase: Long, elapsed: Long): Long =
 
 @Composable
 private fun Vinyl(song: Song?, tint: Color, active: Boolean, label: androidx.compose.ui.unit.Dp, modifier: Modifier) {
+    val clouds by produceState<ImageBitmap?>(null) {
+        value = withContext(Dispatchers.Default) { resinClouds }
+    }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val phase = remember { mutableLongStateOf(0L) }
     LaunchedEffect(active, lifecycle) {
@@ -273,28 +322,31 @@ private fun Vinyl(song: Song?, tint: Color, active: Boolean, label: androidx.com
         val radius = size.minDimension / 2
         val pearl = Color.White
         val clear = pearl.copy(0f)
-        val resin = Brush.radialGradient(0f to tint.copy(.12f), .38f to pearl.copy(.32f),
-            .53f to tint.copy(.14f), .83f to pearl.copy(.18f), .97f to tint.copy(.26f),
-            1f to pearl.copy(.54f), radius = radius)
-        val shine = Brush.sweepGradient(0f to clear, .09f to pearl.copy(.07f), .13f to pearl.copy(.42f),
-            .19f to clear, .38f to pearl.copy(.16f), .49f to clear, .61f to pearl.copy(.38f),
-            .65f to pearl.copy(.06f), .73f to clear, .88f to pearl.copy(.19f), 1f to clear)
-        val groove = Stroke(radius * .0022f)
-        val first = label.toPx() / 2 + radius * .018f
-        val spacing = (radius * .98f - first) / 104
+        val resin = Brush.radialGradient(0f to clear, .39f to tint.copy(.48f), .63f to tint.copy(.16f),
+            .82f to tint.copy(.55f), 1f to tint.copy(0f), radius = radius)
+        val shine = Brush.sweepGradient(0f to clear, .10f to clear, .14f to pearl.copy(.15f),
+            .17f to clear, .41f to clear, .456f to pearl.copy(.32f), .49f to clear,
+            .56f to clear, .59f to pearl.copy(.12f), .69f to clear, .84f to pearl.copy(.18f), 1f to clear)
+        val groove = Stroke(radius * .0018f)
+        val first = label.toPx() / 2
+        val halo = Brush.radialGradient(0f to clear, .72f to pearl.copy(.68f), .81f to pearl.copy(.22f),
+            1f to clear, radius = first * 1.38f)
+        val texture = clouds
+        val extent = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())
         onDrawBehind {
             drawCircle(resin)
+            if (texture != null) drawImage(texture, dstSize = extent, filterQuality = FilterQuality.Low)
             repeat(104) { ring ->
-                val ink = if (ring % 8 == 0) pearl.copy(.32f) else pearl.copy(.12f)
-                drawCircle(ink, first + ring * spacing, style = groove)
+                val distance = first + (radius - first) * ring / 104
+                drawCircle(shine, distance, alpha = if (ring % 9 == 0) .82f else .36f, style = groove)
             }
-            drawCircle(shine)
-            drawCircle(pearl.copy(.7f), radius * .995f, style = Stroke(radius * .006f))
+            drawCircle(shine, alpha = .32f)
+            drawCircle(halo, first * 1.38f)
         }
     }, contentAlignment = Alignment.Center) {
         Box(Modifier.size(label).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
             key(song?.stableKey, song?.albumArtUri) {
-                ArtworkImage(song?.albumArtUri, Modifier.fillMaxSize(.91f).clip(CircleShape),
+                ArtworkImage(song?.albumArtUri, Modifier.fillMaxSize(.86f).clip(CircleShape),
                     cornerRadius = 0.dp, fallbackSeed = song?.stableKey.orEmpty(), usePreparedPlayerArtwork = true)
             }
         }

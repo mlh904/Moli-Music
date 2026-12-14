@@ -14,7 +14,9 @@ class LandscapePlayerTest {
             val disc = resinGeometry(width, height)
             val centerX = width / 2 + disc.shiftX
             val centerY = height / 2 + disc.shiftY
-            assertTrue(centerX > width * .75f)
+            assertTrue(centerX > width * .83f)
+            assertTrue(disc.diameter > 1.8f * height)
+            assertTrue(disc.label > minOf(.55f * height, .30f * width))
             assertTrue(centerX + disc.diameter / 2 > width)
             assertTrue(centerY - disc.diameter / 2 < 0 && centerY + disc.diameter / 2 > height)
             assertTrue(centerX + disc.label / 2 < width && centerX - disc.label / 2 > width / 2)
@@ -27,8 +29,12 @@ class LandscapePlayerTest {
         val pink = resinColors(Color(0xffff8abb))
         for (tone in listOf(blue.base, blue.body, blue.light)) assertTrue(tone.blue > tone.red)
         for (tone in listOf(pink.base, pink.body, pink.light)) assertTrue(tone.red > tone.blue)
-        for (palette in listOf(blue, pink, resinColors(Color.Black), resinColors(Color.White))) {
-            assertTrue(palette.base.luminance() in .05f.. .18f)
+        for (palette in listOf(blue, pink, resinColors(Color.Black), resinColors(Color.White),
+            resinColors(Color.Yellow), resinColors(Color.Blue), resinColors(Color(0xffc4d9ee)))) {
+            assertTrue(palette.base.luminance() in .020f.. .032f)
+            assertTrue(palette.body.luminance() in .065f.. .085f)
+            assertTrue(palette.light.luminance() < .17f)
+            assertTrue(com.songguomusic.app.visual.immersive.artworkHsl(palette.body)[1] > .74f)
             assertTrue(palette.light.luminance() > palette.body.luminance())
         }
     }
