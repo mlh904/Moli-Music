@@ -90,6 +90,7 @@ internal fun ImmersivePlaybackCard(
     playbackBarLink: ImmersivePlaybackBarLink? = null,
     queueSourceKey: String? = null,
 ) {
+    val openLandscape = rememberLandscapePlayer(viewModel)
     val motion = LocalSongMotion.current
     val materialSource = LocalGlassBackgroundBackdrop.current ?: LocalCoverBackdrop.current
     val materialDark = !LocalGlassDarkInk.current
@@ -417,6 +418,7 @@ internal fun ImmersivePlaybackCard(
                 cornerRadius = 0.dp, fallbackSeed = song?.stableKey.orEmpty(), usePreparedPlayerArtwork = true)
             Spacer(Modifier.width(10.dp))
             SongInformationRow(
+                onLandscape = openLandscape,
                 song = song, currentLyric = "", qualitySource = qualitySource,
                 selectedQuality = displayedQuality, displayedQuality = displayedQuality,
                 qualityCap = song?.playbackQualityCap,

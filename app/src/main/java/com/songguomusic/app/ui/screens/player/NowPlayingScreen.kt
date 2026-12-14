@@ -319,6 +319,7 @@ fun NowPlayingScreen(
     calibrateImmersiveTransportViewport: Boolean = false,
     immersiveLyricsFooterOffset: ((footerTopPx: Float, footerBottomPx: Float, headerBottomPx: Float) -> Offset)? = null,
 ) {
+    val openLandscape = rememberLandscapePlayer(viewModel)
     val song by viewModel.currentSong.collectAsStateWithLifecycle()
     LaunchedEffect(song?.stableKey) {
         viewModel.refreshPlaybackAvailability()
@@ -886,6 +887,7 @@ fun NowPlayingScreen(
                         Column(modifier = Modifier.fillMaxSize()) {
                             Spacer(Modifier.weight(1f))
                             SongInformationRow(
+                                onLandscape = openLandscape,
                                 song = song,
                                 currentLyric = compactLyricText,
                                 qualitySource = qualitySource,
@@ -1159,6 +1161,7 @@ private fun NowPlayingNeteaseCommentStateReader(
 
 @Composable
 internal fun SongInformationRow(
+    onLandscape: () -> Unit,
     song: Song?,
     currentLyric: String,
     qualitySource: MusicSource?,
@@ -1241,10 +1244,10 @@ internal fun SongInformationRow(
                         color = Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = textModifier.fillMaxWidth().then(titleModifier)
-                            .songMetadataMarquee(enabled = metadataMotionAllowed),
+                        modifier = textModifier.fillMaxWidth().then(titleModifier),
                     )
                     }
+                    LandscapeButton(onLandscape)
                     titleActions?.invoke()
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1697,6 +1700,7 @@ internal fun SeekArea(
     durationMs: Long,
     onSeek: (Long) -> Unit,
     compact: Boolean = false,
+    showTotal: Boolean = false,
 ) {
     val timeInk = demoGlassForegroundColor(Color.White)
     var isDragging by remember { mutableStateOf(false) }
@@ -1714,7 +1718,7 @@ internal fun SeekArea(
     val timeStyle = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")
 
     if (compact) {
-        Row(Modifier.fillMaxWidth().height(24.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(if (showTotal) 48.dp else 24.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(formatTime(shown.toLong()), color = timeColor, fontSize = 10.sp, maxLines = 1,
                 style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
             AppleMusicProgressBar(progressValue, maxValue, isDragging,
@@ -1722,7 +1726,8 @@ internal fun SeekArea(
                 onCommit = { if (durationKnown) onSeek(dragValue.toLong()); isDragging = false },
                 onCancel = { isDragging = false },
                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
-            Text("-${formatTime(remainingMs)}", color = timeColor, fontSize = 10.sp, maxLines = 1,
+            Text(if (showTotal) formatTime(durationMs.coerceAtLeast(0L)) else "-${formatTime(remainingMs)}",
+                color = timeColor, fontSize = 10.sp, maxLines = 1,
                 style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
         }
         return

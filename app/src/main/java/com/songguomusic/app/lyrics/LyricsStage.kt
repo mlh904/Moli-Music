@@ -302,7 +302,7 @@ internal fun nextLyricsFontSize(current: Float): Float =
         ?: MAX_LYRICS_FONT_SIZE_SP
 
 @Composable
-private fun LyricsFlow(
+internal fun LyricsFlow(
     document: LyricDocument,
     currentIndex: Int,
     offsetMs: Long,
