@@ -29,7 +29,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -330,48 +330,77 @@ internal fun advanceVinyl(phase: Long, elapsed: Long): Long =
 
 internal val VinylLabelAlignment = Alignment.Center
 
-internal const val GLOW_TURN_NS = 3_200_000_000L
-
-internal fun glowOrbitPhase(elapsed: Long): Float {
-    val cycle = (elapsed % GLOW_TURN_NS).toFloat() / GLOW_TURN_NS
-    val visibleQuarterDuration = .65f
-    return if (cycle < visibleQuarterDuration) .25f * cycle / visibleQuarterDuration
-    else .25f + .75f * (cycle - visibleQuarterDuration) / (1f - visibleQuarterDuration)
-}
-
-internal data class VinylGlow(val center: Offset, val alpha: Float)
-
-internal fun vinylGlow(radius: Float, phase: Float): VinylGlow {
-    val angle = phase * 2 * PI
-    val orbit = radius * .68f
-    return VinylGlow(Offset(radius - orbit * cos(angle).toFloat(), radius + orbit * sin(angle).toFloat()),
-        .675f + .125f * cos(2 * angle).toFloat())
-}
-
 internal fun vinylClipRadius(size: Size) = size.minDimension / 2
 
-@Composable
-private fun OrbitingGlow() {
-    val phase = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
-        val start = withFrameNanos { it }
-        while (true) withFrameNanos { now ->
-            phase.floatValue = glowOrbitPhase(now - start)
-        }
+internal data class MistLobe(val offset: Offset, val width: Float, val height: Float, val tilt: Float, val weight: Float)
+internal data class MistFrame(val center: Offset, val radius: Float, val alpha: Float, val tilt: Float, val stretch: Float)
+internal data class MistCloud(
+    val center: Offset, val radius: Float, val alpha: Float, val tilt: Float,
+    val period: Long, val phase: Float, val lobes: List<MistLobe>
+) {
+    fun at(elapsed: Long): MistFrame {
+        val angle = phase + 2 * PI * (elapsed % period) / period
+        val drift = sin(angle).toFloat()
+        val swell = cos(angle).toFloat()
+        return MistFrame(center + Offset(.034f * drift, .028f * swell), radius * (1f + .13f * swell),
+            alpha + .04f * drift, tilt + 14f * swell, 1f + .18f * drift)
     }
-    Spacer(Modifier.fillMaxSize().drawWithCache {
+}
+
+internal fun mistField(): List<MistCloud> {
+    val random = kotlin.random.Random(7318)
+    fun range(low: Float, high: Float) = low + random.nextFloat() * (high - low)
+    return List(26) {
+        val angle = range(0f, 6.283185f)
+        val center = Offset(cos(angle), sin(angle)) * range(.54f, .94f)
+        MistCloud(center, range(.14f, .36f), range(.40f, .61f), range(0f, 360f),
+            random.nextLong(6_000_000_000L, 14_000_000_000L), range(0f, 6.283185f),
+            listOf(MistLobe(Offset.Zero, 1f, range(.45f, .76f), 0f, 1f)) +
+                List(random.nextInt(3, 6)) {
+                    MistLobe(Offset(range(-.78f, .78f), range(-.38f, .38f)),
+                        range(.46f, .92f), range(.22f, .52f), range(-55f, 55f), range(.32f, .74f))
+                })
+    }
+}
+
+internal fun mistColor(tint: Color) = Color(.82f + .18f * tint.red, .82f + .18f * tint.green, .82f + .18f * tint.blue)
+
+@Composable
+private fun VinylMist(tint: Color, label: androidx.compose.ui.unit.Dp, phase: LongState, elapsed: LongState) {
+    val field = remember { mistField() }
+    Spacer(Modifier.fillMaxSize().graphicsLayer {
+        rotationZ = vinylRotationDegrees(phase.longValue)
+        alpha = .76f
+    }.drawWithCache {
         val radius = vinylClipRadius(size)
-        val disc = Path().apply { addOval(Rect(Offset(radius, radius), radius)) }
-        val spread = radius * .46f
-        val white = Color.White
-        val light = Brush.radialGradient(0f to white, .2f to white.copy(.85f),
-            .5f to white.copy(.38f), .8f to white.copy(.07f), 1f to white.copy(0f),
-            center = Offset.Zero, radius = spread)
+        val center = Offset(size.width / 2, size.height / 2)
+        val band = Path().apply {
+            fillType = PathFillType.EvenOdd
+            addOval(Rect(center, radius))
+            addOval(Rect(center, label.toPx() / 2))
+        }
+        val light = mistColor(tint)
+        val feather = Brush.radialGradient(0f to light, .22f to light.copy(.84f),
+            .52f to light.copy(.36f), .82f to light.copy(.06f), 1f to light.copy(0f),
+            center = Offset.Zero, radius = 1f)
         onDrawBehind {
-            val glow = vinylGlow(radius, phase.floatValue)
-            clipPath(disc) {
-                translate(glow.center.x, glow.center.y) {
-                    drawCircle(light, spread, Offset.Zero, alpha = glow.alpha)
+            val time = elapsed.longValue
+            clipPath(band) {
+                for (cloud in field) {
+                    val frame = cloud.at(time)
+                    val origin = center + frame.center * radius
+                    val spread = frame.radius * radius
+                    withTransform({
+                        translate(origin.x, origin.y)
+                        rotate(frame.tilt, Offset.Zero)
+                        scale(spread, spread * frame.stretch, Offset.Zero)
+                    }) {
+                        for (lobe in cloud.lobes) withTransform({
+                            translate(lobe.offset.x * frame.stretch, lobe.offset.y)
+                            rotate(lobe.tilt * frame.stretch, Offset.Zero)
+                            scale(lobe.width, lobe.height, Offset.Zero)
+                        }) { drawCircle(feather, 1f, Offset.Zero, alpha = frame.alpha * lobe.weight) }
+                    }
                 }
             }
         }
@@ -385,18 +414,20 @@ private fun Vinyl(song: Song?, tint: Color, active: Boolean, label: androidx.com
     }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val phase = remember { mutableLongStateOf(0L) }
+    val elapsed = remember { mutableLongStateOf(0L) }
     LaunchedEffect(active, lifecycle) {
         if (active) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             var previous = withFrameNanos { it }
             while (true) withFrameNanos { now ->
                 phase.longValue = advanceVinyl(phase.longValue, now - previous)
+                elapsed.longValue += (now - previous).coerceAtLeast(0L)
                 previous = now
             }
         }
     }
     Box(modifier, contentAlignment = VinylLabelAlignment) {
         VinylSurface(tint, clouds, label, phase)
-        OrbitingGlow()
+        VinylMist(tint, label, phase, elapsed)
         Box(Modifier.size(label).graphicsLayer { rotationZ = vinylRotationDegrees(phase.longValue) }
             .background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
             key(song?.stableKey, song?.albumArtUri) {
@@ -426,8 +457,6 @@ private fun VinylSurface(tint: Color, clouds: ImageBitmap?, label: androidx.comp
         val groove = Stroke(maxOf(1f, .55.dp.toPx()))
         val rim = Stroke(maxOf(1f, 1.dp.toPx()))
         val first = label.toPx() / 2
-        val halo = Brush.radialGradient(0f to clear, .88f to pearl.copy(.35f),
-            1f to clear, radius = first * 1.14f)
         val texture = clouds
         val extent = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())
         onDrawBehind {
@@ -440,7 +469,6 @@ private fun VinylSurface(tint: Color, clouds: ImageBitmap?, label: androidx.comp
             }
             drawCircle(shine, alpha = .68f)
             drawCircle(pearl.copy(.55f), radius - rim.width / 2, style = rim)
-            drawCircle(halo, first * 1.14f)
         }
     })
 }

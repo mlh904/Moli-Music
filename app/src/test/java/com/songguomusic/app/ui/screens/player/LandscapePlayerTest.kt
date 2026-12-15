@@ -109,29 +109,69 @@ class LandscapePlayerTest {
         assertEquals(resinColors(Color.Magenta), resinColors(null, Color.Magenta))
     }
 
-    @Test fun glowOrbitsAndChangesBrightnessInsideDiscClip() {
-        val radius = vinylClipRadius(Size(536f, 536f))
-        assertEquals(268f, radius, .001f)
-        assertEquals(3_200_000_000L, GLOW_TURN_NS)
-        val samples = listOf(0f, .25f, .5f, .75f).map { vinylGlow(radius, it) }
-        for ((index, sample) in samples.withIndex()) {
-            val distance = (sample.center - samples[(index + 2) % 4].center).getDistance()
-            assertEquals(1.36f * radius, distance, .001f)
-            assertTrue((sample.center - samples[(index + 1) % 4].center).getDistance() > .5f * radius)
-            assertEquals(if (index % 2 == 0) .80f else .55f, sample.alpha, .001f)
-            println("phase=${index / 4f} glow=$sample oppositeDistance=$distance clip=$radius")
+    @Test fun mistIsSeededAndScatteredAcrossTheDisc() {
+        val field = mistField()
+        assertEquals(field, mistField())
+        assertTrue(field.size in 18..30)
+        assertTrue(field.all { it.lobes.size in 4..6 && it.period in 6_000_000_000L..14_000_000_000L })
+        fun spread(value: (MistCloud) -> Float) = field.maxOf(value) - field.minOf(value)
+        assertTrue(spread { it.radius } > .16f)
+        assertTrue(spread { it.center.getDistance() } > .3f)
+        assertTrue(spread { it.at(0).alpha } > .15f)
+        val angles = field.map { kotlin.math.atan2(it.center.y, it.center.x) }.sorted()
+        val gaps = angles.zipWithNext { first, second -> second - first }
+        assertTrue(gaps.max() - gaps.min() > .25f)
+        println("lobes=${field.sumOf { it.lobes.size }}")
+        for (values in listOf(field.map { it.radius }, field.map { it.center.getDistance() },
+            field.map { it.alpha }, field.map { it.period / 1e9f })) println("${values.min()}..${values.max()}")
+    }
+
+    @Test fun mistDeformsContinuouslyAcrossCloudAndDiscTurns() {
+        for (cloud in mistField()) {
+            val start = cloud.at(0)
+            val later = cloud.at(3_000_000_000L)
+            assertTrue((start.center - later.center).getDistance() > .02f)
+            assertTrue(start.radius != later.radius && start.alpha != later.alpha)
+            assertTrue(start.tilt != later.tilt && start.stretch != later.stretch)
+            for (time in listOf(cloud.period, VINYL_TURN_NS)) {
+                val before = cloud.at(time - 8_000_000L)
+                val after = cloud.at(time + 8_000_000L)
+                assertTrue((before.center - after.center).getDistance() < .001f)
+                assertEquals(before.radius, after.radius, .001f)
+                assertEquals(before.alpha, after.alpha, .001f)
+                assertEquals(before.tilt, after.tilt, .25f)
+                assertEquals(before.stretch, after.stretch, .004f)
+            }
         }
     }
 
-    @Test fun glowSpendsMostOfEachTurnOnScreen() {
+    @Test fun mistUsesDiscClipAndRemainsVisibleThroughoutRotation() {
+        assertEquals(268f, vinylClipRadius(Size(536f, 536f)), .001f)
         val disc = resinGeometry(841f, 393f)
-        val visible = (0L until GLOW_TURN_NS step 10_000_000L).count { elapsed ->
-            val center = vinylGlow(disc.diameter / 2, glowOrbitPhase(elapsed)).center
-            center.x <= disc.diameter - disc.overflow && center.y >= disc.overflow
+        val limit = 1f - 2 * disc.overflow / disc.diameter
+        val field = mistField()
+        for (time in 0L until VINYL_TURN_NS step 100_000_000L) {
+            val angle = Math.toRadians(vinylRotationDegrees(time).toDouble())
+            val cosine = kotlin.math.cos(angle)
+            val sine = kotlin.math.sin(angle)
+            val visible = field.count { cloud ->
+                val center = cloud.at(time).center
+                assertTrue(center.getDistance() in disc.label / disc.diameter..1f)
+                center.x * cosine - center.y * sine <= limit && center.x * sine + center.y * cosine >= -limit
+            }
+            assertTrue(visible >= 3)
         }
-        assertTrue(visible >= 210)
-        assertEquals(0f, glowOrbitPhase(GLOW_TURN_NS), 0f)
-        println("visibleMs=${visible * 10}")
+    }
+
+    @Test fun mistIsMostlyWhiteWithOnlyTheVinylHue() {
+        val green = mistColor(Color.Green)
+        val blue = mistColor(Color.Blue)
+        val gray = mistColor(Color.Gray)
+        assertTrue(green.green > maxOf(green.red, green.blue))
+        assertTrue(blue.blue > maxOf(blue.red, blue.green))
+        assertEquals(gray.red, gray.green, .001f)
+        assertEquals(gray.red, gray.blue, .001f)
+        for (color in listOf(green, blue, gray)) assertTrue(minOf(color.red, color.green, color.blue) > .81f)
     }
 
     @Test fun vinylStopsAtPausedPhase() {
