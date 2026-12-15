@@ -3,6 +3,9 @@ package com.songguomusic.app.ui.screens.player
 import android.content.pm.ActivityInfo
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animate
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -12,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,6 +33,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -56,8 +59,10 @@ import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.lyrics.LyricsFlow
 import com.songguomusic.app.ui.components.ArtworkImage
 import com.songguomusic.app.ui.components.LocalGlassDarkInk
-import com.songguomusic.app.util.loadArtworkStageTint
-import com.songguomusic.app.visual.immersive.artworkHsl
+import com.songguomusic.app.util.loadArtworkBitmap
+import com.songguomusic.app.util.SuspendingLruCache
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -127,33 +132,40 @@ private fun LandscapeContent(viewModel: NowPlayingViewModel, exit: () -> Unit) {
     val song by viewModel.currentSong.collectAsStateWithLifecycle()
     val playing by viewModel.isPlaying.collectAsStateWithLifecycle()
     val active = playing && LocalWindowInfo.current.isWindowFocused
-    val fallback = MaterialTheme.colorScheme.primary
     val context = LocalContext.current.applicationContext
     val uri = song?.albumArtUri
     val tint by produceState<Color?>(null, uri) {
         value = try {
-            uri?.let { loadArtworkStageTint(context, it) }?.let { Color(it) }
+            if (uri == null) null else withContext(Dispatchers.IO) {
+                landscapeTints.getOrLoad(uri.toString()) {
+                    val bitmap = loadArtworkBitmap(context, uri, 96) ?: return@getOrLoad null
+                    try {
+                        val pixels = IntArray(bitmap.width * bitmap.height)
+                        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+                        landscapeTint(pixels)
+                    } finally {
+                        bitmap.recycle()
+                    }
+                }
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             null
         }
     }
-    val target = remember(tint, fallback) { resinColors(tint, fallback) }
-    val base by animateColorAsState(target.base, tween(650))
-    val body by animateColorAsState(target.body, tween(650))
-    val light by animateColorAsState(target.light, tween(650))
-    val vinyl by animateColorAsState(target.vinyl, tween(650))
-    val colors = ResinColors(base, body, light, vinyl)
+    val animated by animateColorAsState(tint ?: Color.DarkGray, landscapeTintTween)
+    val colors = resinColors(animated)
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(colors.base).drawWithCache {
         val glow = Brush.radialGradient(listOf(colors.light, colors.body, colors.base),
             center = Offset(size.width * .84f, size.height * .36f), radius = size.width * .67f)
         onDrawBehind { drawRect(glow) }
     }) {
         BoxWithConstraints(Modifier.fillMaxSize().drawWithCache {
-            val clear = colors.base.copy(alpha = 0f)
-            val side = Brush.horizontalGradient(0f to colors.base, .42f to colors.base.copy(.88f), .63f to clear)
-            val bottom = Brush.verticalGradient(0f to clear, .70f to clear, .91f to colors.base.copy(.88f), 1f to colors.base)
+            val scrim = Color.Black.copy((colors.base.luminance() * 1.6f).coerceAtMost(.55f))
+            val clear = scrim.copy(alpha = 0f)
+            val side = Brush.horizontalGradient(0f to scrim, .49f to scrim, .63f to clear)
+            val bottom = Brush.verticalGradient(0f to clear, .70f to clear, .91f to scrim, 1f to scrim)
             onDrawBehind { drawRect(side); drawRect(bottom) }
         }.windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp)) {
             val narrow = maxWidth < 520.dp
@@ -165,7 +177,7 @@ private fun LandscapeContent(viewModel: NowPlayingViewModel, exit: () -> Unit) {
                 .absoluteOffset(x = 16.dp + insets.calculateRightPadding(LayoutDirection.Ltr) + disc.overflow.dp,
                     y = -insets.calculateTopPadding() - disc.overflow.dp)
                 .wrapContentSize(AbsoluteAlignment.TopRight, unbounded = true)
-                .size(disc.diameter.dp))
+                .size(disc.diameter.dp).then(discSwipe(song?.stableKey, viewModel::previous, viewModel::next)))
             Column(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(1f).fillMaxWidth(.5f).padding(top = if (short) 0.dp else 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -268,22 +280,104 @@ internal fun resinGeometry(width: Float, height: Float): ResinGeometry {
 
 internal data class ResinColors(val base: Color, val body: Color, val light: Color, val vinyl: Color)
 
-internal fun resinColors(tint: Color?, fallback: Color = Color(0xff5991ab)): ResinColors {
-    val source = tint ?: fallback
-    val (tone, saturation) = artworkHsl(source)
-    val spread = maxOf(source.red, source.green, source.blue) - minOf(source.red, source.green, source.blue)
-    val neutral = saturation < .12f || spread < .045f
-    val chroma = if (neutral) 0f else (saturation * 1.22f).coerceIn(.78f, .96f)
-    fun shade(target: Float): Color {
-        var low = .08f
-        var high = .90f
-        repeat(12) {
-            val middle = (low + high) / 2
-            if (Color.hsl(tone, chroma, middle).luminance() < target) low = middle else high = middle
-        }
-        return Color.hsl(tone, chroma, low)
+private val landscapeTints = SuspendingLruCache<String, Color>(32, 600_000L)
+internal val landscapeTintTween = tween<Color>(650)
+
+internal fun landscapeTint(pixels: IntArray): Color? {
+    val channels = Array(3) { IntArray(256) }
+    var area = 0
+    for (pixel in pixels) {
+        val alpha = pixel ushr 24
+        area += alpha
+        for (index in channels.indices) channels[index][(pixel ushr (16 - index * 8)) and 255] += alpha
     }
-    return ResinColors(shade(.026f), shade(.074f), shade(.155f), shade(if (neutral) .42f else .23f))
+    if (area == 0) return null
+    val rgb = channels.map { histogram ->
+        var sum = 0
+        histogram.indices.first { value ->
+            sum += histogram[value]
+            sum * 2 >= area
+        }
+    }
+    if (rgb.max() - rgb.min() <= 10) {
+        val gray = rgb.sum() / 3
+        return Color(gray, gray, gray)
+    }
+    return Color(rgb[0], rgb[1], rgb[2])
+}
+
+private fun Color.shiftValue(delta: Float): Color {
+    val value = maxOf(red, green, blue)
+    val target = (value + delta).coerceIn(0f, 1f)
+    if (value == 0f) return Color(target, target, target)
+    val scale = target / value
+    return Color((red * scale).coerceAtMost(1f), (green * scale).coerceAtMost(1f), (blue * scale).coerceAtMost(1f))
+}
+
+internal fun resinColors(source: Color): ResinColors = ResinColors(
+    source.shiftValue(-.08f), source.shiftValue(-.04f), source.shiftValue(.04f), source.shiftValue(.07f)
+)
+
+internal enum class DiscSkip { Previous, Next }
+
+internal fun discSkip(delta: Offset, threshold: Float): DiscSkip? = when {
+    abs(delta.x) <= abs(delta.y) || abs(delta.x) < threshold -> null
+    delta.x < 0 -> DiscSkip.Next
+    else -> DiscSkip.Previous
+}
+
+@Composable
+private fun discSwipe(songKey: String?, previous: () -> Unit, next: () -> Unit): Modifier {
+    if (songKey == null) return Modifier
+    val scope = rememberCoroutineScope()
+    var offset by remember { mutableFloatStateOf(0f) }
+    var returning by remember { mutableStateOf(false) }
+    var pending by remember(songKey) { mutableStateOf(false) }
+    LaunchedEffect(pending, songKey) {
+        if (pending) {
+            delay(1500)
+            pending = false
+        }
+    }
+    return Modifier.pointerInput(songKey) {
+        val threshold = 72.dp.toPx()
+        val limit = 96.dp.toPx()
+        awaitEachGesture {
+            val down = awaitFirstDown()
+            val center = Offset(size.width / 2f, size.height / 2f)
+            if (pending || returning || (down.position - center).getDistance() > center.x) return@awaitEachGesture
+            var dragging = false
+            try {
+                while (true) {
+                    val change = awaitPointerEvent().changes.singleOrNull() ?: break
+                    if (change.id != down.id || change.isConsumed) break
+                    val delta = change.position - down.position
+                    if (!dragging) {
+                        if (!change.pressed) break
+                        if (delta.getDistance() < viewConfiguration.touchSlop) continue
+                        if (abs(delta.y) >= abs(delta.x)) break
+                        dragging = true
+                    }
+                    change.consume()
+                    offset = delta.x.coerceIn(-limit, limit)
+                    if (!change.pressed) {
+                        val skip = discSkip(delta, threshold) ?: break
+                        pending = true
+                        if (skip == DiscSkip.Next) next() else previous()
+                        break
+                    }
+                }
+            } finally {
+                if (dragging) {
+                    returning = true
+                    scope.launch {
+                        animate(offset, 0f, animationSpec = tween(240)) { value, _ -> offset = value }
+                        returning = false
+                    }
+                }
+            }
+        }
+    }.graphicsLayer { translationX = offset }
 }
 
 private val resinClouds by lazy {
@@ -363,7 +457,7 @@ internal fun mistField(): List<MistCloud> {
     }
 }
 
-internal fun mistColor(tint: Color) = Color(.82f + .18f * tint.red, .82f + .18f * tint.green, .82f + .18f * tint.blue)
+internal fun mistColor(tint: Color) = tint.shiftValue(.08f)
 
 @Composable
 private fun VinylMist(tint: Color, label: androidx.compose.ui.unit.Dp, phase: LongState, elapsed: LongState) {
@@ -451,7 +545,7 @@ internal fun flowingMistField(): List<FlowCloud> {
     }
 }
 
-internal fun flowColor(tint: Color) = Color(.92f + .08f * tint.red, .92f + .08f * tint.green, .92f + .08f * tint.blue)
+internal fun flowColor(tint: Color) = tint.shiftValue(.12f)
 
 internal fun flowBand(size: Size, labelDiameter: Float) = labelDiameter / 2..vinylClipRadius(size)
 
@@ -479,7 +573,7 @@ private fun FlowingVinylMist(tint: Color, label: androidx.compose.ui.unit.Dp) {
         val light = flowColor(tint)
         val halo = Brush.radialGradient(0f to light, .42f to light.copy(.56f),
             .8f to light.copy(.08f), 1f to light.copy(0f), center = Offset.Zero, radius = FLOW_HALO_RADIUS)
-        val core = Brush.radialGradient(0f to Color.White, .35f to light.copy(.76f),
+        val core = Brush.radialGradient(0f to light, .35f to light.copy(.76f),
             .78f to light.copy(.12f), 1f to light.copy(0f), center = Offset.Zero, radius = FLOW_CORE_RADIUS)
         onDrawBehind {
             val now = time.longValue

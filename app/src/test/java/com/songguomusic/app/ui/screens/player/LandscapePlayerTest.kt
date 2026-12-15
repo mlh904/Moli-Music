@@ -1,15 +1,17 @@
 package com.songguomusic.app.ui.screens.player
 
+import androidx.compose.animation.VectorConverter
+import androidx.compose.animation.core.TargetBasedAnimation
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import com.songguomusic.app.data.model.LyricDocument
 import com.songguomusic.app.data.model.LyricLine
-import com.songguomusic.app.visual.immersive.ArtworkSwatch
-import com.songguomusic.app.visual.immersive.artworkHsl
-import com.songguomusic.app.visual.immersive.representativeArtworkColor
+import java.awt.Color.RGBtoHSB
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -64,53 +66,78 @@ class LandscapePlayerTest {
         }
     }
 
-    @Test fun resinPreservesBlueAndPinkAndKeepsTextBaseReadable() {
-        val blue = resinColors(Color(0xff3289ee))
-        val pink = resinColors(Color(0xffff8abb))
-        for (tone in listOf(blue.base, blue.body, blue.light)) assertTrue(tone.blue > tone.red)
-        for (tone in listOf(pink.base, pink.body, pink.light)) assertTrue(tone.red > tone.blue)
-        for (palette in listOf(blue, pink, resinColors(Color.Black), resinColors(Color.White),
-            resinColors(Color.Yellow), resinColors(Color.Blue), resinColors(Color(0xffc4d9ee)))) {
-            assertTrue(palette.base.luminance() in .020f.. .032f)
-            assertTrue(palette.body.luminance() in .065f.. .085f)
-            assertTrue(palette.light.luminance() < .17f)
-            assertTrue(palette.light.luminance() > palette.body.luminance())
-        }
-        for (palette in listOf(blue, pink, resinColors(Color.Yellow), resinColors(Color.Blue),
-            resinColors(Color(0xffc4d9ee)))) assertTrue(artworkHsl(palette.body)[1] > .74f)
+    private fun hsv(color: Color): FloatArray {
+        val rgb = color.toArgb()
+        return RGBtoHSB(rgb shr 16 and 255, rgb shr 8 and 255, rgb and 255, null)
+            .also { it[0] *= 360f }
     }
 
-    private fun coverPalette(argb: Long): ResinColors {
-        val swatches = listOf(ArtworkSwatch(argb.toInt(), 96), ArtworkSwatch(0xffff0011.toInt(), 4))
-        return resinColors(Color(representativeArtworkColor(swatches)))
+    private fun sample(name: String, vararg areas: Pair<Int, Long>): Color {
+        val pixels = areas.flatMap { (count, rgb) -> List(count) { rgb.toInt() } }.toIntArray()
+        val color = requireNotNull(landscapeTint(pixels))
+        val (hue, saturation, value) = hsv(color)
+        println(String.format(Locale.ROOT, "%s RGB=(%d,%d,%d) HSV=(%.2f,%.2f%%,%.2f%%)",
+            name, (color.red * 255).roundToInt(), (color.green * 255).roundToInt(),
+            (color.blue * 255).roundToInt(), hue, saturation * 100, value * 100))
+        return color
     }
 
-    @Test fun grayAndMutedCoversStayNeutralDespiteSmallColoredLogo() {
+    @Test fun blackWithWhiteLettersStaysDarkAndNeutral() {
+        val black = sample("black", 85 to 0xff000000, 15 to 0xffffffff)
+        assertEquals(black.red, black.blue, .005f)
+        assertTrue(hsv(black)[1] < .02f && hsv(black)[2] < .1f)
+    }
+
+    @Test fun palePinkAndWhiteResistRedAccents() {
+        val pink = sample("pink", 65 to 0xffffdae5, 30 to 0xffffffff, 5 to 0xffff0000)
+        val (hue, saturation, value) = hsv(pink)
+        assertTrue(hue in 325f..355f && saturation in .05f.. .22f && value > .9f)
+    }
+
+    @Test fun darkGreenWinsOverYellowFlowers() {
+        val green = sample("green", 80 to 0xff17472e, 20 to 0xffffcc00)
+        val (hue, saturation, value) = hsv(green)
+        assertTrue(hue in 120f..165f && saturation > .4f && value < .36f)
+    }
+
+    @Test fun grayAndWhiteStayNeutralAndEmptyHasNoTint() {
+        assertEquals(null, landscapeTint(intArrayOf(0x000000ff)))
         for (cover in listOf(0xff888888, 0xff81898a, 0xff030609, 0xffffffff, 0xff000000)) {
-            val palette = coverPalette(cover)
-            for (tone in listOf(palette.base, palette.body, palette.light, palette.vinyl)) {
-                assertEquals(0f, artworkHsl(tone)[1], .001f)
-            }
-            assertTrue(palette.vinyl.luminance() in .40f.. .44f)
+            val tint = sample("neutral", 85 to cover, 15 to 0xffff0011)
+            assertEquals(0f, hsv(tint)[1], .001f)
+            assertEquals(Color(cover).red, tint.red, .04f)
         }
     }
 
-    @Test fun greenAndBlueCoversKeepHueAboveDarkerBackground() {
-        for (cover in listOf(0xff238b54, 0xff248bdf)) {
-            val palette = coverPalette(cover)
-            for (tone in listOf(palette.base, palette.body, palette.light, palette.vinyl)) {
-                assertEquals(artworkHsl(Color(cover))[0], artworkHsl(tone)[0], 2f)
-                assertTrue(artworkHsl(tone)[1] in .74f.. .99f)
+    @Test fun backgroundVinylAndCloudsShareHueWithoutAmplification() {
+        for (source in listOf(Color(0xff17472e), Color(0xffffdae5), Color(0xff3289ee))) {
+            val palette = resinColors(source)
+            val (hue, saturation, value) = hsv(source)
+            for (tone in listOf(palette.base, palette.body, palette.light, palette.vinyl,
+                mistColor(palette.vinyl), flowColor(palette.vinyl))) {
+                val actual = hsv(tone)
+                assertEquals(hue, actual[0], 2f)
+                assertTrue(actual[1] <= saturation + .012f)
+                assertEquals(value, actual[2], .20f)
             }
-            assertTrue(palette.vinyl.luminance() in .22f.. .24f)
-            assertTrue(palette.light.luminance() < palette.vinyl.luminance())
         }
     }
 
-    @Test fun missingCoverUsesThemeFallback() {
-        assertEquals(resinColors(Color.Magenta), resinColors(null, Color.Magenta))
+    @Test fun tintTweenHasIntermediateColorAtHalfTime() {
+        val animation = TargetBasedAnimation(landscapeTintTween, Color.VectorConverter(Color.White.colorSpace),
+            Color.Black, Color.White)
+        val middle = animation.getValueFromNanos(325_000_000L)
+        assertTrue(middle.red in .1f.. .9f)
+        assertEquals(middle.red, middle.blue, .005f)
+        assertEquals(Color.White, animation.getValueFromNanos(650_000_000L))
     }
 
+    @Test fun horizontalReleaseRequiresThresholdAndDirection() {
+        assertEquals(DiscSkip.Next, discSkip(Offset(-73f, 5f), 72f))
+        assertEquals(DiscSkip.Previous, discSkip(Offset(72f, -8f), 72f))
+        assertEquals(null, discSkip(Offset(-71f, 0f), 72f))
+        assertEquals(null, discSkip(Offset(80f, 90f), 72f))
+    }
     @Test fun mistIsSeededAndScatteredAcrossTheDisc() {
         val field = mistField()
         assertEquals(field, mistField())
@@ -165,7 +192,7 @@ class LandscapePlayerTest {
         }
     }
 
-    @Test fun mistIsMostlyWhiteWithOnlyTheVinylHue() {
+    @Test fun mistKeepsVinylHue() {
         val green = mistColor(Color.Green)
         val blue = mistColor(Color.Blue)
         val gray = mistColor(Color.Gray)
@@ -173,7 +200,7 @@ class LandscapePlayerTest {
         assertTrue(blue.blue > maxOf(blue.red, blue.green))
         assertEquals(gray.red, gray.green, .001f)
         assertEquals(gray.red, gray.blue, .001f)
-        for (color in listOf(green, blue, gray)) assertTrue(minOf(color.red, color.green, color.blue) > .81f)
+        assertTrue(gray.red > Color.Gray.red)
     }
 
     @Test fun flowingCloudsMoveWithoutVinylRotationAndBreatheIndependently() {
@@ -249,16 +276,15 @@ class LandscapePlayerTest {
         }
     }
 
-    @Test fun flowingLightExcludesLabelAndOutsideDiscAndIsMostlyWhite() {
+    @Test fun flowingLightExcludesLabelAndOutsideDiscAndKeepsHue() {
         val band = flowBand(Size(550f, 500f), 240f)
         assertEquals(120f, band.start, 0f)
         assertEquals(250f, band.endInclusive, 0f)
         assertTrue(119f !in band && 185f in band && 251f !in band)
         for (tint in listOf(Color.Red, Color.Green, Color.Blue, Color.Black)) {
             val light = flowColor(tint)
-            assertEquals(.92f + .08f * tint.red, light.red, .002f)
-            assertEquals(.92f + .08f * tint.green, light.green, .002f)
-            assertEquals(.92f + .08f * tint.blue, light.blue, .002f)
+            assertEquals(hsv(tint)[0], hsv(light)[0], .01f)
+            assertTrue(hsv(light)[2] >= hsv(tint)[2])
         }
     }
 
