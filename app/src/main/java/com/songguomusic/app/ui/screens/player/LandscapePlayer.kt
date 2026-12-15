@@ -156,18 +156,12 @@ private fun LandscapeContent(viewModel: NowPlayingViewModel, exit: () -> Unit) {
     }
     val animated by animateColorAsState(tint ?: Color.DarkGray, landscapeTintTween)
     val colors = resinColors(animated)
-    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(colors.base).drawWithCache {
-        val glow = Brush.radialGradient(listOf(colors.light, colors.body, colors.base),
-            center = Offset(size.width * .84f, size.height * .36f), radius = size.width * .67f)
-        onDrawBehind { drawRect(glow) }
+    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().drawWithCache {
+        val background = Brush.verticalGradient(landscapeBackgroundColors(colors))
+        onDrawBehind { drawRect(background) }
     }) {
-        BoxWithConstraints(Modifier.fillMaxSize().drawWithCache {
-            val scrim = Color.Black.copy((colors.base.luminance() * 1.6f).coerceAtMost(.55f))
-            val clear = scrim.copy(alpha = 0f)
-            val side = Brush.horizontalGradient(0f to scrim, .49f to scrim, .63f to clear)
-            val bottom = Brush.verticalGradient(0f to clear, .70f to clear, .91f to scrim, 1f to scrim)
-            onDrawBehind { drawRect(side); drawRect(bottom) }
-        }.windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp)) {
+        BoxWithConstraints(Modifier.fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp)) {
             val narrow = maxWidth < 520.dp
             val controlsWidth = maxOf(276.dp, maxWidth * .44f)
             val short = maxHeight < 320.dp
@@ -317,6 +311,16 @@ private fun Color.shiftValue(delta: Float): Color {
 internal fun resinColors(source: Color): ResinColors = ResinColors(
     source.shiftValue(-.08f), source.shiftValue(-.04f), source.shiftValue(.04f), source.shiftValue(.07f)
 )
+
+// A single brightness-dependent scrim for the entire background, never the disc or lyrics.
+internal fun landscapeBackgroundScrimAlpha(luminance: Float): Float =
+    .08f + .50f * sqrt(luminance.coerceIn(0f, 1f))
+
+internal fun landscapeBackgroundColors(colors: ResinColors): List<Color> {
+    val tones = listOf(lerp(colors.body, colors.light, .25f), lerp(colors.body, colors.base, .25f))
+    val scrim = Color.Black.copy(alpha = landscapeBackgroundScrimAlpha(tones.maxOf { it.luminance() }))
+    return tones.map { scrim.compositeOver(it) }
+}
 
 internal enum class DiscSkip { Previous, Next }
 

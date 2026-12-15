@@ -4,6 +4,7 @@ import androidx.compose.animation.VectorConverter
 import androidx.compose.animation.core.TargetBasedAnimation
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.IntSize
@@ -130,6 +131,46 @@ class LandscapePlayerTest {
         assertTrue(middle.red in .1f.. .9f)
         assertEquals(middle.red, middle.blue, .005f)
         assertEquals(Color.White, animation.getValueFromNanos(650_000_000L))
+    }
+
+    @Test fun backgroundDarkeningIncreasesContinuouslyWithBrightnessAndHasALimit() {
+        val alphas = (0..1000).map { landscapeBackgroundScrimAlpha(it / 1000f) }
+        assertTrue(alphas.all { it in .08f.. .58f })
+        assertTrue(alphas.zipWithNext().all { (before, after) -> after >= before && after - before < .016f })
+        assertTrue(landscapeBackgroundScrimAlpha(.85f) - landscapeBackgroundScrimAlpha(.03f) > .35f)
+        assertEquals(alphas.first(), landscapeBackgroundScrimAlpha(-1f), 0f)
+        assertEquals(alphas.last(), landscapeBackgroundScrimAlpha(2f), 0f)
+    }
+
+    @Test fun backgroundKeepsCoverHueWhiteTextContrastAndDiscSeparation() {
+        for (source in listOf(Color.White, Color(0xffffdae5), Color(0xff17472e),
+            Color(0xff3289ee), Color.Gray, Color.Black)) {
+            val palette = resinColors(source)
+            val tones = landscapeBackgroundColors(palette)
+            assertEquals(2, tones.size)
+            for (tone in tones) {
+                assertEquals(1f, tone.alpha, 0f)
+                assertTrue("white text contrast: $source / $tone", 1.05f / (tone.luminance() + .05f) >= 4.5f)
+                assertTrue("disc separation: $source / $tone",
+                    hsv(palette.vinyl)[2] - hsv(tone)[2] >= .06f)
+                val sourcePeak = maxOf(source.red, source.green, source.blue)
+                val tonePeak = maxOf(tone.red, tone.green, tone.blue)
+                if (sourcePeak > 0f) {
+                    // Allow channel rounding in Compose's packed 8-bit sRGB colors.
+                    for ((original, actual) in listOf(source.red to tone.red,
+                        source.green to tone.green, source.blue to tone.blue)) {
+                        assertEquals(original / sourcePeak * tonePeak, actual, .006f)
+                    }
+                } else assertEquals(0f, hsv(tone)[1], .001f)
+            }
+            // Adjacent tones stay close; the full-screen gradient has no light/dark zones.
+            assertTrue(abs(hsv(tones[0])[2] - hsv(tones[1])[2]) < .04f)
+            if (source == Color.White || source == Color(0xffffdae5)) {
+                assertTrue(tones.all { hsv(it)[2] in .35f.. .5f })
+            }
+            println("background source=$source " +
+                "luminance=${tones.map { it.luminance() }} whiteContrast=${tones.map { 1.05f / (it.luminance() + .05f) }}")
+        }
     }
 
     @Test fun horizontalReleaseRequiresThresholdAndDirection() {
