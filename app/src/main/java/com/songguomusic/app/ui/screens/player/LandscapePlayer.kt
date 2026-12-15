@@ -407,6 +407,83 @@ private fun VinylMist(tint: Color, label: androidx.compose.ui.unit.Dp, phase: Lo
     })
 }
 
+internal class FlowCloud(val index: Int, val lobes: List<MistLobe>) {
+    fun at(timeMs: Long): MistFrame {
+        val orbit = index * PI / 3 - 2 * PI * (timeMs % 36_000) / 36_000
+        val wave = index * 2.4 + 2 * PI * (timeMs % 12_000) / 12_000
+        val angle = orbit + .09 * sin(wave)
+        val distance = .74f + .065f * cos(wave).toFloat()
+        val period = 5_000 + index * 600
+        val breath = sin(index * 2.4 + 2 * PI * (timeMs % period) / period).toFloat()
+        return MistFrame(Offset(cos(angle).toFloat(), sin(angle).toFloat()) * distance,
+            .235f * (1f + .09f * breath), .22f + .12f * breath,
+            Math.toDegrees(angle).toFloat() + 75f, 1f + .12f * sin(wave).toFloat())
+    }
+}
+
+internal fun flowingMistField(): List<FlowCloud> {
+    val random = kotlin.random.Random(8129)
+    return List(6) { index ->
+        FlowCloud(index, List(5) { part ->
+            MistLobe(Offset((part - 2) * .38f, random.nextFloat() * .55f - .275f),
+                .58f + random.nextFloat() * .38f, .34f + random.nextFloat() * .32f,
+                random.nextFloat() * 100f - 50f, .55f + random.nextFloat() * .35f)
+        })
+    }
+}
+
+internal fun flowColor(tint: Color) = Color(.92f + .08f * tint.red, .92f + .08f * tint.green, .92f + .08f * tint.blue)
+
+internal fun flowBand(size: Size, labelDiameter: Float) = labelDiameter / 2..vinylClipRadius(size)
+
+@Composable
+private fun FlowingVinylMist(tint: Color, label: androidx.compose.ui.unit.Dp) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val time = remember { mutableLongStateOf(0L) }
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            val start = withFrameNanos { it }
+            val offset = time.longValue
+            while (true) withFrameNanos { time.longValue = offset + (it - start) / 1_000_000 }
+        }
+    }
+    Spacer(Modifier.fillMaxSize().graphicsLayer {}.drawWithCache {
+        val field = flowingMistField()
+        val radii = flowBand(size, label.toPx())
+        val radius = radii.endInclusive
+        val origin = Offset(size.width / 2, size.height / 2)
+        val band = Path().apply {
+            fillType = PathFillType.EvenOdd
+            addOval(Rect(origin, radius))
+            addOval(Rect(origin, radii.start))
+        }
+        val light = flowColor(tint)
+        val feather = Brush.radialGradient(0f to light, .42f to light.copy(.56f),
+            .8f to light.copy(.08f), 1f to light.copy(0f), center = Offset.Zero, radius = 1f)
+        onDrawBehind {
+            val now = time.longValue
+            clipPath(band) {
+                for (cloud in field) {
+                    val frame = cloud.at(now)
+                    val position = origin + frame.center * radius
+                    val spread = frame.radius * radius
+                    withTransform({
+                        translate(position.x, position.y)
+                        rotate(frame.tilt, Offset.Zero)
+                        scale(spread, spread * frame.stretch, Offset.Zero)
+                    }) {
+                        for (lobe in cloud.lobes) withTransform({
+                            translate(lobe.offset.x, lobe.offset.y)
+                            rotate(lobe.tilt, Offset.Zero)
+                            scale(lobe.width, lobe.height, Offset.Zero)
+                        }) { drawCircle(feather, 1f, Offset.Zero, alpha = frame.alpha * lobe.weight) }
+                    }
+                }
+            }
+        }
+    })
+}
+
 @Composable
 private fun Vinyl(song: Song?, tint: Color, active: Boolean, label: androidx.compose.ui.unit.Dp, modifier: Modifier) {
     val clouds by produceState<ImageBitmap?>(null) {
@@ -428,6 +505,7 @@ private fun Vinyl(song: Song?, tint: Color, active: Boolean, label: androidx.com
     Box(modifier, contentAlignment = VinylLabelAlignment) {
         VinylSurface(tint, clouds, label, phase)
         VinylMist(tint, label, phase, elapsed)
+        FlowingVinylMist(tint, label)
         Box(Modifier.size(label).graphicsLayer { rotationZ = vinylRotationDegrees(phase.longValue) }
             .background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
             key(song?.stableKey, song?.albumArtUri) {

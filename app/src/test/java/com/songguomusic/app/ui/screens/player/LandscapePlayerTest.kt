@@ -174,6 +174,38 @@ class LandscapePlayerTest {
         for (color in listOf(green, blue, gray)) assertTrue(minOf(color.red, color.green, color.blue) > .81f)
     }
 
+    @Test fun flowingCloudsMoveWithoutVinylRotationAndBreatheIndependently() {
+        val field = flowingMistField()
+        assertEquals(6, field.size)
+        val peaks = mutableSetOf<Long>()
+        for (cloud in field) {
+            val times = 0L..36_000L step 50L
+            val frames = times.map { cloud.at(it) }
+            val shifts = times.map { (cloud.at(it + 2_000).center - cloud.at(it).center).getDistance() }
+            assertTrue(shifts.min() > .17f)
+            assertTrue(frames.all { it.center.getDistance() in .67f.. .81f })
+            assertEquals(.10f, frames.minOf { it.alpha }, .001f)
+            assertEquals(.34f, frames.maxOf { it.alpha }, .001f)
+            assertTrue(frames.maxOf { it.radius } - frames.minOf { it.radius } > .04f)
+            peaks += (0L..8_000L step 50L).maxBy { cloud.at(it).alpha }
+            println("flow ${cloud.index}: shift=${shifts.min()}..${shifts.max()} alpha=${frames.minOf { it.alpha }}..${frames.maxOf { it.alpha }}")
+        }
+        assertEquals(field.size, peaks.size)
+    }
+
+    @Test fun flowingLightExcludesLabelAndOutsideDiscAndIsMostlyWhite() {
+        val band = flowBand(Size(550f, 500f), 240f)
+        assertEquals(120f, band.start, 0f)
+        assertEquals(250f, band.endInclusive, 0f)
+        assertTrue(119f !in band && 185f in band && 251f !in band)
+        for (tint in listOf(Color.Red, Color.Green, Color.Blue, Color.Black)) {
+            val light = flowColor(tint)
+            assertEquals(.92f + .08f * tint.red, light.red, .002f)
+            assertEquals(.92f + .08f * tint.green, light.green, .002f)
+            assertEquals(.92f + .08f * tint.blue, light.blue, .002f)
+        }
+    }
+
     @Test fun vinylStopsAtPausedPhase() {
         val quarter = advanceVinyl(0L, VINYL_TURN_NS / 4)
         assertEquals(90f, vinylRotationDegrees(quarter), .001f)
