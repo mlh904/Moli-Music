@@ -19,16 +19,20 @@ class LandscapePlayerTest {
     @Test fun referenceDiscLeavesRoomAboveTransport() {
         val disc = resinGeometry(841f, 393f)
         val inset = disc.diameter / 2 - disc.overflow
-        assertEquals(536f, disc.diameter, .001f)
-        assertEquals(219.76f, disc.overflow, .001f)
-        assertEquals(824.76f, 873f - inset, .001f)
-        assertEquals(48.24f, inset, .001f)
-        assertEquals(257.28f, disc.label, .001f)
-        assertEquals(18.76f, 335f - inset - disc.diameter / 2, .001f)
+        val growth = (disc.diameter / 361.8f - 1f) * 100f
+        assertTrue(growth in 20f..24f)
+        assertEquals(435.5f, disc.diameter, .001f)
+        assertEquals(117.585f, disc.overflow, .001f)
+        assertEquals(772.835f, 873f - inset, .001f)
+        assertEquals(100.165f, inset, .001f)
+        assertEquals(209.04f, disc.label, .001f)
+        assertEquals(4.355f, disc.label / 2 - inset, .001f)
+        assertEquals(17.085f, 335f - inset - disc.diameter / 2, .001f)
+        println("growthPercent=$growth")
         println("labelCrop=${disc.label / 2 - inset} artworkCrop=${disc.label * .47f - inset}")
     }
 
-    @Test fun largerDiscMovesUpAndRightWithoutClippingControls() {
+    @Test fun largerDiscIncreasesOverflowWithoutClippingControls() {
         for ((width, height) in listOf(480f to 280f, 519f to 320f, 520f to 320f,
             800f to 360f, 1024f to 768f, 960f to 360f, 841f to 393f, 1568f to 800f)) {
             val disc = resinGeometry(width, height)
@@ -41,11 +45,11 @@ class LandscapePlayerTest {
             val oldDiameter = minOf(1.08f * available, .564f * width)
             val oldInset = oldDiameter * .25f
             assertTrue(disc.diameter >= oldDiameter * 1.12f)
-            assertEquals(disc.diameter * .41f, disc.overflow, .001f)
+            assertEquals(disc.diameter * .27f, disc.overflow, .001f)
             assertTrue(disc.overflow > oldInset)
-            assertTrue(centerX > screenWidth - oldInset && inset < oldInset)
+            assertTrue(disc.label / 2 - inset <= 12f)
             assertTrue(inset > 0 && inset < radius)
-            assertTrue(centerX - radius > screenWidth / 2 && gap >= 9f)
+            assertTrue(centerX - radius > screenWidth / 2 && gap >= 12f - .001f)
             assertEquals(.48f, disc.label / disc.diameter, .0001f)
             val size = disc.diameter.roundToInt()
             val label = disc.label.roundToInt()

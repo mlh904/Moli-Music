@@ -251,14 +251,19 @@ private fun LandscapeLyrics(viewModel: NowPlayingViewModel, song: Song?, active:
 }
 
 internal data class ResinGeometry(val diameter: Float) {
-    val overflow get() = diameter * .41f
+    val overflow get() = diameter * OVERFLOW_RATIO
     val label get() = diameter * .48f
+
+    companion object {
+        const val OVERFLOW_RATIO = .27f
+    }
 }
 
 internal fun resinGeometry(width: Float, height: Float): ResinGeometry {
     val controls = PLAYER_TRANSPORT_ACTION_SLOT_DP + if (width < 520f) 48f else 0f
     val available = (height - controls).coerceAtLeast(0f)
-    return ResinGeometry(minOf(1.60f * available, .65f * width))
+    val controlLimit = (available - 12f).coerceAtLeast(0f) / (1f - ResinGeometry.OVERFLOW_RATIO)
+    return ResinGeometry(minOf(1.30f * available, .67f * width, controlLimit))
 }
 
 internal data class ResinColors(val base: Color, val body: Color, val light: Color, val vinyl: Color)
