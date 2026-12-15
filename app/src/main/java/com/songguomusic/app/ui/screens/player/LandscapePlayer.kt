@@ -407,27 +407,32 @@ private fun VinylMist(tint: Color, label: androidx.compose.ui.unit.Dp, phase: Lo
     })
 }
 
+internal const val FLOW_CORE_RADIUS = .72f
+internal const val FLOW_HALO_RADIUS = 1.18f
+internal fun flowHaloAlpha(coreAlpha: Float) = coreAlpha * .42f
+
 internal class FlowCloud(val index: Int, val lobes: List<MistLobe>) {
     fun at(timeMs: Long): MistFrame {
-        val orbit = index * PI / 3 - 2 * PI * (timeMs % 36_000) / 36_000
-        val wave = index * 2.4 + 2 * PI * (timeMs % 12_000) / 12_000
-        val angle = orbit + .09 * sin(wave)
+        val orbit = index * 2 * PI / 3 - 2 * PI * (timeMs % 11_000) / 11_000
+        val driftPeriod = 7_000 + index * 900
+        val wave = index * 2.4 + 2 * PI * (timeMs % driftPeriod) / driftPeriod
+        val angle = orbit + .16 * sin(wave)
         val distance = .74f + .065f * cos(wave).toFloat()
-        val period = 5_000 + index * 600
+        val period = 3_600 + index * 700
         val breath = sin(index * 2.4 + 2 * PI * (timeMs % period) / period).toFloat()
         return MistFrame(Offset(cos(angle).toFloat(), sin(angle).toFloat()) * distance,
-            .235f * (1f + .09f * breath), .22f + .12f * breath,
-            Math.toDegrees(angle).toFloat() + 75f, 1f + .12f * sin(wave).toFloat())
+            .43f * (1f + .08f * breath), .78f + .16f * breath,
+            Math.toDegrees(angle).toFloat() + 75f + 12f * cos(wave).toFloat(), 1f + .12f * sin(wave).toFloat())
     }
 }
 
 internal fun flowingMistField(): List<FlowCloud> {
     val random = kotlin.random.Random(8129)
-    return List(6) { index ->
+    return List(3) { index ->
         FlowCloud(index, List(5) { part ->
             MistLobe(Offset((part - 2) * .38f, random.nextFloat() * .55f - .275f),
                 .58f + random.nextFloat() * .38f, .34f + random.nextFloat() * .32f,
-                random.nextFloat() * 100f - 50f, .55f + random.nextFloat() * .35f)
+                random.nextFloat() * 100f - 50f, if (part == 2) 1f else .55f + random.nextFloat() * .35f)
         })
     }
 }
@@ -458,8 +463,10 @@ private fun FlowingVinylMist(tint: Color, label: androidx.compose.ui.unit.Dp) {
             addOval(Rect(origin, radii.start))
         }
         val light = flowColor(tint)
-        val feather = Brush.radialGradient(0f to light, .42f to light.copy(.56f),
-            .8f to light.copy(.08f), 1f to light.copy(0f), center = Offset.Zero, radius = 1f)
+        val halo = Brush.radialGradient(0f to light, .42f to light.copy(.56f),
+            .8f to light.copy(.08f), 1f to light.copy(0f), center = Offset.Zero, radius = FLOW_HALO_RADIUS)
+        val core = Brush.radialGradient(0f to Color.White, .35f to light.copy(.76f),
+            .78f to light.copy(.12f), 1f to light.copy(0f), center = Offset.Zero, radius = FLOW_CORE_RADIUS)
         onDrawBehind {
             val now = time.longValue
             clipPath(band) {
@@ -476,7 +483,11 @@ private fun FlowingVinylMist(tint: Color, label: androidx.compose.ui.unit.Dp) {
                             translate(lobe.offset.x, lobe.offset.y)
                             rotate(lobe.tilt, Offset.Zero)
                             scale(lobe.width, lobe.height, Offset.Zero)
-                        }) { drawCircle(feather, 1f, Offset.Zero, alpha = frame.alpha * lobe.weight) }
+                        }) {
+                            val alpha = frame.alpha * lobe.weight
+                            drawCircle(halo, FLOW_HALO_RADIUS, Offset.Zero, alpha = flowHaloAlpha(alpha))
+                            drawCircle(core, FLOW_CORE_RADIUS, Offset.Zero, alpha = alpha)
+                        }
                     }
                 }
             }

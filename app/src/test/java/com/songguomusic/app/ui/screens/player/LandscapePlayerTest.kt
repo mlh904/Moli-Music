@@ -176,19 +176,27 @@ class LandscapePlayerTest {
 
     @Test fun flowingCloudsMoveWithoutVinylRotationAndBreatheIndependently() {
         val field = flowingMistField()
-        assertEquals(6, field.size)
+        assertEquals(3, field.size)
+        assertTrue(FLOW_CORE_RADIUS in .7f.. .8f)
+        assertTrue(FLOW_HALO_RADIUS in 1.15f..1.25f)
         val peaks = mutableSetOf<Long>()
         for (cloud in field) {
             val times = 0L..36_000L step 50L
             val frames = times.map { cloud.at(it) }
             val shifts = times.map { (cloud.at(it + 2_000).center - cloud.at(it).center).getDistance() }
-            assertTrue(shifts.min() > .17f)
+            val firstSecond = times.minOf { (cloud.at(it + 1_000).center - cloud.at(it).center).getDistance() }
+            assertTrue(firstSecond > .30f)
+            assertTrue(shifts.min() > .60f)
+            assertTrue(frames.all { it.radius in .395f.. .465f })
+            assertEquals(1f, cloud.lobes.maxOf { it.weight }, 0f)
+            assertEquals(.2604f, frames.minOf { flowHaloAlpha(it.alpha) }, .001f)
+            assertEquals(.3948f, frames.maxOf { flowHaloAlpha(it.alpha) }, .001f)
             assertTrue(frames.all { it.center.getDistance() in .67f.. .81f })
-            assertEquals(.10f, frames.minOf { it.alpha }, .001f)
-            assertEquals(.34f, frames.maxOf { it.alpha }, .001f)
-            assertTrue(frames.maxOf { it.radius } - frames.minOf { it.radius } > .04f)
+            assertEquals(.62f, frames.minOf { it.alpha }, .001f)
+            assertEquals(.94f, frames.maxOf { it.alpha }, .001f)
+            assertTrue(frames.maxOf { it.radius } - frames.minOf { it.radius } > .065f)
             peaks += (0L..8_000L step 50L).maxBy { cloud.at(it).alpha }
-            println("flow ${cloud.index}: shift=${shifts.min()}..${shifts.max()} alpha=${frames.minOf { it.alpha }}..${frames.maxOf { it.alpha }}")
+            println("flow ${cloud.index}: min1s=$firstSecond shift=${shifts.min()}..${shifts.max()} alpha=${frames.minOf { it.alpha }}..${frames.maxOf { it.alpha }}")
         }
         assertEquals(field.size, peaks.size)
     }
