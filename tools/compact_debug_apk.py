@@ -19,7 +19,7 @@ import subprocess
 import tempfile
 import zipfile
 
-PACKAGE = {'name': 'com.songguomusic.app', 'versionName': '1.2.3', 'versionCode': '32'}
+PACKAGE = {'name': 'com.songguomusic.app', 'versionName': '1.2.4', 'versionCode': '33'}
 DEBUG_CERT = '2612029d65f3b3004982f045a709fca6be740d31fa5e4a799c57ad37780213af'
 SIGNATURE_ENTRY = re.compile(r'META-INF/(?:MANIFEST\.MF|[^/]+\.(?:SF|RSA|DSA|EC))', re.I)
 

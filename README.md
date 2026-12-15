@@ -6,7 +6,7 @@ Android 原生多音源音乐播放器，基于 Kotlin、Jetpack Compose、Backd
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg)](#下载与安装)
-[![Release](https://img.shields.io/badge/Release-v1.2.3-FF6B4A.svg)](../../releases)
+[![Release](https://img.shields.io/badge/Release-v1.2.4-FF6B4A.svg)](../../releases)
 
 ---
 
@@ -24,6 +24,7 @@ Android 原生多音源音乐播放器，基于 Kotlin、Jetpack Compose、Backd
 
 ## 主要功能
 
+- **1.2.4 横屏彩胶**：新增横屏播放模式：左边歌词，右边彩胶唱碟，唱片颜色随封面变化，云絮在碟面流动发光。横屏时左右滑动唱片即可切歌。
 - **1.2.3 圣诞特辑与 Emby**：在「设置 → 音乐数据源」添加 Emby 服务器，也可以在 Christmas 圣诞树上点按封面挂饰播放歌曲，轻点树身抖落枝头积雪。
 - **实时液态玻璃界面**：底栏、迷你播放条、搜索胶囊、顶栏圆钮与歌曲菜单均采用实时折射玻璃效果，适配高刷屏滑动。
 - **四页导航 + 单账号切换圆钮**：底部为主页、音乐库、藏馆、设置四页，支持左右滑切；右侧单账号圆钮用于切换音源与登录，切换浏览音源时不会打断当前播放。
@@ -39,7 +40,7 @@ Android 原生多音源音乐播放器，基于 Kotlin、Jetpack Compose、Backd
 
 ## 下载与安装
 
-前往本仓库 [Releases](../../releases) 页面下载 `MoliMusic-v1.2.3.apk`（1.2.3，versionCode 32，最低要求 Android 8.0 / API 26）。
+前往本仓库 [Releases](../../releases) 页面下载 `MoliMusic-v1.2.4.apk`（1.2.3，versionCode 32，最低要求 Android 8.0 / API 26）。
 
 - 本版 optimized 包使用项目的 debug 签名配置。升级前建议先做本地加密备份；如系统提示签名不一致，请勿直接卸载，以免丢失本地数据。
 - 软件内「设置 → 使用声明」与首次安装打开弹窗中均内置完整声明说明。
