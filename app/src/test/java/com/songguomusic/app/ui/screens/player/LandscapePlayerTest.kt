@@ -13,6 +13,8 @@ import com.songguomusic.app.visual.immersive.representativeArtworkColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.roundToInt
 
 class LandscapePlayerTest {
@@ -183,22 +185,68 @@ class LandscapePlayerTest {
         for (cloud in field) {
             val times = 0L..36_000L step 50L
             val frames = times.map { cloud.at(it) }
-            val shifts = times.map { (cloud.at(it + 2_000).center - cloud.at(it).center).getDistance() }
-            val firstSecond = times.minOf { (cloud.at(it + 1_000).center - cloud.at(it).center).getDistance() }
-            assertTrue(firstSecond > .30f)
-            assertTrue(shifts.min() > .60f)
+            val separation = times.map { (cloud.lobeOffset(1, it) - cloud.lobeOffset(3, it)).getDistance() }
+            assertTrue(separation.max() - separation.min() > .32f)
+            assertTrue(frames.maxOf { it.stretch } - frames.minOf { it.stretch } > .22f)
+            assertTrue(frames.maxOf { it.tilt } - frames.minOf { it.tilt } > 40f)
             assertTrue(frames.all { it.radius in .395f.. .465f })
             assertEquals(1f, cloud.lobes.maxOf { it.weight }, 0f)
             assertEquals(.2604f, frames.minOf { flowHaloAlpha(it.alpha) }, .001f)
             assertEquals(.3948f, frames.maxOf { flowHaloAlpha(it.alpha) }, .001f)
-            assertTrue(frames.all { it.center.getDistance() in .67f.. .81f })
             assertEquals(.62f, frames.minOf { it.alpha }, .001f)
             assertEquals(.94f, frames.maxOf { it.alpha }, .001f)
             assertTrue(frames.maxOf { it.radius } - frames.minOf { it.radius } > .065f)
             peaks += (0L..8_000L step 50L).maxBy { cloud.at(it).alpha }
-            println("flow ${cloud.index}: min1s=$firstSecond shift=${shifts.min()}..${shifts.max()} alpha=${frames.minOf { it.alpha }}..${frames.maxOf { it.alpha }}")
+            println("flow ${cloud.index}: lobes=${separation.min()}..${separation.max()} alpha=${frames.minOf { it.alpha }}..${frames.maxOf { it.alpha }}")
         }
         assertEquals(field.size, peaks.size)
+    }
+
+    @Test fun flowChangesDirectionAndDepthWithoutOrbiting() {
+        val band = flowBand(Size(500f, 500f), 240f)
+        for (cloud in flowingMistField()) {
+            val centers = (0L..36_000L step 50L).map { cloud.at(it).center }
+            val radii = centers.map { it.getDistance() }
+            val steps = centers.zipWithNext { start, end -> (end - start).getDistance() }
+            val turns = centers.zipWithNext { start, end ->
+                atan2(start.x * end.y - start.y * end.x, start.x * end.x + start.y * end.y)
+            }
+            val radial = radii.zipWithNext { start, end -> abs(end - start) }.sum() / steps.sum()
+            val tangent = turns.indices.sumOf { abs(turns[it] * radii[it]).toDouble() } / steps.sum()
+            val reversals = turns.zipWithNext().count { (before, after) -> before * after < 0 }
+            val travel = turns.sumOf { abs(it.toDouble()) }
+            val minPath = steps.windowed(20).minOf { it.sum() }
+            val shift = centers.windowed(41).map { (it.last() - it.first()).getDistance() }.average()
+            val minReach = centers.windowed(61).minOf { window ->
+                (40..60).maxOf { (window[it] - window.first()).getDistance() }
+            }
+            println("flow ${cloud.index}: radius=${radii.min()}..${radii.max()} reversals=$reversals " +
+                "net=${turns.sum()} travel=$travel tangent=$tangent radial=$radial speed=${steps.sum()/36} " +
+                "minPath1s=$minPath meanShift2s=$shift minReach2to3s=$minReach")
+            assertTrue(radii.all { it * 250 in band })
+            assertTrue(radii.max() - radii.min() > .35f)
+            assertTrue(reversals >= 10 && abs(turns.sum()) < travel * .12)
+            assertTrue(tangent < .78 && radial > .50f)
+            assertTrue(steps.max() < .045f && steps.sum() / 36 in .34f.. .50f)
+            assertTrue(minPath > .10f && shift > .38 && minReach > .11f)
+        }
+    }
+
+    @Test fun flowPairsChangeSpacingHeadingAndDensityIndependently() {
+        val tracks = flowingMistField().map { cloud -> (0L..36_000L step 50L).map { cloud.at(it) } }
+        for (first in tracks.indices) for (second in first + 1 until tracks.size) {
+            val pairs = tracks[first].zip(tracks[second])
+            val spacing = pairs.map { (left, right) -> (left.center - right.center).getDistance() }
+            val divergent = pairs.zipWithNext().count { (start, end) ->
+                val left = end.first.center - start.first.center
+                val right = end.second.center - start.second.center
+                left.x * right.x + left.y * right.y < 0f
+            }
+            val contrast = pairs.map { (left, right) -> abs(left.alpha - right.alpha) }.average()
+            println("pair $first/$second: spacing=${spacing.min()}..${spacing.max()} divergent=$divergent/720 contrast=$contrast")
+            assertTrue(spacing.max() - spacing.min() > .55f)
+            assertTrue(divergent > 240 && contrast > .10)
+        }
     }
 
     @Test fun flowingLightExcludesLabelAndOutsideDiscAndIsMostlyWhite() {

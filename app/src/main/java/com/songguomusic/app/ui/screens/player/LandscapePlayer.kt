@@ -412,17 +412,31 @@ internal const val FLOW_HALO_RADIUS = 1.18f
 internal fun flowHaloAlpha(coreAlpha: Float) = coreAlpha * .42f
 
 internal class FlowCloud(val index: Int, val lobes: List<MistLobe>) {
+    private val bearing = 35.0 + 85.0 * index
+    private val axis = Offset(cos(Math.toRadians(bearing)).toFloat(), sin(Math.toRadians(bearing)).toFloat())
+    private val across = Offset(-axis.y, axis.x)
+    private val seed = 1.3 + index * 2.37
+
     fun at(timeMs: Long): MistFrame {
-        val orbit = index * 2 * PI / 3 - 2 * PI * (timeMs % 11_000) / 11_000
-        val driftPeriod = 7_000 + index * 900
-        val wave = index * 2.4 + 2 * PI * (timeMs % driftPeriod) / driftPeriod
-        val angle = orbit + .16 * sin(wave)
-        val distance = .74f + .065f * cos(wave).toFloat()
+        val seconds = timeMs / 1000.0
+        val curl = sin(seed + seconds * (.63 + index * .11))
+        val fold = cos(seed * 2 + seconds * (.87 - index * .09))
+        val depth = sin(seed + seconds * (1.93 + index * .13) + .71 * fold)
+        val sway = sin(seed * 3 + seconds * (1.39 - index * .12) + .83 * curl)
+        val center = axis * (.72f + .19f * depth.toFloat()) + across * (.32f * sway.toFloat())
         val period = 3_600 + index * 700
         val breath = sin(index * 2.4 + 2 * PI * (timeMs % period) / period).toFloat()
-        return MistFrame(Offset(cos(angle).toFloat(), sin(angle).toFloat()) * distance,
-            .43f * (1f + .08f * breath), .78f + .16f * breath,
-            Math.toDegrees(angle).toFloat() + 75f + 12f * cos(wave).toFloat(), 1f + .12f * sin(wave).toFloat())
+        return MistFrame(center, .43f * (1f + .08f * breath), .78f + .16f * breath,
+            bearing.toFloat() + 75f + 21f * curl.toFloat(), 1f + .12f * fold.toFloat())
+    }
+
+    fun lobeOffset(part: Int, timeMs: Long): Offset {
+        val seconds = timeMs / 1000.0
+        val phase = seed + part * 2.1
+        val bend = sin(phase + seconds * (.71 + index * .13))
+        return lobes[part].offset + Offset(
+            .13f * sin(phase + seconds * (1.08 + part * .12) + .6 * bend).toFloat(),
+            .17f * cos(phase * 2 + seconds * (1.47 - part * .14) - .7 * bend).toFloat())
     }
 }
 
@@ -479,8 +493,9 @@ private fun FlowingVinylMist(tint: Color, label: androidx.compose.ui.unit.Dp) {
                         rotate(frame.tilt, Offset.Zero)
                         scale(spread, spread * frame.stretch, Offset.Zero)
                     }) {
-                        for (lobe in cloud.lobes) withTransform({
-                            translate(lobe.offset.x, lobe.offset.y)
+                        for ((part, lobe) in cloud.lobes.withIndex()) withTransform({
+                            val offset = cloud.lobeOffset(part, now)
+                            translate(offset.x, offset.y)
                             rotate(lobe.tilt, Offset.Zero)
                             scale(lobe.width, lobe.height, Offset.Zero)
                         }) {
