@@ -1,5 +1,6 @@
 package com.songguomusic.app.ui.screens.player
 
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.IntSize
@@ -15,7 +16,19 @@ import org.junit.Test
 import kotlin.math.roundToInt
 
 class LandscapePlayerTest {
-    @Test fun largerDiscMovesUpAndRightWithoutClippingCoverOrControls() {
+    @Test fun referenceDiscLeavesRoomAboveTransport() {
+        val disc = resinGeometry(841f, 393f)
+        val inset = disc.diameter / 2 - disc.overflow
+        assertEquals(536f, disc.diameter, .001f)
+        assertEquals(219.76f, disc.overflow, .001f)
+        assertEquals(824.76f, 873f - inset, .001f)
+        assertEquals(48.24f, inset, .001f)
+        assertEquals(257.28f, disc.label, .001f)
+        assertEquals(18.76f, 335f - inset - disc.diameter / 2, .001f)
+        println("labelCrop=${disc.label / 2 - inset} artworkCrop=${disc.label * .47f - inset}")
+    }
+
+    @Test fun largerDiscMovesUpAndRightWithoutClippingControls() {
         for ((width, height) in listOf(480f to 280f, 519f to 320f, 520f to 320f,
             800f to 360f, 1024f to 768f, 960f to 360f, 841f to 393f, 1568f to 800f)) {
             val disc = resinGeometry(width, height)
@@ -25,23 +38,21 @@ class LandscapePlayerTest {
             val inset = radius - disc.overflow
             val centerX = screenWidth - inset
             val gap = available - inset - radius
-            val oldDiameter = minOf(.90f * available, .47f * width)
-            val oldInset = oldDiameter * .38f
-            assertTrue(disc.diameter >= oldDiameter * 1.18f)
-            assertEquals(oldDiameter * 1.2f, disc.diameter, .001f)
-            assertEquals(disc.diameter * .25f, disc.overflow, .001f)
-            assertTrue(disc.overflow > oldDiameter * .12f)
+            val oldDiameter = minOf(1.08f * available, .564f * width)
+            val oldInset = oldDiameter * .25f
+            assertTrue(disc.diameter >= oldDiameter * 1.12f)
+            assertEquals(disc.diameter * .41f, disc.overflow, .001f)
+            assertTrue(disc.overflow > oldInset)
             assertTrue(centerX > screenWidth - oldInset && inset < oldInset)
-            assertTrue(inset > disc.label / 2 && inset < radius)
-            assertTrue(centerX - radius > screenWidth / 2 && gap > 0)
-            assertTrue(inset + radius <= oldDiameter * .91f)
+            assertTrue(inset > 0 && inset < radius)
+            assertTrue(centerX - radius > screenWidth / 2 && gap >= 9f)
             assertEquals(.48f, disc.label / disc.diameter, .0001f)
             val size = disc.diameter.roundToInt()
             val label = disc.label.roundToInt()
             val offset = VinylLabelAlignment.align(IntSize(label, label), IntSize(size, size), LayoutDirection.Ltr)
             assertEquals(size / 2f, offset.x + label / 2f, .5f)
             assertEquals(size / 2f, offset.y + label / 2f, .5f)
-            println("screen=${screenWidth}x$height old=$oldDiameter diameter=${disc.diameter} " +
+            println("screen=${screenWidth}x$height old=$oldDiameter oldInset=$oldInset oldGap=${available - oldDiameter * .75f} diameter=${disc.diameter} " +
                 "center=($centerX,$inset) topRightOverflow=${disc.overflow} bottom=${inset + radius} " +
                 "label=${disc.label} gap=$gap")
         }
@@ -94,7 +105,32 @@ class LandscapePlayerTest {
         assertEquals(resinColors(Color.Magenta), resinColors(null, Color.Magenta))
     }
 
-    @Test fun glowTurnsWithVinylAndStopsAtPausedPhase() {
+    @Test fun glowOrbitsAndChangesBrightnessInsideDiscClip() {
+        val radius = vinylClipRadius(Size(536f, 536f))
+        assertEquals(268f, radius, .001f)
+        assertEquals(3_200_000_000L, GLOW_TURN_NS)
+        val samples = listOf(0f, .25f, .5f, .75f).map { vinylGlow(radius, it) }
+        for ((index, sample) in samples.withIndex()) {
+            val distance = (sample.center - samples[(index + 2) % 4].center).getDistance()
+            assertEquals(1.36f * radius, distance, .001f)
+            assertTrue((sample.center - samples[(index + 1) % 4].center).getDistance() > .5f * radius)
+            assertEquals(if (index % 2 == 0) .80f else .55f, sample.alpha, .001f)
+            println("phase=${index / 4f} glow=$sample oppositeDistance=$distance clip=$radius")
+        }
+    }
+
+    @Test fun glowSpendsMostOfEachTurnOnScreen() {
+        val disc = resinGeometry(841f, 393f)
+        val visible = (0L until GLOW_TURN_NS step 10_000_000L).count { elapsed ->
+            val center = vinylGlow(disc.diameter / 2, glowOrbitPhase(elapsed)).center
+            center.x <= disc.diameter - disc.overflow && center.y >= disc.overflow
+        }
+        assertTrue(visible >= 210)
+        assertEquals(0f, glowOrbitPhase(GLOW_TURN_NS), 0f)
+        println("visibleMs=${visible * 10}")
+    }
+
+    @Test fun vinylStopsAtPausedPhase() {
         val quarter = advanceVinyl(0L, VINYL_TURN_NS / 4)
         assertEquals(90f, vinylRotationDegrees(quarter), .001f)
         assertEquals(90f, vinylRotationDegrees(advanceVinyl(quarter, 0)), .001f)

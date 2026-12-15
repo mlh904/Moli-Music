@@ -24,9 +24,12 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -59,6 +62,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 @Composable
@@ -245,14 +251,14 @@ private fun LandscapeLyrics(viewModel: NowPlayingViewModel, song: Song?, active:
 }
 
 internal data class ResinGeometry(val diameter: Float) {
-    val overflow get() = diameter * .25f
+    val overflow get() = diameter * .41f
     val label get() = diameter * .48f
 }
 
 internal fun resinGeometry(width: Float, height: Float): ResinGeometry {
     val controls = PLAYER_TRANSPORT_ACTION_SLOT_DP + if (width < 520f) 48f else 0f
     val available = (height - controls).coerceAtLeast(0f)
-    return ResinGeometry(minOf(1.08f * available, .564f * width))
+    return ResinGeometry(minOf(1.60f * available, .65f * width))
 }
 
 internal data class ResinColors(val base: Color, val body: Color, val light: Color, val vinyl: Color)
@@ -319,6 +325,54 @@ internal fun advanceVinyl(phase: Long, elapsed: Long): Long =
 
 internal val VinylLabelAlignment = Alignment.Center
 
+internal const val GLOW_TURN_NS = 3_200_000_000L
+
+internal fun glowOrbitPhase(elapsed: Long): Float {
+    val cycle = (elapsed % GLOW_TURN_NS).toFloat() / GLOW_TURN_NS
+    val visibleQuarterDuration = .65f
+    return if (cycle < visibleQuarterDuration) .25f * cycle / visibleQuarterDuration
+    else .25f + .75f * (cycle - visibleQuarterDuration) / (1f - visibleQuarterDuration)
+}
+
+internal data class VinylGlow(val center: Offset, val alpha: Float)
+
+internal fun vinylGlow(radius: Float, phase: Float): VinylGlow {
+    val angle = phase * 2 * PI
+    val orbit = radius * .68f
+    return VinylGlow(Offset(radius - orbit * cos(angle).toFloat(), radius + orbit * sin(angle).toFloat()),
+        .675f + .125f * cos(2 * angle).toFloat())
+}
+
+internal fun vinylClipRadius(size: Size) = size.minDimension / 2
+
+@Composable
+private fun OrbitingGlow() {
+    val phase = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        val start = withFrameNanos { it }
+        while (true) withFrameNanos { now ->
+            phase.floatValue = glowOrbitPhase(now - start)
+        }
+    }
+    Spacer(Modifier.fillMaxSize().drawWithCache {
+        val radius = vinylClipRadius(size)
+        val disc = Path().apply { addOval(Rect(Offset(radius, radius), radius)) }
+        val spread = radius * .46f
+        val white = Color.White
+        val light = Brush.radialGradient(0f to white, .2f to white.copy(.85f),
+            .5f to white.copy(.38f), .8f to white.copy(.07f), 1f to white.copy(0f),
+            center = Offset.Zero, radius = spread)
+        onDrawBehind {
+            val glow = vinylGlow(radius, phase.floatValue)
+            clipPath(disc) {
+                translate(glow.center.x, glow.center.y) {
+                    drawCircle(light, spread, Offset.Zero, alpha = glow.alpha)
+                }
+            }
+        }
+    })
+}
+
 @Composable
 private fun Vinyl(song: Song?, tint: Color, active: Boolean, label: androidx.compose.ui.unit.Dp, modifier: Modifier) {
     val clouds by produceState<ImageBitmap?>(null) {
@@ -335,7 +389,22 @@ private fun Vinyl(song: Song?, tint: Color, active: Boolean, label: androidx.com
             }
         }
     }
-    Box(modifier.graphicsLayer {
+    Box(modifier, contentAlignment = VinylLabelAlignment) {
+        VinylSurface(tint, clouds, label, phase)
+        OrbitingGlow()
+        Box(Modifier.size(label).graphicsLayer { rotationZ = vinylRotationDegrees(phase.longValue) }
+            .background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+            key(song?.stableKey, song?.albumArtUri) {
+                ArtworkImage(song?.albumArtUri, Modifier.fillMaxSize(.94f).clip(CircleShape),
+                    cornerRadius = 0.dp, fallbackSeed = song?.stableKey.orEmpty(), usePreparedPlayerArtwork = true)
+            }
+        }
+    }
+}
+
+@Composable
+private fun VinylSurface(tint: Color, clouds: ImageBitmap?, label: androidx.compose.ui.unit.Dp, phase: LongState) {
+    Spacer(Modifier.fillMaxSize().graphicsLayer {
         rotationZ = vinylRotationDegrees(phase.longValue)
         shape = CircleShape
         clip = true
@@ -355,11 +424,6 @@ private fun Vinyl(song: Song?, tint: Color, active: Boolean, label: androidx.com
         val halo = Brush.radialGradient(0f to clear, .88f to pearl.copy(.35f),
             1f to clear, radius = first * 1.14f)
         val texture = clouds
-        val orbitCenter = Offset(radius * .26f, radius)
-        val glowRadius = radius * .46f
-        val movingGlow = Brush.radialGradient(0f to pearl.copy(.42f), .18f to pearl.copy(.29f),
-            .48f to pearl.copy(.12f), .8f to pearl.copy(.025f), 1f to clear,
-            center = orbitCenter, radius = glowRadius)
         val extent = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())
         onDrawBehind {
             drawCircle(resin)
@@ -370,16 +434,8 @@ private fun Vinyl(song: Song?, tint: Color, active: Boolean, label: androidx.com
                 drawCircle(shine, distance, style = groove)
             }
             drawCircle(shine, alpha = .68f)
-            drawCircle(movingGlow, glowRadius, orbitCenter, blendMode = BlendMode.Screen)
             drawCircle(pearl.copy(.55f), radius - rim.width / 2, style = rim)
             drawCircle(halo, first * 1.14f)
         }
-    }, contentAlignment = VinylLabelAlignment) {
-        Box(Modifier.size(label).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
-            key(song?.stableKey, song?.albumArtUri) {
-                ArtworkImage(song?.albumArtUri, Modifier.fillMaxSize(.94f).clip(CircleShape),
-                    cornerRadius = 0.dp, fallbackSeed = song?.stableKey.orEmpty(), usePreparedPlayerArtwork = true)
-            }
-        }
-    }
+    })
 }
