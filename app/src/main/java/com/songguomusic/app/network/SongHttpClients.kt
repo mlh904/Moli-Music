@@ -79,6 +79,7 @@ class SongHttpClients @Inject constructor() {
         val platformUserAgent = System.getProperty("http.agent")
         transport.newBuilder()
             .addInterceptor(com.songguomusic.app.data.sources.EmbyMedia)
+            .addInterceptor(com.songguomusic.app.data.sources.WebDavMedia.interceptor)
             .addNetworkInterceptor(::guardEmbyRedirect)
             .dispatcher(Dispatcher())
             .connectTimeout(8, TimeUnit.SECONDS)
@@ -105,6 +106,7 @@ class SongHttpClients @Inject constructor() {
 internal fun artworkHttpClient(transport: OkHttpClient = OkHttpClient.Builder().build()): OkHttpClient =
     transport.newBuilder()
         .addInterceptor(com.songguomusic.app.data.sources.EmbyMedia)
+            .addInterceptor(com.songguomusic.app.data.sources.WebDavMedia.interceptor)
         .addNetworkInterceptor(::guardEmbyRedirect)
         .dispatcher(Dispatcher().apply {
             maxRequests = 32

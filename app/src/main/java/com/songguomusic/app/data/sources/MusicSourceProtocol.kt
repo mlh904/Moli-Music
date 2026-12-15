@@ -35,8 +35,8 @@ internal interface MusicSourceProtocol {
 }
 
 @Singleton
-internal class MusicSourceProtocolRegistry @Inject constructor(navidrome: NavidromeProtocol, emby: EmbyProtocol) {
-    val protocols: List<MusicSourceProtocol> = listOf(navidrome, emby)
+internal class MusicSourceProtocolRegistry @Inject constructor(navidrome: NavidromeProtocol, emby: EmbyProtocol, webdav: WebDavProtocol) {
+    val protocols: List<MusicSourceProtocol> = listOf(navidrome, emby, webdav)
     fun find(id: String): MusicSourceProtocol = protocols.firstOrNull { it.id == id }
         ?: throw SourceConnectionException("不支持的音乐源协议")
 }

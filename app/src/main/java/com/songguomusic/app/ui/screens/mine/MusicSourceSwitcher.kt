@@ -533,7 +533,7 @@ internal fun MusicSourceSwitcher(
                         }
                         is SourceSwitcherRow.Navidrome -> SourceRow(
                             title = row.source.name,
-                            sourceLabel = if (row.source.protocolId == "emby") "Emby" else "Navidrome · Subsonic",
+                            sourceLabel = when (row.source.protocolId) { "emby" -> "Emby"; "webdav" -> "WebDAV"; else -> "Navidrome · Subsonic" },
                             modifier = rowModifier,
                             selected = state.selection == row.key,
                             enabled = enabled && !busy,
@@ -600,13 +600,13 @@ internal fun MusicSourceSwitcher(
                         }
                     }
                 }
-                if (complete && sources.none { it.protocolId in setOf("navidrome", "emby") }) {
+                if (complete && sources.none { it.protocolId in setOf("navidrome", "emby", "webdav") }) {
                     item(key = "navidrome-add", contentType = "source-account") {
                         SourceRow(title = "Navidrome / Emby", subtitle = "添加音乐数据源", selected = false,
                             enabled = enabled && !busy, testTag = "source_add_navidrome",
                             logo = {
                                 Row(Modifier.size(44.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    listOf("navidrome", "emby").forEach { protocol ->
+                                    listOf("navidrome", "emby", "webdav").forEach { protocol ->
                                         MusicSourceMark(com.songguomusic.app.ui.components.serverMark(protocol),
                                             Modifier.size(22.dp), tint = SettingsReferenceGlassInk, transparentBackground = true)
                                     }

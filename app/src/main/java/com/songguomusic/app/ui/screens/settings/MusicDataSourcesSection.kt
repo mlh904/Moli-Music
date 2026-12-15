@@ -97,7 +97,7 @@ internal fun MusicDataSourcesSection(
             MusicSourceField("音乐源名称", draft.name, enabled, "music_source_name") { value ->
                 viewModel.change { it.copy(name = value) }
             }
-            MusicSourceField(if (draft.protocolId == "emby") "服务器地址" else "API 地址", draft.address, enabled, "music_source_address", KeyboardType.Uri) { value ->
+            MusicSourceField(if (draft.protocolId == "navidrome") "API 地址" else "服务器地址", draft.address, enabled, "music_source_address", KeyboardType.Uri) { value ->
                 viewModel.change { it.copy(address = value) }
             }
             MusicSourceField("用户名", draft.username, enabled, "music_source_username") { value ->

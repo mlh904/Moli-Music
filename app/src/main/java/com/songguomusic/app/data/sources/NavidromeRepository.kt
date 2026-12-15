@@ -4,6 +4,7 @@ import com.songguomusic.app.data.model.CatalogArtist
 import com.songguomusic.app.data.model.CatalogAlbum
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.model.Song
+import com.songguomusic.app.network.SongHttpClients
 import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -39,6 +40,7 @@ class NavidromeRepository @Inject internal constructor(
     private val sources: MusicDataSourceRepository,
     private val protocol: NavidromeProtocol,
     private val emby: EmbyProtocol,
+    private val clients: SongHttpClients,
     layout: com.songguomusic.app.data.prefs.MineLayoutRepository,
     private val settingsRepository: SettingsRepository,
     private val playlistSongDiskCache: PlaylistSongDiskCache,
@@ -46,7 +48,7 @@ class NavidromeRepository @Inject internal constructor(
 ) {
     internal val activeSource = kotlinx.coroutines.flow.combine(layout.sourceSwitcherSelection, sources.sources) { key, saved ->
         val id = com.songguomusic.app.data.prefs.browsingNavidromeId(key)
-        saved.firstOrNull { it.id == id && it.protocolId in setOf("navidrome", "emby") }
+        saved.firstOrNull { it.id == id && it.protocolId in setOf("navidrome", "emby", "webdav") }
     }.stateIn(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO),
         kotlinx.coroutines.flow.SharingStarted.Eagerly, null)
     internal val sourceChanges = sources.sources
@@ -77,6 +79,7 @@ class NavidromeRepository @Inject internal constructor(
                 val current = saved.associate { it.id to (it.address to it.credentialCiphertext) }
                 val changed = previous.keys.filter { previous[it] != current[it] }.toSet()
                 EmbyMedia.sessions.entries.removeIf { it.value.sourceId in changed }
+                changed.forEach(WebDavMedia::remove)
                 if (changed.isNotEmpty()) likedKeys.update { keys ->
                     keys.filterNot { key -> changed.any { key.startsWith("NAVIDROME:$it:") } }.toSet()
                 }
@@ -86,6 +89,8 @@ class NavidromeRepository @Inject internal constructor(
     }
     private inner class Session(val source: MusicDataSource, val credentials: MusicSourceCredentials) {
         val isEmby = source.protocolId == "emby"
+    val isWebDav = source.protocolId == "webdav"
+    val webDav: WebDavSession by lazy { WebDavSession(source.id, source.address, credentials.username, credentials.password, clients.api).also(WebDavMedia::register) }
         suspend fun server() = emby.open(source, credentials, ownerIdentity)
         // One identity computation per response/session, not per song and catalog reference.
         val ownerIdentity by lazy(LazyThreadSafetyMode.NONE) { navidromeCatalogOwner(source, credentials) }
@@ -93,7 +98,7 @@ class NavidromeRepository @Inject internal constructor(
         override fun toString() = "NavidromeSession(redacted)"
     }
     private suspend fun session(id: String): Session {
-        val source = sources.sources.first().firstOrNull { it.id == id && it.protocolId in setOf("navidrome", "emby") }
+        val source = sources.sources.first().firstOrNull { it.id == id && it.protocolId in setOf("navidrome", "emby", "webdav") }
             ?: throw SourceConnectionException("音乐源已删除或不可用，请到音乐数据源设置重新添加")
         val credentials = try { sources.credentials(source) } catch (e: Exception) {
             if (e is CancellationException) throw e
@@ -104,9 +109,9 @@ class NavidromeRepository @Inject internal constructor(
         return Session(source, credentials)
     }
     private suspend fun Session.get(endpoint: String, params: Map<String, String> = emptyMap()): JsonObject =
-        if (isEmby) server().catalog(endpoint, params) else protocol.request(source.address, credentials, endpoint, params)
+        when { isEmby -> server().catalog(endpoint, params); isWebDav -> WebDavCatalog(webDav, source.name).catalog(endpoint, params); else -> protocol.request(source.address, credentials, endpoint, params) }
     private fun Session.cover(id: String?, album: String? = null): String? = id?.takeIf(String::isNotBlank)?.let {
-        if (isEmby) embyMediaUrl(source.address, ownerIdentity, it, false, album?.takeIf { key -> key.isNotBlank() && key != it })
+        if (isWebDav) webDav.coverUrl(it) else if (isEmby) embyMediaUrl(source.address, ownerIdentity, it, false, album?.takeIf { key -> key.isNotBlank() && key != it })
         else protocol.authenticatedUrl(source.address, credentials, "getCoverArt", mapOf("id" to it, "size" to "300"))
     }
 
@@ -238,6 +243,7 @@ class NavidromeRepository @Inject internal constructor(
         checkSongOwner(session, song)
         val detail = session.get("getSong", mapOf("id" to id)).obj("song")
         if (detail.text("id") != id) throw SourceConnectionException("服务器返回的歌曲 ID 不匹配")
+        if (session.isWebDav) return@withContext session.songs(listOf(detail)).single().copy(remoteStreamUrl = WebDavIds.decode(id, "wd:")?.let(session.webDav::mediaUrl))
         if (session.isEmby) return@withContext session.songs(listOf(detail)).single().copy(
             remoteStreamUrl = embyMediaUrl(session.source.address, session.ownerIdentity, id, true))
         val connectivity = context.getSystemService(ConnectivityManager::class.java)
@@ -271,7 +277,7 @@ class NavidromeRepository @Inject internal constructor(
                     value.text("album"), value.text("artist"), cover(if (isEmby) it else value.optional("coverArt")))
             },
             platformData = navidromeAudioFields(value) + mapOf("dataSourceName" to source.name, "dataSourceAccount" to
-                accountIdentity) + if (isEmby) mapOf("embyOwner" to ownerIdentity) else emptyMap())
+                accountIdentity) + when { isEmby -> mapOf("embyOwner" to ownerIdentity); isWebDav -> mapOf("webdavOwner" to source.id); else -> emptyMap() })
         return song
     }
     private fun Session.songs(values: List<JsonObject>): List<Song> =
@@ -339,6 +345,7 @@ class NavidromeRepository @Inject internal constructor(
     internal suspend fun lyrics(song: Song): String? = withContext(Dispatchers.IO) {
         val session = session(checkNotNull(song.dataSourceId))
         checkSongOwner(session, song)
+        if (session.isWebDav) { val lyricPath = WebDavIds.decode(song.remoteId.orEmpty(), "wd:"); val lyricText: String = lyricPath?.let { session.webDav.lyrics(it) } ?: ""; return@withContext lyricText }
         if (session.isEmby) {
             val server = session.server()
             val id = embyId(checkNotNull(song.remoteId))

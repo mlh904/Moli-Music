@@ -271,7 +271,7 @@ class SearchViewModel @Inject constructor(
     private val rememberedSource: StateFlow<MusicSource> = searchHistoryRepository.selectedSource
         .stateIn(viewModelScope, SharingStarted.Eagerly, MusicSource.NETEASE)
     private val configuredNavidromeId: StateFlow<String?> = navidrome.sourceChanges
-        .map { sources -> sources.firstOrNull { it.protocolId in setOf("navidrome", "emby") }?.id }
+        .map { sources -> sources.firstOrNull { it.protocolId in setOf("navidrome", "emby", "webdav") }?.id }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val builtInSources: StateFlow<List<MusicSource>> = combine(
         settingsRepository.onlyLoggedInSearchSources,
