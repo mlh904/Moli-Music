@@ -28,6 +28,7 @@ object LrcParser {
         val metadata = mutableMapOf<String, String>()
         var offsetMs = 0L
         val mainLines = mutableListOf<LyricLine>()
+        val plainLines = mutableListOf<String>()
 
         for (raw in lrc.lineSequence()) {
             val line = raw.trim()
@@ -46,7 +47,11 @@ object LrcParser {
             }
 
             val times = timeTagRegex.findAll(line).toList()
-            if (times.isEmpty()) continue
+            if (times.isEmpty()) {
+                val plain = line
+                if (plain.isNotEmpty() && !metaRegex.containsMatchIn(plain)) plainLines += plain
+                continue
+            }
 
             val text = line.substring(times.last().range.last + 1).trim()
             if (text.isEmpty() && !preserveEmptyCues) continue
@@ -72,7 +77,7 @@ object LrcParser {
             }
         }
 
-        if (mainLines.none { it.text.isNotBlank() }) return null
+        if (mainLines.none { it.text.isNotBlank() } && plainLines.isEmpty()) return null
 
         val sorted = mainLines.sortedBy { it.timeMs }
         val availableTranslations = translatedLines.sortedBy(Pair<Long, String>::first).toMutableList()
@@ -99,6 +104,15 @@ object LrcParser {
                 line.text.isNotBlank() || line.timeMs !in textTimes && blankTimes.add(line.timeMs)
             }
         } else adjusted
+        if (displayLines.isEmpty() && plainLines.isNotEmpty()) {
+            // Unsynced embedded/plain lyrics: show every line, advancing steadily.
+            return LyricDocument(
+                lines = plainLines.mapIndexed { index, text ->
+                    LyricLine(timeMs = index * 4000L, text = text)
+                },
+                metadata = metadata,
+            )
+        }
         return LyricDocument(
             lines = displayLines,
             metadata = metadata,

@@ -101,7 +101,7 @@ class LyricsRepository @Inject constructor(
         if (song.source == MusicSource.LOCAL || song.source == MusicSource.PLUGIN) return null
         val onlineEnabled = lastOnlineLyricsEnabled ?: return null
         val simplify = lastSimplifyLyrics ?: return null
-        if (!onlineEnabled) return null
+        if (!onlineEnabled && song.source != MusicSource.NAVIDROME) return null
         val owner = runCatching { captureOwner(song) }.getOrNull() ?: return null
         if (!owner.eligible) return null
         val cacheKey = lyricsCacheKey(song)
@@ -144,7 +144,7 @@ class LyricsRepository @Inject constructor(
                     includeWordTimings, trackDurationMs = song.durationMs)
             }
         }
-        if (!onlineEnabled) return null
+        if (!onlineEnabled && song.source != MusicSource.NAVIDROME) return null
 
         return withLyricsScope(song) { owner, isCurrent ->
             val scopedKey = owner.diskNamespace?.let { "$it\u0000$cacheKey" }
@@ -158,7 +158,7 @@ class LyricsRepository @Inject constructor(
                 if (song.source == MusicSource.PLUGIN) {
                     musicPlugins.lyricsPayload(song)?.let { LyricsCachePayload.plugin(it) }
                 } else {
-                    loadPlatformPayload(song)?.let { LyricsCachePayload.platform(it, song.source) }
+                    loadPlatformPayload(song, onlineEnabled)?.let { LyricsCachePayload.platform(it, song.source) }
                 }
             } ?: return@withLyricsScope null
             if (!isCurrent()) return@withLyricsScope null
@@ -398,8 +398,8 @@ class LyricsRepository @Inject constructor(
         return LyricsOwnerScope(namespace, account, eligible = plugin?.enabled == true, sourceRevision = plugin?.contentHash)
     }
 
-    private suspend fun loadPlatformPayload(song: Song): PlatformLyricsPayload? = when (lyricsRouteFor(song.source)) {
-        LyricsRoute.NAVIDROME -> navidrome.lyrics(song)?.let { PlatformLyricsPayload(it) }
+    private suspend fun loadPlatformPayload(song: Song, onlineEnabled: Boolean): PlatformLyricsPayload? = when (lyricsRouteFor(song.source)) {
+        LyricsRoute.NAVIDROME -> navidrome.lyrics(song)?.takeIf { it.isNotBlank() }?.let { PlatformLyricsPayload(it) } ?: if (onlineEnabled) remoteMusicRepository.fetchLrclibLyrics(song.title, song.artist, song.album, song.durationMs)?.let { PlatformLyricsPayload(it) } else null
         LyricsRoute.PLUGIN -> null
         LyricsRoute.NETEASE -> loadFromProvider(neteaseLyricsProvider, song)
         LyricsRoute.QQ -> loadFromProvider(qqLyricsProvider, song)

@@ -309,6 +309,15 @@ internal class WebDavSession(
         }
     }.getOrNull()
 
+    /** Embedded lyrics from the audio file itself, via bounded Range reads. */
+    fun embeddedLyrics(relativePath: String): String? = runCatching {
+        EmbeddedLyrics.fetch { start, end ->
+            val request = Request.Builder().url(urlFor(relativePath.trim('/')))
+                .header("Range", "bytes=$start-$end").get().build()
+            execute(request).use { response -> embeddedRangeChunk(response, start, end) }
+        }
+    }.getOrNull()
+
     fun mediaUrl(relativePath: String, embeddedCover: Boolean = false): String {
         val builder = urlFor(relativePath).newBuilder().addQueryParameter(WebDavMedia.marker, dataSourceId)
         if (embeddedCover) builder.addQueryParameter(WebDavMedia.embeddedMarker, "1")

@@ -345,12 +345,20 @@ class NavidromeRepository @Inject internal constructor(
     internal suspend fun lyrics(song: Song): String? = withContext(Dispatchers.IO) {
         val session = session(checkNotNull(song.dataSourceId))
         checkSongOwner(session, song)
-        if (session.isWebDav) { val lyricPath = WebDavIds.decode(song.remoteId.orEmpty(), "wd:"); val lyricText: String = lyricPath?.let { session.webDav.lyrics(it) } ?: ""; return@withContext lyricText }
+        if (session.isWebDav) { val lyricPath = WebDavIds.decode(song.remoteId.orEmpty(), "wd:"); val lyricText: String = lyricPath?.let { session.webDav.lyrics(it) } ?: ""; if (lyricText.isNotBlank()) return@withContext lyricText
+            return@withContext lyricPath?.let { session.webDav.embeddedLyrics(it) } }
         if (session.isEmby) {
             val server = session.server()
             val id = embyId(checkNotNull(song.remoteId))
-            return@withContext try { embyLyrics(server.api("Items/$id/Lyrics")) }
-            catch (_: SourceConnectionException) { embyLyrics(server.api("Users/${server.user}/Items/$id", mapOf("Fields" to "Lyrics"))) }
+            val serverLyrics = try {
+                embyLyrics(server.api("Items/$id/Lyrics"))
+            } catch (_: SourceConnectionException) {
+                runCatching {
+                    embyLyrics(server.api("Users/${server.user}/Items/$id", mapOf("Fields" to "Lyrics")))
+                }.getOrNull()
+            }
+            if (!serverLyrics.isNullOrBlank()) return@withContext serverLyrics
+            return@withContext server.embeddedLyrics(id)
         }
         if ("songLyrics" !in extensions(session)) return@withContext null
         val root = session.get("getLyricsBySongId", mapOf("id" to checkNotNull(song.remoteId)))

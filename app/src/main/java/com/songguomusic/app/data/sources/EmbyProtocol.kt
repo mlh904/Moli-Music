@@ -120,6 +120,18 @@ internal class EmbySession(
         return attempt(auth)
     }
 
+    /** Embedded lyrics from the original stream file, via bounded Range reads. */
+    fun embeddedLyrics(item: String): String? = runCatching {
+        val url = embyMediaUrl(base, sourceId, item, audio = true).substringBefore("&moliEmby=")
+        EmbeddedLyrics.fetch { start, end ->
+            val request = Request.Builder().url(url)
+                .header("Range", "bytes=$start-$end").get().build()
+            send(request, false) { client.newCall(it).execute() }.use { response ->
+                embeddedRangeChunk(response, start, end)
+            }
+        }
+    }.getOrNull()
+
     private fun execute(request: Request, login: Boolean = false): JsonObject = try {
         val result = if (login) client.newCall(request).execute() else send(request, false) { client.newCall(it).execute() }
         result.use { response ->
