@@ -2,6 +2,7 @@ package com.songguomusic.app.ui.components
 
 import java.util.concurrent.atomic.AtomicLong
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlaylistAdd
 import com.songguomusic.app.ui.components.GlassDropdownMenuItem as DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -29,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,6 +61,7 @@ fun SongRow(
     onAddToPlaylist: () -> Unit,
     selectionMode: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
+    isResumeTarget: Boolean = false,
 ) {
     val launchPlayer = rememberSongPlayerLaunch(song, onPlay)
     val favoriteFeedback = rememberFavoriteCelebration(song.stableKey, isFavorite)
@@ -66,23 +70,37 @@ fun SongRow(
         modifier = Modifier
             .fillMaxWidth()
             .height(musicListRowHeight())
+            .then(if (isResumeTarget) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)) else Modifier)
+            .then(if (isResumeTarget) Modifier.testTag("playlist_resume_row") else Modifier)
             .then(if (selectionMode) Modifier else Modifier.clickable(onClick = launchPlayer))
             .padding(horizontal = 16.dp, vertical = MusicListRowMetrics.VerticalPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        index?.let {
-            Text(
-                text = "$it",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.width(36.dp),
-            )
+        if (isResumeTarget) {
+            Box(Modifier.width(36.dp), contentAlignment = Alignment.CenterStart) {
+                Icon(
+                    Icons.Filled.PlayArrow,
+                    contentDescription = "上次播放到这首歌",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        } else {
+            index?.let {
+                Text(
+                    text = "$it",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.width(36.dp),
+                )
+            }
         }
         Column(Modifier.weight(1f)) {
             Text(
                 text = song.title,
                 modifier = Modifier.fillMaxWidth().songMetadataMarquee(),
                 style = MaterialTheme.typography.bodyLarge,
+                color = if (isResumeTarget) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

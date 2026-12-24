@@ -2,6 +2,7 @@ package com.songguomusic.app.ui.components
 
 import java.util.concurrent.atomic.AtomicLong
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,11 +13,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.PlayArrow
 import com.songguomusic.app.ui.components.GlassDropdownMenuItem as DropdownMenuItem
 import androidx.compose.material3.Icon
 import com.songguomusic.app.ui.components.GlassIconButton as IconButton
@@ -30,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,6 +59,7 @@ fun AccountPlaylistSongRow(
     onRemoveFromCurrent: () -> Unit,
     selectionMode: Boolean = false,
     canStartPlayback: () -> Boolean = { true },
+    isResumeTarget: Boolean = false,
 ) {
     val unavailable = song.platformData["unplayable_reason"] != null
     val playerOriginToken = remember(song.stableKey, song.albumArtUri) { Any() }
@@ -64,6 +69,8 @@ fun AccountPlaylistSongRow(
         modifier = Modifier
             .fillMaxWidth()
             .height(musicListRowHeight())
+            .then(if (isResumeTarget) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)) else Modifier)
+            .then(if (isResumeTarget) Modifier.testTag("playlist_resume_row") else Modifier)
             .then(if (selectionMode) Modifier else Modifier.clickable(enabled = !busy && canStartPlayback(), onClick = {
                 if (canStartPlayback()) launchPlayer()
             }))
@@ -75,20 +82,37 @@ fun AccountPlaylistSongRow(
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ArtworkImage(
-            uri = song.albumArtUri,
-            modifier = Modifier.size(MusicListRowMetrics.ArtworkSize),
-            cornerRadius = 11.dp,
-            fallbackSeed = song.albumId,
-            originSong = song,
-            originInstance = playerOriginToken,
-        )
+        Box(Modifier.size(MusicListRowMetrics.ArtworkSize)) {
+            ArtworkImage(
+                uri = song.albumArtUri,
+                modifier = Modifier.size(MusicListRowMetrics.ArtworkSize),
+                cornerRadius = 11.dp,
+                fallbackSeed = song.albumId,
+                originSong = song,
+                originInstance = playerOriginToken,
+            )
+            if (isResumeTarget) {
+                Box(
+                    Modifier.align(Alignment.BottomEnd).size(18.dp)
+                        .background(MaterialTheme.colorScheme.primary, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Filled.PlayArrow,
+                        contentDescription = "上次播放到这首歌",
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(12.dp),
+                    )
+                }
+            }
+        }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = song.title,
                     style = MaterialTheme.typography.bodyLarge,
+                    color = if (isResumeTarget) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

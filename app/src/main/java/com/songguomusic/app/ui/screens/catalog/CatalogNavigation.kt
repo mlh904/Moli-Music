@@ -23,6 +23,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -35,15 +36,20 @@ import com.songguomusic.app.data.remote.catalog.CatalogLoadException
 import com.songguomusic.app.data.remote.catalog.MusicCatalogRepository
 import com.songguomusic.app.data.remote.catalog.knownCatalogReferences
 import com.songguomusic.app.data.remote.supportsSongComments
+import com.songguomusic.app.ui.components.AppNoticeCenter
 import com.songguomusic.app.ui.components.GlassDialogPageHandoff
 import com.songguomusic.app.ui.components.GlassPanelInputHandoff
 import com.songguomusic.app.ui.components.GlassPanelMotion
 import com.songguomusic.app.ui.components.rememberGlassDialogPageHandoff
+import com.songguomusic.app.ui.components.SoftLiquidGlyph
+import com.songguomusic.app.ui.components.SoftLiquidIcon
 import com.songguomusic.app.ui.components.LocalCoverBackdrop
 import com.songguomusic.app.ui.components.LocalPopupCoverBackdrop
 import com.songguomusic.app.ui.components.LocalGlassBackgroundBackdrop
 import com.songguomusic.app.ui.components.CoverBackdrop
 import com.songguomusic.app.ui.screens.player.SelectedSongCommentsSheet
+import com.songguomusic.app.util.CoverSaveCategory
+import com.songguomusic.app.util.launchCoverSave
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -428,7 +434,6 @@ internal fun CatalogNavigationHost(
 /** Used by all account playlists and mixed-source saved lists. Playback permissions do not hide metadata. */
 @Composable
 fun CatalogSongMenuItems(song: Song, onDismiss: () -> Unit, includeComments: Boolean = true) {
-    if (!song.source.supportsArtistCatalog) return
     val navigation = rememberSourceCatalogNavigation()
     val menuReturn = LocalGlassMenuReturnTarget.current
     val retainMenu = LocalGlassMenuRetainsChildren.current
@@ -446,21 +451,48 @@ fun CatalogSongMenuItems(song: Song, onDismiss: () -> Unit, includeComments: Boo
         known.artists.singleOrNull()?.stableKey?.let(navigation.isCurrentDetail) == true
     val sameAlbum = known.album?.stableKey?.let(navigation.isCurrentDetail) == true
     if (includeComments) CatalogSongCommentsMenuItem(song, onDismiss)
+    if (song.source.supportsArtistCatalog) {
+        DropdownMenuItem(
+            // Keep the clicked row alive while resolution and the actual child expansion run.
+            opensCatalogSurface = !sameArtist,
+            text = { Text("查看歌手") }, leadingIcon = { Icon(Icons.Filled.Person, null) },
+            onClick = {
+                if (!retainMenu || sameArtist) onDismiss()
+                if (!sameArtist) navigation.viewSongArtists(song, returnTarget)
+            },
+        )
+        DropdownMenuItem(
+            opensCatalogSurface = !sameAlbum,
+            text = { Text("查看专辑") }, leadingIcon = { Icon(Icons.Filled.Album, null) },
+            onClick = {
+                if (!retainMenu || sameAlbum) onDismiss()
+                if (!sameAlbum) navigation.viewSongAlbum(song, returnTarget)
+            },
+        )
+    }
+    CatalogSongSaveCoverMenuItem(song, onDismiss)
+}
+
+/** Save the untouched, full-resolution cover used by this song row. */
+@Composable
+fun CatalogSongSaveCoverMenuItem(song: Song, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val retainMenu = LocalGlassMenuRetainsChildren.current
     DropdownMenuItem(
-        // Keep the clicked row alive while resolution and the actual child expansion run.
-        opensCatalogSurface = !sameArtist,
-        text = { Text("查看歌手") }, leadingIcon = { Icon(Icons.Filled.Person, null) },
-        onClick = {
-            if (!retainMenu || sameArtist) onDismiss()
-            if (!sameArtist) navigation.viewSongArtists(song, returnTarget)
+        text = { Text("保存封面原图") },
+        leadingIcon = {
+            SoftLiquidIcon(
+                SoftLiquidGlyph.UPDATE_DOWNLOAD,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
         },
-    )
-    DropdownMenuItem(
-        opensCatalogSurface = !sameAlbum,
-        text = { Text("查看专辑") }, leadingIcon = { Icon(Icons.Filled.Album, null) },
         onClick = {
-            if (!retainMenu || sameAlbum) onDismiss()
-            if (!sameAlbum) navigation.viewSongAlbum(song, returnTarget)
+            if (!retainMenu) onDismiss()
+            launchCoverSave(context, song.albumArtUri, song.title, CoverSaveCategory.SONG) { result ->
+                result.onSuccess { AppNoticeCenter.post("封面已保存至 ${it.displayFolder}") }
+                    .onFailure { AppNoticeCenter.post("封面保存失败，请稍后重试", failure = true) }
+            }
         },
     )
 }

@@ -220,6 +220,14 @@ internal object PlaybackClockCadence {
     }.getOrDefault(true)
 }
 
+/** Startup playback is opt-in and must always yield to an explicit user intent. */
+internal fun shouldAutoplayRestoredSession(
+    settingEnabled: Boolean,
+    userActionHandled: Boolean,
+    playbackSuppressed: Boolean,
+    hasRestoredSong: Boolean,
+): Boolean = settingEnabled && !userActionHandled && !playbackSuppressed && hasRestoredSong
+
 /** Main-thread intents wait for the authoritative queue, never a display-only song preview. */
 internal class StartupPlaybackActions {
     private var restoring = false

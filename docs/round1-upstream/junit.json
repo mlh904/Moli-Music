@@ -1,0 +1,18 @@
+{
+  "ignored": 0,
+  "failures": [
+    "embyEmbeddedViaRangeWithAuth(com.songguomusic.app.data.sources.EmbeddedLyricsTest): Operation not permitted",
+    "webDavEmbeddedViaRangeWithAuth(com.songguomusic.app.data.sources.EmbeddedLyricsTest): Operation not permitted",
+    "refreshIsBoundedAndMediaFallbackUsesAuthenticatedProxy(com.songguomusic.app.data.sources.EmbyProtocolTest): Operation not permitted",
+    "authenticateAndOpenRangeOnLoopback(com.songguomusic.app.data.sources.EmbyProtocolTest): Operation not permitted",
+    "standardSubsonicPingArtistsAndSongDoNotNeedExtensionDiscovery(com.songguomusic.app.data.sources.NavidromeLocalHttpTest): Operation not permitted",
+    "actualHttpAndSubsonicFailuresNeverBecomeSuccessfulConnections(com.songguomusic.app.data.sources.NavidromeLocalHttpTest): Operation not permitted",
+    "cancellingActualPendingHttpRemainsCoroutineCancellation(com.songguomusic.app.data.sources.NavidromeLocalHttpTest): Operation not permitted"
+  ],
+  "assumptionSkips": ["liveLocalServerBrowseSearchLyricsAndRange(com.songguomusic.app.data.sources.WebDavTest): WEBDAV_TEST_URL not set"],
+  "testDurationMs": 2011,
+  "testsRun": 327,
+  "passed": 319,
+  "failed": 7,
+  "runner": "Current main/test Kotlin + JUnitCore; cached dependencies/generated code; no Gradle or APK"
+}

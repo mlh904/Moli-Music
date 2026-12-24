@@ -100,6 +100,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalFocusManager
 import com.songguomusic.app.ui.components.AppNoticeCenter
 import com.songguomusic.app.ui.components.LiquidGlassConfirmDialog
 import com.songguomusic.app.util.CoverSaveCategory
@@ -844,6 +845,8 @@ internal fun RemotePlaylistDetailScaffold(
     rowSelectionEnabled: Boolean,
     onPlayAll: () -> Unit,
     onShuffle: () -> Unit,
+    resumeTarget: PlaylistResumeTarget? = null,
+    onResume: () -> Unit = {},
     onBatchPlayNext: () -> Unit,
     onBatchCollect: () -> Unit,
     onBatchRemove: () -> Unit,
@@ -860,6 +863,28 @@ internal fun RemotePlaylistDetailScaffold(
     onReadMissingQqPrice: (suspend (Song) -> Unit)? = null,
 ) {
     val prewarmContext = LocalContext.current.applicationContext
+    val listState = rememberPlaylistSearchListState(searchQuery)
+    val resumeScope = rememberCoroutineScope()
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    var pendingResumeLocate by remember { mutableStateOf(false) }
+    val locateResume: () -> Unit = {
+        val match = visibleSongs.indexOfFirst { it.second.stableKey == resumeTarget?.songKey }
+        if (match >= 0) {
+            resumeScope.launch { listState.animateScrollToItem(match) }
+        } else if (searchQuery.isNotBlank()) {
+            onSearchQueryChange("")
+            pendingResumeLocate = true
+        }
+    }
+    LaunchedEffect(visibleSongs, pendingResumeLocate) {
+        if (!pendingResumeLocate) return@LaunchedEffect
+        val match = visibleSongs.indexOfFirst { it.second.stableKey == resumeTarget?.songKey }
+        if (match >= 0) {
+            listState.scrollToItem(match)
+            pendingResumeLocate = false
+        }
+    }
     val prewarmKeys = remember(songs) { songs.take(16).map { it.albumArtUri } }
     LaunchedEffect(prewarmKeys) {
         if (prewarmKeys.isEmpty()) return@LaunchedEffect
@@ -960,6 +985,9 @@ internal fun RemotePlaylistDetailScaffold(
                         onCollect = onBatchCollect,
                         onRemove = onBatchRemove,
                         removeFromFavorites = hero.favorite,
+                        resumeTarget = resumeTarget,
+                        onResume = onResume,
+                        onLocateResume = resumeTarget?.let { { locateResume() } },
                     )
                 }
                 PlaylistGlassListCard(
@@ -984,6 +1012,7 @@ internal fun RemotePlaylistDetailScaffold(
                         visibleSongs.isEmpty() && searchQuery.isNotBlank() -> PlaylistListEmptyState("没有找到匹配的歌曲")
                         else -> PlaylistGlassLazyColumn(
                             modifier = Modifier.fillMaxSize().then(songArrival),
+                            state = listState,
                             contentPadding = PaddingValues(bottom = 132.dp),
                         ) {
                             itemsIndexed(
@@ -1006,7 +1035,12 @@ internal fun RemotePlaylistDetailScaffold(
                                         selectionMode = selection.active,
                                         canStartPlayback = canStartPlayback,
                                         canRemoveFromCurrent = hero.canRemoveFromCurrent,
-                                        onPlay = { onPlaySong(originalIndex, song) },
+                                        isResumeTarget = resumeTarget?.songKey == song.stableKey,
+                                        onPlay = {
+                                            keyboardController?.hide()
+                                            focusManager.clearFocus(force = true)
+                                            onPlaySong(originalIndex, song)
+                                        },
                                         onPlayNext = { onPlayNextSong(song) },
                                         onToggleFavorite = { onToggleFavoriteSong(song) },
                                         onAddToPlaylist = { onAddSongToPlaylist(song) },

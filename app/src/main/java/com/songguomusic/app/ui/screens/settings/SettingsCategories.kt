@@ -45,9 +45,9 @@ internal enum class SettingsCategory(
     PLAYBACK(
         title = "播放、缓存与日志",
         description = "音质、缓存、续播、预加载与操作日志",
-        sectionKeys = setOf("private-playback", "auto-adapt-quality", "navidrome-wifi-quality", "navidrome-mobile-quality", "resume-after-interruption",
-            "concurrent-playback", "neighbor-prefetch", "background-playback", "logged-in-sources",
-            "cache", "operation-log"),
+        sectionKeys = setOf("private-playback", "auto-adapt-quality", "navidrome-wifi-quality", "navidrome-mobile-quality",
+            "startup-autoplay", "resume-after-interruption", "concurrent-playback", "neighbor-prefetch",
+            "background-playback", "logged-in-sources", "cache", "operation-log"),
     ),
     MUSIC_SOURCES(
         title = "音乐数据源",
@@ -67,7 +67,7 @@ internal enum class SettingsCategory(
     UPDATES(
         title = "更新与下载",
         description = "检查当前版本与下载更新",
-        sectionKeys = setOf("version-update"),
+        sectionKeys = setOf("version-update", "release-notes"),
     ),
     STATEMENT(
         title = "使用声明",

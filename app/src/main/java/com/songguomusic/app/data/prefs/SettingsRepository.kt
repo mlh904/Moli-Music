@@ -71,6 +71,7 @@ class SettingsRepository internal constructor(
     private object Keys {
         val PRIVATE_PLAYBACK_ACCOUNT = booleanPreferencesKey("private_playback_account_enabled")
         val RESUME_AFTER_INTERRUPTION = booleanPreferencesKey("resume_after_interruption")
+        val STARTUP_AUTOPLAY = booleanPreferencesKey("startup_autoplay")
         val ALLOW_CONCURRENT_PLAYBACK = booleanPreferencesKey("allow_concurrent_playback")
         val AUTO_ADAPT_QUALITY_BY_NETWORK = booleanPreferencesKey("auto_adapt_quality_by_network_v1")
         val NEIGHBOR_PREFETCH_COUNT = intPreferencesKey("neighbor_prefetch_count_v1")
@@ -326,6 +327,11 @@ class SettingsRepository internal constructor(
     val onlyLoggedInSearchSources: Flow<Boolean> = store.data
         .map { it[Keys.ONLY_LOGGED_IN_SEARCH_SOURCES] ?: false }
 
+    /** 启动恢复上次会话后是否自动继续播放；默认关闭，保持原有启动即暂停的行为。 */
+    val startupAutoplay: Flow<Boolean> = store.data
+        .map { it[Keys.STARTUP_AUTOPLAY] ?: false }
+        .distinctUntilChanged()
+
     /** 只改变藏馆展示和计次；不足 45 秒的原始聆听记录始终保留。 */
     val archiveIncludeShortPreviews: Flow<Boolean> = store.data
         .map { it[Keys.ARCHIVE_INCLUDE_SHORT_PREVIEWS] ?: false }
@@ -419,6 +425,13 @@ class SettingsRepository internal constructor(
 
     suspend fun setOnlyLoggedInSearchSources(enabled: Boolean) {
         store.edit { it[Keys.ONLY_LOGGED_IN_SEARCH_SOURCES] = enabled }
+    }
+
+    suspend fun setStartupAutoplay(enabled: Boolean) {
+        store.edit { preferences ->
+            if (enabled) preferences[Keys.STARTUP_AUTOPLAY] = true
+            else preferences.remove(Keys.STARTUP_AUTOPLAY)
+        }
     }
 
     suspend fun setLyricsOffsetMs(offsetMs: Long) {

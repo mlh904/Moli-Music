@@ -8,6 +8,7 @@ import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.data.repository.FAVORITES_PLAYLIST_ID
 import com.songguomusic.app.data.repository.MusicRepository
 import com.songguomusic.app.data.repository.PlaylistRepository
+import com.songguomusic.app.data.prefs.PlaybackSessionRepository
 import com.songguomusic.app.player.PlayerController
 import com.songguomusic.app.player.collectionPlaybackStartIndex
 import com.songguomusic.app.ui.components.AppNoticeCenter
@@ -31,6 +32,7 @@ class PlaylistViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val musicRepository: MusicRepository,
     private val playlistRepository: PlaylistRepository,
+    private val playbackSessionRepository: PlaybackSessionRepository,
     private val playerController: PlayerController,
 ) : ViewModel() {
 
@@ -60,6 +62,12 @@ class PlaylistViewModel @Inject constructor(
     val songs: StateFlow<List<Song>> = combine(songsById, playlistRepository.observeSongIds(playlistId)) { byId, ids ->
         ids.mapNotNull { byId[it] }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val resumeTarget: StateFlow<PlaylistResumeTarget?> = combine(
+        songs,
+        playbackSessionRepository.playlistResume(playlistKey),
+    ) { list, resume -> resolvePlaylistResume(list, resume) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {
         viewModelScope.launch { kotlinx.coroutines.delay(420L); libraryHistory.recordPlaylist(com.songguomusic.app.data.model.MusicSource.LOCAL, playlistId.toString()) }
@@ -92,12 +100,28 @@ class PlaylistViewModel @Inject constructor(
     fun playAll(shuffle: Boolean? = null) {
         val list = songs.value
         val index = collectionPlaybackStartIndex(list.size, playerController.playMode.value, shuffle) ?: return
-        playerController.playQueue(list, index, shuffle = shuffle, source = sourceLabel(), playlistKey = "LOCAL:$playlistId")
+        playerController.playQueue(list, index, shuffle = shuffle, source = sourceLabel(), playlistKey = playlistKey)
     }
 
     fun playAt(list: List<Song>, index: Int) {
-        if (index in list.indices) playerController.playQueue(list, index, source = sourceLabel(), playlistKey = "LOCAL:$playlistId")
+        if (index in list.indices) playerController.playQueue(list, index, source = sourceLabel(), playlistKey = playlistKey)
     }
+
+    /** 回到上次离开的曲目与进度；歌单内容已变或曲目被删时静默回退到普通播放入口。 */
+    fun resumeLast() {
+        val target = resumeTarget.value ?: return
+        val list = songs.value
+        if (target.index !in list.indices || list[target.index].stableKey != target.songKey) return
+        playerController.playQueue(
+            list,
+            target.index,
+            source = sourceLabel(),
+            startPositionMs = target.positionMs,
+            playlistKey = playlistKey,
+        )
+    }
+
+    private val playlistKey: String get() = "LOCAL:$playlistId"
 
     private fun sourceLabel(): String =
         if (playlistId == FAVORITES_PLAYLIST_ID) "我喜欢的音乐" else playlist.value?.name ?: "歌单"

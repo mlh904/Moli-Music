@@ -86,9 +86,17 @@ internal data class SearchSourceScope(
     val plugin: PluginAppSource? = null,
     val unavailableMessage: String? = null,
     val dataSourceId: String? = null,
+    /** A search-only source choice which never writes the browsing source in Mine. */
+    val overrideSource: MusicSource? = null,
 ) {
     val pluginScope: String?
         get() = dataSourceId?.let { "navidrome:$it" } ?: plugin?.let { "${it.id}\u0000${it.scope}\u0000${it.contentHash}" }
+
+    val resolutionKey: String?
+        get() = overrideSource?.let { "override:${it.name}" } ?: browsingSelection
+
+    val searchIdentity: String
+        get() = "${source.name}|${resolutionKey.orEmpty()}|${pluginScope.orEmpty()}"
 
     fun includes(song: Song): Boolean =
         song.source == source && (pluginId == null || song.pluginId == pluginId) && (dataSourceId == null || song.dataSourceId == dataSourceId)
@@ -102,7 +110,19 @@ internal fun resolveSearchSourceScope(
     searchablePlugins: Set<String>,
     activePlugin: PluginAppSource?,
     navidromeSourceId: String? = null,
+    overrideSource: MusicSource? = null,
 ): SearchSourceScope {
+    if (overrideSource != null) {
+        return resolveSearchSourceScope(
+            selection = "builtin:${overrideSource.name}",
+            remembered = remembered,
+            availableSources = availableSources,
+            installedPlugins = installedPlugins,
+            searchablePlugins = searchablePlugins,
+            activePlugin = activePlugin,
+            navidromeSourceId = navidromeSourceId,
+        ).copy(overrideSource = overrideSource)
+    }
     com.songguomusic.app.data.prefs.browsingNavidromeId(selection)?.let {
         return SearchSourceScope(MusicSource.NAVIDROME, selection, dataSourceId = it)
     }

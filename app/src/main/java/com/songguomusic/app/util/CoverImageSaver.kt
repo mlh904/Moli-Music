@@ -16,7 +16,10 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.request.crossfade
 import coil3.size.Size
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -31,6 +34,7 @@ internal enum class CoverSaveCategory(
 ) {
     PLAYLIST("歌单封面", "歌单"),
     ALBUM("专辑封面", "专辑"),
+    SONG("歌曲封面", "歌曲"),
 }
 
 internal data class CoverSaveResult(
@@ -40,8 +44,8 @@ internal data class CoverSaveResult(
 
 /**
  * Fetch the full-resolution original artwork for [uri] and persist it into the app's dedicated
- * cover directory (`Pictures/Moli Music/歌单封面` or `Pictures/Moli Music/专辑封面` on API 29+, or the
- * app-scoped external Pictures directory on API 26–28) without requiring legacy storage permissions.
+ * cover directory (`Pictures/Moli Music/<分类>`, with 歌单封面/专辑封面/歌曲封面 subfolders on API 29+,
+ * or the app-scoped external Pictures directory on API 26–28) without requiring legacy storage permissions.
  */
 internal suspend fun saveCoverImageToAppFolder(
     context: Context,
@@ -70,6 +74,26 @@ internal suspend fun saveCoverImageToAppFolder(
     }
 }
 
+/**
+ * App-lifetime save used by menus which disappear as soon as the action is chosen. The menu's
+ * composition scope would otherwise cancel the cover download mid-flight.
+ */
+private val coverSaveScope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
+
+internal fun launchCoverSave(
+    context: Context,
+    uri: Uri,
+    title: String,
+    category: CoverSaveCategory,
+    onFinished: (Result<CoverSaveResult>) -> Unit = {},
+) {
+    val appContext = context.applicationContext
+    coverSaveScope.launch {
+        val result = saveCoverImageToAppFolder(appContext, uri, title, category)
+        onFinished(result)
+    }
+}
+
 private fun resolveOriginalCoverUri(uri: Uri): Uri {
     val raw = uri.toString()
     if (uri.scheme != "http" && uri.scheme != "https") return uri
@@ -90,7 +114,7 @@ private suspend fun decodeOriginalCoverBitmap(context: Context, uri: Uri): Bitma
     return bitmap?.takeUnless { it.isRecycled || it.width <= 0 || it.height <= 0 }
 }
 
-private fun sanitizeCoverFileName(raw: String, fallback: String): String {
+internal fun sanitizeCoverFileName(raw: String, fallback: String): String {
     val cleaned = raw.trim()
         .replace(Regex("""[\\/:*?"<>|\r\n\t]+"""), "_")
         .replace(Regex("""_+"""), "_")

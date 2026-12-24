@@ -26,6 +26,7 @@ import com.songguomusic.app.data.remote.PlatformAccountRepository
 import com.songguomusic.app.data.remote.PlatformPlaylist
 import com.songguomusic.app.data.remote.RemoteMusicRepository
 import com.songguomusic.app.player.PlayerController
+import com.songguomusic.app.data.prefs.PlaybackSessionRepository
 import com.songguomusic.app.ui.components.AppNoticeCenter
 import com.songguomusic.app.player.collectionPlaybackStartIndex
 import com.songguomusic.app.ui.components.LiquidGlassConfirmDialog
@@ -39,10 +40,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
@@ -52,6 +56,7 @@ class PlatformPlaylistViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val accountRepository: PlatformAccountRepository,
     private val remoteMusicRepository: RemoteMusicRepository,
+    private val playbackSessionRepository: PlaybackSessionRepository,
     private val playerController: PlayerController,
 ) : ViewModel() {
     private val source = MusicSource.valueOf(checkNotNull(savedStateHandle["source"]))
@@ -76,6 +81,9 @@ class PlatformPlaylistViewModel @Inject constructor(
     val accountAvatarUrl = accountRepository.playlistSession(source, playlistId)
         .map { it?.takeIf { account -> account.loggedIn }?.avatarUrl.orEmpty() }
         .distinctUntilChanged()
+    val resumeTarget = combine(songs, playbackSessionRepository.playlistResume(selectionKey)) { list, resume ->
+        resolvePlaylistResume(list, resume)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {
         viewModelScope.launch { kotlinx.coroutines.delay(420L); libraryHistory.recordPlaylist(source, playlistId) }
@@ -152,7 +160,14 @@ class PlatformPlaylistViewModel @Inject constructor(
         play(index, shuffle, onStarted)
     }
 
-    fun play(index: Int, shuffle: Boolean? = null, onStarted: () -> Unit) {
+    fun resumeLast(onStarted: () -> Unit = {}) {
+        val target = resumeTarget.value ?: return
+        val list = songs.value
+        if (target.index !in list.indices || list[target.index].stableKey != target.songKey) return
+        play(target.index, onStarted = onStarted, startPositionMs = target.positionMs)
+    }
+
+    fun play(index: Int, shuffle: Boolean? = null, onStarted: () -> Unit, startPositionMs: Long = 0L) {
         if (resolvingIndex.value != null || batchBusy.value) return
         val song = songs.value.getOrNull(index) ?: return
         song.platformData["unplayable_reason"]?.let {
@@ -183,6 +198,7 @@ class PlatformPlaylistViewModel @Inject constructor(
                     source = sourceLabel,
                     playlistKey = "${source.name}:$playlistId",
                     playlistArtworkUrl = playlist.value?.artworkUrl,
+                    startPositionMs = startPositionMs,
                     shuffle = shuffle,
                 )
                 resolution.message?.let { notice.value = it }
@@ -526,6 +542,7 @@ fun PlatformPlaylistScreen(
 ) {
     val playlist by viewModel.playlist.collectAsStateWithLifecycle()
     val songs by viewModel.songs.collectAsStateWithLifecycle()
+    val resumeTarget by viewModel.resumeTarget.collectAsStateWithLifecycle()
     val backdropOwner by viewModel.accountOwner.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
@@ -616,6 +633,27 @@ fun PlatformPlaylistScreen(
         overflowActions = buildList {
             add(
                 PlaylistOverflowAction(
+                    label = "播放全部",
+                    executeImmediately = true,
+                    enabled = songs.isNotEmpty() && !operationBusy,
+                    onClick = {
+                        playerOrigins?.cancelPending()
+                        viewModel.playAll(onStarted = {})
+                    },
+                ),
+            )
+            if (resumeTarget != null) {
+                add(
+                    PlaylistOverflowAction(
+                        label = "继续上次播放",
+                        executeImmediately = true,
+                        enabled = songs.isNotEmpty() && !operationBusy,
+                        onClick = { viewModel.resumeLast() },
+                    ),
+                )
+            }
+            add(
+                PlaylistOverflowAction(
                     label = "随机播放",
                     enabled = songs.isNotEmpty() && !operationBusy,
                     playback = PlaylistOverflowPlayback(
@@ -651,6 +689,8 @@ fun PlatformPlaylistScreen(
         rowSelectionEnabled = !operationBusy,
         onPlayAll = playAll,
         onShuffle = shuffle,
+        resumeTarget = resumeTarget,
+        onResume = { viewModel.resumeLast() },
         onBatchPlayNext = { viewModel.playNextBatch(selection.selectedSongs(songs), selection::finish) },
         onBatchCollect = {
             batchAddTarget = selection.selectedSongs(songs).toList().takeIf { it.isNotEmpty() }

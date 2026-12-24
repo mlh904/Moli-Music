@@ -395,6 +395,7 @@ class LocalBackupRepository @Inject constructor(
             "settings" to mapOf(
                 "private_playback_account_enabled" to "boolean",
                 "resume_after_interruption" to "boolean",
+                "startup_autoplay" to "boolean",
                 "allow_concurrent_playback" to "boolean",
                 "neighbor_prefetch_count_v1" to "int",
                 "immersive_shelf_open" to "boolean",
@@ -430,7 +431,7 @@ class LocalBackupRepository @Inject constructor(
             "playback_session" to setOf(
                 "session_ids", "session_source", "recent_sessions", "session_songs", "session_playlist",
                 "session_stable_keys", "session_recent_account_owner_v1", "session_startup_song_v1",
-                "session_queue_revision_v1",
+                "session_queue_revision_v1", "playlist_resumes_v1",
             ),
             "listening_stats" to setOf("listen_date", "listen_songs", "listen_history_v2", "daily_heart_activity_v1"),
             "search_preferences" to setOf("query_history_v1", "selected_source"),

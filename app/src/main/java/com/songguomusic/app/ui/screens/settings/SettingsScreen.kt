@@ -206,6 +206,13 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setOnlyLoggedInSearchSources(enabled) }
     }
 
+    val startupAutoplay: StateFlow<Boolean> = settingsRepository.startupAutoplay
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), false)
+
+    fun setStartupAutoplay(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setStartupAutoplay(enabled) }
+    }
+
     fun resetOnboardingGuides() {
         viewModelScope.launch { settingsRepository.resetOnboardingScenes() }
     }
@@ -312,6 +319,7 @@ internal fun SettingsScreen(
     val appearancePrepared = rememberSettingsCategoryVisited(category == SettingsCategory.APPEARANCE)
     val listeningPrepared = rememberSettingsCategoryVisited(category == SettingsCategory.LISTENING)
     val backupPrepared = rememberSettingsCategoryVisited(category == SettingsCategory.BACKUP)
+    val updatesPrepared = rememberSettingsCategoryVisited(category == SettingsCategory.UPDATES)
     var readyCategory by remember { mutableStateOf<SettingsCategory?>(null) }
     val categoryListScroll = remember { ScrollState(0) }
     if (topLevelPage && topLevelOverviewIdle != null) {
@@ -371,6 +379,13 @@ internal fun SettingsScreen(
         val dataBackupContent: @Composable () -> Unit = if (backupPrepared) rememberDataBackupSectionContent(
             updateButtonContainerColor, updateButtonBorderColor,
             showDialogs = rootCardInteractive && expansion.isDetailInteractive && category == SettingsCategory.BACKUP && readyCategory == category)
+            else ({})
+        val releaseNotesContent: @Composable () -> Unit = if (updatesPrepared) rememberReleaseNotesSectionContent(
+            glassColor = palette.accent,
+            buttonContainerColor = updateButtonContainerColor,
+            buttonBorderColor = updateButtonBorderColor,
+            showDialogs = rootCardInteractive && expansion.isDetailInteractive &&
+                category == SettingsCategory.UPDATES && readyCategory == category)
             else ({})
         val windowOverlay: @Composable BoxScope.() -> Unit = {
             DisposableEffect(category, rootCardInteractive) {
@@ -470,6 +485,17 @@ internal fun SettingsScreen(
                     val quality by viewModel.navidromeMobileQuality.collectAsStateWithLifecycle()
                     NavidromeQualitySetting("移动网络音质", quality, viewModel::setNavidromeMobileQuality,
                         enabled = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category)
+                }
+                settingsSection(selectedCategory, "startup-autoplay", 12.dp) {
+                    val startupAutoplay by viewModel.startupAutoplay.collectAsStateWithLifecycle()
+                    PlaybackSettingSwitch(
+                        title = "启动自动播放",
+                        description = "打开应用后从上次位置继续播放（默认关闭）",
+                        checked = startupAutoplay,
+                        tag = "settings_startup_autoplay",
+                        palette = palette,
+                        onChange = viewModel::setStartupAutoplay,
+                    )
                 }
                 settingsSection(selectedCategory, "resume-after-interruption", 12.dp) {
                     PlaybackSettingSwitch(
@@ -589,6 +615,9 @@ internal fun SettingsScreen(
                         )
                     }
                 }
+            }
+            settingsSection(selectedCategory, "release-notes", 0.dp) {
+                releaseNotesContent()
             }
             settingsSection(selectedCategory, "app-statement", 0.dp) {
                 AppStatementSettingsContent(

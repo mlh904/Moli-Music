@@ -14,15 +14,19 @@ import androidx.compose.material3.Icon
 import com.songguomusic.app.ui.components.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -39,6 +43,7 @@ import com.songguomusic.app.ui.components.onboardingAnchor
 import com.songguomusic.app.ui.screens.catalog.CatalogSourceMetadata
 import com.songguomusic.app.ui.screens.home.animateListeningCardPalette
 import com.songguomusic.app.ui.screens.home.deriveAmbientCollectionPalette
+import kotlinx.coroutines.launch
 
 @Composable
 fun PlaylistScreen(
@@ -50,6 +55,7 @@ fun PlaylistScreen(
     val playlist by viewModel.playlist.collectAsStateWithLifecycle()
     val resolvedSongs by viewModel.songs.collectAsStateWithLifecycle()
     val songs = resolvedSongs.orEmpty()
+    val resumeTarget by viewModel.resumeTarget.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val favoriteIdsState = viewModel.favoriteIds.collectAsStateWithLifecycle()
@@ -74,6 +80,26 @@ fun PlaylistScreen(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val visibleSongs = remember(songs, searchQuery) { playlistVisibleSongs(songs, searchQuery) }
     val listState = rememberPlaylistSearchListState(searchQuery)
+    val resumeScope = rememberCoroutineScope()
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    var pendingResumeLocate by remember { mutableStateOf(false) }
+    val locateResume: () -> Unit = {
+        val match = visibleSongs.indexOfFirst { it.second.stableKey == resumeTarget?.songKey }
+        if (match >= 0) resumeScope.launch { listState.animateScrollToItem(match) }
+        else if (searchQuery.isNotBlank()) {
+            searchQuery = ""
+            pendingResumeLocate = true
+        }
+    }
+    LaunchedEffect(visibleSongs, pendingResumeLocate) {
+        if (!pendingResumeLocate) return@LaunchedEffect
+        val match = visibleSongs.indexOfFirst { it.second.stableKey == resumeTarget?.songKey }
+        if (match >= 0) {
+            listState.scrollToItem(match)
+            pendingResumeLocate = false
+        }
+    }
     var heroCoverUri by remember(viewModel.playlistId) { mutableStateOf<Uri?>(null) }
 
     PlaylistDetailScaffold(
@@ -101,6 +127,16 @@ fun PlaylistScreen(
             onBack = { if (selection.active) selection.finish() else onBack() },
             menuGlassColor = palette.accent,
             overflowActions = buildList {
+                if (resumeTarget != null) {
+                    add(
+                        PlaylistOverflowAction(
+                            label = "继续上次播放",
+                            executeImmediately = true,
+                            enabled = songs.isNotEmpty() && !batchBusy,
+                            onClick = { viewModel.resumeLast() },
+                        ),
+                    )
+                }
                 add(
                     PlaylistOverflowAction(
                         label = stringResource(R.string.play_all),
@@ -155,6 +191,9 @@ fun PlaylistScreen(
                 }
             },
             removeFromFavorites = isFavorites,
+            resumeTarget = resumeTarget,
+            onResume = viewModel::resumeLast,
+            onLocateResume = resumeTarget?.let { { locateResume() } },
         )
 
         PlaylistGlassListCard(
@@ -192,7 +231,10 @@ fun PlaylistScreen(
                             isFavorite = isSongFavorite,
                             showFavorite = isFavorites,
                             selectionMode = selection.active,
+                            isResumeTarget = resumeTarget?.songKey == song.stableKey,
                             onPlay = {
+                                keyboard?.hide()
+                                focusManager.clearFocus(force = true)
                                 viewModel.playAt(songs, originalIndex)
                                 onOpenPlayer()
                             },

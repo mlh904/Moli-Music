@@ -1,0 +1,11 @@
+{
+  "mainKotlinSources": 444,
+  "jvmTestKotlinSources": 65,
+  "testClasses": 65,
+  "compiler": "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler (Kotlin 2.4.10)+compose+serialization",
+  "exitCode": 0,
+  "errors": 0,
+  "oldAppKotlinClassesUsed": false,
+  "roomKspRerun": false,
+  "note": "Offline compiler/JUnit only; not AGP/KSP/assemble and not an APK."
+}

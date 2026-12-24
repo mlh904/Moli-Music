@@ -25,6 +25,7 @@ import com.songguomusic.app.data.remote.NeteaseAccountRepository
 import com.songguomusic.app.data.remote.RemoteMusicRepository
 import com.songguomusic.app.data.remote.RemotePlaylist
 import com.songguomusic.app.player.PlayerController
+import com.songguomusic.app.data.prefs.PlaybackSessionRepository
 import com.songguomusic.app.ui.components.AppNoticeCenter
 import com.songguomusic.app.player.collectionPlaybackStartIndex
 import com.songguomusic.app.ui.components.LiquidGlassConfirmDialog
@@ -37,10 +38,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** The selected songs and their account are frozen before opening a picker or confirmation. */
@@ -56,6 +60,7 @@ class NeteasePlaylistViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val accountRepository: NeteaseAccountRepository,
     private val remoteMusicRepository: RemoteMusicRepository,
+    private val playbackSessionRepository: PlaybackSessionRepository,
     private val playerController: PlayerController,
 ) : ViewModel() {
     private val playlistId: Long = checkNotNull(savedStateHandle["playlistId"])
@@ -76,6 +81,9 @@ class NeteasePlaylistViewModel @Inject constructor(
     val accountAvatarUrl = accountRepository.session
         .map { it?.profile?.avatarUrl.orEmpty() }
         .distinctUntilChanged()
+    val resumeTarget = combine(songs, playbackSessionRepository.playlistResume("NETEASE:$playlistId")) { list, resume ->
+        resolvePlaylistResume(list, resume)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {
         viewModelScope.launch { kotlinx.coroutines.delay(420L); libraryHistory.recordPlaylist(MusicSource.NETEASE, playlistId.toString()) }
@@ -143,7 +151,14 @@ class NeteasePlaylistViewModel @Inject constructor(
         play(list[index], shuffle, onStarted)
     }
 
-    fun play(song: Song, shuffle: Boolean? = null, onStarted: () -> Unit) {
+    fun resumeLast(onStarted: () -> Unit = {}) {
+        val target = resumeTarget.value ?: return
+        val list = songs.value
+        if (target.index !in list.indices || list[target.index].stableKey != target.songKey) return
+        play(list[target.index], onStarted = onStarted, startPositionMs = target.positionMs)
+    }
+
+    fun play(song: Song, shuffle: Boolean? = null, onStarted: () -> Unit, startPositionMs: Long = 0L) {
         if (resolvingId.value != null || batchBusy.value) return
         viewModelScope.launch {
             resolvingId.value = song.id
@@ -170,6 +185,7 @@ class NeteasePlaylistViewModel @Inject constructor(
                 source = sourceLabel,
                 playlistKey = "NETEASE:$playlistId",
                 playlistArtworkUrl = playlist.value?.coverUrl,
+                startPositionMs = startPositionMs,
                 shuffle = shuffle,
             )
             resolution.message?.let { notice.value = it }
@@ -492,6 +508,7 @@ fun NeteasePlaylistScreen(
 ) {
     val playlist by viewModel.playlist.collectAsStateWithLifecycle()
     val songs by viewModel.songs.collectAsStateWithLifecycle()
+    val resumeTarget by viewModel.resumeTarget.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val songArrival = Modifier.contentArrival(viewModel, hasContent = songs.isNotEmpty(), loading = loading && !refreshing)
@@ -576,6 +593,27 @@ fun NeteasePlaylistScreen(
         overflowActions = buildList {
             add(
                 PlaylistOverflowAction(
+                    label = "播放全部",
+                    executeImmediately = true,
+                    enabled = songs.isNotEmpty() && !anyResolving && !batchBusy,
+                    onClick = {
+                        playerOrigins?.cancelPending()
+                        viewModel.playAll(onStarted = {})
+                    },
+                ),
+            )
+            if (resumeTarget != null) {
+                add(
+                    PlaylistOverflowAction(
+                        label = "继续上次播放",
+                        executeImmediately = true,
+                        enabled = songs.isNotEmpty() && !anyResolving && !batchBusy,
+                        onClick = { viewModel.resumeLast() },
+                    ),
+                )
+            }
+            add(
+                PlaylistOverflowAction(
                     label = "随机播放",
                     enabled = songs.isNotEmpty() && !anyResolving && !batchBusy,
                     playback = PlaylistOverflowPlayback(
@@ -611,6 +649,8 @@ fun NeteasePlaylistScreen(
         rowSelectionEnabled = !batchBusy,
         onPlayAll = playAll,
         onShuffle = shuffle,
+        resumeTarget = resumeTarget,
+        onResume = { viewModel.resumeLast() },
         onBatchPlayNext = {
             viewModel.captureBatch(selection.selectedSongs(songs))?.let { viewModel.playNextBatch(it, selection::finish) }
         },

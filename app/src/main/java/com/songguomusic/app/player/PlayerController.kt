@@ -928,12 +928,30 @@ class PlayerController @Inject constructor(
                 Log.d(TAG, "restoreSession metadata: ${songs.size} songs, index=$index, pos=$position")
                 checkpointWriter.enqueue { playbackSessionRepository.ensureStartupSong(session) }
 
+                val startupAutoplayEnabled = try {
+                    settingsRepository.startupAutoplay.first()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    false
+                }
+
                 if (songs.all(Song::isLocal)) {
                     player.setMediaItems(songs.map { it.toMediaItem() }, index, position)
-                    player.prepare() // 只准备不播放，保持暂停
+                    player.prepare() // 默认只准备不播放，保持暂停
                     updateCurrentSong()
                     _positionMs.value = position
-                    dispatchStartupActions()
+                    val userHandled = dispatchStartupActions()
+                    if (shouldAutoplayRestoredSession(
+                            settingEnabled = startupAutoplayEnabled,
+                            userActionHandled = userHandled,
+                            playbackSuppressed = suppressPendingAutoplay,
+                            hasRestoredSong = _currentSong.value != null,
+                        )
+                    ) {
+                        player.play()
+                        startPlaybackService()
+                    }
                     return@launch
                 }
 
@@ -959,6 +977,16 @@ class PlayerController @Inject constructor(
                 }
                 player.prepare()
                 _positionMs.value = position
+                if (shouldAutoplayRestoredSession(
+                        settingEnabled = startupAutoplayEnabled,
+                        userActionHandled = false,
+                        playbackSuppressed = suppressPendingAutoplay,
+                        hasRestoredSong = _currentSong.value != null,
+                    )
+                ) {
+                    player.play()
+                    startPlaybackService()
+                }
                 prefetchOnlineQueueAround(index)
             } finally {
                 startupPreviewKey = null

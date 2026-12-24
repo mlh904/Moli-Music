@@ -1,0 +1,23 @@
+{
+  "round1ApkBuilt": false,
+  "round1ApkBytes": null,
+  "round1ApkSha256": null,
+  "reason": "Sandbox cannot start Gradle (daemon TCP socket: java.net.SocketException: Operation not permitted; see gradle-startup.log). The task also requires building the optimized APK in the outer terminal, not in the sandbox.",
+  "existingApk": {
+    "path": "app/build/outputs/apk/optimized/app-optimized.apk",
+    "bytes": 8813200,
+    "sha256": "b20f5736accb2b6015583ad9ad84af5fef265a4eb936b31f115c53ec4dea61c6",
+    "lastModified": "2026-12-16T02:01:00Z",
+    "package": "com.songguomusic.app",
+    "versionName": "1.2.5",
+    "versionCode": 34,
+    "note": "Pre-round 1.2.5 release APK; NOT built from this round's source and must not be reported as round-1 output."
+  },
+  "round1ApkIdentitySignatureDebuggableProfileVerified": false,
+  "deviceTested": false,
+  "outerTerminalCommands": [
+    "bash docs/round1-upstream/import-local-commit.sh --prepared",
+    "GRADLE_USER_HOME=.codex-work/cache/gradle-user ./gradlew testOptimizedUnitTest compileOptimizedKotlin assembleOptimized --offline --no-daemon",
+    "PYTHONDONTWRITEBYTECODE=1 python3 tools/verify_optimized_apk.py --reference-apk /tmp/MoliMusic-v1.2.5.apk"
+  ]
+}

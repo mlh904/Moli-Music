@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material3.*
@@ -117,6 +118,9 @@ internal fun PlaylistBatchBar(
     canRemove: Boolean,
     onPlayNext: () -> Unit, onCollect: () -> Unit, onRemove: () -> Unit = {},
     removeFromFavorites: Boolean = false,
+    resumeTarget: PlaylistResumeTarget? = null,
+    onResume: () -> Unit = {},
+    onLocateResume: (() -> Unit)? = null,
 ) {
     val entry = LocalViewModelStoreOwner.current as? NavBackStackEntry
     val shareActionRoleProgram = when (entry?.destination?.route) {
@@ -165,7 +169,24 @@ internal fun PlaylistBatchBar(
                 .graphicsLayer { alpha = 1f - referenceCardSmoothPhase(progress.value, 0f, .35f) }
                 .then(if (active || !nearClosed) Modifier.clearAndSetSemantics { } else Modifier),
                 verticalAlignment = Alignment.CenterVertically) {
-                PlaylistPlayAllControl(countLabel, canPlay && !active && nearClosed, onPlayAll)
+                if (resumeTarget != null) {
+                    PlaylistResumeControl(
+                        target = resumeTarget,
+                        enabled = canPlay && !active && nearClosed,
+                        onResume = onResume,
+                        onLocate = onLocateResume,
+                    )
+                } else {
+                    Text(
+                        countLabel,
+                        modifier = Modifier.weight(1f).heightIn(min = touchSize)
+                            .padding(start = PageHeaderMetrics.ButtonContentGap),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             ProvideSongChromePlaybackMaterial(source = source, dark = dark, reducedMotion = !motion.spatialMotionEnabled) {
                 PlaylistBatchGlass(frame, Modifier.matchParentSize())
@@ -229,6 +250,82 @@ internal fun PlaylistBatchBar(
                         enableActions, onRemove, iconSize, trackSource = removeFromFavorites)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.PlaylistResumeControl(
+    target: PlaylistResumeTarget,
+    enabled: Boolean,
+    onResume: () -> Unit,
+    onLocate: (() -> Unit)?,
+) {
+    val touchSize = PageHeaderMetrics.TouchSize
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Box(
+        Modifier.size(touchSize)
+            .clickable(
+                interactionSource = interaction,
+                indication = rememberGlassIconIndication(GlassPressKind.Action),
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onResume,
+            )
+            .testTag("playlist_resume_play"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.matchParentSize().padding(PageHeaderMetrics.ButtonSurfaceInset)
+            .clearLiquidGlass(CircleShape, role = com.songguomusic.app.ui.glass.UiLayerSpec.FloatingControlRole))
+        SoftLiquidIcon(
+            SoftLiquidGlyph.PLAY,
+            contentDescription = "继续上次播放",
+            modifier = Modifier.size(PageHeaderMetrics.IconSize),
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else .4f),
+        )
+    }
+    Column(
+        Modifier.weight(1f).heightIn(min = touchSize)
+            .padding(horizontal = 2.dp)
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                enabled = enabled,
+                onClick = onResume,
+            )
+            .testTag("playlist_resume_control"),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            "继续上次播放",
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = PageHeaderMetrics.ButtonLabelSize,
+                lineHeight = PageHeaderMetrics.ButtonLabelLineHeight,
+                fontWeight = PageHeaderMetrics.TitleWeight,
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            target.title,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+    if (onLocate != null) {
+        GlassIconButton(
+            onClick = onLocate,
+            enabled = enabled,
+            elasticTap = true,
+            modifier = Modifier.size(touchSize).testTag("playlist_resume_locate"),
+        ) {
+            Icon(
+                Icons.Filled.LocationOn,
+                contentDescription = "定位上次播放歌曲",
+                modifier = Modifier.size(PageHeaderMetrics.IconSize),
+            )
         }
     }
 }

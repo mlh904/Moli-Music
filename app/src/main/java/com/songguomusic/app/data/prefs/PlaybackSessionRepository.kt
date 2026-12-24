@@ -194,6 +194,16 @@ class PlaybackSessionRepository internal constructor(
         .map(::decodeRecent)
         .flowOn(Dispatchers.Default)
 
+    /** 每个歌单最近一次播放到的歌曲与进度；用于歌单页的“继续上次播放”和行高亮。 */
+    val playlistResumes: Flow<List<PlaylistResume>> = store.data
+        .map { prefs -> decodePlaylistResumes(prefs[PlaybackSessionKeys.PLAYLIST_RESUMES].orEmpty(), json) }
+        .distinctUntilChanged()
+        .flowOn(Dispatchers.Default)
+
+    fun playlistResume(playlistKey: String): Flow<PlaylistResume?> = playlistResumes
+        .map { list -> list.firstOrNull { it.playlistKey == playlistKey } }
+        .distinctUntilChanged()
+
     suspend fun saveQueue(songs: List<Song>, index: Int, source: String, positionMs: Long = 0L, playlistKey: String? = null,
         orderedHistoryDay: Boolean = false, accountOwner: String? = null, replayEpochDay: Long? = null) =
         PlaybackSessionStorage.mutex.withLock {
@@ -438,6 +448,13 @@ class PlaybackSessionRepository internal constructor(
         store.edit { prefs ->
             val list = updateRecentSessions(decodeRecent(prefs[PlaybackSessionKeys.RECENT].orEmpty()), session)
             prefs[PlaybackSessionKeys.RECENT] = encodeRecentArchive(list, json)
+            val resumes = updatePlaylistResumes(
+                decodePlaylistResumes(prefs[PlaybackSessionKeys.PLAYLIST_RESUMES].orEmpty(), json),
+                session,
+            )
+            if (resumes.isEmpty()) prefs.remove(PlaybackSessionKeys.PLAYLIST_RESUMES)
+            else prefs[PlaybackSessionKeys.PLAYLIST_RESUMES] =
+                json.encodeToString(ListSerializer(PlaylistResume.serializer()), resumes)
         }
         Unit
     }
