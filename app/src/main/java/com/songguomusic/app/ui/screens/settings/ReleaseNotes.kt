@@ -25,20 +25,20 @@ internal data class ReleaseNote(
 
 /** Shown from Settings → 更新与下载; update together with the app version. */
 internal object ReleaseNotes {
-    const val CURRENT_VERSION = "1.2.5"
+    const val CURRENT_VERSION = "1.2.6"
 
     val current = ReleaseNote(
         version = CURRENT_VERSION,
         sections = listOf(
             ReleaseNoteSection(
-                title = "本版原有内容",
+                title = "上一版内容",
                 lines = listOf(
                     "新增 WebDAV 音乐源：填写名称、地址、账号与密码，检测连通后保存。",
                     "Emby 与 WebDAV 歌曲优先读取服务端歌词与内嵌歌词，在线歌词排在最后。",
                 ),
             ),
             ReleaseNoteSection(
-                title = "本轮新增",
+                title = "本版新增",
                 lines = listOf(
                     "歌单继续上次播放：记住每个歌单上次的曲目与进度，可在操作栏继续、定位并高亮上次播放行；「播放全部」收进更多菜单。",
                     "歌单内搜索：直接按歌名、歌手筛选当前歌单。",

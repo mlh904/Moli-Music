@@ -102,7 +102,7 @@ internal class EmbySession(
     private val client: OkHttpClient, val base: String, val sourceId: String, private val credentials: MusicSourceCredentials,
     private val device: String,
 ) {
-    private val identity = "MediaBrowser Client=\"Moli Music\", Device=\"Android\", DeviceId=\"$device\", Version=\"1.2.5\""
+    private val identity = "MediaBrowser Client=\"Moli Music\", Device=\"Android\", DeviceId=\"$device\", Version=\"1.2.6\""
     @Volatile private lateinit var auth: EmbyAuth
     val user get() = auth.user
     fun send(request: Request, transcode: Boolean, perform: (Request) -> Response): Response {

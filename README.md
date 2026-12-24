@@ -6,7 +6,7 @@ Android 原生多音源音乐播放器，基于 Kotlin、Jetpack Compose、Backd
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg)](#下载与安装)
-[![Release](https://img.shields.io/badge/Release-v1.2.5-FF6B4A.svg)](../../releases)
+[![Release](https://img.shields.io/badge/Release-v1.2.6-FF6B4A.svg)](../../releases)
 
 ---
 
@@ -24,6 +24,7 @@ Android 原生多音源音乐播放器，基于 Kotlin、Jetpack Compose、Backd
 
 ## 主要功能
 
+- **1.2.6 继续上次播放**：歌单能继续上次播放，新增歌单内搜索、搜索页切音源、启动自动播放和保存全分辨率封面。
 - **1.2.5 WebDAV 与内嵌歌词**：新增 WebDAV 音乐源，填地址账号密码即可浏览播放。Emby 与 WebDAV 现在能读取歌曲文件里的内嵌歌词。
 - **1.2.4 横屏彩胶**：新增横屏播放模式：左边歌词，右边彩胶唱碟，唱片颜色随封面变化，云絮在碟面流动发光。横屏时左右滑动唱片即可切歌。
 - **1.2.3 圣诞特辑与 Emby**：在「设置 → 音乐数据源」添加 Emby 服务器，也可以在 Christmas 圣诞树上点按封面挂饰播放歌曲，轻点树身抖落枝头积雪。
@@ -41,7 +42,7 @@ Android 原生多音源音乐播放器，基于 Kotlin、Jetpack Compose、Backd
 
 ## 下载与安装
 
-前往本仓库 [Releases](../../releases) 页面下载 `MoliMusic-v1.2.5.apk`（1.2.5，versionCode 34，最低要求 Android 8.0 / API 26）。
+前往本仓库 [Releases](../../releases) 页面下载 `MoliMusic-v1.2.6.apk`（1.2.6，versionCode 35，最低要求 Android 8.0 / API 26）。
 
 - 本版 optimized 包使用项目的 debug 签名配置。升级前建议先做本地加密备份；如系统提示签名不一致，请勿直接卸载，以免丢失本地数据。
 - 软件内「设置 → 使用声明」与首次安装打开弹窗中均内置完整声明说明。
